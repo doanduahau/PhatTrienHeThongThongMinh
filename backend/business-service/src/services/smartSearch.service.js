@@ -2,7 +2,7 @@ import { prisma } from "../clients/prisma.client.js";
 import { mlClient } from "../clients/ml.client.js";
 
 /**
- * Tìm kiếm thông minh: ML (SVM + Regex) chỉ phân tích câu truy vấn,
+ * Tìm kiếm thông minh: ML (Naive Bayes + Regex) chỉ phân tích câu truy vấn,
  * backend tự dựng filter Prisma. Nhờ vậy schema CSDL chỉ tồn tại ở backend.
  */
 
@@ -110,7 +110,12 @@ const SOFT_TAG_FILTERS = {
 /**
  * Chuyển kết quả parse của ML thành `where` của Prisma.
  */
-export const buildSmartSearchWhere = (hardConstraints = {}, softTags = [], rawQuery = "") => {
+export const buildSmartSearchWhere = (
+  hardConstraints = {},
+  softTags = [],
+  rawQuery = "",
+  dbTagSlugs = new Set(),
+) => {
   const clauses = [];
 
   const categorySlugs = [
@@ -170,9 +175,19 @@ export const buildSmartSearchWhere = (hardConstraints = {}, softTags = [], rawQu
   if (hardConstraints.has_mic) clauses.push(isHeadphone({ hasMic: true }));
   if (hardConstraints.noise_cancelling) clauses.push(isHeadphone({ hasAnc: true }));
 
+  const matchedDbTags = dbTagSlugs instanceof Set ? dbTagSlugs : new Set(dbTagSlugs ?? []);
   for (const tag of softTags) {
     const filter = SOFT_TAG_FILTERS[tag];
-    if (filter) clauses.push(filter);
+    const hasDbTag = matchedDbTags.has(tag);
+    if (filter && hasDbTag) {
+      clauses.push({
+        OR: [filter, { productTags: { some: { tag: { slug: tag } } } }],
+      });
+    } else if (filter) {
+      clauses.push(filter);
+    } else if (hasDbTag) {
+      clauses.push({ productTags: { some: { tag: { slug: tag } } } });
+    }
   }
 
   // Không bóc tách được gì -> tìm tự do theo tên/hãng, tránh trả toàn bộ sản phẩm.
@@ -228,16 +243,39 @@ export const smartSearch = async (query, { page = 1, limit = 20 } = {}) => {
     return { query, source, analysis, items: [], pagination: emptyPage(page, limit) };
   }
 
+  // Ghép thêm tag_slug từ bảng keyword_tags nếu câu truy vấn chứa từ khóa admin đã cấu hình.
+  const queryLower = String(query ?? "").toLowerCase();
+  const keywordMappings = queryLower
+    ? await prisma.keywordTag.findMany({ select: { keyword: true, tagSlug: true } })
+    : [];
+  const keywordMatchedSlugs = keywordMappings
+    .filter((row) => row.keyword && queryLower.includes(row.keyword.toLowerCase()))
+    .map((row) => row.tagSlug);
+
+  const mergedSoftTags = [...new Set([...analysis.softTags, ...keywordMatchedSlugs])];
+  if (keywordMatchedSlugs.length > 0) {
+    analysis.softTags = mergedSoftTags;
+  }
+
+  let dbTagSlugs = new Set();
+  if (mergedSoftTags.length > 0) {
+    const matchedTags = await prisma.tag.findMany({
+      where: { slug: { in: mergedSoftTags } },
+      select: { slug: true },
+    });
+    dbTagSlugs = new Set(matchedTags.map((row) => row.slug));
+  }
+
   // is_active: hàng đã ngưng bán không xuất hiện ở mọi luồng tìm kiếm.
   const where = {
-    ...(source === "fallback"
+    ...(source === "fallback" && dbTagSlugs.size === 0
       ? {
           OR: [
             { name: containsInsensitive(query) },
             { brand: { name: containsInsensitive(query) } },
           ],
         }
-      : buildSmartSearchWhere(analysis.hardConstraints, analysis.softTags, query)),
+      : buildSmartSearchWhere(analysis.hardConstraints, mergedSoftTags, query, dbTagSlugs)),
     isActive: true,
   };
 

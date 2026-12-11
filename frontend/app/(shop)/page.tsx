@@ -104,7 +104,7 @@ async function HomeContent() {
             />
             <ProductGrid
               products={featuredProducts}
-              className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto pb-4"
+              className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
             />
           </Container>
         </section>

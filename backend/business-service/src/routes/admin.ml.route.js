@@ -1,21 +1,30 @@
-import { Router, raw } from "express";
+import { Router } from "express";
 import * as adminMlController from "../controllers/admin.ml.controller.js";
 import { authenticate, requireAdmin } from "../middlewares/auth.middleware.js";
-import { ML_DATASET_MAX_BYTES } from "../validators/admin.ml.validator.js";
 
 const router = Router();
-const datasetBody = raw({
-  type: "application/octet-stream",
-  limit: ML_DATASET_MAX_BYTES,
-  inflate: false,
-});
 
 router.use(authenticate, requireAdmin);
-router.get("/models", adminMlController.listModels);
-router.post("/reload", adminMlController.reloadModels);
-router.get("/datasets", adminMlController.listDatasets);
-router.get("/datasets/:scope/:name", adminMlController.downloadDataset);
-router.put("/datasets/uploaded/:name", datasetBody, adminMlController.uploadDataset);
-router.delete("/datasets/uploaded/:name", adminMlController.deleteDataset);
+
+router.get("/status", adminMlController.getStatus);
+router.post("/train", adminMlController.trainModels);
+router.get("/train/status", adminMlController.getTrainStatus);
+
+router.get("/auto-learn", adminMlController.getAutoLearn);
+router.patch("/auto-learn", adminMlController.updateAutoLearn);
+
+router.get("/curation", adminMlController.getCuration);
+router.patch("/curation/featured-rules", adminMlController.updateFeaturedRules);
+router.post("/curation/bundle-samples", adminMlController.addBundleSample);
+router.delete("/curation/bundle-samples/:id", adminMlController.deleteBundleSample);
+router.post("/curation/search-samples", adminMlController.addSearchSample);
+router.delete("/curation/search-samples/:id", adminMlController.deleteSearchSample);
+router.post("/curation/keyword-tags", adminMlController.addKeywordTag);
+router.delete("/curation/keyword-tags/:id", adminMlController.deleteKeywordTag);
+
+router.get("/tags", adminMlController.listTags);
+router.post("/tags", adminMlController.createTag);
+router.delete("/tags/:id", adminMlController.deleteTag);
+router.put("/tags/:id/products", adminMlController.setTagProducts);
 
 export default router;

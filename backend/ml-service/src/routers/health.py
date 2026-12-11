@@ -1,4 +1,4 @@
-"""Health/readiness và thông tin model."""
+"""Health và readiness check cho ML service."""
 
 from __future__ import annotations
 
@@ -6,7 +6,7 @@ from fastapi import APIRouter
 
 from src.config import settings
 from src.model_store import store
-from src.schemas import HealthResponse, ModelInfoResponse
+from src.schemas import HealthResponse
 
 router = APIRouter(tags=["health"])
 
@@ -23,10 +23,4 @@ def ready() -> dict:
     return {
         "status": "ready" if not missing else "degraded",
         "missing_models": missing,
-        "models": models,
     }
-
-
-@router.get("/models", response_model=ModelInfoResponse)
-def models() -> ModelInfoResponse:
-    return ModelInfoResponse(models=store.info())

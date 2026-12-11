@@ -1,93 +1,25 @@
 {
-  "version": "20261211104839",
-  "trained_at": "2026-12-11T10:48:39.725953+00:00",
-  "source": "train.py",
+  "version": "20261211170642",
+  "trained_at": "2026-12-11T17:06:42.155158+00:00",
+  "source": "train_kmeans.py",
   "metrics": {
-    "users": 6,
+    "users": 1,
     "products": 405,
     "tagged_products": 405,
-    "distinct_product_tags": 54,
-    "preference_labels": {
-      "game_cs2_valorant": {
-        "label": "Game FPS",
-        "products": 115
-      },
-      "game_moba": {
-        "label": "Game MOBA",
-        "products": 14
-      },
-      "van_phong_lam_viec": {
-        "label": "Văn phòng và làm việc",
-        "products": 91
-      },
-      "setup_cong_thai_hoc": {
-        "label": "Công thái học",
-        "products": 117
-      },
-      "setup_toi_gian_minimalism": {
-        "label": "Setup tối giản",
-        "products": 58
-      },
-      "setup_rgb": {
-        "label": "Setup RGB",
-        "products": 17
-      },
-      "ket_noi_khong_day": {
-        "label": "Kết nối không dây",
-        "products": 221
-      },
-      "ket_noi_da_thiet_bi": {
-        "label": "Kết nối đa thiết bị",
-        "products": 106
-      },
-      "am_thanh": {
-        "label": "Âm thanh",
-        "products": 73
-      },
-      "dieu_khien_chuot_ban_phim": {
-        "label": "Chuột, bàn phím và lót chuột",
-        "products": 272
-      }
+    "distinct_product_tags": 10,
+    "tag_counts": {
+      "setup_toi_gian_minimalism": 375,
+      "game_moba": 319,
+      "game_cs2_valorant": 304,
+      "dieu_khien_chuot_ban_phim": 272,
+      "van_phong_lam_viec": 239,
+      "ket_noi_khong_day": 222,
+      "ket_noi_da_thiet_bi": 132,
+      "setup_cong_thai_hoc": 117,
+      "setup_rgb": 95,
+      "am_thanh": 73
     },
-    "preference_coverage": {
-      "arm-man-hinh": {
-        "products": 20,
-        "labeled": 20
-      },
-      "ban": {
-        "products": 10,
-        "labeled": 10
-      },
-      "ban-phim": {
-        "products": 100,
-        "labeled": 100
-      },
-      "chuot": {
-        "products": 154,
-        "labeled": 154
-      },
-      "ghe": {
-        "products": 20,
-        "labeled": 20
-      },
-      "lot-chuot": {
-        "products": 18,
-        "labeled": 18
-      },
-      "phu-kien-cong-thai-hoc": {
-        "products": 10,
-        "labeled": 10
-      },
-      "soundcard": {
-        "products": 10,
-        "labeled": 10
-      },
-      "tai-nghe": {
-        "products": 63,
-        "labeled": 63
-      }
-    },
-    "clusters": 3,
-    "data_source": "db"
+    "clusters": 0,
+    "data_source": "csv"
   }
 }

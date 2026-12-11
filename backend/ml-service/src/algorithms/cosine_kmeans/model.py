@@ -10,6 +10,8 @@ Quy trình:
 
 from __future__ import annotations
 
+import re
+import unicodedata
 from pathlib import Path
 from typing import Any
 
@@ -21,7 +23,30 @@ from sklearn.feature_extraction.text import TfidfVectorizer
 from sklearn.metrics.pairwise import cosine_similarity
 from sklearn.preprocessing import MinMaxScaler, normalize
 
-from .product_tags import PREFERENCE_LABELS, build_preference_tags, build_product_tags, product_category
+
+def _slug(value: object) -> str:
+    if value is None or pd.isna(value):
+        return ""
+    text = str(value).casefold().replace("đ", "d")
+    text = unicodedata.normalize("NFKD", text).encode("ascii", "ignore").decode()
+    return re.sub(r"[^a-z0-9]+", "_", text).strip("_")
+
+
+def _category_key(row: pd.Series) -> str:
+    return _slug(row.get("category_slug")) or _slug(row.get("category_name", row.get("category")))
+
+
+def _parse_tag_list(value: Any) -> tuple[str, ...]:
+    if value is None or pd.isna(value):
+        return ()
+    seen: set[str] = set()
+    items: list[str] = []
+    for raw_part in str(value).split(","):
+        cleaned = raw_part.strip()
+        if cleaned and cleaned not in seen:
+            seen.add(cleaned)
+            items.append(cleaned)
+    return tuple(items)
 
 
 class PersonalizedRecommender:
@@ -30,7 +55,6 @@ class PersonalizedRecommender:
     INTERACTION_WEIGHTS = {
         "view": 5.0,
         "rating": 3.5,
-        "like": 3.5,
         "cart": 2.5,
         "buy": 1.5,
     }
@@ -89,21 +113,25 @@ class PersonalizedRecommender:
         """Tạo vector hồ sơ người dùng real-time từ lịch sử tương tác mới nhất."""
         vec, _, _ = self._build_profile_vector(interactions_df)
         return vec
+    @staticmethod
+    def _clean_str(val: Any) -> str:
+        if val is None or pd.isna(val):
+            return ""
+        return str(val).strip()
+
     def _build_item_text(self, row: pd.Series) -> str:
+        category = self._clean_str(row.get("category_name")) or self._clean_str(row.get("category"))
+        tags = self._clean_str(row.get("tags")).replace(",", " ")
         parts = [
-            str(row.get("name", "")),
-            str(row.get("category_name", row.get("category", ""))),
-            str(row.get("brand", "")),
-            str(row.get("color", "")),
-            str(row.get("connectivity", "")),
-            str(row.get("hand_orientation", "")),
-            str(row.get("layout", "")),
-            str(row.get("headphone_type", "")),
-            str(row.get("setup_category", "")),
-            str(row.get("description", "")),
-            str(row.get("tags", "")).replace(",", " "),
+            category,
+            self._clean_str(row.get("brand")),
+            self._clean_str(row.get("color")),
+            self._clean_str(row.get("connectivity")),
+            self._clean_str(row.get("hand_orientation")),
+            self._clean_str(row.get("layout")),
+            tags,
         ]
-        return " ".join(p.strip() for p in parts if p.strip())
+        return " ".join(p for p in parts if p)
 
     def fit_from_db(self) -> "PersonalizedRecommender":
         """Nạp dữ liệu sản phẩm và lịch sử tương tác trực tiếp từ PostgreSQL Supabase."""
@@ -127,22 +155,32 @@ class PersonalizedRecommender:
             self.products_df["product_id"] = self.products_df["id"]
 
         self.products_df["product_id"] = self.products_df["product_id"].astype(str)
-        self.products_df["tags"] = self.products_df.apply(build_product_tags, axis=1)
-        self.products_df["preference_tags"] = self.products_df.apply(build_preference_tags, axis=1)
-        self.products_df["category_key"] = self.products_df.apply(product_category, axis=1)
+        raw_tags = (
+            self.products_df["tags"]
+            if "tags" in self.products_df.columns
+            else pd.Series([""] * len(self.products_df))
+        )
+        tag_lists = [_parse_tag_list(val) for val in raw_tags]
+        self.products_df["tag_list"] = tag_lists
+        self.products_df["tags"] = [",".join(t) for t in tag_lists]
+        self.products_df["category_key"] = self.products_df.apply(_category_key, axis=1)
         self.product_id_to_idx = {
             pid: idx for idx, pid in enumerate(self.products_df["product_id"])
         }
 
-        # 1. Trích xuất đặc trưng sản phẩm
+        # 1. Trích xuất đặc trưng sản phẩm từ văn bản + tag DB (CSV) + giá
         corpus = self.products_df.apply(self._build_item_text, axis=1).tolist()
         text_matrix = self.tfidf.fit_transform(corpus).toarray()
+        features = [text_matrix]
 
-        preferences = np.array([
-            [label in tags for label in PREFERENCE_LABELS]
-            for tags in self.products_df["preference_tags"]
-        ], dtype=float)
-        features = [text_matrix, normalize(preferences) * 0.45]
+        all_tag_slugs = sorted({slug for tlist in tag_lists for slug in tlist})
+        if all_tag_slugs:
+            tag_matrix = np.array(
+                [[slug in tlist for slug in all_tag_slugs] for tlist in tag_lists],
+                dtype=float,
+            )
+            features.append(normalize(tag_matrix) * 0.45)
+
         if "price" in self.products_df.columns:
             prices = self.products_df[["price"]].fillna(0).to_numpy()
             price_scaled = self.scaler.fit_transform(prices)
@@ -215,7 +253,7 @@ class PersonalizedRecommender:
         candidates = self.products_df
         if category_slugs:
             categories = {slug.replace("-", "_") for slug in category_slugs}
-            keys = candidates["category_key"] if "category_key" in candidates else candidates.apply(product_category, axis=1)
+            keys = candidates["category_key"] if "category_key" in candidates else candidates.apply(_category_key, axis=1)
             candidates = candidates[keys.isin(categories)]
 
         live_vec, _, live_cat_weights = (
@@ -242,7 +280,7 @@ class PersonalizedRecommender:
                 cat_keys = (
                     self.products_df["category_key"]
                     if "category_key" in self.products_df
-                    else self.products_df.apply(product_category, axis=1)
+                    else self.products_df.apply(_category_key, axis=1)
                 )
                 for idx, ckey in enumerate(cat_keys):
                     cw = cat_weights.get(str(ckey), 0.0)

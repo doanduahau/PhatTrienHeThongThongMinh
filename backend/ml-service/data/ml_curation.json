@@ -1,0 +1,15 @@
+{
+  "auto_learn": {
+    "enabled": true,
+    "interval_hours": 12,
+    "last_checked_at": "2026-12-11T16:56:17.070810+00:00",
+    "last_auto_trained_at": "2026-12-11T16:56:17.070810+00:00"
+  },
+  "featured_rules": {
+    "min_rating": 4.2,
+    "min_sold_count": 3,
+    "overrides": {}
+  },
+  "bundle_samples": [],
+  "_last_fingerprint": "bf6329abefaa3a9dbd5b34b1811496890229b930effe75fc52245a5fae7e00e8"
+}

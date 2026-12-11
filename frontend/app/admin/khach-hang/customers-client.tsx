@@ -57,6 +57,7 @@ export default function AdminCustomersClient() {
   const [pwdBusy, setPwdBusy] = useState(false);
   const [delTarget, setDelTarget] = useState<AdminCustomer | null>(null);
   const [delBusy, setDelBusy] = useState(false);
+  const [detailTarget, setDetailTarget] = useState<AdminCustomer | null>(null);
 
   const load = useCallback(async (filters: Filters, nextPage: number) => {
     setLoading(true);
@@ -277,20 +278,8 @@ export default function AdminCustomersClient() {
                     <p className="truncate text-xs text-muted">{customer.email}</p>
                   </Cell>
                   <Cell className="whitespace-nowrap">
-                    {ROLE_LABELS[customer.role] ?? customer.role}
-                  </Cell>
-                  <Cell className="whitespace-nowrap">
-                    <Pill tone={customer.isLocked ? "bad" : "neutral"}>
-                      {customer.isLocked ? "Đã khoá" : "Đang hoạt động"}
-                    </Pill>
-                  </Cell>
-                  <Cell className="tabular-nums">{customer._count?.orders ?? 0}</Cell>
-                  <Cell className="whitespace-nowrap text-xs text-muted">
-                    {dateTime(customer.createdAt)}
-                  </Cell>
-                  <Cell className="space-y-2 whitespace-nowrap">
                     {self ? (
-                      <Note>Bạn — không thao tác được trên chính mình.</Note>
+                      ROLE_LABELS[customer.role] ?? customer.role
                     ) : (
                       <Select
                         aria-label={`Vai trò của ${customer.username}`}
@@ -310,51 +299,25 @@ export default function AdminCustomersClient() {
                         <option value="admin">Admin</option>
                       </Select>
                     )}
-                    <div className="flex flex-wrap gap-1">
-                      <button
-                        type="button"
-                        disabled={busyId === customer.id}
-                        onClick={() => {
-                          setPwdValue("");
-                          setPwdTarget(customer);
-                        }}
-                        className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
-                      >
-                        Đặt lại mật khẩu
-                      </button>
-                      {self ? null : (
-                        <>
-                          <button
-                            type="button"
-                            disabled={busyId === customer.id}
-                            onClick={() =>
-                              void run(
-                                customer,
-                                () =>
-                                  api.admin.setCustomerLock(customer.id, !customer.isLocked),
-                                customer.isLocked
-                                  ? `Đã mở khoá ${customer.username}.`
-                                  : `Đã khoá ${customer.username}.`,
-                                "Cập nhật khoá thất bại.",
-                              )
-                            }
-                            className={`rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50 ${
-                              customer.isLocked ? "" : "text-danger"
-                            }`}
-                          >
-                            {customer.isLocked ? "Mở khoá" : "Khoá"}
-                          </button>
-                          <button
-                            type="button"
-                            disabled={busyId === customer.id}
-                            onClick={() => setDelTarget(customer)}
-                            className="rounded-btn border border-line px-2.5 py-1 text-xs text-danger hover:bg-subtle disabled:opacity-50"
-                          >
-                            Xoá
-                          </button>
-                        </>
-                      )}
-                    </div>
+                  </Cell>
+                  <Cell className="whitespace-nowrap">
+                    <Pill tone={customer.isLocked ? "bad" : "neutral"}>
+                      {customer.isLocked ? "Đã khoá" : "Đang hoạt động"}
+                    </Pill>
+                  </Cell>
+                  <Cell className="tabular-nums">{customer._count?.orders ?? 0}</Cell>
+                  <Cell className="whitespace-nowrap text-xs text-muted">
+                    {dateTime(customer.createdAt)}
+                  </Cell>
+                  <Cell className="whitespace-nowrap">
+                    <button
+                      type="button"
+                      disabled={busyId === customer.id}
+                      onClick={() => setDetailTarget(customer)}
+                      className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
+                    >
+                      Chi tiết
+                    </button>
                   </Cell>
                 </Row>
               );
@@ -429,6 +392,84 @@ export default function AdminCustomersClient() {
               </Button>
             </div>
           </form>
+        </Modal>
+      ) : null}
+
+      {detailTarget ? (
+        <Modal
+          title={`Chi tiết — ${detailTarget.username}`}
+          onClose={() => setDetailTarget(null)}
+        >
+          <div className="space-y-4">
+            <dl className="grid grid-cols-[130px_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
+              <dt className="text-muted">Tên đăng nhập</dt>
+              <dd className="font-medium">{detailTarget.username}</dd>
+              <dt className="text-muted">Email</dt>
+              <dd className="truncate">{detailTarget.email}</dd>
+              <dt className="text-muted">Vai trò</dt>
+              <dd>{ROLE_LABELS[detailTarget.role] ?? detailTarget.role}</dd>
+              <dt className="text-muted">Trạng thái</dt>
+              <dd className={`font-medium ${detailTarget.isLocked ? "text-red-600" : "text-green-600"}`}>
+                {detailTarget.isLocked ? "Đã khoá" : "Đang hoạt động"}
+              </dd>
+              <dt className="text-muted">Số đơn</dt>
+              <dd className="tabular-nums">{detailTarget._count?.orders ?? 0}</dd>
+              <dt className="text-muted">Tham gia</dt>
+              <dd>{dateTime(detailTarget.createdAt)}</dd>
+            </dl>
+            <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
+              <button
+                type="button"
+                disabled={busyId === detailTarget.id}
+                onClick={() => {
+                  const target = detailTarget;
+                  setDetailTarget(null);
+                  setPwdValue("");
+                  setPwdTarget(target);
+                }}
+                className="rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50"
+              >
+                Đặt lại mật khẩu
+              </button>
+              {detailTarget.id !== user?.id ? (
+                <>
+                  <button
+                    type="button"
+                    disabled={busyId === detailTarget.id}
+                    onClick={() => {
+                      const target = detailTarget;
+                      setDetailTarget(null);
+                      void run(
+                        target,
+                        () => api.admin.setCustomerLock(target.id, !target.isLocked),
+                        target.isLocked
+                          ? `Đã mở khoá ${target.username}.`
+                          : `Đã khoá ${target.username}.`,
+                        "Cập nhật khoá thất bại.",
+                      );
+                    }}
+                    className={`rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50 ${
+                      detailTarget.isLocked ? "" : "text-danger"
+                    }`}
+                  >
+                    {detailTarget.isLocked ? "Mở khoá" : "Khoá"}
+                  </button>
+                  <button
+                    type="button"
+                    disabled={busyId === detailTarget.id}
+                    onClick={() => {
+                      const target = detailTarget;
+                      setDetailTarget(null);
+                      setDelTarget(target);
+                    }}
+                    className="rounded-btn border border-line px-3 py-1.5 text-xs text-danger hover:bg-subtle disabled:opacity-50"
+                  >
+                    Xoá
+                  </button>
+                </>
+              ) : null}
+            </div>
+          </div>
         </Modal>
       ) : null}
 

@@ -17,6 +17,7 @@ from fastapi import FastAPI
 from src.config import settings
 from src.model_store import store
 from src.routers import admin, health, ranking, recommend, search
+from src.scheduler import auto_learn_scheduler
 
 logging.basicConfig(
     level=logging.INFO,
@@ -29,8 +30,10 @@ logger = logging.getLogger(__name__)
 async def lifespan(_app: FastAPI):
     logger.info("Đang nạp model AI...")
     store.preload()
+    auto_learn_scheduler.start()
     logger.info("ML service sẵn sàng tại http://%s:%s", settings.host, settings.port)
     yield
+    auto_learn_scheduler.stop()
     logger.info("ML service dừng.")
 
 

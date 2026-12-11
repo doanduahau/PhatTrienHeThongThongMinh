@@ -278,7 +278,7 @@ async function ProductDetail({ product }: { product: Product }) {
             <h2 id="bundles-heading" className="mb-5 text-xl font-bold text-ink">
               Thường mua kèm
             </h2>
-            <div className="flex gap-5 overflow-x-auto pb-4">
+            <div className="flex gap-5 overflow-x-auto scrollbar-hover pb-4">
               {bundles.map((item) => (
                 <div key={item.id} className="w-64 shrink-0">
                   <ProductCard product={item} />
