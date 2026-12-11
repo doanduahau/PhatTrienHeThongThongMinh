@@ -1,12 +1,17 @@
 import { z } from "zod";
-import { DB_ID_MAX, ORDER_STATUS_VALUES, PAGINATION } from "../utils/constants.js";
+import {
+  DB_ID_MAX,
+  ID_CODE_PREFIX,
+  ORDER_STATUS_VALUES,
+  PAGINATION,
+  PAYMENT_METHOD,
+  PAYMENT_STATUS,
+} from "../utils/constants.js";
+import { idCode } from "./idCode.js";
+import { dateRangeFields, validateDateRange } from "./dateRange.js";
 
 export const createOrderSchema = z.object({
-  shippingMethodId: z.coerce
-    .number({ required_error: "shippingMethodId là bắt buộc!" })
-    .int("shippingMethodId phải là số nguyên!")
-    .positive("shippingMethodId phải lớn hơn 0!")
-    .max(DB_ID_MAX, "shippingMethodId không hợp lệ!"),
+  shippingMethodId: idCode(ID_CODE_PREFIX.SHIPPING_METHOD, "shippingMethodId"),
   shippingAddress: z
     .string({ required_error: "Địa chỉ giao hàng là bắt buộc!" })
     .trim()
@@ -16,6 +21,11 @@ export const createOrderSchema = z.object({
     .string({ required_error: "Số điện thoại là bắt buộc!" })
     .trim()
     .regex(/^[0-9+\s.-]{8,20}$/, "Số điện thoại không hợp lệ!"),
+  paymentMethod: z
+    .enum(Object.values(PAYMENT_METHOD), {
+      errorMap: () => ({ message: `paymentMethod chỉ nhận: ${Object.values(PAYMENT_METHOD).join(", ")}` }),
+    })
+    .default(PAYMENT_METHOD.COD),
 });
 
 export const orderIdParamSchema = z.object({
@@ -46,21 +56,28 @@ export const myOrdersQuerySchema = z.object({
   status: z.enum(ORDER_STATUS_VALUES).optional(),
 });
 
-const isoDate = z
-  .string()
-  .trim()
-  .refine((value) => !Number.isNaN(Date.parse(value)), "Ngày không hợp lệ (YYYY-MM-DD)!");
-
 export const adminOrdersQuerySchema = z.object({
   ...pageFields,
   status: z.enum(ORDER_STATUS_VALUES).optional(),
   userId: z.coerce.number().int().positive().max(DB_ID_MAX, "userId không hợp lệ!").optional(),
-  from: isoDate.optional(),
-  to: isoDate.optional(),
-});
+  // Match mã đơn DH-, tên/Email khách, số điện thoại nhận hàng. Chuỗi rỗng = không lọc.
+  search: z
+    .string()
+    .trim()
+    .max(100, "search tối đa 100 ký tự!")
+    .optional()
+    .transform((value) => value || undefined),
+  ...dateRangeFields,
+}).superRefine(validateDateRange);
 
 export const updateOrderStatusSchema = z.object({
   status: z.enum(ORDER_STATUS_VALUES, {
     errorMap: () => ({ message: `status chỉ nhận: ${ORDER_STATUS_VALUES.join(", ")}` }),
+  }),
+});
+
+export const updatePaymentStatusSchema = z.object({
+  paymentStatus: z.enum(Object.values(PAYMENT_STATUS), {
+    errorMap: () => ({ message: `paymentStatus chỉ nhận: ${Object.values(PAYMENT_STATUS).join(", ")}` }),
   }),
 });

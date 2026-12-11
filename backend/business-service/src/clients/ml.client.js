@@ -9,6 +9,8 @@ import { env } from "../config/env.js";
  * - Không retry nhiều lần: ML là thành phần phụ, ưu tiên độ trễ của backend.
  */
 
+const ML_ADMIN_TIMEOUT_MS = 30000;
+
 const buildUrl = (path, query) => {
   const url = new URL(path, env.mlServiceUrl);
   if (query) {
@@ -47,8 +49,6 @@ const request = async (path, { method = "GET", body, query, timeoutMs = env.mlTi
 };
 
 export const mlClient = {
-  serviceUrl: env.mlServiceUrl,
-
   health: () => request("/health", { timeoutMs: 800 }),
 
   similarProducts: (productId, topN = 8) =>
@@ -63,10 +63,10 @@ export const mlClient = {
       body: { product_ids: productIds, top_n: topN },
     }),
 
-  personalized: (userId, topN = 8) =>
+  personalized: (userId, topN = 8, categorySlugs = []) =>
     request("/recommend/personalized", {
       method: "POST",
-      body: { user_id: userId, top_n: topN },
+      body: { user_id: userId, top_n: topN, category_slugs: categorySlugs },
     }),
 
   featured: (categoryId = undefined, limit = 10) =>
@@ -74,6 +74,43 @@ export const mlClient = {
 
   parseSearch: (query) =>
     request("/search/parse", { method: "POST", body: { query } }),
+
+  adminRequest: (path, { method = "GET", query, body } = {}) =>
+    fetch(buildUrl(`/admin/${path}`, query), {
+      method,
+      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: {
+        "X-Internal-Token": env.mlInternalToken,
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
+      },
+      signal: AbortSignal.timeout(ML_ADMIN_TIMEOUT_MS),
+    }).catch(() => null),
+
+  adminStatus: () => mlClient.adminRequest("status"),
+
+  trainModels: (key) =>
+    mlClient.adminRequest("train", {
+      method: "POST",
+      body: key ? { key } : {},
+    }),
+
+  trainStatus: () => mlClient.adminRequest("train/status"),
+
+  autoLearn: () => mlClient.adminRequest("auto-learn"),
+
+  updateAutoLearn: (body) =>
+    mlClient.adminRequest("auto-learn", { method: "PATCH", body }),
+
+  curation: () => mlClient.adminRequest("curation"),
+
+  updateFeaturedRules: (body) =>
+    mlClient.adminRequest("curation/featured-rules", { method: "PATCH", body }),
+
+  addBundleSample: (body) =>
+    mlClient.adminRequest("curation/bundle-samples", { method: "POST", body }),
+
+  deleteBundleSample: (id) =>
+    mlClient.adminRequest(`curation/bundle-samples/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
 export default mlClient;

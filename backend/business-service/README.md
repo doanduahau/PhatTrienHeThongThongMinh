@@ -37,28 +37,38 @@ Kiểm tra server sống: `GET /api/health`.
 | :--- | :--- |
 | `npm run dev` | Chạy server với nodemon |
 | `npm start` | Chạy server production |
+| `npm run prisma:generate` | Sinh Prisma Client từ `prisma/schema.prisma` |
 | `npm run prisma:migrate` | Tạo migration mới khi sửa schema |
+| `npm run prisma:deploy` | Áp migration lên DB (production/CI) |
+| `npx prisma db push` | Đồng bộ schema trực tiếp lên DB dev |
 | `npm run prisma:studio` | Xem dữ liệu bằng Prisma Studio |
+| `npm run seed` | Chạy toàn bộ seed (`seed.js`: danh mục, vận chuyển, user, sản phẩm mẫu, 10 tag gợi ý & 250 câu tìm kiếm mẫu + 27 ánh xạ từ khóa) |
+| `node prisma/seed-tags.js` | Seed idempotent 10 tag gợi ý mặc định (`Tag`) và gán vào sản phẩm đang bán (`ProductTag`), không đụng user/đơn hàng |
+| `node prisma/seed-search.js` | Seed idempotent 250 câu tìm kiếm mẫu (`SearchSample`) từ CSV và 27 ánh xạ từ khóa (`KeywordTag`) |
 | `npm run prisma:reset` | Xoá và seed lại toàn bộ dữ liệu dev |
+| `node --test test/admin-ml.test.js` | Chạy test cho các API quản trị ML, curation, tag và tìm kiếm theo tag DB |
+| `npm run test:admin` | Kiểm tra các lỗi validation/nghiệp vụ admin (`test/admin-readiness.test.js`) |
+| `npm run test:images` | Kiểm tra hai cách nhập ảnh (`test/product-images.test.js`) |
 
 ## 4. Cấu trúc
 
 ```text
-prisma/            schema.prisma, migrations, seed.js
+prisma/            schema.prisma, migrations, seed.js, seed-tags.js, seed-search.js
 src/
   clients/         prisma.client.js (singleton), ml.client.js (HTTP tới ML)
   config/          env.js
   controllers/     nhận req, validate, gọi service, trả res
   middlewares/     auth.middleware.js (authenticate, requireAdmin)
   routes/          khai báo method + path
-  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res)
+  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res; gồm tag.service.js, recommendation.service.js, smartSearch.service.js, admin.ml.service.js, ...)
   utils/           response.js, AppError.js, constants.js, money.js, productDetail.js
   validators/      schema Zod
   app.js           cấu hình Express
+test/              admin-ml.test.js, admin-readiness.test.js, product-images.test.js
 server.js          app.listen
 ```
 
-> Thư mục `tests/` chưa có; bộ test sẽ được viết lại sau bằng công cụ khác.
+Các test dùng Node test runner (`node --test`), dữ liệu giả trong bộ nhớ và HTTP/Storage giả lập nên không ghi DB thật hay upload ra ngoài.
 
 ## 5. API
 
@@ -76,35 +86,112 @@ Giá trị tiền/rating/decimal được trả về dạng **number** (ví dụ
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/auth/register` | — | `{ username, email, password, address? }` |
-| POST | `/api/auth/login` | — | `{ account, password }` (username hoặc email) |
-| GET | `/api/auth/me` | Đăng nhập | Hồ sơ của mình |
+| POST | `/api/auth/register` | — | `{ username, email, password, address? }` — gửi email xác thực |
+| POST | `/api/auth/login` | — | `{ account, password }` (username hoặc email); tài khoản bị khoá trả 403 |
+| GET | `/api/auth/me` | Đăng nhập | Hồ sơ của mình (kèm `emailVerified`) |
+| PUT | `/api/auth/me` | Đăng nhập | `{ email?, address? }` — đổi email sẽ phải xác thực lại |
+| PUT | `/api/auth/password` | Đăng nhập | `{ currentPassword, newPassword }` |
+| POST | `/api/auth/forgot-password` | — | `{ email }` — gửi mã đặt lại (15 phút); email lạ vẫn trả 200 |
+| POST | `/api/auth/reset-password` | — | `{ token, newPassword }` |
+| POST | `/api/auth/verify-email` | — | `{ token }` — xác thực email (24 giờ) |
+| POST | `/api/auth/resend-verification` | Đăng nhập | Gửi lại email xác thực |
+
+Token reset/verify là chuỗi ngẫu nhiên 64 ký tự, DB chỉ lưu **hash SHA-256** + hạn dùng.
+Response đăng nhập chỉ chứa thông tin công khai và JWT; không trả hash/hạn token reset hoặc xác thực email.
+Chưa cấu hình SMTP thì nội dung mail (kèm token) được in ra console server — đủ để test local.
 
 ### Danh mục, thương hiệu & sản phẩm
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
 | GET | `/api/categories` | — | Danh sách danh mục |
+| GET | `/api/categories/:id` | — | Chi tiết danh mục |
 | POST/PUT/DELETE | `/api/categories/:id` | Admin | Thêm/sửa/xoá danh mục (`name`, `slug`) |
 | GET | `/api/brands` | — | Danh sách thương hiệu kèm `_count.products` |
 | GET | `/api/brands/:id` | — | Chi tiết thương hiệu |
 | POST/PUT/DELETE | `/api/brands/:id` | Admin | Thêm/sửa/xoá thương hiệu (`name`) |
-| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc) |
-| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại; thương hiệu nằm ở `brand: { id, name }` |
-| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục (không chứa `brand`) |
+| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity`, `isInStock`, `tags: [{ id, name, slug }]` |
+| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại + `tags`; thương hiệu nằm ở `brand: { id, name }` |
+| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục và `tagIds?: number[]` (không chứa `brand`, không nhận `rating`) |
+| GET | `/api/products/:id/rating` | — | Điểm trung bình + số lượt chấm: `{ rating, ratingCount }` |
+| POST | `/api/products/:id/rating` | Đăng nhập | `{ score }` nguyên 1–5, không cần mua hàng; chấm lại = đổi điểm → `{ rating, ratingCount, myScore }` |
+| DELETE | `/api/products/:id/rating` | Đăng nhập | Rút đánh giá của mình → `{ rating, ratingCount, myScore: null }` |
+| GET | `/api/products/:id/reviews` | — | `?page&limit` — nhận xét kèm `username`, `score`, `content` |
+| POST | `/api/products/:id/reviews` | Đăng nhập | `{ score, content }` — **chỉ người đã mua** (đơn không huỷ); viết lại = sửa |
+| DELETE | `/api/products/:id/reviews` | Đăng nhập | Xoá nhận xét của mình, **giữ** phiếu sao |
+| DELETE | `/api/products/:id/reviews/:reviewId` | Admin | Admin xoá nhận xét theo sản phẩm (`NX-XXXX`) — moderation |
+
+`rating` của sản phẩm là **trung bình tự tính** từ các lượt chấm trong bảng `ratings`
+(mỗi user 1 phiếu/sản phẩm, unique `user_id + product_id`), kèm `ratingCount` = số phiếu.
+Admin không còn điền `rating` tay — gửi lên sẽ bị lặng lẽ bỏ qua. Rating mẫu từ seed hiển thị
+tới lượt chấm thật đầu tiên (`ratingCount: 0` nghĩa là chưa có phiếu thật); hết phiếu thì về `0`.
+Review và rating dùng chung một bảng phiếu `ratings`: POST review tự upsert phiếu sao tương ứng,
+xoá review chỉ xoá phần chữ. Nhờ vậy trung bình luôn tính từ một nguồn duy nhất.
+
+`id` của `ratings` là mã `DG-XXXX`, của `reviews` là `NX-XXXX`, do CSDL sinh (sequence + default),
+client không gửi lên — hai bảng này luôn thao tác qua `:id` sản phẩm + user đang đăng nhập.
+Xem quy ước chung ở `docs/express-backend.md` mục 4.7.
+
+Slug danh mục không được đổi sau khi tạo vì dùng để ánh xạ bảng thông số và đường dẫn catalog; admin vẫn sửa tên hiển thị được. Khi sửa sản phẩm, bỏ trường giá/tồn kho để giữ nguyên, gửi `0` để đặt về 0; chuỗi rỗng, null và boolean bị từ chối.
+
+### Quy ước khoá chính của dự án
+
+| Bảng | Khoá chính | Ví dụ |
+| :--- | :--- | :--- |
+| `ratings` | `DG-XXXX` | `DG-0001` |
+| `reviews` | `NX-XXXX` | `NX-0001` |
+| `shipping_methods` | `VC-XXXX` | `VC-0001` |
+| `product_tags` | Khoá ghép `(product_id, tag_id)` | `(12, 3)` |
+| 16 bảng còn lại (`users`, `products`, `orders`, `tags`, `search_samples`, `keyword_tags`, ...) | `Int` tự tăng | `7` |
+
+Ba bảng đầu dùng mã vì id của chúng hiện ra trước người dùng (quản trị vận chuyển, danh sách
+nhận xét) và không có hệ thống nào bên ngoài lưu lại.
+Các bảng nghiệp vụ và ML giữ `Int` vì `products`, `orders`, `carts`, `users`, `tags`, `product_tags`,
+`search_samples`, `keyword_tags` và các bảng chi tiết là đầu vào trực tiếp của ML (đồng bộ DB → CSV
+rồi huấn luyện `.joblib`).
+
+### Bảng dữ liệu phục vụ gợi ý & tìm kiếm (PostgreSQL)
+
+- `tags` (`Tag`): `id`, `name`, `slug` (unique), `created_at` — nhãn sản phẩm do admin quản lý (mặc định seed 10 tag sở thích).
+- `product_tags` (`ProductTag`): `(product_id, tag_id)` — bảng nối N-N giữa sản phẩm và tag (cascade delete).
+- `search_samples` (`SearchSample`): `id`, `text` (unique), `intent` (`tim_kiem_san_pham` | `ngoai_pham_vi`), `created_at` — tập câu mẫu huấn luyện phân loại ý định tìm kiếm (mặc định seed 250 câu).
+- `keyword_tags` (`KeywordTag`): `id`, `keyword`, `tag_slug`, `created_at`, unique `(keyword, tag_slug)` — ánh xạ từ khoá tìm kiếm sang `Tag.slug` để khớp `ProductTag` trong smart search (mặc định seed 27 ánh xạ).
+
+Mã do sequence + `DEFAULT` ở PostgreSQL sinh, không sinh trong service. Validator nhận mã dùng
+`idCode()` (`src/validators/idCode.js`), không dùng `z.coerce.number()`.
 
 ### Gợi ý & tìm kiếm thông minh
 
-Các endpoint dưới đây gọi ML service nội bộ (`ML_SERVICE_URL`). Nếu ML tắt/timeout,
+Các endpoint storefront dưới đây gọi ML service nội bộ (`ML_SERVICE_URL`). Nếu ML tắt/timeout,
 backend tự fallback bằng Prisma và trả `data.source = "fallback"`; API vẫn 200.
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/products/search/smart` | — | `?q&page&limit` — ML parse intent/ràng buộc, backend tự query |
-| GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (Cosine) |
+| GET | `/api/products/search/smart` | — | `?q&page&limit` — ML (Naive Bayes + Regex) phân tích ý định/ràng buộc, kết hợp khớp `KeywordTag` & `ProductTag` trong DB |
+| GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (KNN) |
+| GET | `/api/products/:id/bundles` | — | `?limit` — sản phẩm thường mua kèm theo sản phẩm (FP-Growth) |
 | GET | `/api/recommendations/featured` | — | `?categoryId&limit` — sản phẩm nổi bật |
-| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit` — gợi ý cá nhân hóa, cold-start trả featured |
-| GET | `/api/recommendations/ml-status` | Admin | Health + URL ML service |
+| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — gợi ý cá nhân hoá theo tài khoản trong danh mục (nhiều slug cách nhau bằng dấu phẩy; cold-start fallback theo đánh giá) |
+| GET | `/api/recommendations/ml-status` | Admin | Kiểm tra nhanh trạng thái health của dịch vụ gợi ý |
+
+### Quản trị hệ thống gợi ý & Dạy gợi ý (Admin)
+
+Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
+
+| Method | Path | Mô tả |
+| :--- | :--- | :--- |
+| GET | `/api/admin/ml/status` | Trạng thái tổng quan `{ online, lastTrainedAt, autoLearn, training }` (ML tắt vẫn trả 200 với `online: false`) |
+| POST | `/api/admin/ml/train` | Kích hoạt huấn luyện nền từ DB → CSV → `.joblib`; body tuỳ chọn `{ key?: "featured" \| "similar" \| "bundles" \| "personalized" \| "search" \| null }` (409 nếu đang chạy) |
+| GET | `/api/admin/ml/train/status` | Tiến trình huấn luyện hiện tại và kết quả từng tính năng |
+| GET | `/api/admin/ml/auto-learn` | Lấy cấu hình tự động học định kỳ (`enabled`, `interval_hours`, `last_checked_at`, `last_auto_trained_at`) |
+| PATCH | `/api/admin/ml/auto-learn` | Cập nhật `{ enabled?, interval_hours? (1..168) }` |
+| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (từ ML service) cùng `search_samples` & `keyword_tags` (từ PostgreSQL) |
+| PATCH | `/api/admin/ml/curation/featured-rules` | Cập nhật quy tắc sản phẩm nổi bật `{ min_rating?, min_sold_count?, overrides? }` |
+| POST / DELETE | `/api/admin/ml/curation/bundle-samples[/:id]` | Thêm / xoá nhóm sản phẩm thường mua kèm mẫu (`main_product_id`, `companion_product_ids`) |
+| POST / DELETE | `/api/admin/ml/curation/search-samples[/:id]` | Thêm / xoá câu tìm kiếm mẫu lưu trong PostgreSQL (`SearchSample`) |
+| POST / DELETE | `/api/admin/ml/curation/keyword-tags[/:id]` | Thêm / xoá ánh xạ từ khoá → `tag_slug` lưu trong PostgreSQL (`KeywordTag`) |
+| GET / POST / DELETE | `/api/admin/ml/tags[/:id]` | Liệt kê / tạo / xoá tag sản phẩm (`Tag`) |
+| PUT | `/api/admin/ml/tags/:id/products` | Gán danh sách `{ productIds: number[] }` cho một tag (`ProductTag`) |
 
 ### Giỏ hàng (đăng nhập)
 
@@ -121,14 +208,17 @@ backend tự fallback bằng Prisma và trả `data.source = "fallback"`; API v�
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ: `{ shippingMethodId, shippingAddress, shippingPhone }` |
+| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ: `{ shippingMethodId, shippingAddress, shippingPhone, paymentMethod? }` (`shippingMethodId` dạng `VC-XXXX`; `cod` mặc định, hoặc `bank_transfer`) |
 | GET | `/api/orders` | Đăng nhập | `?page&limit&status` |
-| GET | `/api/orders/:id` | Đăng nhập | Chi tiết đơn của mình |
+| GET | `/api/orders/:id` | Đăng nhập | Chi tiết đơn của mình (kèm `paymentMethod`, `paymentStatus`) |
 | PATCH | `/api/orders/:id/cancel` | Đăng nhập | Huỷ đơn `pending` |
-| GET | `/api/admin/orders` | Admin | `?page&limit&status&userId&from&to` |
+| GET | `/api/admin/orders` | Admin | `?page&limit&status&userId&from&to` — `from`/`to` là ngày theo `APP_TIME_ZONE`; mỗi đơn kèm `user: { id, username, email }` |
+| GET | `/api/admin/orders/:id` | Admin | Chi tiết một đơn bất kỳ (kèm `user`, `items`, `shippingMethod`) |
 | PATCH | `/api/admin/orders/:id/status` | Admin | `{ status }` theo máy trạng thái |
+| PATCH | `/api/admin/orders/:id/payment` | Admin | `{ paymentStatus: "paid" \| "unpaid" }` — xác nhận chuyển khoản; đơn đã huỷ trả 400 |
+| GET | `/api/payment-info` | — | `{ methods, bank }` — thông tin chuyển khoản cho client hiển thị |
 | GET | `/api/shipping-methods` | — | Phương thức đang hoạt động (admin thấy cả đã tắt) |
-| POST/PUT/DELETE | `/api/shipping-methods/:id` | Admin | CRUD phí vận chuyển |
+| POST/PUT/DELETE | `/api/shipping-methods/:id` | Admin | CRUD phí vận chuyển; `:id` dạng `VC-XXXX` |
 
 ### Vòng đời đơn hàng
 
@@ -139,6 +229,85 @@ pending ──> confirmed ──> shipping ──> delivered
 
 Chuyển sai luồng trả 400 kèm `data.allowedStatuses`.
 
+### Thanh toán
+
+- `paymentMethod`: `cod` (mặc định) hoặc `bank_transfer`. `paymentStatus`: `unpaid` → `paid`.
+- Chuyển khoản: client lấy thông tin ngân hàng từ `GET /api/payment-info` (đọc từ env
+  `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`; chưa cấu hình thì `bank: null`),
+  khách chuyển khoản thủ công, admin xác nhận bằng `PATCH /api/admin/orders/:id/payment`.
+- Đổi `paymentStatus` dùng optimistic claim (`updateMany` theo trạng thái hiện tại) trong
+  transaction — hai admin bấm xác nhận cùng lúc chỉ một người thành công.
+
+### Quản lý user (Admin)
+
+| Method | Path | Quyền | Mô tả |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/admin/users` | Admin | `?page&limit&search&role&isLocked` — không lộ password/token |
+| PATCH | `/api/admin/users/:id/lock` | Admin | `{ isLocked: true/false }` — khoá/mở tài khoản |
+| PATCH | `/api/admin/users/:id/role` | Admin | `{ role: "admin" \| "customer" }` |
+
+Không thể tự khoá hoặc tự đổi role chính mình (400). User bị khoá: mọi API mang token cũ
+trả 403 ngay (middleware đọc DB mỗi request), đăng nhập cũng bị chặn.
+
+### Nhập ảnh bằng link hoặc upload file (Admin)
+
+| Method | Path | Quyền | Mô tả |
+| :--- | :--- | :--- | :--- |
+| POST | `/api/admin/uploads` | Admin | JSON `{ imageUrl }` → `{ url, source: "url" }` |
+| POST | `/api/admin/uploads` | Admin | multipart `image` (jpeg/png/webp/gif, tối đa 5MB) → `{ url, source: "upload", path, size, contentType }` |
+
+Chỉ gửi một nguồn ảnh trong mỗi request; gửi cả file `image` và `imageUrl` bị từ chối. Link cần có giao thức HTTP/HTTPS; không nhận `data:`, base64, đường dẫn máy cá nhân hoặc FTP. BE kiểm tra định dạng link, không tải hay kiểm tra nội dung website bên ngoài.
+
+Ví dụ dùng link (header `Authorization: Bearer <token admin>`):
+
+```http
+POST /api/admin/uploads
+Content-Type: application/json
+
+{"imageUrl":"https://example.com/product.jpg"}
+```
+
+Với upload, gửi `multipart/form-data` có một file tên field `image`; để HTTP client tự tạo boundary. Lấy `data.url` từ response của một trong hai cách và gửi trong JSON `{ "imageUrl": "..." }` của `POST /api/products` hoặc `PUT /api/products/:id`. Endpoint nhập ảnh không tự tạo/sửa sản phẩm. Có thể gửi trực tiếp link HTTP/HTTPS trong JSON sản phẩm nếu không cần bước kiểm tra link riêng.
+
+Ảnh đẩy lên **Supabase Storage** (bucket `SUPABASE_STORAGE_BUCKET`, mặc định `product-images`,
+phải để public). Chưa cấu hình `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nhánh upload file trả 503; nhánh nhập link vẫn dùng được.
+Dùng `url` trả về làm `imageUrl` khi tạo/sửa sản phẩm.
+
+DB lưu một URL tại `products.image_url` (text). URL có thể trỏ đến ảnh bên ngoài hoặc file đã upload lên Storage; file ảnh không lưu trực tiếp trong PostgreSQL. Frontend lấy `imageUrl` từ API sản phẩm để hiển thị theo cùng một cách cho cả hai nguồn.
+
+### Thống kê (Admin)
+
+| Method | Path | Quyền | Mô tả |
+| :--- | :--- | :--- | :--- |
+| GET | `/api/admin/stats/overview` | Admin | Tổng user/sản phẩm, đơn theo trạng thái, doanh thu đơn `delivered`, số đơn chờ thanh toán |
+| GET | `/api/admin/stats/revenue` | Admin | `?groupBy=day\|month&from&to` — doanh thu đơn `delivered` theo kỳ; `from`/`to` và kỳ đều theo `APP_TIME_ZONE` |
+| GET | `/api/admin/stats/top-products` | Admin | `?limit` — bán chạy theo số lượng trong đơn đã giao |
+| GET | `/api/admin/stats/low-stock` | Admin | `?threshold&limit` — sản phẩm sắp hết hàng |
+
+Kỳ doanh thu được cắt theo múi giờ `APP_TIME_ZONE` (mặc định `Asia/Ho_Chi_Minh`).
+Tham số `from`/`to` của thống kê và danh sách đơn phải là ngày thực dạng `YYYY-MM-DD`, và `from <= to`.
+Mỗi phần tử trả về hai trường: `period` dạng ISO (`2026-11-07` hoặc `2026-11`) để client
+sắp xếp/lọc, và `periodLabel` dạng `DD/MM/YYYY` (`07/11/2026`) hoặc `MM/YYYY` (`11/2026`)
+để hiển thị.
+
+### Quy ước ngày tháng
+
+- CSDL lưu UTC; các trường `createdAt`/`updatedAt` trong response giữ nguyên ISO 8601.
+- Ngày hiển thị cho người dùng luôn là `DD/MM/YYYY`, dùng helper trong `src/utils/date.js`
+  (`formatDate`, `formatMonthYear`, `formatIsoDate`). Không tự nối chuỗi ngày bằng `-`.
+- Múi giờ hiển thị cấu hình qua `APP_TIME_ZONE`, không phụ thuộc múi giờ máy chủ.
+
+### Biến môi trường bổ sung
+
+Ngoài các biến cũ (xem `.env.example`), các tính năng mới cần:
+
+| Nhóm | Biến | Ghi chú |
+| :--- | :--- | :--- |
+| Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `APP_URL` | Thiếu `SMTP_HOST` → mail in ra console (test local được ngay) |
+| Storage | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Thiếu → upload trả 503 |
+| Ngân hàng | `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | Hiển thị qua `/api/payment-info` |
+| Múi giờ | `APP_TIME_ZONE` | Mặc định `Asia/Ho_Chi_Minh`; ảnh hưởng định dạng ngày và gom nhóm doanh thu |
+
 ## 6. Tích hợp ML service
 
 Backend gọi ML service qua `src/clients/ml.client.js` với timeout ngắn (`ML_TIMEOUT_MS`,
@@ -147,7 +316,7 @@ mặc định 1200ms) và **luôn trả `null` khi lỗi**. Các service gợi �
 Biến môi trường cần thêm vào `.env`:
 
 ```env
-ML_SERVICE_URL=http://127.0.0.1:8000
+ML_SERVICE_URL=http://localhost:8000
 ML_TIMEOUT_MS=1200
 # Phải trùng ML_INTERNAL_TOKEN trong ../ml-service/.env (nếu có đặt)
 ML_INTERNAL_TOKEN=doi_thanh_chuoi_bi_mat_noi_bo
@@ -157,7 +326,7 @@ Chạy ML service (chi tiết ở `../ml-service/README.md`):
 
 ```powershell
 cd ../ml-service
-.\venv\Scripts\python.exe -m uvicorn ml_service.main:app --host 127.0.0.1 --port 8000
+.\venv\Scripts\python.exe -m uvicorn src.main:app --host localhost --port 8000
 ```
 
 ML chỉ trả `product_id` + điểm số. Backend hydrate giá/tồn kho/ảnh từ DB nên dữ liệu
@@ -169,3 +338,8 @@ luôn mới. ML kết nối PostgreSQL bằng tài khoản **read-only**.
 - Tồn kho trừ bằng `updateMany` có điều kiện `stockQuantity >= quantity` trong transaction để tránh bán âm kho.
 - Bảng chi tiết sản phẩm map theo `categories.slug` (`chuot`, `ban-phim`, `tai-nghe`, `lot-chuot`, `setup`).
 - Huỷ đơn chỉ hoàn kho một lần nhờ kiểm tra transition trong transaction.
+- Chấm điểm khoá dòng sản phẩm (`SELECT ... FOR UPDATE`) trong transaction trước khi tính lại trung bình `rating`/`ratingCount`, chống ghi đè khi nhiều người chấm đồng thời.
+- Review kiểm tra người mua bằng `order_items` thuộc đơn **không huỷ** của chính user đó; upsert review và upsert phiếu sao chạy chung một transaction với khoá dòng sản phẩm.
+- Token quên mật khẩu / xác thực email: sinh ngẫu nhiên, chỉ lưu hash SHA-256 trong DB, một lần dùng (xoá sau khi dùng), có hạn.
+- `authenticate` đọc lại user từ DB mỗi request: role luôn mới và tài khoản bị khoá mất hiệu lực token ngay lập tức.
+- Doanh thu và top sản phẩm chỉ tính đơn `delivered`.

@@ -1,0 +1,24 @@
+import type { Product } from "@/lib/types";
+import { Container, SectionHeader } from "./ui";
+import { ProductGrid } from "./product-card";
+
+export function ForYouSection({ products, title }: { products: Product[]; title: string }) {
+  if (products.length === 0) return null;
+
+  return (
+    <section className="bg-subtle py-12 lg:py-16" aria-labelledby="for-you-heading">
+      <Container>
+        <SectionHeader
+          id="for-you-heading"
+          title={title}
+          href="/san-pham"
+          linkLabel="Xem tất cả sản phẩm"
+        />
+        <ProductGrid
+          products={products}
+          className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
+        />
+      </Container>
+    </section>
+  );
+}

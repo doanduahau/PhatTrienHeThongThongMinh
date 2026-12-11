@@ -1,7 +1,7 @@
 {
-  "version": "20261107055348",
-  "trained_at": "2026-11-07T05:53:48.168955+00:00",
-  "source": "train.py",
+  "version": "20261211172753",
+  "trained_at": "2026-12-11T17:27:53.899945+00:00",
+  "source": "train_svm.py",
   "metrics": {
     "intents": 2,
     "samples": 250

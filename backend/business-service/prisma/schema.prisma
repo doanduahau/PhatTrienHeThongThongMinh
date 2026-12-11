@@ -11,14 +11,24 @@ datasource db {
 model User {
   id        Int      @id @default(autoincrement())
   username  String   @unique @db.VarChar(50)
+  fullName  String?  @map("full_name") @db.VarChar(100)
   password  String   @db.VarChar(255)
   email     String   @unique @db.VarChar(100)
   address   String?  @db.Text
   role      String   @default("customer") @db.VarChar(20)
+  emailVerified Boolean @default(false) @map("email_verified")
+  isLocked  Boolean  @default(false) @map("is_locked")
+  resetTokenHash String? @map("reset_token_hash") @db.VarChar(64)
+  resetTokenExpires DateTime? @map("reset_token_expires")
+  verifyTokenHash String? @map("verify_token_hash") @db.VarChar(64)
+  verifyTokenExpires DateTime? @map("verify_token_expires")
   createdAt DateTime @default(now()) @map("created_at")
 
-  cart   Cart?
-  orders Order[]
+  cart         Cart?
+  orders       Order[]
+  ratings      Rating[]
+  reviews      Review[]
+  productViews ProductView[]
 
   @@map("users")
 }
@@ -51,8 +61,40 @@ model CartItem {
   @@map("cart_items")
 }
 
+/// Đánh giá sao 1–5 của khách hàng (mỗi user 1 vote / sản phẩm)
+model Rating {
+  id        String   @id @default(dbgenerated("'DG-' || lpad(nextval('ratings_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  userId    Int      @map("user_id")
+  productId Int      @map("product_id")
+  score     Int
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("ratings")
+}
+
+/// Nhận xét chữ của người đã mua (điểm sao đồng bộ sang bảng ratings)
+model Review {
+  id        String   @id @default(dbgenerated("'NX-' || lpad(nextval('reviews_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  userId    Int      @map("user_id")
+  productId Int      @map("product_id")
+  content   String   @db.Text
+  createdAt DateTime @default(now()) @map("created_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([productId])
+  @@map("reviews")
+}
+
 model ShippingMethod {
-  id            Int      @id @default(autoincrement())
+  id            String   @id @default(dbgenerated("'VC-' || lpad(nextval('shipping_methods_code_seq')::text, 4, '0')")) @db.VarChar(20)
   name          String   @db.VarChar(100)
   fee           Decimal  @default(0) @db.Decimal(15, 2)
   estimatedDays String?  @map("estimated_days") @db.VarChar(50)
@@ -66,10 +108,14 @@ model ShippingMethod {
 
 model Order {
   id               Int      @id @default(autoincrement())
+  /// Mã đơn hiển thị cho người bán/người mua (DH-0001), sinh từ orders_code_seq như DG/NX/VC
+  code             String   @unique @default(dbgenerated("'DH-' || lpad(nextval('orders_code_seq')::text, 4, '0')")) @db.VarChar(20)
   userId           Int      @map("user_id")
-  shippingMethodId Int      @map("shipping_method_id")
+  shippingMethodId String   @map("shipping_method_id") @db.VarChar(20)
   totalAmount      Decimal  @default(0) @map("total_amount") @db.Decimal(15, 2)
   status           String   @default("pending") @db.VarChar(50)
+  paymentMethod    String   @default("cod") @map("payment_method") @db.VarChar(20)
+  paymentStatus    String   @default("unpaid") @map("payment_status") @db.VarChar(20)
   shippingAddress  String   @map("shipping_address") @db.Text
   shippingPhone    String   @map("shipping_phone") @db.VarChar(20)
   createdAt        DateTime @default(now()) @map("created_at")
@@ -130,13 +176,20 @@ model Product {
   imageUrl      String   @map("image_url") @db.Text
   price         Decimal  @default(0) @db.Decimal(15, 2)
   rating        Decimal  @default(0) @db.Decimal(3, 2)
+  ratingCount   Int      @default(0) @map("rating_count")
+  /// false = ẩn khỏi storefront, ML và tìm kiếm; admin vẫn xem và sửa được
+  isActive      Boolean  @default(true) @map("is_active")
   createdAt     DateTime @default(now()) @map("created_at")
 
   category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)
   brand      Brand       @relation(fields: [brandId], references: [id], onDelete: Restrict)
   cartItems  CartItem[]
   orderItems OrderItem[]
-  mouse      Mouse?
+  ratings      Rating[]
+  reviews      Review[]
+  productViews ProductView[]
+  productTags  ProductTag[]
+  mouse        Mouse?
   keyboard   Keyboard?
   headphone  Headphone?
   setup      Setup?
@@ -145,6 +198,22 @@ model Product {
   @@index([categoryId])
   @@index([brandId])
   @@map("products")
+}
+
+/// Lượt bấm xem sản phẩm của người dùng (dùng cho Gợi ý cho bạn)
+model ProductView {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  productId Int      @map("product_id")
+  viewCount Int      @default(1) @map("view_count")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("product_views")
 }
 
 /// Thông số riêng của chuột (1-1 với products)
@@ -225,4 +294,50 @@ model Mousepad {
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
 
   @@map("mousepads")
+}
+
+/// Tag sản phẩm do admin gắn (dùng cho tìm kiếm thông minh & gợi ý)
+model Tag {
+  id        Int      @id @default(autoincrement())
+  name      String   @db.VarChar(100)
+  slug      String   @unique @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  products ProductTag[]
+
+  @@map("tags")
+}
+
+/// Bảng nối N-N giữa sản phẩm và tag
+model ProductTag {
+  productId Int @map("product_id")
+  tagId     Int @map("tag_id")
+
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
+
+  @@id([productId, tagId])
+  @@index([tagId])
+  @@map("product_tags")
+}
+
+/// Câu tìm kiếm mẫu huấn luyện phân loại ý định (Naive Bayes)
+model SearchSample {
+  id        Int      @id @default(autoincrement())
+  text      String   @unique @db.VarChar(300)
+  intent    String   @db.VarChar(50) // tim_kiem_san_pham | ngoai_pham_vi
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@map("search_samples")
+}
+
+/// Ánh xạ từ khóa tìm kiếm -> mã tag sản phẩm (Tag.slug)
+model KeywordTag {
+  id        Int      @id @default(autoincrement())
+  keyword   String   @db.VarChar(120)
+  tagSlug   String   @map("tag_slug") @db.VarChar(100)
+  createdAt DateTime @default(now()) @map("created_at")
+
+  @@unique([keyword, tagSlug])
+  @@map("keyword_tags")
 }

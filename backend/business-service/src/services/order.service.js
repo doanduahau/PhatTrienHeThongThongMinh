@@ -2,6 +2,7 @@ import { prisma } from "../clients/prisma.client.js";
 import { AppError, badRequest, forbidden, notFound } from "../utils/AppError.js";
 import { roundMoney, toNumber } from "../utils/money.js";
 import { ALLOWED_TRANSITIONS, ORDER_STATUS, ROLES } from "../utils/constants.js";
+import { endOfDayInAppTz, startOfDayInAppTz } from "../utils/date.js";
 
 const orderInclude = {
   items: {
@@ -20,11 +21,17 @@ const orderInclude = {
   shippingMethod: true,
 };
 
+/** Đơn cho admin: kèm danh tính khách để hiển thị/đối soát trong trang quản trị. */
+const adminOrderInclude = {
+  ...orderInclude,
+  user: { select: { id: true, username: true, email: true } },
+};
+
 /**
  * Checkout: kiểm tra giỏ + tồn kho + phí ship, tạo đơn và trừ kho
  * trong MỘT transaction. Mọi lỗi đều rollback toàn bộ.
  */
-export const checkout = async (userId, { shippingMethodId, shippingAddress, shippingPhone }) => {
+export const checkout = async (userId, { shippingMethodId, shippingAddress, shippingPhone, paymentMethod }) => {
   const order = await prisma.$transaction(async (tx) => {
     const cart = await tx.cart.findUnique({
       where: { userId },
@@ -39,6 +46,12 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
     if (!shippingMethod) throw notFound("Phương thức vận chuyển không tồn tại!");
     if (!shippingMethod.isActive) {
       throw badRequest("Phương thức vận chuyển đã ngừng hoạt động!");
+    }
+
+    // Ngăn đặt hàng đã ngưng bán (guest cart có thể giữ sản phẩm từ trước khi admin tắt)
+    const inactiveItem = cart.items.find((item) => !item.product.isActive);
+    if (inactiveItem) {
+      throw badRequest(`Sản phẩm "${inactiveItem.product.name}" đã ngừng bán, vui lòng bỏ khỏi giỏ hàng!`);
     }
 
     let subtotal = 0;
@@ -72,6 +85,7 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
         shippingMethodId,
         totalAmount,
         status: ORDER_STATUS.PENDING,
+        paymentMethod,
         shippingAddress,
         shippingPhone,
         items: {
@@ -90,7 +104,7 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
     return created;
   });
 
-  console.log(`[ORDER] tạo đơn #${order.id} cho user #${userId}, tổng ${order.totalAmount}`);
+  console.log(`[ORDER] tạo đơn ${order.code} (id #${order.id}) cho user #${userId}, tổng ${order.totalAmount}`);
   return order;
 };
 
@@ -187,14 +201,25 @@ export const cancelMyOrder = async (userId, orderId) => {
   });
 };
 
-export const getAllOrders = async ({ page, limit, status, userId, from, to }) => {
+export const getAllOrders = async ({ page, limit, status, userId, search, from, to }) => {
   const where = {};
   if (status) where.status = status;
   if (userId) where.userId = userId;
+  if (search) {
+    const contains = { contains: search, mode: "insensitive" };
+    // Tìm một chuỗi qua mọi danh tính đơn: mã DH, khách hàng, số điện thoại nhận hàng.
+    where.OR = [
+      { code: contains },
+      { shippingPhone: contains },
+      { user: { username: contains } },
+      { user: { email: contains } },
+    ];
+  }
   if (from || to) {
     where.createdAt = {};
-    if (from) where.createdAt.gte = new Date(from);
-    if (to) where.createdAt.lte = new Date(to);
+    // `from`/`to` là ngày theo APP_TIME_ZONE, không phải nửa đêm UTC.
+    if (from) where.createdAt.gte = startOfDayInAppTz(from);
+    if (to) where.createdAt.lte = endOfDayInAppTz(to);
   }
 
   const [items, total] = await prisma.$transaction([
@@ -203,7 +228,7 @@ export const getAllOrders = async ({ page, limit, status, userId, from, to }) =>
       orderBy: { createdAt: "desc" },
       skip: (page - 1) * limit,
       take: limit,
-      include: orderInclude,
+      include: adminOrderInclude,
     }),
     prisma.order.count({ where }),
   ]);
@@ -214,6 +239,39 @@ export const getAllOrders = async ({ page, limit, status, userId, from, to }) =>
   };
 };
 
+/** Chi tiết một đơn bất kỳ cho admin (không giới hạn theo chủ sở hữu). */
+export const getOrderDetail = async (orderId) => {
+  const order = await prisma.order.findUnique({
+    where: { id: orderId },
+    include: adminOrderInclude,
+  });
+  if (!order) throw notFound("Không tồn tại đơn hàng!");
+  return order;
+};
+
 export const updateStatusByAdmin = async (orderId, nextStatus, actor) => {
   return changeStatus({ orderId, nextStatus, actor });
+};
+
+export const updatePaymentStatusByAdmin = async (orderId, paymentStatus) => {
+  return prisma.$transaction(async (tx) => {
+    const order = await tx.order.findUnique({ where: { id: orderId } });
+    if (!order) throw notFound("Không tồn tại đơn hàng!");
+    if (order.status === ORDER_STATUS.CANCELLED) {
+      throw badRequest("Không thể cập nhật thanh toán cho đơn đã huỷ!");
+    }
+
+    const claimed = await tx.order.updateMany({
+      where: { id: orderId, paymentStatus: order.paymentStatus },
+      data: { paymentStatus },
+    });
+    if (claimed.count === 0) {
+      throw badRequest("Thanh toán vừa được cập nhật bởi thao tác khác, vui lòng tải lại!", {
+        orderId,
+      });
+    }
+
+    console.log(`[PAYMENT] #${orderId}: ${order.paymentStatus} -> ${paymentStatus}`);
+    return tx.order.findUnique({ where: { id: orderId }, include: adminOrderInclude });
+  });
 };

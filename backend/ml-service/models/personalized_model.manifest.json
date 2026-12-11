@@ -1,9 +1,25 @@
 {
-  "version": "20261107055348",
-  "trained_at": "2026-11-07T05:53:48.070658+00:00",
-  "source": "train.py",
+  "version": "20261211170642",
+  "trained_at": "2026-12-11T17:06:42.155158+00:00",
+  "source": "train_kmeans.py",
   "metrics": {
-    "users": 39,
-    "products": 100
+    "users": 1,
+    "products": 405,
+    "tagged_products": 405,
+    "distinct_product_tags": 10,
+    "tag_counts": {
+      "setup_toi_gian_minimalism": 375,
+      "game_moba": 319,
+      "game_cs2_valorant": 304,
+      "dieu_khien_chuot_ban_phim": 272,
+      "van_phong_lam_viec": 239,
+      "ket_noi_khong_day": 222,
+      "ket_noi_da_thiet_bi": 132,
+      "setup_cong_thai_hoc": 117,
+      "setup_rgb": 95,
+      "am_thanh": 73
+    },
+    "clusters": 0,
+    "data_source": "csv"
   }
 }

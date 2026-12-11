@@ -1,8 +1,8 @@
 {
-  "version": "20261107055347",
-  "trained_at": "2026-11-07T05:53:47.648948+00:00",
-  "source": "train.py",
+  "version": "20261211170639",
+  "trained_at": "2026-12-11T17:06:39.325484+00:00",
+  "source": "train_cosine.py",
   "metrics": {
-    "products": 100
+    "products": 405
   }
 }

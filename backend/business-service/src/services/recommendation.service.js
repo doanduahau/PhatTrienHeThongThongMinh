@@ -32,7 +32,8 @@ const decorate = (product, meta = {}) => ({
   ...meta,
 });
 
-/** Gắn dữ liệu sản phẩm thật vào danh sách product_id ML trả về, giữ nguyên thứ tự. */
+/** Gắn dữ liệu sản phẩm thật vào danh sách product_id ML trả về, giữ nguyên thứ tự.
+ * Model có thể còn nhắc tới hàng đã ngưng bán -> lọc ở đây để không lộ ra storefront. */
 const hydrateScoredItems = async (items = []) => {
   const ids = [
     ...new Set(
@@ -44,7 +45,7 @@ const hydrateScoredItems = async (items = []) => {
   if (ids.length === 0) return [];
 
   const products = await prisma.product.findMany({
-    where: { id: { in: ids } },
+    where: { id: { in: ids }, isActive: true },
     include: productInclude,
   });
   const byId = new Map(products.map((product) => [product.id, product]));
@@ -55,9 +56,13 @@ const hydrateScoredItems = async (items = []) => {
   });
 };
 
-const fallbackFeatured = async (categoryId, limit) => {
+const fallbackFeatured = async (categoryId, limit, categorySlugs = []) => {
   const products = await prisma.product.findMany({
-    where: categoryId ? { categoryId } : {},
+    where: {
+      isActive: true,
+      ...(categoryId ? { categoryId } : {}),
+      ...(categorySlugs.length ? { category: { slug: { in: categorySlugs } } } : {}),
+    },
     orderBy: [{ rating: "desc" }, { id: "asc" }],
     take: limit,
     include: productInclude,
@@ -65,7 +70,7 @@ const fallbackFeatured = async (categoryId, limit) => {
   return products.map((product, index) => decorate(product, { rank: index + 1, score: 0 }));
 };
 
-/** Sản phẩm tương tự (Cosine). Fallback: cùng danh mục hoặc cùng hãng, rating cao. */
+/** Sản phẩm tương tự (KNN). Fallback: cùng danh mục hoặc cùng hãng, rating cao. */
 export const getSimilarProducts = async (productId, limit = 8) => {
   const product = await prisma.product.findUnique({
     where: { id: productId },
@@ -79,6 +84,7 @@ export const getSimilarProducts = async (productId, limit = 8) => {
   if (items.length === 0) {
     const fallbackRows = await prisma.product.findMany({
       where: {
+        isActive: true,
         id: { not: productId },
         OR: [{ categoryId: product.categoryId }, { brandId: product.brandId }],
       },
@@ -88,6 +94,36 @@ export const getSimilarProducts = async (productId, limit = 8) => {
     });
     items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
     return { source: "fallback", model: null, items };
+  }
+
+  return { source: "ml", model: response.model ?? null, items };
+};
+
+/** Gợi ý sản phẩm thường mua kèm theo một sản phẩm (FP-Growth). */
+export const getProductBundles = async (productId, limit = 4) => {
+  const target = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true, categoryId: true },
+  });
+  if (!target) throw notFound("Không tồn tại sản phẩm!");
+
+  const response = await mlClient.bundles([productId], limit);
+  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
+
+  if (items.length === 0) {
+    const fallbackRows = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        id: { not: productId },
+        categoryId: { not: target.categoryId },
+        stockQuantity: { gt: 0 },
+      },
+      orderBy: [{ rating: "desc" }, { ratingCount: "desc" }, { id: "asc" }],
+      take: limit,
+      include: productInclude,
+    });
+    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
+    return { source: "fallback", reason: "no_rules", model: null, items };
   }
 
   return { source: "ml", model: response.model ?? null, items };
@@ -117,6 +153,7 @@ export const getCartSuggestions = async (userId, limit = 6) => {
 
     const fallbackRows = await prisma.product.findMany({
       where: {
+        isActive: true,
         id: { notIn: cartProductIds },
         ...(categoryIds.length ? { categoryId: { in: categoryIds } } : {}),
       },
@@ -132,18 +169,22 @@ export const getCartSuggestions = async (userId, limit = 6) => {
 };
 
 /** Gợi ý cá nhân hóa (Cosine + K-Means). Cold-start -> featured. */
-export const getForYou = async (userId, limit = 8) => {
-  const response = await mlClient.personalized(userId, limit);
+export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
+  const response = await mlClient.personalized(userId, limit, categorySlugs);
 
   if (response && !response.cold_start && response.items?.length) {
-    return { source: "ml", model: response.model ?? null, items: await hydrateScoredItems(response.items) };
+    const hydrated = await hydrateScoredItems(response.items);
+    const items = categorySlugs.length
+      ? hydrated.filter((product) => categorySlugs.includes(product.category?.slug))
+      : hydrated;
+    if (items.length > 0) return { source: "ml", model: response.model ?? null, items };
   }
 
   return {
     source: "fallback",
     reason: response?.cold_start ? "cold_start" : "ml_unavailable",
     model: null,
-    items: await fallbackFeatured(undefined, limit),
+    items: await fallbackFeatured(undefined, limit, categorySlugs),
   };
 };
 
@@ -160,12 +201,11 @@ export const getFeaturedProducts = async (categoryId, limit = 10) => {
   return { source: "fallback", model: null, items: await fallbackFeatured(categoryId, limit) };
 };
 
-/** Trạng thái ML service cho admin/debug. */
+/** Trạng thái dịch vụ gợi ý. */
 export const getMlStatus = async () => {
   const health = await mlClient.health();
   return {
     online: Boolean(health),
-    serviceUrl: mlClient.serviceUrl,
     detail: health,
   };
 };

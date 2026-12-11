@@ -23,10 +23,22 @@ export const ALLOWED_TRANSITIONS = Object.freeze({
   [ORDER_STATUS.CANCELLED]: [],
 });
 
-/** Các trạng thái huỷ đơn cần hoàn tồn kho */
-export const RESTOCK_ON_CANCEL = [ORDER_STATUS.PENDING, ORDER_STATUS.CONFIRMED];
-
 export const ORDER_STATUS_VALUES = Object.values(ORDER_STATUS);
+
+export const PAYMENT_METHOD = Object.freeze({
+  COD: "cod",
+  BANK_TRANSFER: "bank_transfer",
+});
+
+export const PAYMENT_STATUS = Object.freeze({
+  UNPAID: "unpaid",
+  PAID: "paid",
+});
+
+export const REVIEW_CONTENT_MAX = 2000;
+export const UPLOAD_MAX_BYTES = 5 * 1024 * 1024;
+export const RESET_TOKEN_TTL_MINUTES = 15;
+export const VERIFY_TOKEN_TTL_HOURS = 24;
 
 export const PAGINATION = Object.freeze({
   DEFAULT_PAGE: 1,
@@ -54,3 +66,12 @@ export const MAX_CART_QUANTITY = 99;
 
 /** Giá trị lớn nhất của cột Int (int4) trong PostgreSQL/Prisma */
 export const DB_ID_MAX = 2147483647;
+
+/**
+ * Prefix khoá chính dạng mã PREFIX-XXXX. Chỉ shipping_methods cần khai báo vì
+ * id của nó được nhận từ client; ratings (DG) và reviews (NX) do CSDL sinh và
+ * không bao giờ nhận từ input.
+ */
+export const ID_CODE_PREFIX = Object.freeze({
+  SHIPPING_METHOD: "VC",
+});
