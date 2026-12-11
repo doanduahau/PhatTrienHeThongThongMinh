@@ -1,99 +1,136 @@
-"""Quản trị tệp CSV và model qua API nội bộ của ML service."""
+"""API quản trị nội bộ cho huấn luyện nền, tự động học và biên tập dữ liệu AI."""
 
 from __future__ import annotations
 
-from typing import Literal
+from fastapi import APIRouter, Body, Depends, HTTPException, status
 
-from fastapi import APIRouter, Depends, HTTPException, Request
-from fastapi.responses import StreamingResponse
-from starlette.background import BackgroundTask
-from starlette.concurrency import run_in_threadpool
-
-from src.config import settings
-from src.datasets import MAX_DATASET_BYTES, dataset_path, list_datasets, save_dataset
+from src.curation import curation_store
 from src.deps import require_internal_token
 from src.model_store import store
-from src.schemas import ModelInfoResponse, ReloadResponse
+from src.schemas import (
+    AdminStatusResponse,
+    AutoLearnConfig,
+    AutoLearnUpdateRequest,
+    BundleSample,
+    BundleSampleCreateRequest,
+    CurationResponse,
+    CurationUpdateRequest,
+    DeleteResponse,
+    FeaturedRules,
+    FeaturedRulesUpdateRequest,
+    TrainRequest,
+    TrainStatusResponse,
+)
+from src.trainer import TrainingAlreadyRunningError, UnknownModelKeyError, trainer
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_internal_token)])
-DatasetScope = Literal["original", "uploaded"]
 
 
-def require_dataset_token() -> None:
-    if not settings.internal_token:
-        raise HTTPException(status_code=503, detail="Cần cấu hình ML_INTERNAL_TOKEN để quản lý tệp dữ liệu.")
+def _latest_trained_at() -> str | None:
+    timestamps: list[str] = []
+    for info in store.info():
+        manifest = info.get("manifest") or {}
+        ts = manifest.get("trained_at") or info.get("modified_at")
+        if isinstance(ts, str) and ts:
+            timestamps.append(ts)
+    return max(timestamps) if timestamps else None
 
 
-dataset_router = APIRouter(prefix="/datasets", dependencies=[Depends(require_dataset_token)])
-
-
-@router.get("/models", response_model=ModelInfoResponse)
-def list_models() -> ModelInfoResponse:
-    return ModelInfoResponse(models=store.info())
-
-
-@router.post("/reload", response_model=ReloadResponse)
-def reload_models(key: str | None = None) -> ReloadResponse:
-    try:
-        models = store.reload(key)
-    except KeyError as exc:
-        raise HTTPException(status_code=404, detail="Không tìm thấy model.") from exc
-    selected = [model for model in models if key is None or model["key"] == key]
-    success = all(model["loaded"] and not model["error"] for model in selected)
-    return ReloadResponse(reloaded=success, models=models)
-
-
-@dataset_router.get("")
-def datasets() -> dict:
-    return {"datasets": list_datasets()}
-
-
-@dataset_router.get("/{scope}/{name}")
-def download_dataset(scope: DatasetScope, name: str) -> StreamingResponse:
-    try:
-        path = dataset_path(scope, name)
-        if not path.is_file():
-            raise FileNotFoundError(name)
-        file = path.open("rb")
-    except ValueError as exc:
-        raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except FileNotFoundError as exc:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tệp dữ liệu.") from exc
-    return StreamingResponse(
-        iter(lambda: file.read(64 * 1024), b""),
-        media_type="text/csv",
-        headers={"Content-Disposition": f'attachment; filename="{name}"'},
-        background=BackgroundTask(file.close),
+@router.get("/status", response_model=AdminStatusResponse)
+def get_admin_status() -> AdminStatusResponse:
+    return AdminStatusResponse(
+        online=True,
+        last_trained_at=_latest_trained_at(),
+        auto_learn=AutoLearnConfig(**curation_store.get_auto_learn()),
+        training=TrainStatusResponse(**trainer.status()),
     )
 
 
-@dataset_router.put("/uploaded/{name}")
-async def upload_dataset(name: str, request: Request) -> dict:
-    if request.headers.get("content-type") != "application/octet-stream":
-        raise HTTPException(status_code=415, detail="Yêu cầu phải chứa nội dung tệp CSV.")
-    content = bytearray()
-    async for chunk in request.stream():
-        if len(content) + len(chunk) > MAX_DATASET_BYTES:
-            raise HTTPException(status_code=413, detail="Tệp CSV tối đa 10 MB.")
-        content.extend(chunk)
-
+@router.post("/train", response_model=TrainStatusResponse, status_code=status.HTTP_202_ACCEPTED)
+def start_training(
+    key: str | None = None,
+    payload: TrainRequest | None = Body(default=None),
+) -> TrainStatusResponse:
+    target_key = key if key is not None else (payload.key if payload is not None else None)
+    if target_key is not None:
+        target_key = target_key.strip() or None
     try:
-        return await run_in_threadpool(save_dataset, name, bytes(content))
-    except FileExistsError as exc:
-        raise HTTPException(status_code=409, detail="Tệp đã tồn tại. Hãy đổi tên trước khi tải lên.") from exc
+        snapshot = trainer.start(target_key)
+    except UnknownModelKeyError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    except TrainingAlreadyRunningError as exc:
+        raise HTTPException(status_code=409, detail=str(exc)) from exc
+    return TrainStatusResponse(**snapshot)
+
+
+@router.get("/train/status", response_model=TrainStatusResponse)
+def get_training_status() -> TrainStatusResponse:
+    return TrainStatusResponse(**trainer.status())
+
+
+@router.get("/auto-learn", response_model=AutoLearnConfig)
+def get_auto_learn() -> AutoLearnConfig:
+    return AutoLearnConfig(**curation_store.get_auto_learn())
+
+
+@router.patch("/auto-learn", response_model=AutoLearnConfig)
+def update_auto_learn(payload: AutoLearnUpdateRequest) -> AutoLearnConfig:
+    try:
+        updated = curation_store.update_auto_learn(
+            enabled=payload.enabled,
+            interval_hours=payload.interval_hours,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return AutoLearnConfig(**updated)
 
 
-@dataset_router.delete("/uploaded/{name}")
-def delete_dataset(name: str) -> dict:
+@router.get("/curation", response_model=CurationResponse)
+def get_curation() -> CurationResponse:
+    return CurationResponse(**curation_store.get_curation())
+
+
+@router.patch("/curation", response_model=CurationResponse)
+def patch_curation(payload: CurationUpdateRequest) -> CurationResponse:
+    if payload.featured_rules is not None:
+        try:
+            curation_store.update_featured_rules(
+                min_rating=payload.featured_rules.min_rating,
+                min_sold_count=payload.featured_rules.min_sold_count,
+                overrides=payload.featured_rules.overrides,
+            )
+        except ValueError as exc:
+            raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return CurationResponse(**curation_store.get_curation())
+
+
+@router.patch("/curation/featured-rules", response_model=FeaturedRules)
+def patch_featured_rules(payload: FeaturedRulesUpdateRequest) -> FeaturedRules:
     try:
-        dataset_path("uploaded", name).unlink()
+        updated = curation_store.update_featured_rules(
+            min_rating=payload.min_rating,
+            min_sold_count=payload.min_sold_count,
+            overrides=payload.overrides,
+        )
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
-    except (FileNotFoundError, IsADirectoryError) as exc:
-        raise HTTPException(status_code=404, detail="Không tìm thấy tệp dữ liệu.") from exc
-    return {"name": name}
+    return FeaturedRules(**updated)
 
 
-router.include_router(dataset_router)
+@router.post("/curation/bundle-samples", response_model=BundleSample, status_code=status.HTTP_201_CREATED)
+def create_bundle_sample(payload: BundleSampleCreateRequest) -> BundleSample:
+    try:
+        created = curation_store.add_bundle_sample(
+            main_product_id=payload.main_product_id,
+            companion_product_ids=payload.companion_product_ids,
+        )
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return BundleSample(**created)
+
+
+@router.delete("/curation/bundle-samples/{sample_id}", response_model=DeleteResponse)
+def delete_bundle_sample(sample_id: str) -> DeleteResponse:
+    if not curation_store.delete_bundle_sample(sample_id):
+        raise HTTPException(status_code=404, detail="Không tìm thấy mẫu mua kèm.")
+    return DeleteResponse(deleted=True, id=sample_id)

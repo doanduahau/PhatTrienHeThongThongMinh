@@ -4,14 +4,22 @@ import type {
   AdminOrder,
   AdminOrderList,
   AdminReviewList,
+  AdminTag,
   Brand,
   Cart,
   Category,
   FeaturedList,
   LowStockItem,
-  MlDataset,
-  MlModel,
+  MlAutoLearnConfig,
+  MlBundleSample,
+  MlCuration,
+  MlFeaturedRules,
+  MlFeatureKey,
+  MlKeywordTag,
+  MlSearchIntent,
+  MlSearchSample,
   MlStatus,
+  MlTrainStatus,
   Order,
   OrderList,
   Product,
@@ -60,7 +68,8 @@ async function request<T>(
     method = "GET",
     body,
     revalidate,
-  }: { method?: string; body?: unknown; revalidate?: number } = {},
+    cache,
+  }: { method?: string; body?: unknown; revalidate?: number; cache?: RequestCache } = {},
 ): Promise<T> {
   const headers: Record<string, string> = {
     "Content-Type": "application/json",
@@ -72,6 +81,7 @@ async function request<T>(
       method,
       headers,
       body: body === undefined ? undefined : JSON.stringify(body),
+      ...(cache !== undefined ? { cache } : {}),
       ...(revalidate !== undefined ? { next: { revalidate } } : {}),
     });
   } catch {
@@ -95,14 +105,14 @@ async function request<T>(
 /** Gọi endpoint cần đăng nhập qua proxy same-origin — cookie httpOnly tự đính kèm. */
 async function authRequest<T>(
   path: string,
-  { method = "GET", body, file }: { method?: string; body?: unknown; file?: File } = {},
+  { method = "GET", body }: { method?: string; body?: unknown } = {},
 ): Promise<T> {
   let response: Response;
   try {
     response = await fetch(`/api/proxy/${path}`, {
       method,
-      headers: { "Content-Type": file ? "application/octet-stream" : "application/json" },
-      body: file ?? (body === undefined ? undefined : JSON.stringify(body)),
+      headers: { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : JSON.stringify(body),
       cache: "no-store",
     });
   } catch {
@@ -177,15 +187,8 @@ export const catalogApi = {
     ),
 };
 
-const mlDatasetPath = (scope: MlDataset["scope"], name: string) =>
-  `admin/ml/datasets/${scope}/${encodeURIComponent(name)}`;
-
 /** API phía client — đăng nhập qua cookie httpOnly, không cache. */
 export const api = {
-  smartSearch: catalogApi.smartSearch,
-  /** Gợi ý cá nhân hoá — yêu cầu đăng nhập; lỗi 401/503 do caller tự fallback. */
-  forYou: (limit = 8) =>
-    authRequest<FeaturedList>(`recommendations/for-you${buildQuery({ limit })}`),
   recordProductView: (productId: number) =>
     authRequest<{ productId: number; viewCount: number }>(`products/${productId}/view`, {
       method: "POST",
@@ -226,7 +229,6 @@ export const api = {
 
   orders: (params: QueryParams = {}) =>
     authRequest<OrderList>(`orders${buildQuery(params)}`),
-  order: (id: number) => authRequest<Order>(`orders/${id}`),
   checkout: (payload: {
     shippingMethodId: string;
     shippingAddress: string;
@@ -242,7 +244,6 @@ export const api = {
   admin: {
     orders: (params: QueryParams = {}) =>
       authRequest<AdminOrderList>(`admin/orders${buildQuery(params)}`),
-    order: (id: number) => authRequest<AdminOrder>(`admin/orders/${id}`),
     setOrderStatus: (id: number, status: string) =>
       authRequest<AdminOrder>(`admin/orders/${id}/status`, {
         method: "PATCH",
@@ -360,17 +361,73 @@ export const api = {
         ),
     },
 
-    mlStatus: () => authRequest<MlStatus>("recommendations/ml-status"),
-    mlModels: () => authRequest<{ models: MlModel[] }>("admin/ml/models"),
-    mlDatasets: () => authRequest<{ datasets: MlDataset[] }>("admin/ml/datasets"),
-    mlDatasetUrl: ({ scope, name }: MlDataset) => `/api/proxy/${mlDatasetPath(scope, name)}`,
-    uploadMlDataset: (file: File) =>
-      authRequest<MlDataset>(mlDatasetPath("uploaded", file.name), { method: "PUT", file }),
-    deleteMlDataset: (name: string) =>
-      authRequest<{ name: string }>(mlDatasetPath("uploaded", name), { method: "DELETE" }),
-    reloadMl: (key?: string) =>
-      authRequest<{ reloaded: boolean; models: MlModel[] }>(`admin/ml/reload${buildQuery({ key })}`, {
+    mlStatus: () => authRequest<MlStatus>("admin/ml/status"),
+    mlTrain: (key?: MlFeatureKey) =>
+      authRequest<MlTrainStatus>("admin/ml/train", {
         method: "POST",
+        body: key ? { key } : {},
+      }),
+    mlTrainStatus: () => authRequest<MlTrainStatus>("admin/ml/train/status"),
+    updateMlAutoLearn: (payload: { enabled?: boolean; interval_hours?: number }) =>
+      authRequest<MlAutoLearnConfig>("admin/ml/auto-learn", {
+        method: "PATCH",
+        body: payload,
+      }),
+    mlCuration: () => authRequest<MlCuration>("admin/ml/curation"),
+    updateMlFeaturedRules: (payload: {
+      min_rating?: number;
+      min_sold_count?: number;
+      overrides?: Record<string, boolean | null>;
+    }) =>
+      authRequest<MlFeaturedRules>("admin/ml/curation/featured-rules", {
+        method: "PATCH",
+        body: payload,
+      }),
+    addMlBundleSample: (payload: {
+      main_product_id: number | string;
+      companion_product_ids: Array<number | string>;
+    }) =>
+      authRequest<MlBundleSample>("admin/ml/curation/bundle-samples", {
+        method: "POST",
+        body: payload,
+      }),
+    deleteMlBundleSample: (id: string) =>
+      authRequest<{ deleted: boolean; id: string }>(
+        `admin/ml/curation/bundle-samples/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      ),
+    addMlSearchSample: (payload: { text: string; intent: MlSearchIntent }) =>
+      authRequest<MlSearchSample>("admin/ml/curation/search-samples", {
+        method: "POST",
+        body: payload,
+      }),
+    deleteMlSearchSample: (id: string) =>
+      authRequest<{ deleted: boolean; id: string }>(
+        `admin/ml/curation/search-samples/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      ),
+    addMlKeywordTag: (payload: { keyword: string; tag_slug: string }) =>
+      authRequest<MlKeywordTag>("admin/ml/curation/keyword-tags", {
+        method: "POST",
+        body: payload,
+      }),
+    deleteMlKeywordTag: (id: string) =>
+      authRequest<{ deleted: boolean; id: string }>(
+        `admin/ml/curation/keyword-tags/${encodeURIComponent(id)}`,
+        { method: "DELETE" },
+      ),
+    mlTags: () => authRequest<{ items: AdminTag[] }>("admin/ml/tags"),
+    createMlTag: (payload: { name: string; slug?: string }) =>
+      authRequest<AdminTag>("admin/ml/tags", {
+        method: "POST",
+        body: payload,
+      }),
+    deleteMlTag: (id: number) =>
+      authRequest<{ id: number }>(`admin/ml/tags/${id}`, { method: "DELETE" }),
+    setMlTagProducts: (id: number, productIds: number[]) =>
+      authRequest<AdminTag>(`admin/ml/tags/${id}/products`, {
+        method: "PUT",
+        body: { productIds },
       }),
   },
 };

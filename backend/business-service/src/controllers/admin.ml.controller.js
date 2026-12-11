@@ -1,12 +1,16 @@
-import { Readable } from "node:stream";
-import { pipeline } from "node:stream/promises";
 import * as service from "../services/admin.ml.service.js";
 import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import {
-  datasetBodySchema,
-  datasetParamSchema,
-  reloadQuerySchema,
-  uploadedDatasetParamSchema,
+  createBundleSampleBodySchema,
+  createKeywordTagBodySchema,
+  createSearchSampleBodySchema,
+  createTagBodySchema,
+  curationItemIdParamSchema,
+  setTagProductsBodySchema,
+  tagIdParamSchema,
+  trainBodySchema,
+  updateAutoLearnBodySchema,
+  updateFeaturedRulesBodySchema,
 } from "../validators/admin.ml.validator.js";
 import { validateInput } from "../validators/validate.js";
 
@@ -19,64 +23,139 @@ function validate(res, schema, input) {
   return result.data;
 }
 
-const respond = (action) => async (_req, res) => {
-  try {
-    return sendSuccess(res, await action());
-  } catch (error) {
-    return sendAppError(res, error, "Không lấy được thông tin từ ML service.");
-  }
-};
+const respond = (action, fallbackMessage = "Không lấy được thông tin từ hệ thống gợi ý.") =>
+  async (_req, res) => {
+    try {
+      return sendSuccess(res, await action());
+    } catch (error) {
+      return sendAppError(res, error, fallbackMessage);
+    }
+  };
 
-export const listModels = respond(service.listModels);
-export const listDatasets = respond(service.listDatasets);
+export const getStatus = respond(service.getStatus, "Không lấy được trạng thái hệ thống gợi ý.");
+export const getTrainStatus = respond(service.getTrainStatus, "Không lấy được tiến trình cập nhật gợi ý.");
+export const getAutoLearn = respond(service.getAutoLearn, "Không lấy được cấu hình tự động học.");
+export const getCuration = respond(service.getCuration, "Không lấy được dữ liệu tùy chỉnh gợi ý.");
+export const listTags = respond(service.listTags, "Không lấy được danh sách tag sản phẩm.");
 
-export const reloadModels = async (req, res) => {
-  const query = validate(res, reloadQuerySchema, req.query);
-  if (!query) return;
-  try {
-    return sendSuccess(res, await service.reloadModels(query));
-  } catch (error) {
-    return sendAppError(res, error, "Nạp lại model thất bại.");
-  }
-};
-
-export const uploadDataset = async (req, res) => {
-  const params = validate(res, uploadedDatasetParamSchema, req.params);
-  if (!params) return;
-  if (!req.is("application/octet-stream")) {
-    return sendError(res, "Yêu cầu phải chứa nội dung tệp CSV.", "415", null, 415);
-  }
-  const body = validate(res, datasetBodySchema, req.body);
+export const trainModels = async (req, res) => {
+  const body = validate(res, trainBodySchema, req.body);
   if (!body) return;
   try {
-    return sendSuccess(res, await service.uploadDataset(params, body));
+    return sendSuccess(res, await service.trainModels(body), "Đã bắt đầu cập nhật gợi ý!");
   } catch (error) {
-    return sendAppError(res, error, "Tải tệp CSV lên thất bại.");
+    return sendAppError(res, error, "Không thể bắt đầu cập nhật gợi ý.");
   }
 };
 
-export const deleteDataset = async (req, res) => {
-  const params = validate(res, uploadedDatasetParamSchema, req.params);
-  if (!params) return;
+export const updateAutoLearn = async (req, res) => {
+  const body = validate(res, updateAutoLearnBodySchema, req.body);
+  if (!body) return;
   try {
-    return sendSuccess(res, await service.deleteDataset(params));
+    return sendSuccess(res, await service.updateAutoLearn(body), "Cập nhật lịch tự động học thành công!");
   } catch (error) {
-    return sendAppError(res, error, "Xóa tệp CSV thất bại.");
+    return sendAppError(res, error, "Cập nhật lịch tự động học thất bại.");
   }
 };
 
-export const downloadDataset = async (req, res) => {
-  const params = validate(res, datasetParamSchema, req.params);
+export const updateFeaturedRules = async (req, res) => {
+  const body = validate(res, updateFeaturedRulesBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.updateFeaturedRules(body), "Cập nhật quy tắc sản phẩm nổi bật thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Cập nhật quy tắc sản phẩm nổi bật thất bại.");
+  }
+};
+
+export const addBundleSample = async (req, res) => {
+  const body = validate(res, createBundleSampleBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.addBundleSample(body), "Thêm nhóm mua kèm mẫu thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Thêm nhóm mua kèm mẫu thất bại.");
+  }
+};
+
+export const deleteBundleSample = async (req, res) => {
+  const params = validate(res, curationItemIdParamSchema, req.params);
   if (!params) return;
   try {
-    const upstream = await service.downloadDataset(params);
-    res.attachment(params.name);
-    res.set("Content-Type", "text/csv; charset=utf-8");
-    res.set("Cache-Control", "private, no-store");
-    await pipeline(Readable.fromWeb(upstream.body), res);
+    return sendSuccess(res, await service.deleteBundleSample(params.id), "Xóa nhóm mua kèm mẫu thành công!");
   } catch (error) {
-    if (!res.headersSent && !res.destroyed) {
-      return sendAppError(res, error, "Tải tệp CSV xuống thất bại.");
-    }
+    return sendAppError(res, error, "Xóa nhóm mua kèm mẫu thất bại.");
+  }
+};
+
+export const addSearchSample = async (req, res) => {
+  const body = validate(res, createSearchSampleBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.addSearchSample(body), "Thêm câu tìm kiếm mẫu thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Thêm câu tìm kiếm mẫu thất bại.");
+  }
+};
+
+export const deleteSearchSample = async (req, res) => {
+  const params = validate(res, curationItemIdParamSchema, req.params);
+  if (!params) return;
+  try {
+    return sendSuccess(res, await service.deleteSearchSample(params.id), "Xóa câu tìm kiếm mẫu thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Xóa câu tìm kiếm mẫu thất bại.");
+  }
+};
+
+export const addKeywordTag = async (req, res) => {
+  const body = validate(res, createKeywordTagBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.addKeywordTag(body), "Thêm ánh xạ từ khóa sang tag thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Thêm ánh xạ từ khóa sang tag thất bại.");
+  }
+};
+
+export const deleteKeywordTag = async (req, res) => {
+  const params = validate(res, curationItemIdParamSchema, req.params);
+  if (!params) return;
+  try {
+    return sendSuccess(res, await service.deleteKeywordTag(params.id), "Xóa ánh xạ từ khóa thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Xóa ánh xạ từ khóa thất bại.");
+  }
+};
+
+export const createTag = async (req, res) => {
+  const body = validate(res, createTagBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.createTag(body), "Tạo tag sản phẩm thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Tạo tag sản phẩm thất bại.");
+  }
+};
+
+export const deleteTag = async (req, res) => {
+  const params = validate(res, tagIdParamSchema, req.params);
+  if (!params) return;
+  try {
+    return sendSuccess(res, await service.deleteTag(params.id), "Xóa tag sản phẩm thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Xóa tag sản phẩm thất bại.");
+  }
+};
+
+export const setTagProducts = async (req, res) => {
+  const params = validate(res, tagIdParamSchema, req.params);
+  if (!params) return;
+  const body = validate(res, setTagProductsBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.setTagProducts(params.id, body.productIds), "Cập nhật sản phẩm cho tag thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Cập nhật sản phẩm cho tag thất bại.");
   }
 };

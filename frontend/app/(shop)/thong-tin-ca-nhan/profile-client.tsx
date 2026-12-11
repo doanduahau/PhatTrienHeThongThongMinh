@@ -1,8 +1,6 @@
 "use client";
 
 import { useEffect, useState } from "react";
-import Link from "next/link";
-import { useRouter } from "next/navigation";
 import { useStore } from "@/components/store";
 import { Button, Container, EmptyState } from "@/components/ui";
 import { AccountSidebar } from "@/components/account-sidebar";
@@ -10,7 +8,6 @@ import { api, ApiError } from "@/lib/api";
 
 export default function ProfileClient() {
   const { user, ready, toast } = useStore();
-  const router = useRouter();
 
   // State cập nhật thông tin
   const [fullName, setFullName] = useState("");

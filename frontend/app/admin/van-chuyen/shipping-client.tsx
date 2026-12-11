@@ -15,7 +15,6 @@ import {
   Switch,
   Table,
   TextInput,
-  Toolbar,
   errorMessage,
 } from "@/components/admin/ui";
 
@@ -178,7 +177,7 @@ export default function AdminShippingClient() {
               <Row key={method.id}>
                 <Cell className="whitespace-nowrap font-medium tabular-nums">{method.id}</Cell>
                 <Cell>{method.name}</Cell>
-                <Cell className="text-right tabular-nums whitespace-nowrap">
+                <Cell className="tabular-nums whitespace-nowrap">
                   {money(method.fee)}
                 </Cell>
                 <Cell className="text-muted whitespace-nowrap">{method.estimatedDays ?? "—"}</Cell>

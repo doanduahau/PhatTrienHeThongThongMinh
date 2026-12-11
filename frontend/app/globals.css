@@ -84,3 +84,30 @@ p {
     transition-duration: 0.01ms !important;
   }
 }
+
+/* Ẩn thanh cuộn ngang mặc định, chỉ hiện khi hover (giữ nguyên chiều cao để không bị giựt layout) */
+.scrollbar-hover {
+  scrollbar-width: thin;
+  scrollbar-color: transparent transparent;
+}
+
+.scrollbar-hover:hover {
+  scrollbar-color: rgba(15, 23, 42, 0.25) transparent;
+}
+
+.scrollbar-hover::-webkit-scrollbar {
+  height: 6px;
+}
+
+.scrollbar-hover::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+.scrollbar-hover::-webkit-scrollbar-thumb {
+  background-color: transparent;
+  border-radius: 9999px;
+}
+
+.scrollbar-hover:hover::-webkit-scrollbar-thumb {
+  background-color: rgba(15, 23, 42, 0.25);
+}

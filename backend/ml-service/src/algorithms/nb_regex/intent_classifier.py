@@ -100,7 +100,7 @@ class IntentClassifier:
         source = Path(path)
         if not source.exists():
             raise FileNotFoundError(
-                f"Khong tim thay model: {source}. Hay chay 'python scripts/train.py' truoc."
+                f"Khong tim thay model: {source}. Hay kich hoat POST /admin/train hoac src.trainer truoc."
             )
         payload = joblib.load(source)
         model = cls(cv=int(payload.get("cv", 5)))

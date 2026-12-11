@@ -8,6 +8,8 @@ export type Category = {
 
 export type Brand = { id: number; name: string; slug?: string };
 
+export type TagSummary = { id: number; name: string; slug: string };
+
 export type Product = {
   id: number;
   categoryId: number;
@@ -22,6 +24,7 @@ export type Product = {
   createdAt?: string;
   category?: { id: number; name: string; slug: string };
   brand?: { id: number; name: string };
+  tags?: TagSummary[];
   isInStock?: boolean;
   /** false = ngừng bán: ẩn khỏi storefront/ML, admin vẫn thấy và sửa được. */
   isActive?: boolean;
@@ -41,12 +44,20 @@ export type ProductList = { items: Product[]; pagination: Pagination };
 
 export type FeaturedList = {
   source: string;
+  reason?: string;
   model: string | null;
   items: Product[];
 };
 
 export type SmartSearchResult = ProductList & {
+  query?: string;
+  source?: string;
+  reason?: string;
   analysis: {
+    intent?: string;
+    confidence?: number;
+    isSearch?: boolean;
+    shouldQueryDb?: boolean;
     hardConstraints?: {
       categories?: string[];
       brands?: string[];
@@ -204,34 +215,80 @@ export type LowStockItem = {
   brand: { id: number; name: string } | null;
 };
 
+export type MlFeatureKey = "featured" | "similar" | "bundles" | "personalized" | "search";
+
+export type MlTrainResultStatus = "pending" | "running" | "success" | "error";
+
+export type MlTrainModelResult = {
+  status: MlTrainResultStatus;
+  error: string | null;
+  finished_at: string | null;
+};
+
+export type MlTrainStatus = {
+  running: boolean;
+  current_key: MlFeatureKey | string | null;
+  started_at: string | null;
+  finished_at: string | null;
+  results: Record<string, MlTrainModelResult>;
+};
+
+export type MlAutoLearnConfig = {
+  enabled: boolean;
+  interval_hours: number;
+  last_checked_at: string | null;
+  last_auto_trained_at: string | null;
+};
+
 export type MlStatus = {
   online: boolean;
-  serviceUrl: string;
-  detail: { status?: string; service?: string; version?: string } | null;
+  lastTrainedAt: string | null;
+  autoLearn: MlAutoLearnConfig | null;
+  training: MlTrainStatus | null;
 };
 
-export type MlModel = {
-  key: string;
-  label: string;
-  path: string;
-  exists: boolean;
-  loaded: boolean;
-  loaded_at?: string | null;
-  modified_at?: string | null;
-  size_bytes?: number | null;
-  manifest?: {
-    version?: string;
-    trained_at?: string;
-    metrics?: Record<string, unknown>;
-  } | null;
-  error?: string | null;
+export type MlFeaturedRules = {
+  min_rating: number;
+  min_sold_count: number;
+  overrides: Record<string, boolean>;
 };
 
-export type MlDataset = {
+export type MlBundleSample = {
+  id: string;
+  main_product_id: number | string;
+  companion_product_ids: Array<number | string>;
+  created_at: string;
+};
+
+export type MlSearchIntent = "tim_kiem_san_pham" | "ngoai_pham_vi";
+
+export type MlSearchSample = {
+  id: string;
+  text: string;
+  intent: MlSearchIntent;
+  created_at: string;
+};
+
+export type MlKeywordTag = {
+  id: string;
+  keyword: string;
+  tag_slug: string;
+};
+
+export type MlCuration = {
+  featured_rules: MlFeaturedRules;
+  bundle_samples: MlBundleSample[];
+  search_samples: MlSearchSample[];
+  keyword_tags: MlKeywordTag[];
+};
+
+export type AdminTag = {
+  id: number;
   name: string;
-  scope: "original" | "uploaded";
-  size_bytes: number;
-  modified_at: string;
+  slug: string;
+  createdAt: string;
+  productCount: number;
+  productIds: number[];
 };
 
 /** Body của POST/PUT /api/products — bỏ trống trường nào thì giữ nguyên trường đó khi sửa. */
@@ -244,5 +301,6 @@ export type ProductInput = {
   price?: number;
   imageUrl?: string;
   isActive?: boolean;
+  tagIds?: number[];
   detail?: Record<string, unknown> | null;
 };

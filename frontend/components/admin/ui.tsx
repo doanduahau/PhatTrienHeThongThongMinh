@@ -123,22 +123,6 @@ export function Pill({
   );
 }
 
-/** Tiêu đề khối nội dung + cụm nút phải (H1 đã nằm ở dải tiêu đề của shell). */
-export function SectionHead({
-  title,
-  actions,
-}: {
-  title: string;
-  actions?: ReactNode;
-}) {
-  return (
-    <div className="mb-4 flex flex-wrap items-center gap-3">
-      <h2 className="text-xl font-semibold">{title}</h2>
-      {actions ? <div className="ml-auto flex items-center gap-2">{actions}</div> : null}
-    </div>
-  );
-}
-
 export function Table({
   head,
   children,
@@ -302,10 +286,12 @@ export function Modal({
   title,
   onClose,
   children,
+  className = "max-w-xl",
 }: {
   title: string;
   onClose: () => void;
   children: ReactNode;
+  className?: string;
 }) {
   useEffect(() => {
     const onKey = (event: KeyboardEvent) => {
@@ -327,7 +313,7 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className="relative max-h-[90vh] w-full max-w-xl overflow-y-auto rounded-card border border-line bg-bg p-5 shadow-float"
+        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-card border border-line bg-bg p-5 shadow-float ${className}`}
       >
         <div className="flex items-center gap-3">
           <h2 className="text-lg font-semibold">{title}</h2>

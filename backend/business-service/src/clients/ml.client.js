@@ -49,8 +49,6 @@ const request = async (path, { method = "GET", body, query, timeoutMs = env.mlTi
 };
 
 export const mlClient = {
-  serviceUrl: env.mlServiceUrl,
-
   health: () => request("/health", { timeoutMs: 800 }),
 
   similarProducts: (productId, topN = 8) =>
@@ -80,13 +78,39 @@ export const mlClient = {
   adminRequest: (path, { method = "GET", query, body } = {}) =>
     fetch(buildUrl(`/admin/${path}`, query), {
       method,
-      body,
+      body: body === undefined ? undefined : JSON.stringify(body),
       headers: {
         "X-Internal-Token": env.mlInternalToken,
-        ...(body ? { "Content-Type": "application/octet-stream" } : {}),
+        ...(body === undefined ? {} : { "Content-Type": "application/json" }),
       },
       signal: AbortSignal.timeout(ML_ADMIN_TIMEOUT_MS),
     }).catch(() => null),
+
+  adminStatus: () => mlClient.adminRequest("status"),
+
+  trainModels: (key) =>
+    mlClient.adminRequest("train", {
+      method: "POST",
+      body: key ? { key } : {},
+    }),
+
+  trainStatus: () => mlClient.adminRequest("train/status"),
+
+  autoLearn: () => mlClient.adminRequest("auto-learn"),
+
+  updateAutoLearn: (body) =>
+    mlClient.adminRequest("auto-learn", { method: "PATCH", body }),
+
+  curation: () => mlClient.adminRequest("curation"),
+
+  updateFeaturedRules: (body) =>
+    mlClient.adminRequest("curation/featured-rules", { method: "PATCH", body }),
+
+  addBundleSample: (body) =>
+    mlClient.adminRequest("curation/bundle-samples", { method: "POST", body }),
+
+  deleteBundleSample: (id) =>
+    mlClient.adminRequest(`curation/bundle-samples/${encodeURIComponent(id)}`, { method: "DELETE" }),
 };
 
 export default mlClient;

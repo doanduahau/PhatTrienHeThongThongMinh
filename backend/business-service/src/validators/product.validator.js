@@ -57,6 +57,17 @@ const detailField = { detail: z.any().optional() };
 // Giống shipping.validator: chỉ nhận boolean thật, không suy ra từ chuỗi.
 const isActive = z.boolean().optional();
 
+const tagIds = z
+  .array(
+    z.coerce
+      .number()
+      .int("tagId phải là số nguyên!")
+      .positive("tagId phải lớn hơn 0!")
+      .max(DB_ID_MAX, "tagId không hợp lệ!"),
+  )
+  .max(50, "Mỗi sản phẩm tối đa 50 tag!")
+  .optional();
+
 export const createProductSchema = z.object({
   categoryId: baseProductFields.categoryId,
   brandId: baseProductFields.brandId,
@@ -66,6 +77,7 @@ export const createProductSchema = z.object({
   imageUrl: baseProductFields.imageUrl,
   price: baseProductFields.price,
   isActive,
+  tagIds,
   ...detailField,
 });
 
@@ -78,6 +90,7 @@ export const updateProductSchema = z.object({
   imageUrl: baseProductFields.imageUrl.optional(),
   price: baseProductFields.price,
   isActive,
+  tagIds,
   ...detailField,
 });
 
