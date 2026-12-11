@@ -1,35 +1,34 @@
-"""Tang 3: phan loai intent bang TF-IDF + LinearSVC da hieu chuan xac suat."""
+"""Tang 3: phan loai intent bang TF-IDF + MultinomialNB (Naive Bayes)."""
 
 from __future__ import annotations
 
-from collections import Counter
 from pathlib import Path
 from typing import Any
 
 import joblib
 import numpy as np
-from sklearn.calibration import CalibratedClassifierCV
 from sklearn.feature_extraction.text import TfidfVectorizer
+from sklearn.naive_bayes import MultinomialNB
 from sklearn.pipeline import Pipeline
-from sklearn.svm import LinearSVC
 
 from .text_utils import normalize_for_model
 
 
 class IntentClassifier:
-    """Pipeline TF-IDF + CalibratedClassifierCV(LinearSVC).
+    """Pipeline TF-IDF + MultinomialNB (Naive Bayes).
 
-    CalibratedClassifierCV giup LinearSVC (von khong co predict_proba)
-    tra ve confidence score trong khoang 0.0 - 1.0.
+    MultinomialNB cung cap truc tiep predict_proba() de tra ve
+    confidence score trong khoang 0.0 - 1.0.
     """
 
-    def __init__(self, cv: int = 5) -> None:
+    def __init__(self, cv: int = 5, alpha: float = 1.0) -> None:
         self.cv = cv
-        self.pipeline: Pipeline = self._build_pipeline(cv)
+        self.alpha = alpha
+        self.pipeline: Pipeline = self._build_pipeline(alpha)
         self.classes_: list[str] = []
 
     @staticmethod
-    def _build_pipeline(cv: int) -> Pipeline:
+    def _build_pipeline(alpha: float = 1.0) -> Pipeline:
         return Pipeline(
             [
                 (
@@ -44,10 +43,7 @@ class IntentClassifier:
                 ),
                 (
                     "clf",
-                    CalibratedClassifierCV(
-                        LinearSVC(dual=False, random_state=42),
-                        cv=cv,
-                    ),
+                    MultinomialNB(alpha=alpha),
                 ),
             ]
         )
@@ -57,21 +53,8 @@ class IntentClassifier:
         if not texts or len(texts) != len(labels):
             raise ValueError("texts va labels phai khac rong va cung do dai")
 
-        class_counts = Counter(labels)
-        if len(class_counts) < 2:
+        if len(set(labels)) < 2:
             raise ValueError("Can it nhat 2 intent de huan luyen")
-        min_count = min(class_counts.values())
-        if min_count < 2:
-            raise ValueError(
-                "Moi intent can it nhat 2 cau mau de hieu chuan xac suat "
-                f"(intent it nhat: {class_counts.most_common()[-1][0]})"
-            )
-
-        # cv khong the lon hon so mau cua lop nho nhat
-        effective_cv = max(2, min(self.cv, min_count))
-        if effective_cv != self.cv:
-            self.cv = effective_cv
-            self.pipeline = self._build_pipeline(effective_cv)
 
         self.pipeline.fit(texts, labels)
         self.classes_ = [str(c) for c in self.pipeline.classes_]

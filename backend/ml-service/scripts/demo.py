@@ -38,10 +38,10 @@ ROOT_DIR = Path(__file__).resolve().parents[1]
 sys.path.insert(0, str(ROOT_DIR))
 
 # Import từ các file demo riêng biệt của từng thuật toán
-from src.algorithms.cosine.demo import run_interactive_cosine, test_cosine
+from src.algorithms.knn.demo import run_interactive_cosine, test_cosine
 from src.algorithms.fp_growth.demo import run_interactive_fpgrowth, test_fpgrowth
 from src.algorithms.cosine_kmeans.demo import run_interactive_kmeans, test_kmeans
-from src.algorithms.svm_regex.demo import run_interactive_search, test_smart_search
+from src.algorithms.nb_regex.demo import run_interactive_search, test_smart_search
 from src.algorithms.decision_tree.demo import run_interactive_featured, test_featured, test_featured_visual
 
 

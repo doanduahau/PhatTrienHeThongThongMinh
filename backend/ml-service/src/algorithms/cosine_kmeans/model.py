@@ -28,10 +28,11 @@ class PersonalizedRecommender:
     """Hệ thống gợi ý cá nhân hóa kết hợp Cosine trên hồ sơ người dùng và K-Means clustering."""
 
     INTERACTION_WEIGHTS = {
-        "view": 1.0,
-        "like": 2.0,
-        "cart": 3.0,
-        "buy": 5.0,
+        "view": 5.0,
+        "rating": 3.5,
+        "like": 3.5,
+        "cart": 2.5,
+        "buy": 1.5,
     }
 
     def __init__(self, n_clusters: int = 4, random_state: int = 42) -> None:
@@ -51,8 +52,43 @@ class PersonalizedRecommender:
         self.product_id_to_idx: dict[str, int] = {}
         self.user_profiles: dict[str, np.ndarray] = {}
         self.user_clusters: dict[str, int] = {}
+        self.user_category_weights: dict[str, dict[str, float]] = {}
         self.cluster_popular_items: dict[int, list[str]] = {}
 
+    def _build_profile_vector(self, group: pd.DataFrame) -> tuple[np.ndarray | None, set[str], dict[str, float]]:
+        """Tính vector hồ sơ người dùng và trọng số danh mục từ tập các dòng tương tác."""
+        if self.product_features is None or group.empty:
+            return None, set(), {}
+        profile_vec = np.zeros(self.product_features.shape[1])
+        total_weight = 0.0
+        items_set: set[str] = set()
+        cat_weights: dict[str, float] = {}
+
+        for _, row in group.iterrows():
+            pid = str(row["product_id"])
+            if pid not in self.product_id_to_idx:
+                continue
+
+            items_set.add(pid)
+            base_w = self.INTERACTION_WEIGHTS.get(str(row.get("interaction_type", "")).lower(), 1.0)
+            weight = float(row.get("weight", base_w) or base_w)
+
+            idx = self.product_id_to_idx[pid]
+            profile_vec += self.product_features[idx] * weight
+            total_weight += weight
+
+            cat_key = str(self.products_df.iloc[idx].get("category_key", ""))
+            if cat_key:
+                cat_weights[cat_key] = cat_weights.get(cat_key, 0.0) + weight
+
+        if total_weight <= 0:
+            return None, items_set, cat_weights
+        return profile_vec / total_weight, items_set, cat_weights
+
+    def build_user_profile(self, interactions_df: pd.DataFrame) -> np.ndarray | None:
+        """Tạo vector hồ sơ người dùng real-time từ lịch sử tương tác mới nhất."""
+        vec, _, _ = self._build_profile_vector(interactions_df)
+        return vec
     def _build_item_text(self, row: pd.Series) -> str:
         parts = [
             str(row.get("name", "")),
@@ -117,6 +153,7 @@ class PersonalizedRecommender:
         if interactions_df.empty or "user_id" not in interactions_df.columns:
             self.user_profiles = {}
             self.user_clusters = {}
+            self.user_category_weights = {}
             self.cluster_popular_items = {}
             return self
 
@@ -126,30 +163,17 @@ class PersonalizedRecommender:
 
         user_profiles_dict: dict[str, np.ndarray] = {}
         user_interacted_items: dict[str, set[str]] = {}
+        user_cat_weights_dict: dict[str, dict[str, float]] = {}
 
         for user_id, group in df_inter.groupby("user_id"):
-            profile_vec = np.zeros(self.product_features.shape[1])
-            total_weight = 0.0
-            items_set = set()
-
-            for _, row in group.iterrows():
-                pid = row["product_id"]
-                if pid not in self.product_id_to_idx:
-                    continue
-
-                items_set.add(pid)
-                base_w = self.INTERACTION_WEIGHTS.get(str(row.get("interaction_type", "")).lower(), 1.0)
-                weight = float(row.get("weight", base_w) or base_w)
-
-                idx = self.product_id_to_idx[pid]
-                profile_vec += self.product_features[idx] * weight
-                total_weight += weight
-
-            if total_weight > 0:
-                user_profiles_dict[user_id] = profile_vec / total_weight
+            vec, items_set, cat_weights = self._build_profile_vector(group)
+            if vec is not None:
+                user_profiles_dict[user_id] = vec
                 user_interacted_items[user_id] = items_set
+                user_cat_weights_dict[user_id] = cat_weights
 
         self.user_profiles = user_profiles_dict
+        self.user_category_weights = user_cat_weights_dict
 
         # 3. Phân cụm người dùng bằng K-Means
         if len(self.user_profiles) >= self.n_clusters:
@@ -181,6 +205,7 @@ class PersonalizedRecommender:
         user_id: str | int,
         top_n: int = 10,
         category_slugs: tuple[str, ...] | list[str] = (),
+        user_interactions: pd.DataFrame | None = None,
     ) -> list[dict[str, Any]]:
         """Gợi ý top N sản phẩm cá nhân hóa cho một người dùng cụ thể."""
         if self.product_features is None:
@@ -193,13 +218,37 @@ class PersonalizedRecommender:
             keys = candidates["category_key"] if "category_key" in candidates else candidates.apply(product_category, axis=1)
             candidates = candidates[keys.isin(categories)]
 
-        if uid_str not in self.user_profiles:
+        live_vec, _, live_cat_weights = (
+            self._build_profile_vector(user_interactions)
+            if user_interactions is not None
+            else (None, set(), {})
+        )
+        if live_vec is not None:
+            user_vec = live_vec.reshape(1, -1)
+            cluster_id = int(self.kmeans.predict(user_vec)[0]) if self.kmeans is not None else self.user_clusters.get(uid_str)
+            cat_weights = live_cat_weights
+        elif uid_str in self.user_profiles:
+            user_vec = self.user_profiles[uid_str].reshape(1, -1)
+            cluster_id = self.user_clusters.get(uid_str)
+            cat_weights = self.user_category_weights.get(uid_str, {})
+        else:
             return self._cold_start_recommend(top_n, candidates)
 
-        user_vec = self.user_profiles[uid_str].reshape(1, -1)
         sim_scores = cosine_similarity(user_vec, self.product_features)[0]
 
-        cluster_id = self.user_clusters.get(uid_str)
+        if cat_weights:
+            max_cat_w = max(cat_weights.values())
+            if max_cat_w > 0:
+                cat_keys = (
+                    self.products_df["category_key"]
+                    if "category_key" in self.products_df
+                    else self.products_df.apply(product_category, axis=1)
+                )
+                for idx, ckey in enumerate(cat_keys):
+                    cw = cat_weights.get(str(ckey), 0.0)
+                    if cw > 0:
+                        sim_scores[idx] += 0.35 * (cw / max_cat_w)
+
         if cluster_id is not None and cluster_id in self.cluster_popular_items:
             popular_in_cluster = set(self.cluster_popular_items[cluster_id])
             for pid, idx in self.product_id_to_idx.items():
@@ -257,7 +306,9 @@ class PersonalizedRecommender:
                 "product_id_to_idx": self.product_id_to_idx,
                 "user_profiles": self.user_profiles,
                 "user_clusters": self.user_clusters,
+                "user_category_weights": self.user_category_weights,
                 "cluster_popular_items": self.cluster_popular_items,
+                "kmeans": self.kmeans,
                 "n_clusters": self.n_clusters,
             },
             target,
@@ -276,5 +327,7 @@ class PersonalizedRecommender:
         rec.product_id_to_idx = data["product_id_to_idx"]
         rec.user_profiles = data["user_profiles"]
         rec.user_clusters = data["user_clusters"]
+        rec.user_category_weights = data.get("user_category_weights", {})
         rec.cluster_popular_items = data["cluster_popular_items"]
+        rec.kmeans = data.get("kmeans")
         return rec
