@@ -9,11 +9,37 @@ const brandSelect = { id: true, name: true };
 const productRelationsInclude = {
   category: { select: categorySelect },
   brand: { select: brandSelect },
+  productTags: {
+    include: { tag: { select: { id: true, name: true, slug: true } } },
+    orderBy: { tagId: "asc" },
+  },
   mouse: true,
   keyboard: true,
   headphone: true,
   setup: true,
   mousepad: true,
+};
+
+const extractTags = (productTags) => (productTags ?? []).map((row) => row.tag);
+
+const syncProductTags = async (tx, productId, tagIds) => {
+  const uniqueIds = [...new Set(tagIds)];
+  if (uniqueIds.length > 0) {
+    const found = await tx.tag.findMany({
+      where: { id: { in: uniqueIds } },
+      select: { id: true },
+    });
+    if (found.length !== uniqueIds.length) {
+      throw badRequest("Một hoặc nhiều tag không tồn tại!");
+    }
+  }
+  await tx.productTag.deleteMany({ where: { productId } });
+  if (uniqueIds.length > 0) {
+    await tx.productTag.createMany({
+      data: uniqueIds.map((tagId) => ({ productId, tagId })),
+      skipDuplicates: true,
+    });
+  }
 };
 
 const sortMap = {
@@ -216,8 +242,9 @@ export const getAll = async ({ page, limit, sort, ...filters }) => {
   ]);
 
   return {
-    items: items.map(({ mouse, keyboard, headphone, setup, mousepad, ...item }) => ({
+    items: items.map(({ mouse, keyboard, headphone, setup, mousepad, productTags, ...item }) => ({
       ...item,
+      tags: extractTags(productTags),
       isInStock: item.stockQuantity > 0,
       detail: mouse || keyboard || headphone || setup || mousepad || null,
     })),
@@ -246,7 +273,8 @@ export const getById = async (id, { includeInactive = false } = {}) => {
   if (!product) throw notFound("Không tồn tại sản phẩm!");
 
   const detailRow = await findDetailRow(product.category.slug, product.id);
-  return { ...product, detail: detailRow, isInStock: product.stockQuantity > 0 };
+  const { productTags, ...rest } = product;
+  return { ...rest, tags: extractTags(productTags), detail: detailRow, isInStock: product.stockQuantity > 0 };
 };
 
 /**
@@ -254,7 +282,7 @@ export const getById = async (id, { includeInactive = false } = {}) => {
  * Thiếu thông số -> không có bản ghi nào được tạo.
  */
 export const create = async (payload) => {
-  const { detail, ...productData } = payload;
+  const { detail, tagIds, ...productData } = payload;
 
   const category = await prisma.category.findUnique({ where: { id: productData.categoryId } });
   if (!category) throw notFound("Danh mục không tồn tại!");
@@ -268,6 +296,10 @@ export const create = async (payload) => {
       include: productRelationsInclude,
     });
 
+    if (tagIds !== undefined) {
+      await syncProductTags(tx, product.id, tagIds);
+    }
+
     let detailRow = null;
     if (parsed) {
       detailRow = await tx[parsed.model].create({
@@ -275,15 +307,27 @@ export const create = async (payload) => {
       });
     }
 
+    const tags = tagIds !== undefined
+      ? extractTags(
+          await tx.productTag.findMany({
+            where: { productId: product.id },
+            include: { tag: { select: { id: true, name: true, slug: true } } },
+            orderBy: { tagId: "asc" },
+          }),
+        )
+      : extractTags(product.productTags);
+
+    const { productTags: _pt, ...rest } = product;
     return {
-      ...product,
+      ...rest,
+      tags,
       detail: detailRow,
     };
   });
 };
 
 export const update = async (id, payload) => {
-  const { detail, ...productData } = payload;
+  const { detail, tagIds, ...productData } = payload;
 
   const existing = await prisma.product.findUnique({
     where: { id },
@@ -331,6 +375,10 @@ export const update = async (id, payload) => {
       include: productRelationsInclude,
     });
 
+    if (tagIds !== undefined) {
+      await syncProductTags(tx, id, tagIds);
+    }
+
     let detailRow = null;
     if (parsed) {
       detailRow = await tx[parsed.model].upsert({
@@ -342,8 +390,20 @@ export const update = async (id, payload) => {
       detailRow = await findDetailRow(targetSlug, id);
     }
 
+    const tags = tagIds !== undefined
+      ? extractTags(
+          await tx.productTag.findMany({
+            where: { productId: id },
+            include: { tag: { select: { id: true, name: true, slug: true } } },
+            orderBy: { tagId: "asc" },
+          }),
+        )
+      : extractTags(product.productTags);
+
+    const { productTags: _pt, ...rest } = product;
     return {
-      ...product,
+      ...rest,
+      tags,
       detail: detailRow,
     };
   });

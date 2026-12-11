@@ -37,28 +37,38 @@ Kiểm tra server sống: `GET /api/health`.
 | :--- | :--- |
 | `npm run dev` | Chạy server với nodemon |
 | `npm start` | Chạy server production |
+| `npm run prisma:generate` | Sinh Prisma Client từ `prisma/schema.prisma` |
 | `npm run prisma:migrate` | Tạo migration mới khi sửa schema |
+| `npm run prisma:deploy` | Áp migration lên DB (production/CI) |
+| `npx prisma db push` | Đồng bộ schema trực tiếp lên DB dev |
 | `npm run prisma:studio` | Xem dữ liệu bằng Prisma Studio |
+| `npm run seed` | Chạy toàn bộ seed (`seed.js`: danh mục, vận chuyển, user, sản phẩm mẫu, 10 tag gợi ý & 250 câu tìm kiếm mẫu + 27 ánh xạ từ khóa) |
+| `node prisma/seed-tags.js` | Seed idempotent 10 tag gợi ý mặc định (`Tag`) và gán vào sản phẩm đang bán (`ProductTag`), không đụng user/đơn hàng |
+| `node prisma/seed-search.js` | Seed idempotent 250 câu tìm kiếm mẫu (`SearchSample`) từ CSV và 27 ánh xạ từ khóa (`KeywordTag`) |
 | `npm run prisma:reset` | Xoá và seed lại toàn bộ dữ liệu dev |
+| `node --test test/admin-ml.test.js` | Chạy test cho các API quản trị ML, curation, tag và tìm kiếm theo tag DB |
+| `npm run test:admin` | Kiểm tra các lỗi validation/nghiệp vụ admin (`test/admin-readiness.test.js`) |
+| `npm run test:images` | Kiểm tra hai cách nhập ảnh (`test/product-images.test.js`) |
 
 ## 4. Cấu trúc
 
 ```text
-prisma/            schema.prisma, migrations, seed.js
+prisma/            schema.prisma, migrations, seed.js, seed-tags.js, seed-search.js
 src/
   clients/         prisma.client.js (singleton), ml.client.js (HTTP tới ML)
   config/          env.js
   controllers/     nhận req, validate, gọi service, trả res
   middlewares/     auth.middleware.js (authenticate, requireAdmin)
   routes/          khai báo method + path
-  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res)
+  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res; gồm tag.service.js, recommendation.service.js, smartSearch.service.js, admin.ml.service.js, ...)
   utils/           response.js, AppError.js, constants.js, money.js, productDetail.js
   validators/      schema Zod
   app.js           cấu hình Express
+test/              admin-ml.test.js, admin-readiness.test.js, product-images.test.js
 server.js          app.listen
 ```
 
-Kiểm tra các lỗi admin bằng `npm run test:admin`; kiểm tra hai cách nhập ảnh bằng `npm run test:images` (Node test runner, dữ liệu giả trong bộ nhớ và Storage HTTP giả lập, không ghi DB hay upload ra ngoài).
+Các test dùng Node test runner (`node --test`), dữ liệu giả trong bộ nhớ và HTTP/Storage giả lập nên không ghi DB thật hay upload ra ngoài.
 
 ## 5. API
 
@@ -100,9 +110,9 @@ Chưa cấu hình SMTP thì nội dung mail (kèm token) được in ra console 
 | GET | `/api/brands` | — | Danh sách thương hiệu kèm `_count.products` |
 | GET | `/api/brands/:id` | — | Chi tiết thương hiệu |
 | POST/PUT/DELETE | `/api/brands/:id` | Admin | Thêm/sửa/xoá thương hiệu (`name`) |
-| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity` + `isInStock` |
-| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại; thương hiệu nằm ở `brand: { id, name }` |
-| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục (không chứa `brand`, không nhận `rating`) |
+| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity`, `isInStock`, `tags: [{ id, name, slug }]` |
+| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại + `tags`; thương hiệu nằm ở `brand: { id, name }` |
+| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục và `tagIds?: number[]` (không chứa `brand`, không nhận `rating`) |
 | GET | `/api/products/:id/rating` | — | Điểm trung bình + số lượt chấm: `{ rating, ratingCount }` |
 | POST | `/api/products/:id/rating` | Đăng nhập | `{ score }` nguyên 1–5, không cần mua hàng; chấm lại = đổi điểm → `{ rating, ratingCount, myScore }` |
 | DELETE | `/api/products/:id/rating` | Đăng nhập | Rút đánh giá của mình → `{ rating, ratingCount, myScore: null }` |
@@ -131,35 +141,57 @@ Slug danh mục không được đổi sau khi tạo vì dùng để ánh xạ b
 | `ratings` | `DG-XXXX` | `DG-0001` |
 | `reviews` | `NX-XXXX` | `NX-0001` |
 | `shipping_methods` | `VC-XXXX` | `VC-0001` |
-| 13 bảng còn lại | `Int` tự tăng | `7` |
+| `product_tags` | Khoá ghép `(product_id, tag_id)` | `(12, 3)` |
+| 16 bảng còn lại (`users`, `products`, `orders`, `tags`, `search_samples`, `keyword_tags`, ...) | `Int` tự tăng | `7` |
 
-Ba bảng trên dùng mã vì id của chúng hiện ra trước người dùng (quản trị vận chuyển, danh sách
+Ba bảng đầu dùng mã vì id của chúng hiện ra trước người dùng (quản trị vận chuyển, danh sách
 nhận xét) và không có hệ thống nào bên ngoài lưu lại.
-Mười ba bảng còn lại giữ `Int` vì `products`, `orders`, `carts`, `users` và các bảng chi tiết là
-đầu vào của ML: model `.joblib` cùng CSV huấn luyện đã lưu `product_id`/`order_id`/`user_id` dạng số.
-Đổi chúng sang mã sẽ khiến gợi ý và mua kèm rơi về fallback cho tới khi train lại.
+Các bảng nghiệp vụ và ML giữ `Int` vì `products`, `orders`, `carts`, `users`, `tags`, `product_tags`,
+`search_samples`, `keyword_tags` và các bảng chi tiết là đầu vào trực tiếp của ML (đồng bộ DB → CSV
+rồi huấn luyện `.joblib`).
+
+### Bảng dữ liệu phục vụ gợi ý & tìm kiếm (PostgreSQL)
+
+- `tags` (`Tag`): `id`, `name`, `slug` (unique), `created_at` — nhãn sản phẩm do admin quản lý (mặc định seed 10 tag sở thích).
+- `product_tags` (`ProductTag`): `(product_id, tag_id)` — bảng nối N-N giữa sản phẩm và tag (cascade delete).
+- `search_samples` (`SearchSample`): `id`, `text` (unique), `intent` (`tim_kiem_san_pham` | `ngoai_pham_vi`), `created_at` — tập câu mẫu huấn luyện phân loại ý định tìm kiếm (mặc định seed 250 câu).
+- `keyword_tags` (`KeywordTag`): `id`, `keyword`, `tag_slug`, `created_at`, unique `(keyword, tag_slug)` — ánh xạ từ khoá tìm kiếm sang `Tag.slug` để khớp `ProductTag` trong smart search (mặc định seed 27 ánh xạ).
 
 Mã do sequence + `DEFAULT` ở PostgreSQL sinh, không sinh trong service. Validator nhận mã dùng
 `idCode()` (`src/validators/idCode.js`), không dùng `z.coerce.number()`.
 
 ### Gợi ý & tìm kiếm thông minh
 
-Các endpoint dưới đây gọi ML service nội bộ (`ML_SERVICE_URL`). Nếu ML tắt/timeout,
+Các endpoint storefront dưới đây gọi ML service nội bộ (`ML_SERVICE_URL`). Nếu ML tắt/timeout,
 backend tự fallback bằng Prisma và trả `data.source = "fallback"`; API vẫn 200.
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/products/search/smart` | — | `?q&page&limit` — ML parse intent/ràng buộc, backend tự query |
-| GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (Cosine) |
+| GET | `/api/products/search/smart` | — | `?q&page&limit` — ML (Naive Bayes + Regex) phân tích ý định/ràng buộc, kết hợp khớp `KeywordTag` & `ProductTag` trong DB |
+| GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (KNN) |
+| GET | `/api/products/:id/bundles` | — | `?limit` — sản phẩm thường mua kèm theo sản phẩm (FP-Growth) |
 | GET | `/api/recommendations/featured` | — | `?categoryId&limit` — sản phẩm nổi bật |
-| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — Xếp hạng theo tài khoản trong danh mục. Có thể truyền nhiều slug cách nhau bằng dấu phẩy. Cold-start dùng đánh giá chung trong cùng phạm vi |
-| GET | `/api/recommendations/ml-status` | Admin | Health + URL ML service |
-| GET | `/api/admin/ml/models` | Admin | Danh sách model, trạng thái nạp và manifest |
-| POST | `/api/admin/ml/reload` | Admin | Nạp lại tất cả model hoặc chỉ model theo `?key` |
-| GET | `/api/admin/ml/datasets` | Admin | Liệt kê CSV có sẵn và CSV đã tải lên |
-| GET | `/api/admin/ml/datasets/:scope/:name` | Admin | Tải CSV với `scope` là `original` hoặc `uploaded` |
-| PUT | `/api/admin/ml/datasets/uploaded/:name` | Admin | Tải CSV UTF-8 tối đa 10 MB. Body dùng `application/octet-stream` |
-| DELETE | `/api/admin/ml/datasets/uploaded/:name` | Admin | Xóa CSV đã tải lên |
+| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — gợi ý cá nhân hoá theo tài khoản trong danh mục (nhiều slug cách nhau bằng dấu phẩy; cold-start fallback theo đánh giá) |
+| GET | `/api/recommendations/ml-status` | Admin | Kiểm tra nhanh trạng thái health của dịch vụ gợi ý |
+
+### Quản trị hệ thống gợi ý & Dạy gợi ý (Admin)
+
+Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
+
+| Method | Path | Mô tả |
+| :--- | :--- | :--- |
+| GET | `/api/admin/ml/status` | Trạng thái tổng quan `{ online, lastTrainedAt, autoLearn, training }` (ML tắt vẫn trả 200 với `online: false`) |
+| POST | `/api/admin/ml/train` | Kích hoạt huấn luyện nền từ DB → CSV → `.joblib`; body tuỳ chọn `{ key?: "featured" \| "similar" \| "bundles" \| "personalized" \| "search" \| null }` (409 nếu đang chạy) |
+| GET | `/api/admin/ml/train/status` | Tiến trình huấn luyện hiện tại và kết quả từng tính năng |
+| GET | `/api/admin/ml/auto-learn` | Lấy cấu hình tự động học định kỳ (`enabled`, `interval_hours`, `last_checked_at`, `last_auto_trained_at`) |
+| PATCH | `/api/admin/ml/auto-learn` | Cập nhật `{ enabled?, interval_hours? (1..168) }` |
+| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (từ ML service) cùng `search_samples` & `keyword_tags` (từ PostgreSQL) |
+| PATCH | `/api/admin/ml/curation/featured-rules` | Cập nhật quy tắc sản phẩm nổi bật `{ min_rating?, min_sold_count?, overrides? }` |
+| POST / DELETE | `/api/admin/ml/curation/bundle-samples[/:id]` | Thêm / xoá nhóm sản phẩm thường mua kèm mẫu (`main_product_id`, `companion_product_ids`) |
+| POST / DELETE | `/api/admin/ml/curation/search-samples[/:id]` | Thêm / xoá câu tìm kiếm mẫu lưu trong PostgreSQL (`SearchSample`) |
+| POST / DELETE | `/api/admin/ml/curation/keyword-tags[/:id]` | Thêm / xoá ánh xạ từ khoá → `tag_slug` lưu trong PostgreSQL (`KeywordTag`) |
+| GET / POST / DELETE | `/api/admin/ml/tags[/:id]` | Liệt kê / tạo / xoá tag sản phẩm (`Tag`) |
+| PUT | `/api/admin/ml/tags/:id/products` | Gán danh sách `{ productIds: number[] }` cho một tag (`ProductTag`) |
 
 ### Giỏ hàng (đăng nhập)
 

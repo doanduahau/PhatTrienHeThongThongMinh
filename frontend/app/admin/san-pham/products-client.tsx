@@ -2,7 +2,7 @@
 
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import type { Brand, Category, Pagination, Product, ProductInput } from "@/lib/types";
+import type { AdminTag, Brand, Category, Pagination, Product, ProductInput } from "@/lib/types";
 import { SPEC_BY_SLUG, type SpecField } from "@/lib/product-specs";
 import { money } from "@/lib/format";
 import { useStore } from "@/components/store";
@@ -37,6 +37,7 @@ type Form = {
   color: string;
   imageUrl: string;
   isActive: boolean;
+  tagIds: number[];
   detail: Record<string, string | boolean>;
 };
 
@@ -53,6 +54,7 @@ const EMPTY_FORM: Form = {
   color: "",
   imageUrl: "",
   isActive: true,
+  tagIds: [],
   detail: {},
 };
 
@@ -69,6 +71,7 @@ function buildPayload(form: Form, spec: SpecField[] | null): { payload: ProductI
     color: form.color.trim() || undefined,
     imageUrl: form.imageUrl.trim(),
     isActive: form.isActive,
+    tagIds: form.tagIds,
   };
   // brandId bắt buộc khi tạo; khi sửa thì bỏ trống = giữ thương hiệu cũ.
   if (form.brandId) payload.brandId = Number(form.brandId);
@@ -114,9 +117,11 @@ export default function AdminProductsClient() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [tags, setTags] = useState<AdminTag[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
+  const [tagMenuOpen, setTagMenuOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
@@ -170,12 +175,14 @@ export default function AdminProductsClient() {
     queueMicrotask(() => {
       void (async () => {
         try {
-          const [nextCategories, nextBrands] = await Promise.all([
+          const [nextCategories, nextBrands, nextTags] = await Promise.all([
             api.admin.categories(),
             api.admin.brands(),
+            api.admin.mlTags().catch(() => ({ items: [] as AdminTag[] })),
           ]);
           setCategories(nextCategories);
           setBrands(nextBrands);
+          setTags(nextTags.items);
         } catch (err) {
           setError(errorMessage(err, "Không tải được danh mục và thương hiệu."));
         }
@@ -204,6 +211,7 @@ export default function AdminProductsClient() {
       color: product.color ?? "",
       imageUrl: product.imageUrl ?? "",
       isActive: product.isActive ?? true,
+      tagIds: (product.tags ?? []).map((t) => t.id),
       detail: defaultDetail(SPEC_BY_SLUG[product.category?.slug ?? ""], product.detail),
     });
   };
@@ -369,6 +377,18 @@ export default function AdminProductsClient() {
               <Cell className="max-w-72">
                 <p className="truncate font-medium">{product.name}</p>
                 <p className="text-xs text-muted">#{product.id} · {product.color ?? "Không màu"}</p>
+                {product.tags?.length ? (
+                  <div className="mt-1 flex flex-wrap gap-1">
+                    {product.tags.map((tag) => (
+                      <span
+                        key={tag.id}
+                        className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent"
+                      >
+                        {tag.name}
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
               </Cell>
               <Cell className="whitespace-nowrap">{product.category?.name ?? "—"}</Cell>
               <Cell className="whitespace-nowrap">{product.brand?.name ?? "—"}</Cell>
@@ -407,10 +427,14 @@ export default function AdminProductsClient() {
       ) : null}
 
       {form ? (
-        <Modal title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`} onClose={() => setForm(null)}>
+        <Modal
+          title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`}
+          className="max-w-5xl"
+          onClose={() => setForm(null)}
+        >
           <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <div className="grid gap-4 sm:grid-cols-2">
-            <Field label="Tên sản phẩm" className="sm:col-span-2">
+          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+            <Field label="Tên sản phẩm" className="sm:col-span-2 lg:col-span-3">
               <TextInput
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -479,7 +503,7 @@ export default function AdminProductsClient() {
                 required
               />
             </Field>
-            <div className="flex items-center gap-3 sm:col-span-2">
+            <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
               <Switch
                 checked={form.isActive}
                 label="Trạng thái mở bán"
@@ -488,14 +512,65 @@ export default function AdminProductsClient() {
               <span className="text-sm">Đang bán</span>
               <Thumb src={form.imageUrl} />
             </div>
+
+            {tags.length > 0 ? (
+              <div className="relative sm:col-span-2 lg:col-span-3">
+                <span className={labelClass}>Tag gợi ý</span>
+                <button
+                  type="button"
+                  onClick={() => setTagMenuOpen((prev) => !prev)}
+                  className="flex h-10 w-full items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3 text-left text-sm text-ink hover:bg-subtle"
+                >
+                  <span className={`truncate ${form.tagIds.length === 0 ? "text-muted" : ""}`}>
+                    {form.tagIds.length === 0
+                      ? "Chọn tag gợi ý..."
+                      : tags
+                          .filter((t) => form.tagIds.includes(t.id))
+                          .map((t) => t.name)
+                          .join(", ")}
+                  </span>
+                  <span className="shrink-0 text-xs text-muted">
+                    {form.tagIds.length > 0 ? `(${form.tagIds.length}) ` : ""}▾
+                  </span>
+                </button>
+                {tagMenuOpen ? (
+                  <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-btn border border-line bg-bg p-1.5 shadow-float">
+                    {tags.map((tag) => {
+                      const checked = form.tagIds.includes(tag.id);
+                      return (
+                        <label
+                          key={tag.id}
+                          className="flex cursor-pointer items-center gap-2.5 rounded-btn px-2.5 py-1.5 text-sm hover:bg-subtle"
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            onChange={() =>
+                              setForm({
+                                ...form,
+                                tagIds: checked
+                                  ? form.tagIds.filter((id) => id !== tag.id)
+                                  : [...form.tagIds, tag.id],
+                              })
+                            }
+                            className="size-4 accent-accent"
+                          />
+                          <span>{tag.name}</span>
+                        </label>
+                      );
+                    })}
+                  </div>
+                ) : null}
+              </div>
+            ) : null}
           </div>
 
           {editingSpec ? (
-            <fieldset className="mt-5 border-t border-line pt-4">
+            <fieldset className="mt-4 border-t border-line pt-3">
               <legend className="text-sm font-semibold">
                 Thông số · {categories.find((c) => String(c.id) === form.categoryId)?.name}
               </legend>
-              <div className="mt-3 grid gap-4 sm:grid-cols-2">
+              <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {editingSpec.map((field) =>
                   field.kind === "boolean" ? (
                     <div key={field.key} className="flex items-center gap-3 sm:col-span-2">

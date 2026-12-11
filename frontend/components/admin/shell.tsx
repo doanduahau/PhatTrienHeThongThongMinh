@@ -4,7 +4,6 @@ import Link from "next/link";
 import { usePathname, useRouter } from "next/navigation";
 import { useEffect, useRef } from "react";
 import { useStore } from "@/components/store";
-import { Container } from "@/components/ui";
 
 const NAV = [
   { href: "/admin", label: "Tổng quan" },
@@ -15,11 +14,14 @@ const NAV = [
   { href: "/admin/danh-muc", label: "Danh mục" },
   { href: "/admin/thuong-hieu", label: "Thương hiệu" },
   { href: "/admin/van-chuyen", label: "Vận chuyển" },
-  { href: "/admin/ml", label: "Gợi ý & ML" },
+  { href: "/admin/ml", label: "Tự động học" },
+  { href: "/admin/ml/day-goi-y", label: "Dạy gợi ý" },
 ];
 
 const isCurrent = (pathname: string, href: string) =>
-  href === "/admin" ? pathname === href : pathname.startsWith(href);
+  href === "/admin" || href === "/admin/ml"
+    ? pathname === href
+    : pathname.startsWith(href);
 
 /**
  * Khung riêng cho khu quản trị: header một dòng + cột điều hướng, không dùng
@@ -40,7 +42,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
   return (
     <div className="lg:flex lg:h-dvh lg:flex-col lg:overflow-hidden">
       <header className="shrink-0 border-b border-line bg-bg">
-        <Container className="flex h-14 items-center gap-4">
+        <div className="mx-auto flex h-14 w-full max-w-[1600px] items-center gap-4 px-4 lg:px-6">
           <Link href="/admin" className="flex shrink-0 items-center gap-2 font-bold">
             Gear Shop
             <span className="rounded-pill bg-ink px-2 py-0.5 text-[11px] font-medium text-bg">
@@ -71,10 +73,10 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
               Đăng xuất
             </button>
           </div>
-        </Container>
+        </div>
       </header>
 
-      <Container className="grid gap-8 py-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[240px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:py-0">
+      <div className="mx-auto grid w-full max-w-[1600px] gap-6 px-4 py-8 lg:min-h-0 lg:flex-1 lg:grid-cols-[220px_minmax(0,1fr)] lg:grid-rows-[minmax(0,1fr)] lg:px-6 lg:py-0">
         <aside aria-label="Chuyên mục quản trị" className="h-fit space-y-1 lg:max-h-full lg:overflow-y-auto lg:py-8">
           {NAV.map((item) => (
             <Link
@@ -99,7 +101,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
         >
           {children}
         </main>
-      </Container>
+      </div>
     </div>
   );
 }

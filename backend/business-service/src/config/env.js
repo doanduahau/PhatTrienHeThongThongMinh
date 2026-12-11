@@ -10,7 +10,6 @@ export const env = {
   jwtSecret: process.env.JWT_SECRET || "dev-secret-doi-truoc-khi-len-production",
   jwtExpiresIn: process.env.JWT_EXPIRES_IN || "7d",
   bcryptSaltRounds: Number(process.env.BCRYPT_SALT_ROUNDS || 10),
-  databaseUrl: process.env.DATABASE_URL,
 
   // Múi giờ để hiển thị và gom nhóm thống kê. CSDL vẫn lưu UTC.
   appTimeZone: process.env.APP_TIME_ZONE || "Asia/Ho_Chi_Minh",

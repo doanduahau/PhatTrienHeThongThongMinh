@@ -35,44 +35,34 @@ class SimilarProductsRecommender:
         self.id_to_index: dict[str, int] = {}
         self.index_to_id: dict[int, str] = {}
 
+    @staticmethod
+    def _clean_str(val: Any) -> str:
+        if val is None or pd.isna(val):
+            return ""
+        return str(val).strip()
+
     def _build_content_text(self, row: pd.Series) -> str:
-        """Kết hợp các trường thông số kỹ thuật thực tế trong DB/CSV thành chuỗi đặc trưng ngữ nghĩa."""
+        """Kết hợp các trường thông số kỹ thuật cốt lõi thành chuỗi đặc trưng ngữ nghĩa."""
+        switch = (
+            self._clean_str(row.get("switch"))
+            or self._clean_str(row.get("mouse_switch"))
+            or self._clean_str(row.get("keyboard_switch"))
+        )
+        category = self._clean_str(row.get("category_name")) or self._clean_str(row.get("category"))
+        tags = self._clean_str(row.get("tags")).replace(",", " ")
         parts = [
-            str(row.get("name", "")),
-            str(row.get("category_name", row.get("category", ""))),
-            str(row.get("brand", "")),
-            str(row.get("color", "")),
-            str(row.get("connectivity", "")),
-            str(row.get("hand_orientation", "")),
-            str(row.get("mouse_switch", "")),
-            str(row.get("keyboard_switch", "")),
-            str(row.get("sensor", "")),
-            str(row.get("layout", "")),
-            str(row.get("headphone_type", "")),
-            str(row.get("pad_type", "")),
-            str(row.get("setup_category", "")),
-            str(row.get("description", "")),
-            str(row.get("specs", "")),
-            str(row.get("tags", "")).replace(",", " "),
+            category,
+            self._clean_str(row.get("brand")),
+            self._clean_str(row.get("color")),
+            self._clean_str(row.get("connectivity")),
+            self._clean_str(row.get("hand_orientation")),
+            switch,
+            self._clean_str(row.get("sensor")),
+            self._clean_str(row.get("layout")),
+            tags,
         ]
-        # Bổ sung các cờ boolean
-        if row.get("has_rapid_trigger"):
-            parts.append("rapid trigger nam cham hall effect")
-        if row.get("has_hotswap"):
-            parts.append("hotswap thay switch")
-        if row.get("support_macos"):
-            parts.append("ho tro mac macos macbook")
-        if row.get("has_mic"):
-            parts.append("co micro dam thoai")
-        if row.get("has_anc"):
-            parts.append("chong on chu dong anc")
 
-        # Cân nặng siêu nhẹ
-        weight = row.get("weight_g")
-        if weight and float(weight) <= 60:
-            parts.append("sieu nhe under 60g")
-
-        return " ".join(p.strip() for p in parts if p.strip())
+        return " ".join(p for p in parts if p)
 
     def fit_from_db(self) -> "SimilarProductsRecommender":
         """Nạp dữ liệu 405 sản phẩm trực tiếp từ PostgreSQL Supabase và huấn luyện ma trận Cosine."""
@@ -102,11 +92,15 @@ class SimilarProductsRecommender:
         corpus = self.products_df.apply(self._build_content_text, axis=1).tolist()
         text_features = self.tfidf.fit_transform(corpus).toarray()
 
-        # 2. Chuẩn hóa giá tiền
-        if "price" in self.products_df.columns:
-            prices = self.products_df[["price"]].fillna(0).to_numpy()
-            price_scaled = self.scaler.fit_transform(prices)
-            self.feature_matrix = np.hstack([text_features, price_scaled * 0.25])
+        # 2. Chuẩn hóa các thuộc tính số (hỗ trợ cả polling_rate_hz từ DB và polling_rate từ CSV)
+        if "polling_rate_hz" not in self.products_df.columns and "polling_rate" in self.products_df.columns:
+            self.products_df["polling_rate_hz"] = self.products_df["polling_rate"]
+
+        numeric_cols = [c for c in ("price", "weight_g", "polling_rate_hz") if c in self.products_df.columns]
+        if numeric_cols:
+            numeric_df = self.products_df[numeric_cols].apply(pd.to_numeric, errors="coerce").fillna(0)
+            numeric_scaled = self.scaler.fit_transform(numeric_df.to_numpy())
+            self.feature_matrix = np.hstack([text_features, numeric_scaled * 0.25])
         else:
             self.feature_matrix = text_features
 
@@ -137,7 +131,12 @@ class SimilarProductsRecommender:
             n_neighbors=n_neighbors,
         )
 
-        target_cat = self.products_df.loc[idx, "category_name"] if "category_name" in self.products_df.columns else None
+        cat_col = (
+            "category_name"
+            if "category_name" in self.products_df.columns
+            else ("category" if "category" in self.products_df.columns else None)
+        )
+        target_cat = self.products_df.loc[idx, cat_col] if cat_col else None
 
         results: list[dict[str, Any]] = []
         for dist, i in zip(distances[0], indices[0]):
@@ -145,7 +144,7 @@ class SimilarProductsRecommender:
                 continue  # Bỏ qua chính nó
 
             row = self.products_df.iloc[i]
-            if same_category_only and target_cat and row.get("category_name") != target_cat:
+            if same_category_only and cat_col and target_cat and row.get(cat_col) != target_cat:
                 continue
 
             sim_score = 1.0 - float(dist)

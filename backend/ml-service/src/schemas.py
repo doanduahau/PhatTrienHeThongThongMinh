@@ -6,6 +6,8 @@ giá/tồn kho/ảnh từ database để dữ liệu không bị cũ theo model.
 
 from __future__ import annotations
 
+from typing import Literal
+
 from pydantic import BaseModel, Field
 
 
@@ -57,13 +59,79 @@ class FeaturedResponse(BaseModel):
     items: list[FeaturedItem] = Field(default_factory=list)
 
 
-class ModelInfoResponse(BaseModel):
-    models: list[dict]
+class TrainRequest(BaseModel):
+    key: str | None = None
 
 
-class ReloadResponse(BaseModel):
-    reloaded: bool
-    models: list[dict]
+class TrainModelResult(BaseModel):
+    status: Literal["pending", "running", "success", "error"]
+    error: str | None = None
+    finished_at: str | None = None
+
+
+class TrainStatusResponse(BaseModel):
+    running: bool
+    current_key: str | None = None
+    started_at: str | None = None
+    finished_at: str | None = None
+    results: dict[str, TrainModelResult] = Field(default_factory=dict)
+
+
+class AutoLearnConfig(BaseModel):
+    enabled: bool = True
+    interval_hours: int = Field(default=12, ge=1, le=168)
+    last_checked_at: str | None = None
+    last_auto_trained_at: str | None = None
+
+
+class AutoLearnUpdateRequest(BaseModel):
+    enabled: bool | None = None
+    interval_hours: int | None = Field(default=None, ge=1, le=168)
+
+
+class FeaturedRules(BaseModel):
+    min_rating: float = Field(default=4.2, ge=0.0, le=5.0)
+    min_sold_count: int = Field(default=3, ge=0)
+    overrides: dict[str, bool] = Field(default_factory=dict)
+
+
+class FeaturedRulesUpdateRequest(BaseModel):
+    min_rating: float | None = Field(default=None, ge=0.0, le=5.0)
+    min_sold_count: int | None = Field(default=None, ge=0)
+    overrides: dict[str, bool | None] | None = None
+
+
+class BundleSample(BaseModel):
+    id: str
+    main_product_id: str
+    companion_product_ids: list[str]
+    created_at: str
+
+
+class BundleSampleCreateRequest(BaseModel):
+    main_product_id: str | int
+    companion_product_ids: list[str | int] = Field(min_length=1, max_length=20)
+
+
+class CurationResponse(BaseModel):
+    featured_rules: FeaturedRules
+    bundle_samples: list[BundleSample] = Field(default_factory=list)
+
+
+class CurationUpdateRequest(BaseModel):
+    featured_rules: FeaturedRulesUpdateRequest | None = None
+
+
+class AdminStatusResponse(BaseModel):
+    online: bool = True
+    last_trained_at: str | None = None
+    auto_learn: AutoLearnConfig
+    training: TrainStatusResponse
+
+
+class DeleteResponse(BaseModel):
+    deleted: bool = True
+    id: str
 
 
 class HealthResponse(BaseModel):

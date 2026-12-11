@@ -70,7 +70,7 @@ const fallbackFeatured = async (categoryId, limit, categorySlugs = []) => {
   return products.map((product, index) => decorate(product, { rank: index + 1, score: 0 }));
 };
 
-/** Sản phẩm tương tự (Cosine). Fallback: cùng danh mục hoặc cùng hãng, rating cao. */
+/** Sản phẩm tương tự (KNN). Fallback: cùng danh mục hoặc cùng hãng, rating cao. */
 export const getSimilarProducts = async (productId, limit = 8) => {
   const product = await prisma.product.findUnique({
     where: { id: productId },
@@ -201,12 +201,11 @@ export const getFeaturedProducts = async (categoryId, limit = 10) => {
   return { source: "fallback", model: null, items: await fallbackFeatured(categoryId, limit) };
 };
 
-/** Trạng thái ML service cho admin/debug. */
+/** Trạng thái dịch vụ gợi ý. */
 export const getMlStatus = async () => {
   const health = await mlClient.health();
   return {
     online: Boolean(health),
-    serviceUrl: mlClient.serviceUrl,
     detail: health,
   };
 };

@@ -138,7 +138,7 @@ class ModelStore:
     def _load(self, spec: ModelSpec) -> Any:
         key = spec.key
         if not spec.path.is_file():
-            message = f"Thiếu tệp model {spec.path.name}. Hãy chạy scripts/train.py."
+            message = f"Thiếu tệp model {spec.path.name}. Hãy kích hoạt POST /admin/train hoặc src.trainer."
             self._errors[key] = message
             raise ModelNotReady(message)
 

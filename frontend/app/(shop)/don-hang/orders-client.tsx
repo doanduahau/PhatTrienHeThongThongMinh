@@ -1,8 +1,6 @@
 "use client";
 
-import Link from "next/link";
 import Image from "next/image";
-import { useRouter } from "next/navigation";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { Order } from "@/lib/types";
@@ -72,8 +70,7 @@ function OrderCard({ order, onCancel }: { order: Order; onCancel: (id: number) =
 }
 
 export default function OrdersPage() {
-  const router = useRouter();
-  const { user, ready, logout, toast } = useStore();
+  const { user, ready, toast } = useStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState<string | null>(null);
   const [loading, setLoading] = useState(true);

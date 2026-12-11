@@ -1,7 +1,7 @@
 {
-  "version": "20261211102812",
-  "trained_at": "2026-12-11T10:28:12.809041+00:00",
-  "source": "train.py",
+  "version": "20261211170152",
+  "trained_at": "2026-12-11T17:01:52.637592+00:00",
+  "source": "train_featured.py",
   "metrics": {
     "data_source": "csv",
     "samples": 405,
@@ -11,7 +11,7 @@
       "positive_ratio",
       "sold_count"
     ],
-    "label_source": "csv_supplied",
+    "label_source": "curation_rules",
     "label_policy": "featured_label supplied in CSV",
     "label_counts": {
       "0": 240,
@@ -25,9 +25,9 @@
     "tree_depth": 3,
     "tree_leaves": 4,
     "feature_importances": {
-      "rating": 0.495140218187111,
+      "rating": 0.4951402181871109,
       "rating_count": 0.3864886263346498,
-      "positive_ratio": 0.1183711554782392,
+      "positive_ratio": 0.11837115547823923,
       "sold_count": 0.0
     },
     "tree_rules": "|--- rating <= 4.10\n|   |--- class: 0\n|--- rating >  4.10\n|   |--- rating_count <= 2.50\n|   |   |--- class: 0\n|   |--- rating_count >  2.50\n|   |   |--- positive_ratio <= 0.71\n|   |   |   |--- class: 0\n|   |   |--- positive_ratio >  0.71\n|   |   |   |--- class: 1\n"
