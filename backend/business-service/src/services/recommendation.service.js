@@ -99,6 +99,36 @@ export const getSimilarProducts = async (productId, limit = 8) => {
   return { source: "ml", model: response.model ?? null, items };
 };
 
+/** Gợi ý sản phẩm thường mua kèm theo một sản phẩm (FP-Growth). */
+export const getProductBundles = async (productId, limit = 4) => {
+  const target = await prisma.product.findUnique({
+    where: { id: productId },
+    select: { id: true, categoryId: true },
+  });
+  if (!target) throw notFound("Không tồn tại sản phẩm!");
+
+  const response = await mlClient.bundles([productId], limit);
+  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
+
+  if (items.length === 0) {
+    const fallbackRows = await prisma.product.findMany({
+      where: {
+        isActive: true,
+        id: { not: productId },
+        categoryId: { not: target.categoryId },
+        stockQuantity: { gt: 0 },
+      },
+      orderBy: [{ rating: "desc" }, { ratingCount: "desc" }, { id: "asc" }],
+      take: limit,
+      include: productInclude,
+    });
+    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
+    return { source: "fallback", reason: "no_rules", model: null, items };
+  }
+
+  return { source: "ml", model: response.model ?? null, items };
+};
+
 /** Gợi ý mua kèm theo giỏ hàng (FP-Growth). */
 export const getCartSuggestions = async (userId, limit = 6) => {
   const cart = await prisma.cart.findUnique({

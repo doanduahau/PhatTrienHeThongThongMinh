@@ -24,10 +24,11 @@ model User {
   verifyTokenExpires DateTime? @map("verify_token_expires")
   createdAt DateTime @default(now()) @map("created_at")
 
-  cart   Cart?
-  orders Order[]
-  ratings Rating[]
-  reviews Review[]
+  cart         Cart?
+  orders       Order[]
+  ratings      Rating[]
+  reviews      Review[]
+  productViews ProductView[]
 
   @@map("users")
 }
@@ -184,9 +185,10 @@ model Product {
   brand      Brand       @relation(fields: [brandId], references: [id], onDelete: Restrict)
   cartItems  CartItem[]
   orderItems OrderItem[]
-  ratings    Rating[]
-  reviews    Review[]
-  mouse      Mouse?
+  ratings      Rating[]
+  reviews      Review[]
+  productViews ProductView[]
+  mouse        Mouse?
   keyboard   Keyboard?
   headphone  Headphone?
   setup      Setup?
@@ -195,6 +197,22 @@ model Product {
   @@index([categoryId])
   @@index([brandId])
   @@map("products")
+}
+
+/// Lượt bấm xem sản phẩm của người dùng (dùng cho Gợi ý cho bạn)
+model ProductView {
+  id        Int      @id @default(autoincrement())
+  userId    Int      @map("user_id")
+  productId Int      @map("product_id")
+  viewCount Int      @default(1) @map("view_count")
+  updatedAt DateTime @updatedAt @map("updated_at")
+
+  user    User    @relation(fields: [userId], references: [id], onDelete: Cascade)
+  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, productId])
+  @@index([userId])
+  @@map("product_views")
 }
 
 /// Thông số riêng của chuột (1-1 với products)

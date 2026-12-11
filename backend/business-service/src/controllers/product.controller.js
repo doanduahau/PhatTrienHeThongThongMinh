@@ -89,3 +89,17 @@ export const remove = async (req, res) => {
     return sendAppError(res, error, "Xoá sản phẩm thất bại!");
   }
 };
+
+export const recordView = async (req, res) => {
+  const params = validateInput(productIdParamSchema, req.params);
+  if (!params.success) {
+    return sendError(res, "Dữ liệu không hợp lệ!", "400", params.errors, 400);
+  }
+
+  try {
+    const data = await productService.recordView(req.user.id, params.data.id);
+    return sendSuccess(res, data, "Đã ghi nhận lượt xem sản phẩm!");
+  } catch (error) {
+    return sendAppError(res, error, "Ghi nhận lượt xem sản phẩm thất bại!");
+  }
+};
