@@ -32,7 +32,7 @@ warnings.filterwarnings("ignore")
 
 ROOT_DIR = Path(__file__).resolve().parents[3]
 
-from src.algorithms.svm_regex.search_engine import SmartSearchEngine
+from src.algorithms.nb_regex.search_engine import SmartSearchEngine
 from src.algorithms.cosine_kmeans.model import PersonalizedRecommender
 
 

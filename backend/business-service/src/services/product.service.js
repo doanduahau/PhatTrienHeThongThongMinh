@@ -363,3 +363,19 @@ export const remove = async (id) => {
 
   return prisma.product.delete({ where: { id } });
 };
+
+/** Ghi nhận lượt bấm xem chi tiết sản phẩm của người dùng đã đăng nhập. */
+export const recordView = async (userId, productId) => {
+  const product = await prisma.product.findFirst({
+    where: { id: productId, isActive: true },
+    select: { id: true },
+  });
+  if (!product) throw notFound("Không tồn tại sản phẩm!");
+
+  return prisma.productView.upsert({
+    where: { userId_productId: { userId, productId } },
+    create: { userId, productId, viewCount: 1 },
+    update: { viewCount: { increment: 1 } },
+    select: { productId: true, viewCount: true },
+  });
+};

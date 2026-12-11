@@ -15,6 +15,8 @@ router.get("/", optionalAuthenticate, productController.getAll);
 // Phải khai báo trước "/:id" để không bị hiểu là id = "search"
 router.get("/search/smart", recommendationController.smartSearch);
 router.get("/:id/similar", recommendationController.getSimilar);
+router.get("/:id/bundles", recommendationController.getProductBundles);
+router.post("/:id/view", authenticate, productController.recordView);
 router.get("/:id/rating", ratingController.getSummary);
 router.post("/:id/rating", authenticate, ratingController.rateProduct);
 router.delete("/:id/rating", authenticate, ratingController.removeRating);

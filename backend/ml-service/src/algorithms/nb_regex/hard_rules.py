@@ -100,7 +100,7 @@ _CATEGORY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
     ),
     (
         "ban",
-        re.compile(r"\bban\b(?!\s*phim)|\bdesk\b|ban nang ha|standing desk"),
+        re.compile(r"\bban\b(?!\s*(?:phim|fps|sung|game))|\bdesk\b|ban nang ha|standing desk"),
     ),
     (
         "lot_chuot",

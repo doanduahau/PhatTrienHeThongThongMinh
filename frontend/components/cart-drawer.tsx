@@ -114,7 +114,7 @@ export function CartDrawer() {
           {busy ? (
             <p className="py-10 text-center text-muted">Đang tải giỏ hàng...</p>
           ) : lines.length === 0 ? (
-            <div className="flex flex-col items-center gap-3 py-16 text-center">
+            <div className="flex min-h-full flex-col items-center justify-center gap-3 py-8 text-center">
               <svg
                 viewBox="0 0 24 24"
                 fill="none"
@@ -129,9 +129,6 @@ export function CartDrawer() {
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
               <p className="text-lg font-semibold">Chưa có sản phẩm</p>
-              <ButtonLink href="/san-pham" onClick={closeCart} className="mt-2">
-                Tiếp tục mua hàng
-              </ButtonLink>
             </div>
           ) : (
             lines.map((line) => (

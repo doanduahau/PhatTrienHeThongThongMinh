@@ -92,7 +92,7 @@ def load_product_catalog() -> dict[str, dict[str, Any]]:
                 pass
 
     # 2. Bổ sung thêm sản phẩm từ data/cosine.csv nếu chưa có trong SQL seed
-    csv_path = ROOT_DIR / "data" / "cosine.csv"
+    csv_path = ROOT_DIR / "data" / "knn(SanPhamTuongTu).csv"
     if csv_path.exists():
         try:
             df = pd.read_csv(csv_path)

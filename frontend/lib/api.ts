@@ -166,6 +166,11 @@ export const catalogApi = {
       `/api/products/${id}/similar${buildQuery({ limit })}`,
       { revalidate: 60 },
     ),
+  bundles: (id: number, limit = 4) =>
+    request<{ source?: string; items: Product[] }>(
+      `/api/products/${id}/bundles${buildQuery({ limit })}`,
+      { revalidate: 60 },
+    ),
   smartSearch: (params: QueryParams) =>
     request<SmartSearchResult>(
       `/api/products/search/smart${buildQuery(params)}`,
@@ -181,6 +186,10 @@ export const api = {
   /** Gợi ý cá nhân hoá — yêu cầu đăng nhập; lỗi 401/503 do caller tự fallback. */
   forYou: (limit = 8) =>
     authRequest<FeaturedList>(`recommendations/for-you${buildQuery({ limit })}`),
+  recordProductView: (productId: number) =>
+    authRequest<{ productId: number; viewCount: number }>(`products/${productId}/view`, {
+      method: "POST",
+    }),
   login: (account: string, password: string) =>
     authFetch<Session>("/api/auth/login", {
       method: "POST",

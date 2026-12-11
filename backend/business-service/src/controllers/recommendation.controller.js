@@ -35,6 +35,21 @@ export const getSimilar = async (req, res) => {
   }
 };
 
+export const getProductBundles = async (req, res) => {
+  const params = validateOrReject(res, productIdParamSchema, req.params);
+  if (!params) return;
+
+  const query = validateOrReject(res, recommendationLimitSchema, req.query);
+  if (!query) return;
+
+  try {
+    const data = await recommendationService.getProductBundles(params.id, query.limit);
+    return sendSuccess(res, data, "Lấy sản phẩm thường mua kèm thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Lấy sản phẩm thường mua kèm thất bại!");
+  }
+};
+
 export const getCartSuggestions = async (req, res) => {
   const query = validateOrReject(res, cartSuggestionQuerySchema, req.query);
   if (!query) return;

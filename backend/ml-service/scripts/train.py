@@ -57,14 +57,14 @@ def train_cosine(source: str = "csv") -> None:
     print("\n" + "=" * 60)
     print("▶ [1/5] HUẤN LUYỆN: Cosine Similarity (Sản phẩm tương tự)")
     print("=" * 60)
-    from src.algorithms.cosine.model import SimilarProductsRecommender
+    from src.algorithms.knn.model import SimilarProductsRecommender
 
     recommender = SimilarProductsRecommender()
     if source == "db":
         print("  - Nạp dữ liệu từ PostgreSQL Supabase...")
         recommender.fit_from_db()
     else:
-        csv_path = DATA_DIR / "cosine.csv"
+        csv_path = DATA_DIR / "knn(SanPhamTuongTu).csv"
         print(f"  - Đọc dữ liệu từ file: {csv_path}...")
         df = pd.read_csv(csv_path)
         print(f"    + Số lượng sản phẩm: {len(df)}")
@@ -96,12 +96,12 @@ def train_fp_growth(source: str = "csv") -> None:
         print("  - Nạp lịch sử đơn hàng từ PostgreSQL Supabase...")
         recommender.fit_from_db()
         if not recommender.rules:
-            csv_path = DATA_DIR / "fp_growth.csv"
+            csv_path = DATA_DIR / "fp_growth(ThuongMuaKem).csv"
             print(f"    (Chưa có đơn hàng trong DB -> nạp giao dịch từ {csv_path.name} với Product ID 1..405 khớp DB)")
             df = pd.read_csv(csv_path)
             recommender.fit(df)
     else:
-        csv_path = DATA_DIR / "fp_growth.csv"
+        csv_path = DATA_DIR / "fp_growth(ThuongMuaKem).csv"
         print(f"  - Đọc lịch sử giao dịch từ file: {csv_path}...")
         df = pd.read_csv(csv_path)
         print(f"    + Số dòng giao dịch: {len(df)} | Số đơn hàng: {df['order_id'].nunique()}")
@@ -140,13 +140,13 @@ def train_kmeans(source: str = "csv") -> None:
         products_df = fetch_master_products_df()
         inter_df = fetch_user_interactions()
         if inter_df.empty:
-            inter_path = DATA_DIR / "cosine_kmeans.csv"
+            inter_path = DATA_DIR / "cosine_kmeans(GoiYChoBan).csv"
             print(f"    (Chưa có đơn hàng trong DB -> kết hợp lịch sử tương tác từ {inter_path.name} với {len(products_df)} sản phẩm DB)")
             inter_df = pd.read_csv(inter_path)
         recommender.fit(products_df, inter_df)
     else:
-        products_path = DATA_DIR / "cosine.csv"
-        inter_path = DATA_DIR / "cosine_kmeans.csv"
+        products_path = DATA_DIR / "knn(SanPhamTuongTu).csv"
+        inter_path = DATA_DIR / "cosine_kmeans(GoiYChoBan).csv"
         print(f"  - Đọc sản phẩm: {products_path}")
         print(f"  - Đọc tương tác người dùng: {inter_path}")
         products_df = pd.read_csv(products_path)
@@ -206,9 +206,9 @@ def train_svm(source: str = "csv") -> None:
     print("\n" + "=" * 60)
     print("▶ [4/5] HUẤN LUYỆN: LinearSVC + TF-IDF (Tìm kiếm thông minh)")
     print("=" * 60)
-    from src.algorithms.svm_regex.intent_classifier import IntentClassifier
+    from src.algorithms.nb_regex.intent_classifier import IntentClassifier
 
-    csv_path = DATA_DIR / "svm_regex.csv"
+    csv_path = DATA_DIR / "nb_regex(TimKiemThongMinh).csv"
     print(f"  - Đọc tập dữ liệu intent từ file: {csv_path}...")
     df = pd.read_csv(csv_path)
     print(f"    + Số câu huấn luyện: {len(df)}")
@@ -244,7 +244,7 @@ def train_featured(source: str = "db") -> None:
     )
 
     print("\n[5/5] HUAN LUYEN: Decision Tree - San pham noi bat")
-    csv_path = DATA_DIR / "featured.csv"
+    csv_path = DATA_DIR / "featured(SanPhamNoiBat).csv"
     if source == "db":
         from src.db.repository import fetch_featured_products_df
 

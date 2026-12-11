@@ -67,7 +67,7 @@ def render_score_bar(score: float, width: int = 18) -> str:
 
 def get_user_history(user_id: str, catalog: dict[str, dict[str, Any]]) -> list[dict[str, Any]]:
     """Đọc lịch sử tương tác thực tế của User từ data/cosine_kmeans.csv."""
-    csv_path = ROOT_DIR / "data" / "cosine_kmeans.csv"
+    csv_path = ROOT_DIR / "data" / "cosine_kmeans(GoiYChoBan).csv"
     if not csv_path.exists():
         return []
     try:

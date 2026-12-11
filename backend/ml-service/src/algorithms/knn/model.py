@@ -14,7 +14,7 @@ import joblib
 import numpy as np
 import pandas as pd
 from sklearn.feature_extraction.text import TfidfVectorizer
-from sklearn.metrics.pairwise import cosine_similarity
+from sklearn.neighbors import NearestNeighbors
 from sklearn.preprocessing import MinMaxScaler
 
 
@@ -31,7 +31,7 @@ class SimilarProductsRecommender:
         self.scaler = MinMaxScaler()
         self.products_df: pd.DataFrame = pd.DataFrame()
         self.feature_matrix: np.ndarray | None = None
-        self.similarity_matrix: np.ndarray | None = None
+        self.nn_model: NearestNeighbors | None = None
         self.id_to_index: dict[str, int] = {}
         self.index_to_id: dict[int, str] = {}
 
@@ -110,8 +110,9 @@ class SimilarProductsRecommender:
         else:
             self.feature_matrix = text_features
 
-        # 3. Tính ma trận Cosine Similarity
-        self.similarity_matrix = cosine_similarity(self.feature_matrix)
+        # 3. Huấn luyện mô hình kNN với khoảng cách Cosine
+        self.nn_model = NearestNeighbors(metric="cosine", algorithm="brute")
+        self.nn_model.fit(self.feature_matrix)
         return self
 
     def recommend(
@@ -121,7 +122,7 @@ class SimilarProductsRecommender:
         same_category_only: bool = False,
     ) -> list[dict[str, Any]]:
         """Lấy danh sách top N sản phẩm tương tự với một sản phẩm mục tiêu (sắp xếp giảm dần)."""
-        if self.similarity_matrix is None:
+        if self.nn_model is None or self.feature_matrix is None:
             raise RuntimeError("Mô hình chưa được fit(). Hãy gọi fit() hoặc fit_from_db() trước.")
 
         pid_str = str(product_id)
@@ -129,13 +130,17 @@ class SimilarProductsRecommender:
             raise KeyError(f"Không tìm thấy product_id '{pid_str}' trong hệ thống.")
 
         idx = self.id_to_index[pid_str]
-        sim_scores = self.similarity_matrix[idx]
-        sorted_indices = np.argsort(sim_scores)[::-1]
+        total_items = len(self.products_df)
+        n_neighbors = total_items if same_category_only else min(total_items, top_n + 1)
+        distances, indices = self.nn_model.kneighbors(
+            self.feature_matrix[idx : idx + 1],
+            n_neighbors=n_neighbors,
+        )
 
         target_cat = self.products_df.loc[idx, "category_name"] if "category_name" in self.products_df.columns else None
 
         results: list[dict[str, Any]] = []
-        for i in sorted_indices:
+        for dist, i in zip(distances[0], indices[0]):
             if i == idx:
                 continue  # Bỏ qua chính nó
 
@@ -143,6 +148,7 @@ class SimilarProductsRecommender:
             if same_category_only and target_cat and row.get("category_name") != target_cat:
                 continue
 
+            sim_score = 1.0 - float(dist)
             results.append({
                 "product_id": str(row["product_id"]),
                 "name": str(row.get("name", "")),
@@ -151,7 +157,7 @@ class SimilarProductsRecommender:
                 "price": float(row.get("price", 0.0)),
                 "rating": float(row.get("rating", 0.0)),
                 "image_url": str(row.get("image_url", "")),
-                "similarity_score": round(float(sim_scores[i]), 4),
+                "similarity_score": round(sim_score, 4),
             })
 
             if len(results) >= top_n:
@@ -165,7 +171,8 @@ class SimilarProductsRecommender:
         joblib.dump(
             {
                 "products_df": self.products_df,
-                "similarity_matrix": self.similarity_matrix,
+                "feature_matrix": self.feature_matrix,
+                "nn_model": self.nn_model,
                 "id_to_index": self.id_to_index,
                 "index_to_id": self.index_to_id,
             },
@@ -180,8 +187,13 @@ class SimilarProductsRecommender:
             raise FileNotFoundError(f"Không tìm thấy model tại {source}")
         data = joblib.load(source)
         recommender = cls()
-        recommender.products_df = data["products_df"]
-        recommender.similarity_matrix = data["similarity_matrix"]
-        recommender.id_to_index = data["id_to_index"]
-        recommender.index_to_id = data["index_to_id"]
+        if "nn_model" in data and "feature_matrix" in data:
+            recommender.products_df = data["products_df"]
+            recommender.feature_matrix = data["feature_matrix"]
+            recommender.nn_model = data["nn_model"]
+            recommender.id_to_index = data["id_to_index"]
+            recommender.index_to_id = data["index_to_id"]
+        else:
+            # Tương thích ngược với artifact cũ chỉ lưu similarity_matrix
+            recommender.fit(data["products_df"])
         return recommender

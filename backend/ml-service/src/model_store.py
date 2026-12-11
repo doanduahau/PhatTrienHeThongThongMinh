@@ -33,7 +33,7 @@ class ModelSpec:
 
 
 def _load_similar(path: Path) -> Any:
-    from src.algorithms.cosine.model import SimilarProductsRecommender
+    from src.algorithms.knn.model import SimilarProductsRecommender
 
     return SimilarProductsRecommender.load(path)
 
@@ -51,7 +51,7 @@ def _load_personalized(path: Path) -> Any:
 
 
 def _load_search(path: Path) -> Any:
-    from src.algorithms.svm_regex.search_engine import SmartSearchEngine
+    from src.algorithms.nb_regex.search_engine import SmartSearchEngine
 
     return SmartSearchEngine(path)
 

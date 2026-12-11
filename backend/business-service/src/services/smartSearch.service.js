@@ -99,6 +99,12 @@ const SOFT_TAG_FILTERS = {
       isKeyboard({ pollingRateHz: { gte: 4000 } }),
     ],
   },
+  game_cs2_valorant: {
+    OR: [
+      isMouse({ pollingRateHz: { gte: 1000 } }),
+      isKeyboard({ hasRapidTrigger: true }),
+    ],
+  },
 };
 
 /**

@@ -80,10 +80,9 @@ def fetch_master_products_df() -> pd.DataFrame:
 
 
 def fetch_order_transactions() -> list[list[str]]:
-    """Truy vấn lịch sử đơn hàng và giỏ hàng gom theo giỏ/đơn cho FP-Growth."""
+    """Truy vấn lịch sử đơn hàng thực tế từ order_items cho FP-Growth."""
     transactions: list[list[str]] = []
     with get_cursor(commit=False) as cur:
-        # 1. Đơn hàng thực tế
         cur.execute("""
             SELECT order_id, product_id 
             FROM order_items 
@@ -95,48 +94,23 @@ def fetch_order_transactions() -> list[list[str]]:
             order_groups.setdefault(oid, []).append(str(pid))
         transactions.extend(list(order_groups.values()))
 
-        # 2. Giỏ hàng hiện tại (bổ sung giao dịch mua kèm tiềm năng)
-        cur.execute("""
-            SELECT cart_id, product_id 
-            FROM cart_items 
-            ORDER BY cart_id;
-        """)
-        cart_rows = cur.fetchall()
-        cart_groups: dict[Any, list[str]] = {}
-        for cid, pid in cart_rows:
-            cart_groups.setdefault(cid, []).append(str(pid))
-        transactions.extend(list(cart_groups.values()))
-
     return transactions
 
 
-def fetch_user_interactions() -> pd.DataFrame:
-    """Đọc đơn hàng, giỏ hàng và đánh giá tích cực cho Cosine + K-Means."""
+def fetch_user_interactions(user_id: str | int | None = None) -> pd.DataFrame:
+    """Đọc lịch sử bấm xem sản phẩm (product_views) cho Cosine + K-Means."""
+    if user_id is not None and not str(user_id).isdigit():
+        return pd.DataFrame(columns=["user_id", "product_id", "interaction_type", "weight"])
     records = []
+    uid_param = {"uid": int(user_id)} if user_id is not None else None
+    where_v = "WHERE user_id = %(uid)s" if uid_param else ""
+
     with get_cursor(commit=False) as cur:
-        # Hành vi mua (buy: trọng số 5.0)
-        cur.execute("""
-            SELECT o.user_id, oi.product_id, 'buy' as interaction_type, 5.0 as weight
-            FROM orders o
-            JOIN order_items oi ON o.id = oi.order_id;
-        """)
-        for u, p, itype, w in cur.fetchall():
-            records.append({"user_id": str(u), "product_id": str(p), "interaction_type": itype, "weight": float(w)})
-
-        # Hành vi thêm giỏ hàng (cart: trọng số 3.0)
-        cur.execute("""
-            SELECT c.user_id, ci.product_id, 'cart' as interaction_type, 3.0 as weight
-            FROM carts c
-            JOIN cart_items ci ON c.id = ci.cart_id;
-        """)
-        for u, p, itype, w in cur.fetchall():
-            records.append({"user_id": str(u), "product_id": str(p), "interaction_type": itype, "weight": float(w)})
-
-        cur.execute("""
-            SELECT user_id, product_id, 'rating', score - 2.5
-            FROM ratings
-            WHERE score >= 4;
-        """)
+        cur.execute(f"""
+            SELECT user_id, product_id, 'view' as interaction_type, LEAST(view_count, 3)::float as weight
+            FROM product_views
+            {where_v};
+        """, uid_param)
         for u, p, itype, w in cur.fetchall():
             records.append({"user_id": str(u), "product_id": str(p), "interaction_type": itype, "weight": float(w)})
 
