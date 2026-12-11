@@ -14,7 +14,10 @@ export function ForYouSection({ products, title }: { products: Product[]; title:
           href="/san-pham"
           linkLabel="Xem tất cả sản phẩm"
         />
-        <ProductGrid products={products} className="md:grid-cols-3 lg:grid-cols-4" />
+        <ProductGrid
+          products={products}
+          className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto pb-4"
+        />
       </Container>
     </section>
   );

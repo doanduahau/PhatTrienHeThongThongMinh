@@ -10,16 +10,20 @@ const RECOMMENDATION_LIMIT = 50;
 export const getStorefrontRecommendations = cache(async (slug = "") => {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
-    const { res, payload } = await beFetch("recommendations/for-you", {
-      token,
-      query: `?${new URLSearchParams({ limit: String(RECOMMENDATION_LIMIT), ...(slug ? { slug } : {}) })}`,
-    });
-    const data: FeaturedList | undefined = res.ok ? payload.data : undefined;
-    if (data?.items.length) {
-      return {
-        items: data.items,
-        title: data.source === "ml" ? "Gợi ý cho bạn" : "Gợi ý mua sắm",
-      };
+    try {
+      const { res, payload } = await beFetch("recommendations/for-you", {
+        token,
+        query: `?${new URLSearchParams({ limit: String(RECOMMENDATION_LIMIT), ...(slug ? { slug } : {}) })}`,
+      });
+      const data: FeaturedList | undefined = res.ok ? payload.data : undefined;
+      if (data?.items.length) {
+        return {
+          items: data.items,
+          title: data.source === "ml" ? "Gợi ý cho bạn" : "Gợi ý mua sắm",
+        };
+      }
+    } catch {
+      // Fallback sang catalogApi bên dưới khi backend tạm thời chưa sẵn sàng.
     }
   }
 

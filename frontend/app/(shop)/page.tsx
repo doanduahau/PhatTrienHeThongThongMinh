@@ -69,8 +69,9 @@ function StaticHero() {
 async function HomeContent() {
   const { recommendations, featuredProducts: featured, categories } = await getHomeData();
   const { items, title } = recommendations;
-  const heroProducts = featured.slice(0, 3);
-  const featuredProducts = featured.slice(3, 11);
+  const heroProducts = (items.length >= 3 ? items : [...items, ...featured]).slice(0, 3);
+  const heroIds = new Set(heroProducts.map((product) => product.id));
+  const featuredProducts = featured.filter((product) => !heroIds.has(product.id)).slice(0, 8);
   const shownIds = new Set([...heroProducts, ...featuredProducts].map((product) => product.id));
   const recommendedProducts = items.filter((product) => !shownIds.has(product.id)).slice(0, 8);
 
@@ -101,7 +102,10 @@ async function HomeContent() {
               href="/san-pham"
               linkLabel="Xem tất cả sản phẩm"
             />
-            <ProductGrid products={featuredProducts} className="md:grid-cols-3 lg:grid-cols-4" />
+            <ProductGrid
+              products={featuredProducts}
+              className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto pb-4"
+            />
           </Container>
         </section>
       ) : null}

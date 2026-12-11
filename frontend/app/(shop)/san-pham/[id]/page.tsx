@@ -9,6 +9,8 @@ import { money, resolveImage } from "@/lib/format";
 import { Container, Rating, ColorDot, Skeleton } from "@/components/ui";
 import { CategoryArt } from "@/components/category-art";
 import { AddToCart } from "@/components/add-to-cart";
+import { ProductCard } from "@/components/product-card";
+import { ProductViewTracker } from "@/components/product-view-tracker";
 
 const DETAIL_LABELS: Record<string, string> = {
   connectivity: "Kết nối",
@@ -88,10 +90,16 @@ export async function generateMetadata({
 
 async function ProductDetail({ product }: { product: Product }) {
   // ML tắt vẫn có fallback ở server; nếu cả hai lỗi thì bỏ qua khối này.
-  const similar = await catalogApi
-    .similar(product.id, 6)
-    .then((data) => data.items)
-    .catch(() => []);
+  const [similar, bundles] = await Promise.all([
+    catalogApi
+      .similar(product.id, 6)
+      .then((data) => data.items)
+      .catch(() => []),
+    catalogApi
+      .bundles(product.id, 8)
+      .then((data) => data.items)
+      .catch(() => []),
+  ]);
 
   const image = resolveImage(product.imageUrl);
   const available = product.stockQuantity > 0;
@@ -102,6 +110,7 @@ async function ProductDetail({ product }: { product: Product }) {
 
   return (
     <>
+      <ProductViewTracker productId={product.id} />
       <Container className="py-8">
         <section className="grid items-start gap-10 lg:grid-cols-2 xl:grid-cols-[1fr_1fr_19rem]" aria-labelledby="product-name">
           <div className="space-y-6">
@@ -263,6 +272,21 @@ async function ProductDetail({ product }: { product: Product }) {
             </aside>
           ) : null}
         </section>
+
+        {bundles.length > 0 ? (
+          <section className="mt-12 border-t border-line pt-10" aria-labelledby="bundles-heading">
+            <h2 id="bundles-heading" className="mb-5 text-xl font-bold text-ink">
+              Thường mua kèm
+            </h2>
+            <div className="flex gap-5 overflow-x-auto pb-4">
+              {bundles.map((item) => (
+                <div key={item.id} className="w-64 shrink-0">
+                  <ProductCard product={item} />
+                </div>
+              ))}
+            </div>
+          </section>
+        ) : null}
       </Container>
     </>
   );

@@ -44,6 +44,7 @@ function AuthForms() {
       await finish(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng nhập thất bại.");
+    } finally {
       setBusy(false);
     }
   };
@@ -63,6 +64,7 @@ function AuthForms() {
       await finish(session);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng ký thất bại.");
+    } finally {
       setBusy(false);
     }
   };
