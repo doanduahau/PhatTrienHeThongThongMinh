@@ -73,12 +73,12 @@ function pageItems(page: number, totalPages: number): (number | "…")[] {
 
 function ProductResultsSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-9 w-44" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 lg:gap-6 min-[1440px]:grid-cols-3">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-80 w-full" />
         ))}
@@ -203,9 +203,9 @@ async function ProductResults({
   }
 
   return (
-    <div id="product-results-section">
+    <div id="product-results-section" className="min-w-0">
       {/* Header đếm số lượng & sắp xếp */}
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <span className="text-base font-semibold leading-none text-ink">
           {total} sản phẩm
         </span>
@@ -213,15 +213,15 @@ async function ProductResults({
       </div>
 
       {analysisLine ? (
-        <p aria-live="polite" className="mb-4 rounded-btn bg-accent-soft px-4 py-3 text-sm">
+        <p aria-live="polite" className="mb-4 break-words rounded-btn bg-accent-soft px-4 py-3 text-sm">
           {analysisLine}
         </p>
       ) : null}
 
       {errorMessage ? (
-        <p role="alert" className="rounded-card bg-subtle p-8 text-muted">{errorMessage}</p>
+        <p role="alert" className="rounded-card bg-subtle p-6 text-muted sm:p-8">{errorMessage}</p>
       ) : items.length === 0 ? (
-        <div className="rounded-card bg-subtle p-12 text-center text-muted">
+        <div className="rounded-card bg-subtle p-6 text-center text-muted sm:p-12">
           <p className="text-base font-medium text-ink">Không có sản phẩm nào khớp bộ lọc này.</p>
           <p className="mt-1 text-sm">Hãy thử thay đổi hoặc đặt lại bộ lọc để xem nhiều sản phẩm hơn.</p>
           <Link
@@ -232,16 +232,19 @@ async function ProductResults({
           </Link>
         </div>
       ) : (
-        <ProductGrid products={items} className="md:grid-cols-2 2xl:grid-cols-3" />
+        <ProductGrid
+          products={items}
+          className="grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 min-[1440px]:grid-cols-3"
+        />
       )}
 
       {totalPages > 1 ? (
         <nav
           aria-label="Phân trang"
-          className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"
+          className="mt-8 flex flex-wrap items-center justify-center gap-1.5 text-sm sm:gap-2"
         >
           {page > 1 ? (
-            <Link href={hrefWith(basePath, search, { page: String(page - 1) })} scroll={false} className="rounded-btn border border-line px-4 py-2 hover:bg-subtle">
+            <Link href={hrefWith(basePath, search, { page: String(page - 1) })} scroll={false} className="inline-flex min-h-10 items-center rounded-btn border border-line px-3.5 py-2 hover:bg-subtle sm:px-4">
               Trang trước
             </Link>
           ) : null}
@@ -267,7 +270,7 @@ async function ProductResults({
             ),
           )}
           {page < totalPages ? (
-            <Link href={hrefWith(basePath, search, { page: String(page + 1) })} scroll={false} className="rounded-btn border border-line px-4 py-2 hover:bg-subtle">
+            <Link href={hrefWith(basePath, search, { page: String(page + 1) })} scroll={false} className="inline-flex min-h-10 items-center rounded-btn border border-line px-3.5 py-2 hover:bg-subtle sm:px-4">
               Trang sau
             </Link>
           ) : null}
@@ -324,7 +327,7 @@ export async function CatalogView({
         recommendation={bannerRecommendation}
       />
 
-      <Container className="grid items-start gap-8 py-10 lg:grid-cols-[260px_1fr] xl:grid-cols-[260px_1fr_19rem]">
+      <Container className="grid grid-cols-1 items-start gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_19rem]">
         <CategoryFilters slugs={slugs} basePath={basePath} brands={brands} />
 
         <Suspense fallback={<ProductResultsSkeleton />}>
@@ -332,11 +335,11 @@ export async function CatalogView({
         </Suspense>
 
         {featuredItems.length > 0 ? (
-          <aside aria-labelledby="featured-heading" className="space-y-4">
+          <aside aria-labelledby="featured-heading" className="min-w-0 space-y-4 lg:col-span-2 xl:col-span-1">
             <h2 id="featured-heading" className="text-lg font-semibold text-ink">
               Sản phẩm nổi bật
             </h2>
-            <ul className="space-y-3">
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
               {featuredItems.map((product) => {
                 const image = resolveImage(product.imageUrl);
                 return (
@@ -358,7 +361,7 @@ export async function CatalogView({
                           <CategoryArt slug={product.category?.slug} className="absolute inset-0 m-auto size-7 text-muted" />
                         )}
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-ink group-hover:text-accent">
                           {product.name}
                         </p>

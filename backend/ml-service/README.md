@@ -95,11 +95,11 @@ Sao chép `.env.example` thành `.env`, cấu hình `ML_INTERNAL_TOKEN` và `DAT
 ## 4. Pipeline đồng bộ, huấn luyện & Tự động học (Single CSV Source of Truth)
 
 1. **Đồng bộ DB -> CSV (`src/data_sync.py`)**: `sync_db_to_csv()` xuất dữ liệu sạch từ PostgreSQL khi `DATABASE_URL` được cấu hình:
-   - `knn(SanPhamTuongTu).csv`: sản phẩm đang bán (`is_active = true`) kèm cột `tags` từ `tags`/`product_tags`.
-   - `fp_growth(ThuongMuaKem).csv`: đơn hàng chưa hủy + gộp `bundle_samples` từ `data/ml_curation.json`.
-   - `cosine_kmeans(GoiYChoBan).csv`: lịch sử tương tác (`product_views`) của sản phẩm đang bán.
-   - `nb_regex(TimKiemThongMinh).csv`: câu mẫu từ bảng `search_samples` trong PostgreSQL (fallback CSV hiện có nếu bảng trống).
-   - `featured(SanPhamNoiBat).csv`: thống kê rating/sức mua áp dụng `featured_rules` (`min_rating`, `min_sold_count`, `overrides`); giữ nguyên CSV 2 nhãn hiện có nếu DB chưa đủ cả 2 nhãn `0` và `1`.
+   - `data/products/<DanhMuc>.csv`: thư mục chứa 9 tệp CSV sản phẩm đang bán (`is_active = true`) dùng chung cho cả Cosine Similarity (sản phẩm tương tự) và Cosine + K-Means (gợi ý cá nhân hóa), tách theo `category_slug` (`Chuot`, `BanPhim`, `TaiNghe`, `Soundcard`, `LotChuot`, `Ghe`, `ArmManHinh`, `Ban`, `PhuKienCongThaiHoc`), giữ đầy đủ thuộc tính danh mục (không gồm `category_slug` và `tags`) và tự động loại bỏ các cột rỗng hoàn toàn theo từng danh mục.
+   - `FPGrowth_ThuongMuaKem.csv`: đơn hàng chưa hủy + gộp `bundle_samples` từ `data/ml_curation.json`.
+   - `data/CosineKMeans_GoiYChoBan.csv`: lịch sử tương tác `product_views` của sản phẩm đang bán cho K-Means cá nhân hóa.
+   - `NaiveBayesRegex_TimKiemThongMinh.csv`: câu mẫu từ bảng `search_samples` trong PostgreSQL (fallback CSV hiện có nếu bảng trống).
+   - `DecisionTree_SanPhamNoiBat.csv`: thống kê rating/sức mua áp dụng `featured_rules` (`min_rating`, `min_sold_count`, `overrides`); giữ nguyên CSV 2 nhãn hiện có nếu DB chưa đủ cả 2 nhãn `0` và `1`.
 2. **Huấn luyện 100% từ CSV & Tự động reload (`src/trainer.py`)**: Chạy tuần tự 5 script `scripts/train_*.py --source csv` trong luồng nền qua subprocess và tự động gọi `store.reload(key)` sau mỗi model thành công.
 3. **Lập lịch tự động học (`src/scheduler.py`)**: `AutoLearnScheduler` khởi chạy trong `lifespan` của `src/main.py`, định kỳ kiểm tra `auto_learn.enabled`, `interval_hours`, và `compute_data_fingerprint()` (thống kê DB + nội dung `ml_curation.json`); khi đủ chu kỳ và dữ liệu thay đổi, tự động kích hoạt `trainer.start()`.
 

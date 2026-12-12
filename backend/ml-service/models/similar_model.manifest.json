@@ -1,8 +1,11 @@
 {
-  "version": "20261211170639",
-  "trained_at": "2026-12-11T17:06:39.325484+00:00",
-  "source": "train_cosine.py",
+  "version": "20261212090705",
+  "trained_at": "2026-12-12T09:07:05.465241+00:00",
+  "source": "src.services.training.train_similar",
   "metrics": {
-    "products": 405
+    "products": 405,
+    "categories": 9,
+    "files": 9,
+    "data_source": "csv"
   }
 }

@@ -6,7 +6,7 @@ export function ForYouSection({ products, title }: { products: Product[]; title:
   if (products.length === 0) return null;
 
   return (
-    <section className="bg-subtle py-12 lg:py-16" aria-labelledby="for-you-heading">
+    <section className="bg-subtle py-10 sm:py-12 lg:py-16" aria-labelledby="for-you-heading">
       <Container>
         <SectionHeader
           id="for-you-heading"
@@ -16,7 +16,7 @@ export function ForYouSection({ products, title }: { products: Product[]; title:
         />
         <ProductGrid
           products={products}
-          className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
+          className="grid-flow-col auto-cols-[min(74vw,230px)] sm:auto-cols-[250px] md:auto-cols-[calc((100%-2*1rem)/3)] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
         />
       </Container>
     </section>

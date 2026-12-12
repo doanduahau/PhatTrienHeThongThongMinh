@@ -174,12 +174,12 @@ export const catalogApi = {
   similar: (id: number, limit = 4) =>
     request<{ items: Product[] }>(
       `/api/products/${id}/similar${buildQuery({ limit })}`,
-      { revalidate: 60 },
+      { cache: "no-store" },
     ),
   bundles: (id: number, limit = 4) =>
     request<{ source?: string; items: Product[] }>(
       `/api/products/${id}/bundles${buildQuery({ limit })}`,
-      { revalidate: 60 },
+      { cache: "no-store" },
     ),
   smartSearch: (params: QueryParams) =>
     request<SmartSearchResult>(

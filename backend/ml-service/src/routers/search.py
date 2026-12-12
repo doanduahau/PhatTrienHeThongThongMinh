@@ -7,7 +7,7 @@ from typing import Any
 
 from fastapi import APIRouter, HTTPException
 
-from src.model_store import ModelNotReady, store
+from src.services.model_store import ModelNotReady, store
 from src.schemas import SearchParseRequest
 
 logger = logging.getLogger(__name__)

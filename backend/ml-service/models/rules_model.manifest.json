@@ -1,8 +1,9 @@
 {
-  "version": "20261211170157",
-  "trained_at": "2026-12-11T17:01:57.221954+00:00",
-  "source": "train_fp_growth.py",
+  "version": "20261212090705",
+  "trained_at": "2026-12-12T09:07:05.531120+00:00",
+  "source": "src.services.training.train_bundles",
   "metrics": {
-    "rules": 2
+    "rules": 94,
+    "data_source": "csv"
   }
 }

@@ -45,32 +45,36 @@ const SHIPPING_FAQS = [
 
 export default function ShippingPage() {
   return (
-    <div className="py-12 lg:py-16">
-      <Container className="max-w-4xl space-y-12">
+    <div className="py-8 sm:py-12 lg:py-16">
+      <Container className="max-w-4xl space-y-8 sm:space-y-12">
         {/* Header */}
         <header className="space-y-3">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent">Dịch vụ & Vận chuyển</p>
-          <h1 className="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Chính sách giao hàng</h1>
-          <p className="text-base text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent sm:text-sm">
+            Dịch vụ & Vận chuyển
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+            Chính sách giao hàng
+          </h1>
+          <p className="text-sm text-muted sm:text-base">
             Cam kết đóng gói chống sốc kỹ càng, bảo đảm nguyên vẹn 100% đến tay game thủ trên toàn quốc.
           </p>
         </header>
 
         {/* Phương thức giao hàng */}
-        <section aria-labelledby="methods-heading" className="space-y-6">
-          <h2 id="methods-heading" className="text-xl font-bold text-ink">
+        <section aria-labelledby="methods-heading" className="space-y-5 sm:space-y-6">
+          <h2 id="methods-heading" className="text-lg font-bold text-ink sm:text-xl">
             1. Các hình thức giao hàng & biểu phí
           </h2>
-          <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {SHIPPING_METHODS.map((method) => (
               <div
                 key={method.title}
-                className="flex flex-col justify-between rounded-card border border-line bg-subtle/50 p-5 transition-colors hover:border-accent/40"
+                className="flex flex-col justify-between rounded-card border border-line bg-subtle/50 p-4 transition-colors hover:border-accent/40 sm:p-5"
               >
                 <div className="space-y-2">
                   <h3 className="font-semibold text-ink">{method.title}</h3>
                   <p className="text-xs font-medium text-accent">⏱ {method.time}</p>
-                  <p className="text-xs text-muted leading-relaxed">{method.desc}</p>
+                  <p className="text-xs leading-relaxed text-muted">{method.desc}</p>
                 </div>
                 <div className="mt-4 border-t border-line/60 pt-3">
                   <span className="text-xs font-semibold text-ink">{method.fee}</span>
@@ -81,17 +85,17 @@ export default function ShippingPage() {
         </section>
 
         {/* Miễn phí ship */}
-        <section className="rounded-card border border-accent/20 bg-accent/5 p-6 sm:p-8">
+        <section className="rounded-card border border-accent/20 bg-accent/5 p-5 sm:p-8">
           <div className="flex flex-col gap-4 sm:flex-row sm:items-center sm:justify-between">
-            <div className="space-y-1">
-              <h3 className="text-lg font-bold text-ink">Freeship đơn từ 1.000.000đ</h3>
+            <div className="min-w-0 space-y-1">
+              <h3 className="text-base font-bold text-ink sm:text-lg">Freeship đơn từ 1.000.000đ</h3>
               <p className="text-sm text-muted">
                 Áp dụng tự động khi đặt chuột, bàn phím, tai nghe hoặc setup gear tại Gear Shop.
               </p>
             </div>
             <Link
               href="/san-pham"
-              className="inline-flex h-11 shrink-0 items-center justify-center rounded-btn bg-accent px-6 text-sm font-semibold text-accent-text hover:bg-accent/90"
+              className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-btn bg-accent px-6 text-sm font-semibold text-accent-text hover:bg-accent/90 sm:w-auto"
             >
               Mua sắm ngay
             </Link>
@@ -100,35 +104,35 @@ export default function ShippingPage() {
 
         {/* Quy trình nhận & kiểm hàng */}
         <section aria-labelledby="process-heading" className="space-y-4">
-          <h2 id="process-heading" className="text-xl font-bold text-ink">
+          <h2 id="process-heading" className="text-lg font-bold text-ink sm:text-xl">
             2. Quy trình đóng gói và nhận hàng
           </h2>
           <ul className="space-y-3 text-sm text-ink/85">
             <li className="flex items-start gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-bold text-accent">1</span>
-              <span><strong>Đóng gói an toàn:</strong> Toàn bộ sản phẩm được bọc bóng khí chống va đập, đóng hộp carton cứng cáp và dán băng keo niêm phong thương hiệu.</span>
+              <span className="min-w-0"><strong>Đóng gói an toàn:</strong> Toàn bộ sản phẩm được bọc bóng khí chống va đập, đóng hộp carton cứng cáp và dán băng keo niêm phong thương hiệu.</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-bold text-accent">2</span>
-              <span><strong>Đồng kiểm bưu tá:</strong> Quý khách được quyền kiểm tra sản phẩm trước khi thanh toán. Nếu bao bì bị móp rách nghiêm trọng hoặc mất niêm phong, bạn có thể từ chối nhận.</span>
+              <span className="min-w-0"><strong>Đồng kiểm bưu tá:</strong> Quý khách được quyền kiểm tra sản phẩm trước khi thanh toán. Nếu bao bì bị móp rách nghiêm trọng hoặc mất niêm phong, bạn có thể từ chối nhận.</span>
             </li>
             <li className="flex items-start gap-3">
               <span className="flex size-6 shrink-0 items-center justify-center rounded-full bg-subtle text-xs font-bold text-accent">3</span>
-              <span><strong>Quay video mở hộp (Khuyến khích):</strong> Giúp bảo vệ tối đa quyền lợi đổi mới nhanh 1-1 nếu không may phát sinh sự cố bể vỡ hay thiếu phụ kiện do vận chuyển.</span>
+              <span className="min-w-0"><strong>Quay video mở hộp (Khuyến khích):</strong> Giúp bảo vệ tối đa quyền lợi đổi mới nhanh 1-1 nếu không may phát sinh sự cố bể vỡ hay thiếu phụ kiện do vận chuyển.</span>
             </li>
           </ul>
         </section>
 
         {/* Câu hỏi thường gặp */}
         <section aria-labelledby="faq-heading" className="space-y-4">
-          <h2 id="faq-heading" className="text-xl font-bold text-ink">
+          <h2 id="faq-heading" className="text-lg font-bold text-ink sm:text-xl">
             3. Câu hỏi thường gặp về giao hàng
           </h2>
           <div className="space-y-3">
             {SHIPPING_FAQS.map((faq) => (
-              <div key={faq.q} className="rounded-card border border-line bg-card p-5">
-                <h3 className="font-semibold text-ink text-sm sm:text-base">{faq.q}</h3>
-                <p className="mt-2 text-xs sm:text-sm text-muted leading-relaxed">{faq.a}</p>
+              <div key={faq.q} className="rounded-card border border-line bg-bg p-4 sm:p-5">
+                <h3 className="text-sm font-semibold text-ink sm:text-base">{faq.q}</h3>
+                <p className="mt-2 text-xs leading-relaxed text-muted sm:text-sm">{faq.a}</p>
               </div>
             ))}
           </div>

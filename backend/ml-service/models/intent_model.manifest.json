@@ -1,9 +1,10 @@
 {
-  "version": "20261211172753",
-  "trained_at": "2026-12-11T17:27:53.899945+00:00",
-  "source": "train_svm.py",
+  "version": "20261212090705",
+  "trained_at": "2026-12-12T09:07:05.803467+00:00",
+  "source": "src.services.training.train_search",
   "metrics": {
     "intents": 2,
-    "samples": 250
+    "samples": 250,
+    "data_source": "csv"
   }
 }

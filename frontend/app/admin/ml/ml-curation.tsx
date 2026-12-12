@@ -444,9 +444,9 @@ export function MlCurationSection({
   return (
     <section
       aria-label="Dạy gợi ý"
-      className="space-y-4 rounded-card border border-line bg-bg p-5"
+      className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <div className="flex flex-col items-stretch gap-3 border-b border-line pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold">Dạy gợi ý</h2>
         <div role="tablist" aria-label="Nhóm dạy gợi ý" className="flex flex-wrap gap-1.5">
           {(
@@ -465,7 +465,7 @@ export function MlCurationSection({
                 role="tab"
                 aria-selected={active}
                 onClick={() => setTab(item.id)}
-                className={`rounded-btn px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                className={`whitespace-nowrap rounded-btn px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-accent text-accent-text"
                     : "border border-line bg-bg text-ink hover:bg-subtle"
@@ -481,8 +481,8 @@ export function MlCurationSection({
       {/* Tab 1: Tag */}
       {tab === "tags" ? (
         <div className="space-y-4">
-          <form onSubmit={handleCreateTag} className="flex flex-wrap gap-2">
-            <div className="min-w-[200px] flex-1">
+          <form onSubmit={handleCreateTag} className="flex items-center gap-2">
+            <div className="min-w-0 flex-1">
               <TextInput
                 value={newTagName}
                 onChange={(e) => setNewTagName(e.target.value)}
@@ -491,7 +491,7 @@ export function MlCurationSection({
                 disabled={busyTag}
               />
             </div>
-            <Button type="submit" disabled={busyTag || !newTagName.trim()}>
+            <Button type="submit" className="shrink-0" disabled={busyTag || !newTagName.trim()}>
               Thêm
             </Button>
           </form>
@@ -503,8 +503,8 @@ export function MlCurationSection({
           ) : tags.length === 0 ? (
             <Note>Chưa có tag nào.</Note>
           ) : (
-            <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-              <ul className="space-y-1.5 rounded-card border border-line bg-subtle/40 p-2.5">
+            <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
+              <ul className="max-h-[240px] space-y-1.5 overflow-y-auto rounded-card border border-line bg-subtle/40 p-2.5 lg:max-h-[480px]">
                 {tags.map((tag) => {
                   const active = tag.id === selectedTagId;
                   return (
@@ -526,7 +526,7 @@ export function MlCurationSection({
                         type="button"
                         onClick={() => void handleDeleteTag(tag)}
                         disabled={busyTag}
-                        className="shrink-0 text-xs text-danger hover:underline disabled:opacity-50"
+                        className="shrink-0 px-1 py-0.5 text-xs text-danger hover:underline disabled:opacity-50"
                         aria-label={`Xóa tag ${tag.name}`}
                       >
                         Xóa
@@ -536,10 +536,10 @@ export function MlCurationSection({
                 })}
               </ul>
 
-              <div className="space-y-3 rounded-card border border-line p-4">
+              <div className="min-w-0 space-y-3 rounded-card border border-line p-3.5 sm:p-4">
                 {selectedTag ? (
                   <>
-                    <h3 className="text-sm font-semibold">
+                    <h3 className="break-words text-sm font-semibold">
                       {selectedTag.name} ({selectedTag.productIds.length})
                     </h3>
 
@@ -553,13 +553,13 @@ export function MlCurationSection({
                     {productsLoading ? (
                       <Note>Đang tải…</Note>
                     ) : (
-                      <div className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
+                      <div className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
                         {filteredTagProducts.map((product) => {
                           const checked = selectedTag.productIds.includes(product.id);
                           return (
                             <label
                               key={product.id}
-                              className={`flex cursor-pointer items-center gap-3 rounded-btn border px-3 py-2 text-sm ${
+                              className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-btn border px-3 py-2 text-sm ${
                                 checked
                                   ? "border-accent/50 bg-accent-soft/40"
                                   : "border-line bg-bg hover:bg-subtle/60"
@@ -569,7 +569,7 @@ export function MlCurationSection({
                                 type="checkbox"
                                 checked={checked}
                                 onChange={() => void toggleTagProduct(product.id)}
-                                className="size-4 accent-accent"
+                                className="size-4 shrink-0 accent-accent"
                               />
                               <Thumb src={product.imageUrl} alt={product.name} />
                               <div className="min-w-0 flex-1">
@@ -599,15 +599,16 @@ export function MlCurationSection({
 
           <form
             onSubmit={handleAddBundle}
-            className="space-y-3 rounded-card border border-line bg-subtle/30 p-4"
+            className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4"
           >
             <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold">
+              <span className="min-w-0 text-sm font-semibold">
                 Nhóm mua kèm ({bundleProductIds.length} sản phẩm)
               </span>
               <Button
                 type="submit"
                 size="sm"
+                className="shrink-0"
                 disabled={!online || busyBundle || bundleProductIds.length < 2}
               >
                 {busyBundle ? "Đang thêm…" : "Thêm nhóm"}
@@ -619,14 +620,14 @@ export function MlCurationSection({
                 {bundleProductIds.map((pid) => (
                   <span
                     key={pid}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent"
+                    className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent"
                   >
-                    <span className="max-w-[260px] truncate">{productLabel(pid)}</span>
+                    <span className="min-w-0 truncate">{productLabel(pid)}</span>
                     <button
                       type="button"
                       onClick={() => toggleBundleProduct(pid)}
                       aria-label={`Bỏ ${productLabel(pid)}`}
-                      className="text-accent/80 hover:text-accent"
+                      className="shrink-0 text-accent/80 hover:text-accent"
                     >
                       ×
                     </button>
@@ -645,13 +646,13 @@ export function MlCurationSection({
             {productsLoading ? (
               <Note>Đang tải…</Note>
             ) : (
-              <div className="grid max-h-[480px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+              <div className="grid max-h-[380px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:max-h-[480px] sm:grid-cols-2">
                 {filteredBundleProducts.map((p) => {
                   const checked = bundleProductIds.includes(p.id);
                   return (
                     <label
                       key={p.id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-btn border px-3 py-2 text-sm ${
+                      className={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-btn border px-3 py-2 text-sm ${
                         checked
                           ? "border-accent/50 bg-accent-soft/40"
                           : "border-line bg-bg hover:bg-subtle/60"
@@ -661,7 +662,7 @@ export function MlCurationSection({
                         type="checkbox"
                         checked={checked}
                         onChange={() => toggleBundleProduct(p.id)}
-                        className="size-4 accent-accent"
+                        className="size-4 shrink-0 accent-accent"
                       />
                       <Thumb src={p.imageUrl} alt={p.name} />
                       <div className="min-w-0 flex-1">
@@ -678,19 +679,19 @@ export function MlCurationSection({
           {curationLoading ? (
             <Note>Đang tải…</Note>
           ) : curation?.bundle_samples.length ? (
-            <ul className="space-y-2">
+            <ul className="max-h-[480px] space-y-2 overflow-y-auto pr-1">
               {curation.bundle_samples.map((sample) => {
                 const groupIds = [sample.main_product_id, ...sample.companion_product_ids];
                 return (
                   <li
                     key={sample.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line px-4 py-2.5 text-sm"
+                    className="flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line px-3.5 py-2.5 text-sm sm:px-4"
                   >
-                    <div className="flex flex-wrap gap-1.5">
+                    <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
                       {groupIds.map((pid, idx) => (
                         <span
                           key={`${sample.id}-${pid}-${idx}`}
-                          className="rounded-full border border-line bg-subtle px-3 py-1 text-xs font-medium text-ink"
+                          className="max-w-full truncate rounded-full border border-line bg-subtle px-3 py-1 text-xs font-medium text-ink"
                         >
                           {productLabel(pid)}
                         </span>
@@ -700,7 +701,7 @@ export function MlCurationSection({
                       type="button"
                       disabled={busyBundle}
                       onClick={() => void handleDeleteBundle(sample.id)}
-                      className="shrink-0 text-xs text-danger hover:underline disabled:opacity-50"
+                      className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
                     >
                       Xóa
                     </button>
@@ -722,7 +723,7 @@ export function MlCurationSection({
 
           <form
             onSubmit={handleSaveFeaturedRules}
-            className="grid gap-3 rounded-card border border-line bg-subtle/30 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
+            className="grid gap-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:grid-cols-[1fr_1fr_auto] sm:items-end sm:p-4"
           >
             <Field label="Sao tối thiểu">
               <TextInput
@@ -745,24 +746,24 @@ export function MlCurationSection({
                 onChange={(e) => setMinSoldCount(e.target.value)}
               />
             </Field>
-            <Button type="submit" disabled={!online || busyFeatured}>
+            <Button type="submit" className="w-full sm:w-auto" disabled={!online || busyFeatured}>
               {busyFeatured ? "Đang lưu…" : "Lưu"}
             </Button>
           </form>
 
-          <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
+          <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
             {overrideEntries.length > 0 ? (
               <div className="flex flex-wrap gap-1.5">
                 {overrideEntries.map(([pid, isFeatured]) => (
                   <span
                     key={pid}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                    className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
                       isFeatured
                         ? "border-accent/30 bg-accent-soft text-accent"
                         : "border-line bg-bg text-muted"
                     }`}
                   >
-                    <span className="max-w-[240px] truncate">
+                    <span className="min-w-0 truncate">
                       {isFeatured ? "★ " : "Ẩn: "}
                       {productLabel(pid)}
                     </span>
@@ -771,7 +772,7 @@ export function MlCurationSection({
                       disabled={!online || busyFeatured}
                       onClick={() => void handleFeaturedOverride(pid, null)}
                       aria-label={`Bỏ ${productLabel(pid)}`}
-                      className="opacity-75 hover:opacity-100"
+                      className="shrink-0 opacity-75 hover:opacity-100"
                     >
                       ×
                     </button>
@@ -790,13 +791,13 @@ export function MlCurationSection({
             {productsLoading ? (
               <Note>Đang tải…</Note>
             ) : (
-              <div className="grid max-h-[480px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
+              <div className="grid max-h-[380px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:max-h-[480px] xl:grid-cols-2">
                 {filteredFeaturedProducts.map((p) => {
                   const currentOverride = curation?.featured_rules.overrides?.[String(p.id)];
                   return (
                     <div
                       key={p.id}
-                      className={`flex items-center justify-between gap-2 rounded-btn border px-3 py-2 text-sm ${
+                      className={`flex min-w-0 flex-col gap-2.5 rounded-btn border px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between ${
                         currentOverride === true
                           ? "border-accent/50 bg-accent-soft/40"
                           : "border-line bg-bg"
@@ -804,12 +805,12 @@ export function MlCurationSection({
                     >
                       <div className="flex min-w-0 items-center gap-2.5">
                         <Thumb src={p.imageUrl} alt={p.name} />
-                        <div className="min-w-0">
+                        <div className="min-w-0 flex-1">
                           <p className="truncate font-medium">{p.name}</p>
                           <p className="text-xs text-muted">{money(p.price)}</p>
                         </div>
                       </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
+                      <div className="grid grid-cols-2 gap-1.5 sm:flex sm:shrink-0 sm:items-center">
                         <Button
                           type="button"
                           size="sm"
@@ -855,17 +856,18 @@ export function MlCurationSection({
           <ErrorNote message={curationError} />
 
           <div className="grid gap-4 lg:grid-cols-2">
-            <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
+            <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
               <h3 className="text-sm font-semibold">Câu tìm kiếm mẫu</h3>
               <form
                 onSubmit={handleAddSearchSample}
-                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px_auto]"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_165px_auto] lg:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_165px_auto]"
               >
                 <TextInput
                   value={sampleText}
                   onChange={(e) => setSampleText(e.target.value)}
                   placeholder="VD: chuột không dây dưới 1 triệu"
                   aria-label="Câu tìm kiếm mẫu"
+                  className="lg:col-span-2 xl:col-span-1"
                   disabled={!online || busySearch}
                 />
                 <Select
@@ -877,20 +879,24 @@ export function MlCurationSection({
                   <option value="tim_kiem_san_pham">Tìm sản phẩm</option>
                   <option value="ngoai_pham_vi">Ngoài phạm vi</option>
                 </Select>
-                <Button type="submit" disabled={!online || busySearch || !sampleText.trim()}>
+                <Button
+                  type="submit"
+                  className="w-full sm:w-auto"
+                  disabled={!online || busySearch || !sampleText.trim()}
+                >
                   Thêm
                 </Button>
               </form>
 
               {curation?.search_samples.length ? (
-                <ul className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
+                <ul className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
                   {curation.search_samples.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span>“{item.text}”</span>
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <span className="min-w-0 break-words">“{item.text}”</span>
                         <Pill tone={item.intent === "tim_kiem_san_pham" ? "ok" : "neutral"}>
                           {item.intent === "tim_kiem_san_pham" ? "Tìm sản phẩm" : "Ngoài phạm vi"}
                         </Pill>
@@ -899,7 +905,7 @@ export function MlCurationSection({
                         type="button"
                         disabled={busySearch}
                         onClick={() => void handleDeleteSearchSample(item.id)}
-                        className="text-xs text-danger hover:underline"
+                        className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
                       >
                         Xóa
                       </button>
@@ -911,17 +917,18 @@ export function MlCurationSection({
               )}
             </div>
 
-            <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
+            <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
               <h3 className="text-sm font-semibold">Từ khóa → Tag</h3>
               <form
                 onSubmit={handleAddKeywordTag}
-                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto] lg:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_180px_auto]"
               >
                 <TextInput
                   value={keywordText}
                   onChange={(e) => setKeywordText(e.target.value)}
                   placeholder="Từ khóa (VD: văn phòng, fps)…"
                   aria-label="Từ khóa"
+                  className="lg:col-span-2 xl:col-span-1"
                   disabled={!online || busySearch || tags.length === 0}
                 />
                 <Select
@@ -942,6 +949,7 @@ export function MlCurationSection({
                 </Select>
                 <Button
                   type="submit"
+                  className="w-full sm:w-auto"
                   disabled={!online || busySearch || !keywordText.trim() || !keywordTagSlug}
                 >
                   Thêm
@@ -949,14 +957,14 @@ export function MlCurationSection({
               </form>
 
               {curation?.keyword_tags.length ? (
-                <ul className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
+                <ul className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
                   {curation.keyword_tags.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">“{item.keyword}”</span>
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <span className="min-w-0 break-words font-medium">“{item.keyword}”</span>
                         <span className="text-muted">→</span>
                         <Pill tone="ok">{tagNameBySlug.get(item.tag_slug) ?? item.tag_slug}</Pill>
                       </div>
@@ -964,7 +972,7 @@ export function MlCurationSection({
                         type="button"
                         disabled={busySearch}
                         onClick={() => void handleDeleteKeywordTag(item.id)}
-                        className="text-xs text-danger hover:underline"
+                        className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
                       >
                         Xóa
                       </button>

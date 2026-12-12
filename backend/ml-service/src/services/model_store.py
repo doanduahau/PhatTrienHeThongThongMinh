@@ -15,7 +15,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any, Callable
 
-from src.config import MODELS_DIR, ROOT_DIR
+from src.core.config import MODELS_DIR, ROOT_DIR
 
 logger = logging.getLogger(__name__)
 
@@ -138,7 +138,7 @@ class ModelStore:
     def _load(self, spec: ModelSpec) -> Any:
         key = spec.key
         if not spec.path.is_file():
-            message = f"Thiếu tệp model {spec.path.name}. Hãy kích hoạt POST /admin/train hoặc src.trainer."
+            message = f"Thiếu tệp model {spec.path.name}. Hãy kích hoạt POST /admin/train hoặc src.services.trainer."
             self._errors[key] = message
             raise ModelNotReady(message)
 

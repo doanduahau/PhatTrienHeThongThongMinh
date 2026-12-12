@@ -44,7 +44,7 @@ export function SmartSearchBand({ items, title }: { items: SearchSlideItem[]; ti
   };
 
   return (
-    <section id="tim-kiem" aria-labelledby="tim-kiem-heading" className="bg-ink py-12 text-bg lg:py-16">
+    <section id="tim-kiem" aria-labelledby="tim-kiem-heading" className="bg-ink py-10 text-bg sm:py-12 lg:py-16">
       <Container
         className={`grid items-center gap-8 md:gap-12 ${activeSlide ? "md:grid-cols-2" : ""}`}
       >
@@ -102,15 +102,15 @@ export function SmartSearchBand({ items, title }: { items: SearchSlideItem[]; ti
             </div>
           </div>
         ) : null}
-        <div className="space-y-4 md:order-first">
-          <h2 id="tim-kiem-heading" className="text-2xl sm:text-3xl md:text-h1 font-bold">
+        <div className="min-w-0 space-y-4 md:order-first">
+          <h2 id="tim-kiem-heading" className="text-2xl font-bold sm:text-3xl md:text-h1">
             Chưa biết chọn gì? Mô tả thứ bạn cần.
           </h2>
-          <p className="max-w-md text-sm sm:text-base text-bg/70">
+          <p className="max-w-md text-sm text-bg/70 sm:text-base">
             Nói theo cách của bạn: ngân sách, kiểu kết nối, layout bàn phím hay
             trọng lượng chuột. Hệ thống gợi ý gear đúng nhu cầu, không phải đoán.
           </p>
-          <form onSubmit={submit} className="flex flex-col sm:flex-row gap-2">
+          <form onSubmit={submit} className="flex flex-col gap-2 sm:flex-row">
             <label className="sr-only" htmlFor="smart-query">Câu mô tả</label>
             <input
               ref={inputRef}
@@ -120,9 +120,9 @@ export function SmartSearchBand({ items, title }: { items: SearchSlideItem[]; ti
               placeholder="chuột không dây dưới 2 triệu"
               autoComplete="off"
               required
-              className="h-11 sm:h-12 w-full rounded-btn border border-white/20 bg-white/10 px-4 text-bg placeholder:text-bg/50 focus:border-accent focus:outline-none"
+              className="h-11 w-full min-w-0 flex-1 rounded-btn border border-white/20 bg-white/10 px-4 text-bg placeholder:text-bg/50 focus:border-accent focus:outline-none sm:h-12"
             />
-            <Button type="submit" size="lg" className="shrink-0 h-11 sm:h-12">
+            <Button type="submit" size="lg" className="h-11 w-full shrink-0 sm:h-12 sm:w-auto">
               Tìm sản phẩm
             </Button>
           </form>
@@ -137,7 +137,7 @@ export function SmartSearchBand({ items, title }: { items: SearchSlideItem[]; ti
                     inputRef.current.focus();
                   }
                 }}
-                className="rounded-btn border border-white/20 bg-white/10 px-3 py-1.5 text-xs text-bg/80 transition-colors hover:border-accent hover:text-accent-soft"
+                className="min-h-9 max-w-full rounded-btn border border-white/20 bg-white/10 px-3 py-1.5 text-left text-xs text-bg/80 transition-colors hover:border-accent hover:text-accent-soft"
               >
                 {tag}
               </button>

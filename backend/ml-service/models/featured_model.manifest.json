@@ -1,7 +1,7 @@
 {
-  "version": "20261211170152",
-  "trained_at": "2026-12-11T17:01:52.637592+00:00",
-  "source": "train_featured.py",
+  "version": "20261212090705",
+  "trained_at": "2026-12-12T09:07:05.198909+00:00",
+  "source": "src.services.training.train_featured",
   "metrics": {
     "data_source": "csv",
     "samples": 405,
@@ -11,7 +11,6 @@
       "positive_ratio",
       "sold_count"
     ],
-    "label_source": "curation_rules",
     "label_policy": "featured_label supplied in CSV",
     "label_counts": {
       "0": 240,

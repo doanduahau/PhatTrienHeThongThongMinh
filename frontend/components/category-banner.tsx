@@ -156,7 +156,7 @@ export function CategoryBanner({
   const imageSrc = resolveImage(recommendation?.product.imageUrl);
 
   return (
-    <section className="relative w-full overflow-hidden bg-[#0b101b] text-white">
+    <section className="relative w-full overflow-hidden bg-footer text-footer-text">
       {/* Ảnh nền tràn sát hai cạnh như hero trang chủ, tối dần về phía chữ */}
       {imageSrc ? (
         <div className="absolute inset-0">
@@ -170,86 +170,86 @@ export function CategoryBanner({
             className="object-cover object-center opacity-60 md:opacity-80"
           />
           <div
-            className="absolute inset-0 bg-gradient-to-t from-[#0b101b] via-[#0b101b]/75 to-[#0b101b]/35 md:bg-gradient-to-r md:from-[#0b101b] md:via-[#0b101b]/70 md:to-transparent"
+            className="absolute inset-0 bg-gradient-to-t from-footer via-footer/80 to-footer/40 md:bg-gradient-to-r md:from-footer md:via-footer/75 md:to-transparent"
             aria-hidden="true"
           />
         </div>
       ) : (
-        <div className="absolute -right-8 -top-8 size-80 opacity-10">
-          <CategoryArt slug={category?.slug} className="size-full text-white" />
+        <div className="absolute -right-8 -top-8 size-56 opacity-10 sm:size-80">
+          <CategoryArt slug={category?.slug} className="size-full text-footer-text" />
         </div>
       )}
 
-      <Container className="relative z-10 flex h-[calc(100svh-19rem)] min-h-[26rem] max-h-[46rem] flex-col justify-center py-10">
-        <div className="flex flex-col gap-6 md:flex-row md:items-end md:justify-between">
-        {/* Box giới thiệu phong cách kính mờ */}
-        <div className="w-full max-w-3xl rounded-2xl border border-white/10 bg-[#121927]/80 p-5 backdrop-blur-md sm:p-7">
-          <h1 className="text-2xl font-bold tracking-tight text-white sm:text-3xl lg:text-4xl">
-            {info.headline}
-          </h1>
+      <Container className="relative z-10 flex min-h-[22rem] flex-col justify-center py-8 sm:py-10 lg:min-h-[clamp(26rem,100svh_-_19rem,46rem)]">
+        <div className="flex flex-col gap-5 sm:gap-6 md:flex-row md:items-end md:justify-between">
+          {/* Box giới thiệu phong cách kính mờ */}
+          <div className="w-full max-w-3xl rounded-2xl border border-footer-text/15 bg-ink/80 p-4 backdrop-blur-md sm:p-7">
+            <h1 className="text-xl font-bold tracking-tight text-footer-text sm:text-3xl lg:text-4xl">
+              {info.headline}
+            </h1>
 
-          <div className="mt-4 grid gap-3 text-xs leading-relaxed text-white/80 sm:grid-cols-2 sm:text-sm">
-            <p>{info.desc1}</p>
-            <p>{info.desc2}</p>
+            <div className="mt-3 grid gap-3 text-xs leading-relaxed text-footer-text/80 sm:mt-4 sm:grid-cols-2 sm:text-sm">
+              <p>{info.desc1}</p>
+              <p>{info.desc2}</p>
+            </div>
+
+            {info.highlight ? (
+              <div className="mt-4 rounded-xl border border-footer-text/10 bg-footer-text/5 px-3.5 py-2.5 text-xs text-footer-text/90 sm:mt-5 sm:px-4 sm:py-3 sm:text-base">
+                {info.highlight}
+              </div>
+            ) : null}
           </div>
 
-          {info.highlight ? (
-            <div className="mt-5 rounded-xl border border-white/10 bg-white/5 px-4 py-3 text-sm text-white/90 sm:text-base">
-              {info.highlight}
+          {recommendation ? (
+            <div className="w-full shrink-0 md:w-auto md:max-w-[320px]">
+              <Link
+                href={`/san-pham/${recommendation.product.id}`}
+                className="group flex items-center gap-3.5 rounded-xl border border-footer-text/15 bg-ink/90 p-3 shadow-float backdrop-blur-md transition-all hover:border-footer-text/30 hover:bg-ink"
+              >
+                <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-footer-text/10">
+                  {imageSrc ? (
+                    <Image
+                      src={imageSrc}
+                      alt=""
+                      fill
+                      sizes="48px"
+                      unoptimized={imageSrc.startsWith("http:")}
+                      className="object-cover"
+                    />
+                  ) : (
+                    <div className="flex size-full items-center justify-center">
+                      <CategoryArt slug={category?.slug} className="size-6 text-footer-text/40" />
+                    </div>
+                  )}
+                </div>
+                <div className="min-w-0 flex-1 pr-2">
+                  <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-footer-text/60">
+                    {recommendation.title}
+                  </span>
+                  <span className="block truncate text-sm font-medium text-footer-text">
+                    {recommendation.product.name}
+                  </span>
+                  <span className="block text-xs font-semibold tabular-nums text-footer-text/70">
+                    {money(recommendation.product.price)}
+                  </span>
+                </div>
+                <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-footer-text/10 text-footer-text transition-colors group-hover:bg-accent group-hover:text-accent-text">
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="2"
+                    strokeLinecap="round"
+                    strokeLinejoin="round"
+                    className="size-3.5"
+                    aria-hidden="true"
+                  >
+                    <path d="m9 18 6-6-6-6" />
+                  </svg>
+                </div>
+              </Link>
             </div>
           ) : null}
-        </div>
-
-        {recommendation ? (
-          <div className="shrink-0">
-            <Link
-              href={`/san-pham/${recommendation.product.id}`}
-              className="group flex items-center gap-3.5 rounded-xl border border-white/15 bg-[#121927]/90 p-3 shadow-2xl backdrop-blur-md transition-all hover:border-white/30 hover:bg-[#1a2438]"
-            >
-              <div className="relative size-12 shrink-0 overflow-hidden rounded-lg bg-white/10">
-                {imageSrc ? (
-                  <Image
-                    src={imageSrc}
-                    alt=""
-                    fill
-                    sizes="48px"
-                    unoptimized={imageSrc.startsWith("http:")}
-                    className="object-cover"
-                  />
-                ) : (
-                  <div className="flex size-full items-center justify-center">
-                    <CategoryArt slug={category?.slug} className="size-6 text-white/40" />
-                  </div>
-                )}
-              </div>
-              <div className="min-w-0 pr-2">
-                <span className="block text-[10px] font-semibold uppercase tracking-wider text-white/60">
-                  {recommendation.title}
-                </span>
-                <span className="block max-w-[200px] truncate text-sm font-medium text-white sm:max-w-[260px]">
-                  {recommendation.product.name}
-                </span>
-                <span className="block text-xs font-semibold text-white/60">
-                  {money(recommendation.product.price)}
-                </span>
-              </div>
-              <div className="flex size-7 shrink-0 items-center justify-center rounded-full bg-white/10 text-white transition-colors group-hover:bg-accent group-hover:text-accent-text">
-                <svg
-                  viewBox="0 0 24 24"
-                  fill="none"
-                  stroke="currentColor"
-                  strokeWidth="2"
-                  strokeLinecap="round"
-                  strokeLinejoin="round"
-                  className="size-3.5"
-                  aria-hidden="true"
-                >
-                  <path d="m9 18 6-6-6-6" />
-                </svg>
-              </div>
-            </Link>
-          </div>
-        ) : null}
         </div>
       </Container>
     </section>

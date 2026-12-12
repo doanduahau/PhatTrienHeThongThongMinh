@@ -1,0 +1,155 @@
+product_id,name,category,brand,price,color,connectivity,hand_orientation,switch,sensor,weight_g,polling_rate_hz
+1,Logitech G Pro X Superlight,Chuột,Logitech,2890000.0,Black,wireless,symmetrical,Omron Mechanical,HERO 25K,63.0,1000.0
+2,Logitech G Pro X Superlight 2,Chuột,Logitech,3690000.0,White,wireless,symmetrical,LIGHTFORCE Hybrid Optical-Mechanical,HERO 2,60.0,4000.0
+3,Logitech G Pro X Superlight 2,Chuột,Logitech,3690000.0,Magenta,wireless,symmetrical,LIGHTFORCE Hybrid Optical-Mechanical,HERO 2,60.0,4000.0
+4,Logitech G502 X PLUS,Chuột,Logitech,3290000.0,Black,wireless,ergonomic,LIGHTFORCE Hybrid,HERO 25K,106.0,1000.0
+5,Logitech G502 X,Chuột,Logitech,2790000.0,White,wireless,ergonomic,LIGHTFORCE Hybrid,HERO 25K,102.0,1000.0
+6,Logitech G502 X,Chuột,Logitech,1490000.0,Black,wired,ergonomic,LIGHTFORCE Hybrid,HERO 25K,89.0,1000.0
+7,Logitech G502 HERO,Chuột,Logitech,990000.0,Black,wired,ergonomic,Omron 50M,HERO 25K,121.0,1000.0
+8,Logitech G Pro,Chuột,Logitech,1990000.0,Black,wireless,symmetrical,Omron 50M,HERO 25K,80.0,1000.0
+9,Logitech G304,Chuột,Logitech,750000.0,Black,wireless,symmetrical,Omron 10M,HERO 12K,99.0,1000.0
+10,Logitech G304,Chuột,Logitech,750000.0,White,wireless,symmetrical,Omron 10M,HERO 12K,99.0,1000.0
+11,Logitech G102 Gen 2 Lightsync,Chuột,Logitech,399000.0,Black,wired,symmetrical,Omron 10M,Mercury 8K,85.0,1000.0
+12,Logitech G102 Gen 2 Lightsync,Chuột,Logitech,399000.0,White,wired,symmetrical,Omron 10M,Mercury 8K,85.0,1000.0
+13,Logitech G703 HERO,Chuột,Logitech,1890000.0,Black,wireless,ergonomic,Omron 50M,HERO 25K,95.0,1000.0
+14,Logitech MX Master 3S,Chuột,Logitech,2490000.0,Graphite,tri_mode,ergonomic,Quiet Click,Darkfield 8000 DPI,141.0,125.0
+15,Logitech MX Master 3S,Chuột,Logitech,2490000.0,Gray,tri_mode,ergonomic,Quiet Click,Darkfield 8000 DPI,141.0,125.0
+16,Logitech MX Anywhere 3S,Chuột,Logitech,1890000.0,Graphite,tri_mode,symmetrical,Quiet Click,Darkfield 8000 DPI,99.0,125.0
+17,Logitech Lift Vertical,Chuột,Logitech,1490000.0,Graphite,tri_mode,ergonomic,Silent Click,Logitech Advanced Optical,125.0,125.0
+18,Logitech MX Vertical,Chuột,Logitech,2190000.0,Black,tri_mode,ergonomic,Omron Mechanical,Logitech Optical 4000 DPI,135.0,125.0
+19,Logitech Signature M650 L,Chuột,Logitech,690000.0,Black,tri_mode,ergonomic,SilentTouch,Logitech Advanced Optical,111.0,125.0
+20,Logitech Pebble M350,Chuột,Logitech,450000.0,White,wireless,symmetrical,Silent Switch,High Precision Optical,100.0,125.0
+21,Razer Viper V3 Pro,Chuột,Razer,3990000.0,Black,wireless,symmetrical,Razer Optical Gen-3,Focus Pro 35K Gen-2,54.0,8000.0
+22,Razer Viper V3 Pro,Chuột,Razer,3990000.0,White,wireless,symmetrical,Razer Optical Gen-3,Focus Pro 35K Gen-2,55.0,8000.0
+23,Razer Viper V2 Pro,Chuột,Razer,2890000.0,Black,wireless,symmetrical,Razer Optical Gen-3,Focus Pro 30K,58.0,1000.0
+24,Razer DeathAdder V3 Pro,Chuột,Razer,3290000.0,Black,wireless,ergonomic,Razer Optical Gen-3,Focus Pro 30K,63.0,1000.0
+25,Razer DeathAdder V3 Pro,Chuột,Razer,3290000.0,White,wireless,ergonomic,Razer Optical Gen-3,Focus Pro 30K,63.0,1000.0
+26,Razer DeathAdder V3,Chuột,Razer,1690000.0,Black,wired,ergonomic,Razer Optical Gen-3,Focus Pro 30K,59.0,8000.0
+27,Razer DeathAdder Essential,Chuột,Razer,390000.0,Black,wired,ergonomic,Razer Mechanical,Optical 6400 DPI,96.0,1000.0
+28,Razer DeathAdder Essential,Chuột,Razer,390000.0,White,wired,ergonomic,Razer Mechanical,Optical 6400 DPI,96.0,1000.0
+29,Razer Cobra Pro,Chuột,Razer,2990000.0,Black,tri_mode,symmetrical,Razer Optical Gen-3,Focus Pro 30K,77.0,1000.0
+30,Razer Cobra,Chuột,Razer,990000.0,Black,wired,symmetrical,Razer Optical Gen-3,Optical 8500 DPI,58.0,1000.0
+31,Razer Basilisk V3 Pro,Chuột,Razer,3790000.0,Black,tri_mode,ergonomic,Razer Optical Gen-3,Focus Pro 30K,112.0,1000.0
+32,Razer Basilisk V3,Chuột,Razer,1490000.0,Black,wired,ergonomic,Razer Optical Gen-2,Focus+ 26K,101.0,1000.0
+33,Razer Orochi V2,Chuột,Razer,1290000.0,Black,wireless,symmetrical,Razer Mechanical Gen-2,5G Advanced 18K,60.0,1000.0
+34,Razer Orochi V2,Chuột,Razer,1290000.0,White,wireless,symmetrical,Razer Mechanical Gen-2,5G Advanced 18K,60.0,1000.0
+35,Razer Naga V2 Pro,Chuột,Razer,4290000.0,Black,tri_mode,ergonomic,Razer Optical Gen-3,Focus Pro 30K,134.0,1000.0
+36,Pulsar X2 V2,Chuột,Pulsar,2290000.0,Black,wireless,symmetrical,Optical Switches,PAW3395,53.0,1000.0
+37,Pulsar X2 V2 Mini,Chuột,Pulsar,2290000.0,White,wireless,symmetrical,Optical Switches,PAW3395,51.0,1000.0
+38,Pulsar X2H,Chuột,Pulsar,2390000.0,Black,wireless,symmetrical,Optical Switches,PAW3395,54.0,1000.0
+39,Pulsar X2A Ambidextrous,Chuột,Pulsar,2390000.0,White,wireless,symmetrical,Optical Switches,PAW3395,57.0,1000.0
+40,Pulsar Xlite V3 Size 2,Chuột,Pulsar,2290000.0,Black,wireless,ergonomic,Optical Switches,PAW3395,55.0,1000.0
+41,Pulsar Xlite V3 Large Size 3,Chuột,Pulsar,2390000.0,White,wireless,ergonomic,Optical Switches,PAW3395,58.0,1000.0
+42,Pulsar Xlite V3 eS,Chuột,Pulsar,2990000.0,Black,wireless,ergonomic,Optical Switches,PAW3395,65.0,4000.0
+43,Lamzu Atlantis OG V2 Pro,Chuột,Lamzu,2390000.0,Polar White,wireless,symmetrical,Huano Transparent Blue Pink Dot,PAW3395,55.0,4000.0
+44,Lamzu Atlantis Mini Pro,Chuột,Lamzu,2390000.0,Elegant Blue,wireless,symmetrical,Huano Transparent Blue Pink Dot,PAW3395,51.0,4000.0
+45,Lamzu Thorn,Chuột,Lamzu,2390000.0,Charcoal Black,wireless,ergonomic,Optical Switches,PAW3395,52.0,4000.0
+46,Lamzu Thorn Fnatic Edition,Chuột,Lamzu,2690000.0,Orange,wireless,ergonomic,Optical Switches,PAW3395,52.0,4000.0
+47,Lamzu Maya,Chuột,Lamzu,2590000.0,Imperial Red,wireless,symmetrical,Huano Transparent Blue Pink Dot,PAW3395,45.0,4000.0
+48,Lamzu Maya X,Chuột,Lamzu,2890000.0,Black,wireless,symmetrical,Omron Optical,PAW3950,47.0,8000.0
+49,Lamzu Paro,Chuột,Lamzu,2690000.0,White,wireless,ergonomic,Omron Optical,PAW3950,49.0,8000.0
+50,Zowie EC2-CW,Chuột,Zowie,3890000.0,Black,wireless,ergonomic,Huano 20M,PAW3370,77.0,1000.0
+51,Zowie EC1-CW,Chuột,Zowie,3890000.0,Black,wireless,ergonomic,Huano 20M,PAW3370,79.0,1000.0
+52,Zowie EC3-CW,Chuột,Zowie,3890000.0,Black,wireless,ergonomic,Huano 20M,PAW3370,76.0,1000.0
+53,Zowie U2,Chuột,Zowie,3890000.0,Black,wireless,symmetrical,Huano Custom,PAW3395,60.0,1000.0
+54,Zowie FK2-C,Chuột,Zowie,1790000.0,Black,wired,symmetrical,Huano 20M,PMW3360,70.0,1000.0
+55,Zowie S2-C,Chuột,Zowie,1790000.0,Black,wired,symmetrical,Huano 20M,PMW3360,69.0,1000.0
+56,Zowie ZA13-C,Chuột,Zowie,1790000.0,Black,wired,symmetrical,Huano 20M,PMW3360,65.0,1000.0
+57,Vaxee XE,Chuột,Vaxee,3290000.0,Orange,wireless,symmetrical,Huano 70g,PAW3395,76.0,1000.0
+58,Vaxee Outset AX,Chuột,Vaxee,3390000.0,White,wireless,ergonomic,Huano 70g,PAW3395,73.0,1000.0
+59,Vaxee NP-01S,Chuột,Vaxee,3490000.0,Blue,wireless,ergonomic,Huano 70g,PAW3395,68.0,4000.0
+60,Vaxee Zygen NP-01,Chuột,Vaxee,1790000.0,Black,wired,ergonomic,Huano 60g,PMW3389,75.0,1000.0
+61,SteelSeries Aerox 3,Chuột,SteelSeries,2290000.0,Onyx Black,tri_mode,symmetrical,Golden Micro IP54,TrueMove Air,68.0,1000.0
+62,SteelSeries Aerox 3,Chuột,SteelSeries,2290000.0,Snow White,tri_mode,symmetrical,Golden Micro IP54,TrueMove Air,68.0,1000.0
+63,SteelSeries Aerox 5,Chuột,SteelSeries,3190000.0,Black,tri_mode,ergonomic,Golden Micro IP54,TrueMove Air,74.0,1000.0
+64,SteelSeries Prime,Chuột,SteelSeries,2390000.0,Black,wireless,ergonomic,Prestige OM Optical-Magnetic,TrueMove Air,80.0,1000.0
+65,SteelSeries Rival 3 Wireless,Chuột,SteelSeries,1090000.0,Black,wireless,symmetrical,Mechanical 60M,TrueMove Air,106.0,1000.0
+66,SteelSeries Rival 3,Chuột,SteelSeries,690000.0,Black,wired,symmetrical,Mechanical 60M,TrueMove Core,77.0,1000.0
+67,Glorious Model O,Chuột,Glorious,1990000.0,Matte Black,wireless,symmetrical,Glorious 20M,BAMF Sensor,69.0,1000.0
+68,Glorious Model O 2 PRO 4K/8K,Chuột,Glorious,2890000.0,Black,wireless,symmetrical,Glorious Optical 100M,BAMF 2.0 26K,57.0,4000.0
+69,Glorious Model D,Chuột,Glorious,1990000.0,Matte White,wireless,ergonomic,Glorious 20M,BAMF Sensor,69.0,1000.0
+70,Glorious Model D 2 PRO 4K/8K,Chuột,Glorious,2890000.0,Black,wireless,ergonomic,Glorious Optical 100M,BAMF 2.0 26K,60.0,4000.0
+71,Glorious Series One PRO,Chuột,Glorious,2490000.0,Centauri,wireless,symmetrical,Glorious 80M,BAMF Sensor,50.0,1000.0
+72,Endgame Gear OP1we,Chuột,Endgame Gear,2190000.0,Black,wireless,symmetrical,Kailh GO Optical,PAW3370,58.5,1000.0
+73,Endgame Gear OP1we,Chuột,Endgame Gear,2190000.0,White,wireless,symmetrical,Kailh GO Optical,PAW3370,58.5,1000.0
+74,Endgame Gear OP1,Chuột,Endgame Gear,1990000.0,Dark Frost,wired,symmetrical,Kailh GX Mechanical,PixArt PAW3395,50.5,8000.0
+75,Endgame Gear XM2we,Chuột,Endgame Gear,2290000.0,Black,wireless,symmetrical,Kailh GO Optical,PAW3370,63.0,1000.0
+76,Endgame Gear XM2we,Chuột,Endgame Gear,2290000.0,White,wireless,symmetrical,Kailh GO Optical,PAW3370,63.0,1000.0
+77,WLmouse Beast X Magnesium,Chuột,WLmouse,3690000.0,Silver Purple,wireless,symmetrical,TTC Dustproof Silver / Omron Optical,PAW3395,39.0,8000.0
+78,WLmouse Beast X Mini Magnesium,Chuột,WLmouse,3590000.0,Black,wireless,symmetrical,Huano Transparent Blue Pink Dot,PAW3395,34.0,8000.0
+79,WLmouse Beast X Max,Chuột,WLmouse,3890000.0,Red,wireless,symmetrical,Omron Optical,PAW3950,42.0,8000.0
+80,WLmouse Sword X Magnesium,Chuột,WLmouse,3990000.0,White,wireless,ergonomic,Omron Optical,PAW3950,47.0,8000.0
+81,Finalmouse UltralightX Lion (Medium),Chuột,Finalmouse,5490000.0,Phantom,wireless,symmetrical,Omron Mechanical Custom,Finalsensor (PAW3395 Custom),35.0,8000.0
+82,Finalmouse UltralightX Cheetah (Small),Chuột,Finalmouse,5490000.0,Guardian,wireless,symmetrical,Omron Mechanical Custom,Finalsensor (PAW3395 Custom),31.0,8000.0
+83,Finalmouse UltralightX Tiger (Large),Chuột,Finalmouse,5490000.0,Phantom,wireless,symmetrical,Omron Mechanical Custom,Finalsensor (PAW3395 Custom),37.0,8000.0
+84,Finalmouse Starlight-12 Poseidon Medium,Chuột,Finalmouse,6200000.0,Blue,wireless,symmetrical,Kailh GM 8.0,Finalsensor (PAW3370),47.0,1000.0
+85,VXE Dragonfly R1 Pro,Chuột,VGN,890000.0,Black,tri_mode,symmetrical,Huano Blue Shell Pink Dot,PAW3395,48.0,1000.0
+86,VXE Dragonfly R1 Pro Max,Chuột,VGN,990000.0,White,tri_mode,symmetrical,Kailh White Blade,PAW3395,54.0,4000.0
+87,VXE Dragonfly R1 SE,Chuột,VGN,550000.0,White,tri_mode,symmetrical,Huano Blue Shell White Dot,PAW3335,51.0,1000.0
+88,ATK Blazing Sky F1 Pro,Chuột,ATK,1390000.0,Black,wireless,symmetrical,Omron Optical,PAW3950,45.0,8000.0
+89,ATK Blazing Sky F1 Ultimate,Chuột,ATK,1890000.0,White,wireless,symmetrical,Omron Optical,PAW3950 Ultra,38.0,8000.0
+90,ATK Blazing Sky X1 Pro Max,Chuột,ATK,1490000.0,Black,wireless,symmetrical,Omron Optical,PAW3950,54.0,8000.0
+91,Darmoshark M3,Chuột,Darmoshark,1250000.0,Black,tri_mode,symmetrical,TTC Gold 60M,PAW3395,58.0,4000.0
+92,Darmoshark M3s Pro,Chuột,Darmoshark,1050000.0,White,tri_mode,symmetrical,Huano Pink Dot,PAW3395,54.0,2000.0
+93,Darmoshark N3,Chuột,Darmoshark,950000.0,Black,tri_mode,ergonomic,Kailh GM 8.0,PAW3395,64.0,1000.0
+94,Zaopin Z1 Pro,Chuột,Zaopin,990000.0,Black,tri_mode,symmetrical,Huano Transparent Pink Dot,PAW3395,46.0,1000.0
+95,Zaopin Z1 Pro,Chuột,Zaopin,990000.0,Blue,tri_mode,symmetrical,Huano Transparent Pink Dot,PAW3395,46.0,1000.0
+96,Zaopin Z2,Chuột,Zaopin,1450000.0,White,tri_mode,ergonomic,Huano Hotswap Socket,PAW3395,65.0,4000.0
+97,Ajazz AJ199,Chuột,Ajazz,950000.0,White,tri_mode,symmetrical,Huano Blue Shell Pink Dot,PAW3395,60.0,4000.0
+98,Ajazz AJ139 Pro,Chuột,Ajazz,990000.0,Black,tri_mode,symmetrical,Huano Blue Shell Pink Dot,PAW3395,59.0,4000.0
+99,Ajazz AJ159 Apex,Chuột,Ajazz,1490000.0,Sunset Orange,tri_mode,symmetrical,Huano Transparent Green Dot,PAW3950,56.0,8000.0
+100,Scyrox V8,Chuột,Scyrox,1790000.0,Black,wireless,symmetrical,Omron Optical,PAW3950,36.0,8000.0
+101,Scyrox V8,Chuột,Scyrox,1790000.0,White,wireless,symmetrical,Omron Optical,PAW3950,36.0,8000.0
+102,ASUS ROG Harpe Ace Aim Lab Edition,Chuột,ASUS,3190000.0,Black,tri_mode,symmetrical,ROG Micro Switches 70M,AimPoint 36K,54.0,1000.0
+103,ASUS ROG Harpe Ace Extreme,Chuột,ASUS,6490000.0,Carbon Black,tri_mode,symmetrical,ROG Optical Micro Switches,AimPoint Pro 42K,47.0,8000.0
+104,ASUS ROG Keris II Ace,Chuột,ASUS,3590000.0,Moonlight White,tri_mode,ergonomic,ROG Optical Micro Switches,AimPoint Pro 42K,54.0,4000.0
+105,ASUS ROG Gladius III AimPoint,Chuột,ASUS,2490000.0,Black,tri_mode,ergonomic,Push-Fit Switch Socket II,AimPoint 36K,79.0,1000.0
+106,ASUS TUF Gaming M3 Gen II,Chuột,ASUS,450000.0,Black,wired,ergonomic,Mechanical 60M,PAW3327,59.0,1000.0
+107,Corsair M75 AIR,Chuột,Corsair,2990000.0,Black,wireless,symmetrical,Corsair Quickstrike Optical,MARKSMAN 26K,60.0,2000.0
+108,Corsair Scimitar RGB Elite,Chuột,Corsair,1990000.0,Black,wired,ergonomic,Omron 50M,PixArt PMW3391,122.0,1000.0
+109,Corsair Scimitar Elite,Chuột,Corsair,3490000.0,Black,tri_mode,ergonomic,Optical Switches,MARKSMAN 26K,114.0,2000.0
+110,Corsair Katar Pro XT,Chuột,Corsair,650000.0,Black,wired,symmetrical,Omron 50M,PMW3391,73.0,1000.0
+111,Corsair Dark Core RGB Pro SE,Chuột,Corsair,2490000.0,Black,tri_mode,ergonomic,Omron 50M,PAW3392,142.0,2000.0
+112,HyperX Pulsefire Haste 2 Wireless,Chuột,HyperX,1990000.0,Black,tri_mode,symmetrical,HyperX Switch 100M,HyperX 26K,61.0,1000.0
+113,HyperX Pulsefire Haste 2,Chuột,HyperX,1990000.0,White,tri_mode,symmetrical,HyperX Switch 100M,HyperX 26K,61.0,1000.0
+114,HyperX Pulsefire Haste 2,Chuột,HyperX,1190000.0,Black,wired,symmetrical,HyperX Switch 100M,HyperX 26K,53.0,8000.0
+115,Fantech Helios II Pro XD3V3,Chuột,Fantech,1450000.0,Black,tri_mode,symmetrical,TTC Gold Optical,PAW3395,55.0,4000.0
+116,Fantech Aria XD7,Chuột,Fantech,1290000.0,White,tri_mode,symmetrical,Kailh GM 8.0,PAW3395,59.0,1000.0
+117,Attack Shark X3,Chuột,Attack Shark,690000.0,Black,tri_mode,symmetrical,Kailh GM 8.0,PAW3395,49.0,1000.0
+118,Attack Shark X3 Pro,Chuột,Attack Shark,990000.0,Red,tri_mode,symmetrical,Omron Optical,PAW3395,49.0,8000.0
+119,Attack Shark R1,Chuột,Attack Shark,490000.0,White,tri_mode,ergonomic,Huano Micro,PAW3311,59.0,1000.0
+120,Kysona M600,Chuột,Kysona,750000.0,Black,tri_mode,symmetrical,Huano Blue Shell Pink Dot,PAW3395,55.0,1000.0
+121,Kysona Aztec,Chuột,Kysona,890000.0,White,tri_mode,ergonomic,Huano Blue Shell Pink Dot,PAW3395,56.0,1000.0
+122,Incott GHero Pro,Chuột,Incott,1490000.0,Yellow,tri_mode,symmetrical,Hotswap Huano Silent/Gaming,PAW3395,60.0,8000.0
+123,G-Wolves HTX,Chuột,G-Wolves,3890000.0,Ruby Red,wireless,symmetrical,Zippy 60M,PAW3395,39.0,4000.0
+124,G-Wolves HTS Plus,Chuột,G-Wolves,3690000.0,Grey White,wireless,symmetrical,Zippy 60M,PAW3395,48.0,4000.0
+125,Keychron M3,Chuột,Keychron,1290000.0,Black,tri_mode,symmetrical,Kailh GM 8.0,PAW3395,79.0,1000.0
+126,Keychron M6,Chuột,Keychron,1490000.0,White,tri_mode,ergonomic,Huano 80M,PAW3395,78.0,1000.0
+127,Rapoo VT9 Pro,Chuột,Rapoo,890000.0,Black,wireless,symmetrical,Omron 50M,PAW3398,68.0,4000.0
+128,Rapoo MT760 Multi-Device,Chuột,Rapoo,790000.0,Gray,tri_mode,ergonomic,Silent Micro Switches,Laser 4000 DPI,101.0,125.0
+129,DareU EM901X RGB,Chuột,DareU,650000.0,Pink,wireless,ergonomic,DareU 30M,ATG4090,85.0,1000.0
+130,DareU A950 Pro Magnesium,Chuột,DareU,1890000.0,Black,tri_mode,symmetrical,Kailh GM 8.0,PAW3395,55.0,4000.0
+131,Cherry Xtrfy M4,Chuột,Cherry Xtrfy,1890000.0,White,wireless,ergonomic,Kailh GM 8.0,PixArt 3370,71.0,1000.0
+132,Cherry Xtrfy M8,Chuột,Cherry Xtrfy,2190000.0,Retro,wireless,symmetrical,Kailh GM 8.0,PixArt 3395,55.0,1000.0
+133,Cherry Xtrfy MZ1,Chuột,Cherry Xtrfy,2490000.0,Black,wireless,ergonomic,Kailh GM 8.0,PixArt 3370,61.0,1000.0
+134,Roccat Kone Pro Air,Chuột,Roccat,1790000.0,Ash Black,tri_mode,ergonomic,Titan Optical Switch,Owl-Eye 19K,75.0,1000.0
+135,Roccat Burst Pro Air,Chuột,Roccat,1490000.0,White,tri_mode,symmetrical,Titan Optical Switch,Owl-Eye 19K,81.0,1000.0
+136,Cooler Master MM712,Chuột,Cooler Master,1190000.0,Matte Black,tri_mode,symmetrical,Optical Micro Switch 70M,PAW3370,59.0,1000.0
+137,Cooler Master MM720 Lightweight,Chuột,Cooler Master,690000.0,White,wired,ergonomic,LK Optical Switch,PMW3389,49.0,1000.0
+138,Ninjutso Sora V2,Chuột,Ninjutso,2790000.0,Black,wireless,symmetrical,Omron Optical,PAW3395,39.0,8000.0
+139,Ninjutso Sora V2,Chuột,Ninjutso,2790000.0,White,wireless,symmetrical,Omron Optical,PAW3395,39.0,8000.0
+140,Ninjutso Origin One X,Chuột,Ninjutso,1890000.0,Black,wireless,ergonomic,Kailh GM 8.0,PAW3335,66.0,1000.0
+141,Pwnage StormBreaker Magnesium,Chuột,Pwnage,3990000.0,Olive Green,wireless,ergonomic,Omron Mechanical 20M,PAW3395,51.0,4000.0
+142,Pwnage Trinity CF,Chuột,Pwnage,3490000.0,Carbon Black,wireless,symmetrical,Omron Optical,PAW3950,43.0,8000.0
+143,Vancer pollux,Chuột,Vancer,1990000.0,Lavender,wireless,ergonomic,TTC Dustproof Gold,PAW3395,49.0,4000.0
+144,Vancer castor,Chuột,Vancer,1990000.0,Cyan,wireless,symmetrical,TTC Dustproof Gold,PAW3395,50.0,4000.0
+145,Metaphyuni XPH01 Magnesium,Chuột,Metaphyuni,1990000.0,Silver,tri_mode,symmetrical,Omron Optical,PAW3395,49.0,4000.0
+146,Waizowl OGM Pro,Chuột,Waizowl,2190000.0,Ink Feather,tri_mode,ergonomic,TTC Gold,PAW3395,68.0,1000.0
+147,Waizowl Cloud,Chuột,Waizowl,2490000.0,White Red,wireless,symmetrical,Huano Blue Transparent Pink Dot,PAW3395,55.0,4000.0
+148,Mchose A5 Pro Max,Chuột,Mchose,990000.0,Black,tri_mode,symmetrical,Huano Blue Shell Pink Dot,PAW3395,59.0,4000.0
+149,Mchose AX5 Magnesium,Chuột,Mchose,1790000.0,Anodized Silver,tri_mode,symmetrical,TTC Dustproof Optical,PAW3395,53.0,8000.0
+150,Mchose G3 Ultra,Chuột,Mchose,890000.0,White,tri_mode,symmetrical,Omron Optical,PAW3395,62.0,8000.0
+151,Delux M800 Ultra,Chuột,Delux,1050000.0,Black,tri_mode,symmetrical,Huano Pink Dot 80M,PAW3395,49.0,4000.0
+152,Delux M900 Pro,Chuột,Delux,1150000.0,White,tri_mode,ergonomic,Huano Pink Dot,PAW3395,63.0,8000.0
+153,Machenike M7 Pro,Chuột,Machenike,850000.0,White Purple,tri_mode,symmetrical,Kailh GM 8.0,PAW3395,74.0,4000.0
+154,EWEADN Q5,Chuột,EWEADN,350000.0,Black,tri_mode,symmetrical,Huano 20M,PAW3212,65.0,1000.0

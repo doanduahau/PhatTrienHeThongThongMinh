@@ -7,7 +7,7 @@ import type { Pagination } from "@/lib/types";
 
 /** Kế thừa nguyên văn khuôn form của trang đăng nhập/giỏ hàng (§4 tokens, không màu tự do). */
 export const fieldClass =
-  "h-11 w-full rounded-btn border border-line bg-bg px-3 text-sm";
+  "h-11 w-full min-w-0 rounded-btn border border-line bg-bg px-3 text-sm";
 export const labelClass = "mb-1 block text-sm font-medium";
 
 /** Backend trả message chung ("Dữ liệu không hợp lệ!") nên phải lấy thêm từng lỗi field trong data. */
@@ -89,7 +89,7 @@ export function Switch({
       aria-label={label}
       disabled={disabled}
       onClick={() => onChange(!checked)}
-      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors disabled:opacity-50 ${
+      className={`relative inline-flex h-6 w-11 shrink-0 items-center rounded-full border-2 border-transparent transition-colors before:absolute before:-inset-x-1 before:-inset-y-2 before:content-[''] disabled:opacity-50 ${
         checked ? "bg-accent" : "bg-line"
       } ${disabled ? "cursor-not-allowed" : "cursor-pointer"}`}
     >
@@ -117,9 +117,26 @@ export function Pill({
   children: ReactNode;
 }) {
   return (
-    <span className={`rounded-full px-3 py-1 text-xs font-medium ${PILL_TONES[tone]}`}>
+    <span
+      className={`inline-flex items-center whitespace-nowrap rounded-full px-2.5 py-0.5 text-xs font-medium sm:px-3 sm:py-1 ${PILL_TONES[tone]}`}
+    >
       {children}
     </span>
+  );
+}
+
+export function PageHeader({
+  title,
+  action,
+}: {
+  title: ReactNode;
+  action?: ReactNode;
+}) {
+  return (
+    <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
+      <span className="min-w-0 text-base font-semibold leading-snug text-ink">{title}</span>
+      {action ? <div className="flex shrink-0 flex-wrap items-center gap-2">{action}</div> : null}
+    </div>
   );
 }
 
@@ -127,19 +144,21 @@ export function Table({
   head,
   children,
   caption,
+  minWidth = "min-w-[640px]",
 }: {
   head: string[];
   children: ReactNode;
   caption?: string;
+  minWidth?: string;
 }) {
   return (
-    <div className="overflow-x-auto rounded-card border border-line bg-bg">
-      <table className="w-full min-w-[860px] border-collapse text-sm">
+    <div className="w-full max-w-full overflow-x-auto rounded-card border border-line bg-bg">
+      <table className={`w-full border-collapse text-sm ${minWidth}`}>
         {caption ? <caption className="sr-only">{caption}</caption> : null}
         <thead>
           <tr className="border-b border-line bg-subtle text-left text-xs text-muted">
             {head.map((cell) => (
-              <th key={cell} scope="col" className="px-4 py-3 font-medium">
+              <th key={cell} scope="col" className="whitespace-nowrap px-4 py-3 font-medium">
                 {cell}
               </th>
             ))}
@@ -193,7 +212,7 @@ export function Toolbar({
   return (
     <form
       onSubmit={onSubmit}
-      className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-bg p-4"
+      className="mb-4 flex flex-wrap items-end gap-3 rounded-card border border-line bg-bg p-3 sm:p-4"
     >
       {children}
     </form>
@@ -233,8 +252,8 @@ export function Pager({
     return null;
   }
   return (
-    <div className="mt-6 flex flex-wrap items-center justify-end gap-4 border-t border-line pt-4 text-sm">
-      <nav aria-label="Phân trang" className="flex flex-wrap items-center gap-2">
+    <div className="mt-6 flex flex-wrap items-center justify-center gap-4 border-t border-line pt-4 text-sm sm:justify-end">
+      <nav aria-label="Phân trang" className="flex flex-wrap items-center justify-center gap-1.5 sm:justify-end sm:gap-2">
         {page > 1 ? (
           <button
             type="button"
@@ -302,7 +321,7 @@ export function Modal({
   }, [onClose]);
 
   return (
-    <div className="fixed inset-0 z-50 flex items-center justify-center p-4">
+    <div className="fixed inset-0 z-50 flex items-center justify-center p-2 sm:p-4">
       <button
         type="button"
         aria-label="Đóng"
@@ -313,20 +332,22 @@ export function Modal({
         role="dialog"
         aria-modal="true"
         aria-label={title}
-        className={`relative max-h-[90vh] w-full overflow-y-auto rounded-card border border-line bg-bg p-5 shadow-float ${className}`}
+        className={`relative flex max-h-[90dvh] w-full flex-col overflow-hidden rounded-card border border-line bg-bg shadow-float ${className}`}
       >
-        <div className="flex items-center gap-3">
-          <h2 className="text-lg font-semibold">{title}</h2>
+        <div className="flex shrink-0 items-center gap-3 border-b border-line px-4 py-3 sm:px-5 sm:py-4">
+          <h2 className="min-w-0 truncate text-base font-semibold sm:text-lg">{title}</h2>
           <button
             type="button"
             onClick={onClose}
-            className="ml-auto rounded-btn px-2 py-1 text-muted hover:bg-subtle hover:text-ink"
+            className="ml-auto inline-flex size-9 shrink-0 items-center justify-center rounded-btn text-muted hover:bg-subtle hover:text-ink"
             aria-label="Đóng hộp thoại"
           >
             ✕
           </button>
         </div>
-        <div className="mt-4">{children}</div>
+        <div className="min-h-0 flex-1 overflow-y-auto overscroll-y-contain p-4 sm:p-5">
+          {children}
+        </div>
       </div>
     </div>
   );

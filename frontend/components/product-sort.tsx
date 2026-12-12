@@ -22,13 +22,14 @@ export function ProductSortSelect({
   };
 
   return (
-    <div className="flex items-center gap-2 text-sm text-muted">
+    <div className="flex flex-wrap items-center gap-2 text-sm text-muted">
       <span className="whitespace-nowrap font-medium text-ink/70">Sắp xếp:</span>
-      <div className="relative inline-flex items-center">
+      <div className="relative inline-flex max-w-full items-center">
         <select
+          aria-label="Sắp xếp sản phẩm"
           value={defaultValue}
           onChange={(e) => onChange(e.target.value)}
-          className="appearance-none cursor-pointer rounded-btn border border-line bg-bg py-1.5 pl-3 pr-8 text-sm font-medium text-ink transition-colors hover:border-line-hover focus:border-accent focus:outline-none"
+          className="h-10 max-w-full cursor-pointer appearance-none rounded-btn border border-line bg-bg pl-3 pr-8 text-sm font-medium text-ink transition-colors hover:border-muted focus:border-accent focus:outline-none sm:h-9"
         >
           <option value="newest">Mới nhất</option>
           <option value="rating_desc">Đánh giá cao</option>
