@@ -1,4 +1,4 @@
-"""Kiểm tra xóa endpoint kỹ thuật, curation API, DB->CSV sync, tags và auto-learn scheduler."""
+"""Kiểm tra xóa endpoint kỹ thuật, curation API, DB->CSV sync, đặc trưng phần cứng và auto-learn scheduler."""
 
 from __future__ import annotations
 
@@ -10,18 +10,20 @@ from fastapi.testclient import TestClient
 
 from src.algorithms.cosine_kmeans.model import PersonalizedRecommender
 from src.algorithms.knn.model import SimilarProductsRecommender
-from src.config import settings
-from src.curation import CurationStore
-from src.data_sync import (
+from src.core.config import settings
+from src.services.curation import CurationStore
+from src.services.data_sync import (
     FEATURED_CSV,
     FP_GROWTH_CSV,
+    PRODUCTS_DIR,
     SVM_CSV,
+    _sync_products_csv,
     sync_db_to_csv,
 )
 from src.main import app
 from src.routers import admin
-from src.scheduler import AutoLearnScheduler
-from src.trainer import ModelTrainer
+from src.services.scheduler import AutoLearnScheduler
+from src.services.trainer import ModelTrainer
 
 
 def test_technical_admin_endpoints_removed(monkeypatch):
@@ -135,6 +137,14 @@ def test_sync_db_to_csv_merges_curation_cleanly(monkeypatch, tmp_path: Path):
     sync_db_to_csv(data_dir=tmp_path, store=store)
 
     featured_df = pd.read_csv(tmp_path / FEATURED_CSV)
+    assert list(featured_df.columns) == [
+        "product_id",
+        "rating",
+        "rating_count",
+        "positive_ratio",
+        "sold_count",
+        "featured_label",
+    ]
     labels = dict(zip(featured_df["product_id"].astype(str), featured_df["featured_label"].astype(int)))
     assert labels == {"1": 1, "2": 1, "3": 0}
 
@@ -149,30 +159,90 @@ def test_sync_db_to_csv_merges_curation_cleanly(monkeypatch, tmp_path: Path):
     assert not any(str(oid).startswith("curation_") for oid in fp_df2["order_id"])
 
 
-def test_models_use_tags_and_same_category_only_from_csv():
+def test_models_use_hardware_specs_and_same_category_only_from_csv():
     products_df = pd.DataFrame(
         [
-            {"product_id": "1", "category": "Chuột", "brand": "Logitech", "price": 1000, "tags": "fps,sieu-nhe"},
-            {"product_id": "2", "category": "Bàn phím", "brand": "Logitech", "price": 1000, "tags": "fps,sieu-nhe"},
-            {"product_id": "3", "category": "Chuột", "brand": "Razer", "price": 1200, "tags": "van-phong"},
+            {
+                "product_id": "1",
+                "category": "Chuột",
+                "brand": "Logitech",
+                "price": 1000,
+                "sensor": "HERO 25K",
+                "connectivity": "Wireless",
+            },
+            {
+                "product_id": "2",
+                "category": "Bàn phím",
+                "brand": "Wooting",
+                "price": 3000,
+                "layout": "60%",
+                "has_rapid_trigger": True,
+                "has_hotswap": True,
+            },
+            {
+                "product_id": "3",
+                "category": "Chuột",
+                "brand": "Razer",
+                "price": 1200,
+                "sensor": "Focus Pro 30K",
+                "connectivity": "Wired",
+            },
+            {
+                "product_id": "4",
+                "category": "Tai nghe",
+                "brand": "Sony",
+                "price": 2500,
+                "headphone_type": "Over-ear",
+                "has_anc": True,
+            },
+            {
+                "product_id": "5",
+                "category": "Lót chuột",
+                "brand": "Artisan",
+                "price": 1100,
+                "pad_type": "Control",
+                "speed": "Slow",
+                "size": "XL",
+            },
+            {
+                "product_id": "6",
+                "category": "Ghế",
+                "brand": "Herman",
+                "price": 5000,
+                "max_load_kg": 130,
+            },
+            {
+                "product_id": "7",
+                "category": "Ghế",
+                "brand": "Sihoo",
+                "price": 3500,
+                "max_load_kg": 120,
+            },
         ]
     )
     sim = SimilarProductsRecommender().fit(products_df)
-    assert "fps" in sim._build_content_text(products_df.iloc[0])
+    assert "HERO 25K" in sim._build_content_text(products_df.iloc[0])
+    assert "rapid_trigger" in sim._build_content_text(products_df.iloc[1])
+    assert "Over-ear" in sim._build_content_text(products_df.iloc[3])
+    assert "anc" in sim._build_content_text(products_df.iloc[3])
+    assert "Control" in sim._build_content_text(products_df.iloc[4])
+    assert "max_load_kg" in sim.category_models["ghế"]["numeric_cols"]
 
     recs_same = sim.recommend("1", top_n=5, same_category_only=True)
     assert [r["product_id"] for r in recs_same] == ["3"]
 
-    inter_df = pd.DataFrame([{"user_id": "u1", "product_id": "1", "interaction_type": "view", "weight": 3.0}])
+    inter_df = pd.DataFrame([{"user_id": "u1", "product_id": "2", "interaction_type": "view", "weight": 3.0}])
     pers = PersonalizedRecommender(n_clusters=1).fit(products_df, inter_df)
-    assert "sieu-nhe" in pers.products_df.iloc[0]["tags"]
-    assert "sieu-nhe" in pers._build_item_text(pers.products_df.iloc[0])
+    assert "rapid_trigger" in pers._build_item_text(pers.products_df.iloc[1])
+    assert "hotswap" in pers._build_item_text(pers.products_df.iloc[1])
+    assert "Over-ear" in pers._build_item_text(pers.products_df.iloc[3])
+    assert "Control" in pers._build_item_text(pers.products_df.iloc[4])
 
 
 def test_sync_search_csv_reads_from_db_when_available(monkeypatch, tmp_path: Path):
     monkeypatch.setenv("DATABASE_URL", "postgresql://fake")
     monkeypatch.setattr(
-        "src.data_sync._fetch_search_samples_df",
+        "src.services.data_sync._fetch_search_samples_df",
         lambda: pd.DataFrame(
             [
                 {"text": "chuột gaming siêu nhẹ", "intent": "tim_kiem_san_pham"},
@@ -180,12 +250,211 @@ def test_sync_search_csv_reads_from_db_when_available(monkeypatch, tmp_path: Pat
             ]
         ),
     )
-    from src.data_sync import _sync_search_csv
+    from src.services.data_sync import _sync_search_csv
 
     result = _sync_search_csv(tmp_path, use_db=True)
     assert result == {"synced": True, "source": "db", "rows": 2}
     df = pd.read_csv(tmp_path / SVM_CSV)
     assert list(df["text"]) == ["chuột gaming siêu nhẹ", "thời tiết hôm nay"]
+
+
+def test_sync_products_csv_writes_unified_category_csvs_and_no_fallback(monkeypatch, tmp_path: Path):
+    pd.DataFrame(
+        [{"product_id": "99", "name": "Root Item", "category": "Chuột", "brand": "Test", "price": 500}]
+    ).to_csv(tmp_path / "root_products.csv", index=False)
+
+    assert _sync_products_csv(tmp_path, use_db=False) == {"synced": False, "source": "csv", "rows": 0}
+
+    products_dir = tmp_path / PRODUCTS_DIR
+    products_dir.mkdir(parents=True, exist_ok=True)
+    assert _sync_products_csv(tmp_path, use_db=False) == {"synced": False, "source": "csv", "rows": 0}
+
+    stale_csv = products_dir / "StaleOld.csv"
+    stale_csv.write_text("product_id\n0\n", encoding="utf-8")
+
+    db_df = pd.DataFrame(
+        [
+            {
+                "product_id": "1",
+                "name": "Mouse Pro",
+                "category_name": "Chuột",
+                "category_slug": "chuot",
+                "brand": "Logitech",
+                "price": 1500,
+                "color": "Black",
+                "connectivity": "Wireless",
+                "hand_orientation": "Right",
+                "mouse_switch": "Omron",
+                "keyboard_switch": None,
+                "sensor": "HERO 25K",
+                "layout": None,
+                "weight_g": 63,
+                "polling_rate_hz": 1000,
+                "has_rapid_trigger": None,
+                "has_hotswap": None,
+                "support_macos": None,
+                "headphone_type": None,
+                "has_mic": None,
+                "has_anc": None,
+                "pad_type": None,
+                "mouse_control": None,
+                "speed": None,
+                "size": None,
+                "max_load_kg": None,
+            },
+            {
+                "product_id": "2",
+                "name": "Keyboard 75",
+                "category_name": "Bàn phím",
+                "category_slug": "ban-phim",
+                "brand": "Keychron",
+                "price": 2200,
+                "color": "Gray",
+                "connectivity": "Wired",
+                "hand_orientation": None,
+                "mouse_switch": None,
+                "keyboard_switch": "Linear",
+                "sensor": None,
+                "layout": "75%",
+                "weight_g": None,
+                "polling_rate_hz": 1000,
+                "has_rapid_trigger": True,
+                "has_hotswap": True,
+                "support_macos": True,
+                "headphone_type": None,
+                "has_mic": None,
+                "has_anc": None,
+                "pad_type": None,
+                "mouse_control": None,
+                "speed": None,
+                "size": None,
+                "max_load_kg": None,
+            },
+            {
+                "product_id": "3",
+                "name": "Studio DAC",
+                "category_name": "Soundcard",
+                "category_slug": "soundcard",
+                "brand": "Creative",
+                "price": 1800,
+                "color": "Black",
+                "connectivity": "USB",
+                "hand_orientation": None,
+                "mouse_switch": None,
+                "keyboard_switch": None,
+                "sensor": None,
+                "layout": None,
+                "weight_g": None,
+                "polling_rate_hz": None,
+                "has_rapid_trigger": None,
+                "has_hotswap": None,
+                "support_macos": None,
+                "headphone_type": "DAC",
+                "has_mic": True,
+                "has_anc": False,
+                "pad_type": None,
+                "mouse_control": None,
+                "speed": None,
+                "size": None,
+                "max_load_kg": None,
+            },
+            {
+                "product_id": "4",
+                "name": "Footrest Pro",
+                "category_name": "Phụ kiện công thái học",
+                "category_slug": "phu-kien-cong-thai-hoc",
+                "brand": "Sihoo",
+                "price": 700,
+                "color": "Black",
+                "connectivity": None,
+                "hand_orientation": None,
+                "mouse_switch": None,
+                "keyboard_switch": None,
+                "sensor": None,
+                "layout": None,
+                "weight_g": None,
+                "polling_rate_hz": None,
+                "has_rapid_trigger": None,
+                "has_hotswap": None,
+                "support_macos": None,
+                "headphone_type": None,
+                "has_mic": None,
+                "has_anc": None,
+                "pad_type": None,
+                "mouse_control": None,
+                "speed": None,
+                "size": None,
+                "max_load_kg": 25,
+            },
+        ]
+    )
+    monkeypatch.setattr("src.db.repository.fetch_master_products_df", lambda: db_df)
+
+    res = _sync_products_csv(tmp_path, use_db=True)
+    assert res == {"synced": True, "source": "db", "rows": 4, "files": 4}
+    assert not stale_csv.exists()
+    assert sorted(p.name for p in products_dir.glob("*.csv")) == [
+        "BanPhim.csv",
+        "Chuot.csv",
+        "PhuKienCongThaiHoc.csv",
+        "Soundcard.csv",
+    ]
+
+    chuot_df = pd.read_csv(products_dir / "Chuot.csv")
+    assert set(chuot_df.columns) == {
+        "product_id",
+        "name",
+        "category",
+        "brand",
+        "price",
+        "color",
+        "connectivity",
+        "hand_orientation",
+        "switch",
+        "sensor",
+        "weight_g",
+        "polling_rate_hz",
+    }
+    assert chuot_df.iloc[0]["switch"] == "Omron"
+
+    banphim_df = pd.read_csv(products_dir / "BanPhim.csv")
+    assert set(banphim_df.columns) == {
+        "product_id",
+        "name",
+        "category",
+        "brand",
+        "price",
+        "color",
+        "connectivity",
+        "switch",
+        "layout",
+        "polling_rate_hz",
+        "has_rapid_trigger",
+        "has_hotswap",
+        "support_macos",
+    }
+    assert banphim_df.iloc[0]["switch"] == "Linear"
+
+    soundcard_df = pd.read_csv(products_dir / "Soundcard.csv")
+    assert set(soundcard_df.columns) == {
+        "product_id",
+        "name",
+        "category",
+        "brand",
+        "price",
+        "color",
+    }
+
+    phukien_df = pd.read_csv(products_dir / "PhuKienCongThaiHoc.csv")
+    assert set(phukien_df.columns) == {
+        "product_id",
+        "name",
+        "category",
+        "brand",
+        "price",
+        "color",
+        "max_load_kg",
+    }
 
 
 def test_auto_learn_scheduler_check_once(tmp_path: Path):

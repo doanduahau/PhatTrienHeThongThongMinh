@@ -3,7 +3,7 @@ import Link from "next/link";
 import { colorLabel } from "@/lib/format";
 
 const base =
-  "inline-flex items-center justify-center gap-2 rounded-btn font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
+  "inline-flex items-center justify-center gap-2 rounded-btn text-center font-medium transition-colors duration-150 disabled:cursor-not-allowed disabled:opacity-50";
 
 const variants = {
   primary: "bg-accent text-accent-text hover:bg-accent/90",
@@ -12,9 +12,9 @@ const variants = {
 } as const;
 
 const sizes = {
-  md: "h-11 px-6 text-[15px]",
-  lg: "h-12 px-8 text-base",
-  sm: "h-9 px-4 text-sm",
+  md: "min-h-11 px-4 py-2 text-[15px] sm:px-6",
+  lg: "min-h-12 px-5 py-2.5 text-base sm:px-8",
+  sm: "min-h-9 px-3 py-1.5 text-sm sm:px-4",
 } as const;
 
 type Variant = keyof typeof variants;
@@ -49,7 +49,7 @@ export function Container({
   className?: string;
 }) {
   return (
-    <div className={`mx-auto w-full max-w-shell px-5 lg:px-10 ${className}`}>
+    <div className={`mx-auto w-full max-w-shell px-4 sm:px-6 lg:px-10 ${className}`}>
       {children}
     </div>
   );
@@ -69,8 +69,8 @@ export function SectionHeader({
   actions?: ReactNode;
 }) {
   return (
-    <div className="mb-6 flex items-end justify-between gap-4">
-      <h2 id={id} className="text-h2 font-semibold">
+    <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:mb-6">
+      <h2 id={id} className="min-w-0 text-h2 font-semibold">
         {title}
       </h2>
       <div className="flex shrink-0 items-center gap-2">
@@ -78,7 +78,7 @@ export function SectionHeader({
         {href && linkLabel ? (
           <Link
             href={href}
-            className="text-sm font-medium text-accent hover:underline"
+            className="inline-flex min-h-9 items-center whitespace-nowrap text-sm font-medium text-accent hover:underline"
           >
             {linkLabel}
           </Link>
@@ -146,7 +146,7 @@ export function EmptyState({
   cta: string;
 }) {
   return (
-    <div className="flex flex-col items-center gap-3 rounded-card bg-subtle px-6 py-16 text-center">
+    <div className="flex flex-col items-center gap-3 rounded-card bg-subtle px-4 py-12 text-center sm:px-6 sm:py-16">
       <svg
         viewBox="0 0 24 24"
         fill="none"
@@ -161,7 +161,7 @@ export function EmptyState({
         <path d="M9 8V6a3 3 0 0 1 6 0v2" />
       </svg>
       <h2 className="text-xl font-semibold">{title}</h2>
-      <p className="max-w-md text-muted">{text}</p>
+      <p className="max-w-md text-sm text-muted sm:text-base">{text}</p>
       <ButtonLink href={href} className="mt-2">
         {cta}
       </ButtonLink>
@@ -177,7 +177,7 @@ export function Skeleton({ className = "" }: { className?: string }) {
 
 export function ProductGridSkeleton({ count = 4 }: { count?: number }) {
   return (
-    <div className="grid grid-cols-2 gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
+    <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-4 lg:gap-6">
       {Array.from({ length: count }, (_, index) => (
         <div key={index} className="space-y-3">
           <Skeleton className="aspect-[3/2] w-full" />

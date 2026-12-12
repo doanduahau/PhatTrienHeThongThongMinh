@@ -57,34 +57,38 @@ const REJECT_CONDITIONS = [
 
 export default function ReturnsPage() {
   return (
-    <div className="py-12 lg:py-16">
-      <Container className="max-w-4xl space-y-12">
+    <div className="py-8 sm:py-12 lg:py-16">
+      <Container className="max-w-4xl space-y-8 sm:space-y-12">
         {/* Header */}
         <header className="space-y-3">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent">Cam kết chất lượng</p>
-          <h1 className="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Đổi trả & bảo hành</h1>
-          <p className="text-base text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent sm:text-sm">
+            Cam kết chất lượng
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+            Đổi trả & bảo hành
+          </h1>
+          <p className="text-sm text-muted sm:text-base">
             Minh bạch điều kiện, giải quyết nhanh chóng, bảo vệ tối đa quyền lợi của người dùng gear.
           </p>
         </header>
 
         {/* 3 Trụ cột cam kết */}
-        <section aria-labelledby="terms-heading" className="space-y-6">
-          <h2 id="terms-heading" className="text-xl font-bold text-ink">
+        <section aria-labelledby="terms-heading" className="space-y-5 sm:space-y-6">
+          <h2 id="terms-heading" className="text-lg font-bold text-ink sm:text-xl">
             1. Chính sách bảo hành & đổi mới
           </h2>
           <div className="grid gap-4 md:grid-cols-3">
             {WARRANTY_TERMS.map((term) => (
               <div
                 key={term.title}
-                className="flex flex-col justify-between rounded-card border border-line bg-subtle/50 p-5"
+                className="flex flex-col justify-between rounded-card border border-line bg-subtle/50 p-4 sm:p-5"
               >
                 <div className="space-y-2.5">
                   <span className="inline-block rounded-full bg-accent/10 px-2.5 py-0.5 text-xs font-semibold text-accent">
                     {term.badge}
                   </span>
                   <h3 className="font-semibold text-ink">{term.title}</h3>
-                  <p className="text-xs text-muted leading-relaxed">{term.desc}</p>
+                  <p className="text-xs leading-relaxed text-muted">{term.desc}</p>
                 </div>
               </div>
             ))}
@@ -92,51 +96,51 @@ export default function ReturnsPage() {
         </section>
 
         {/* Quy trình tiếp nhận */}
-        <section aria-labelledby="steps-heading" className="space-y-6">
-          <h2 id="steps-heading" className="text-xl font-bold text-ink">
+        <section aria-labelledby="steps-heading" className="space-y-5 sm:space-y-6">
+          <h2 id="steps-heading" className="text-lg font-bold text-ink sm:text-xl">
             2. Quy trình bảo hành 4 bước đơn giản
           </h2>
           <div className="grid gap-4 sm:grid-cols-2 lg:grid-cols-4">
             {WARRANTY_STEPS.map((s) => (
-              <div key={s.step} className="rounded-card border border-line bg-card p-5 space-y-2">
+              <div key={s.step} className="space-y-2 rounded-card border border-line bg-bg p-4 sm:p-5">
                 <span className="flex size-7 items-center justify-center rounded-full bg-ink text-xs font-bold text-bg">
                   {s.step}
                 </span>
                 <h3 className="text-sm font-semibold text-ink">{s.title}</h3>
-                <p className="text-xs text-muted leading-relaxed">{s.desc}</p>
+                <p className="text-xs leading-relaxed text-muted">{s.desc}</p>
               </div>
             ))}
           </div>
         </section>
 
         {/* Trường hợp từ chối bảo hành */}
-        <section aria-labelledby="reject-heading" className="space-y-4 rounded-card border border-line bg-subtle/30 p-6">
-          <h2 id="reject-heading" className="text-lg font-bold text-ink">
+        <section aria-labelledby="reject-heading" className="space-y-4 rounded-card border border-line bg-subtle/30 p-4 sm:p-6">
+          <h2 id="reject-heading" className="text-base font-bold text-ink sm:text-lg">
             3. Các trường hợp không áp dụng bảo hành miễn phí
           </h2>
-          <ul className="space-y-2 text-xs sm:text-sm text-ink/80 list-disc list-inside">
+          <ul className="list-disc space-y-2 pl-5 text-xs text-ink/80 sm:text-sm">
             {REJECT_CONDITIONS.map((cond) => (
               <li key={cond} className="leading-relaxed">
                 {cond}
               </li>
             ))}
           </ul>
-          <p className="text-xs text-muted italic">
+          <p className="text-xs italic text-muted">
             * Với các trường hợp trên, Gear Shop vẫn hỗ trợ kiểm tra và sửa chữa dịch vụ tính phí linh kiện gốc nếu còn khả năng phục hồi.
           </p>
         </section>
 
         {/* Hỗ trợ nhanh */}
-        <section className="flex flex-col gap-4 rounded-card bg-ink p-6 text-bg sm:flex-row sm:items-center sm:justify-between">
-          <div>
-            <h3 className="text-lg font-bold">Cần hỗ trợ gấp về đơn hàng hoặc bảo hành?</h3>
+        <section className="flex flex-col gap-4 rounded-card bg-ink p-5 text-bg sm:flex-row sm:items-center sm:justify-between sm:p-6">
+          <div className="min-w-0">
+            <h3 className="text-base font-bold sm:text-lg">Cần hỗ trợ gấp về đơn hàng hoặc bảo hành?</h3>
             <p className="mt-1 text-sm text-bg/75">
               Đội ngũ kỹ thuật viên luôn sẵn sàng tư vấn trực tiếp từ 9:00 đến 21:00 hàng ngày.
             </p>
           </div>
           <Link
             href="/lien-he"
-            className="inline-flex h-11 shrink-0 items-center justify-center rounded-btn bg-accent px-6 text-sm font-semibold text-accent-text hover:bg-accent/90"
+            className="inline-flex h-11 w-full shrink-0 items-center justify-center rounded-btn bg-accent px-6 text-sm font-semibold text-accent-text hover:bg-accent/90 sm:w-auto"
           >
             Liên hệ hỗ trợ
           </Link>

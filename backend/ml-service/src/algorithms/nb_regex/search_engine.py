@@ -18,7 +18,7 @@ from .hard_rules import extract_hard_constraints
 from .intent_classifier import IntentClassifier
 from .tag_extractor import extract_soft_tags
 
-from ...config import MODELS_DIR
+from src.core.config import MODELS_DIR
 
 
 DEFAULT_MODEL_PATH = MODELS_DIR / "intent_model.joblib"

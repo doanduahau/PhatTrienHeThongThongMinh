@@ -3,10 +3,12 @@
 import Link from "next/link";
 import Image from "next/image";
 import { useRouter, usePathname } from "next/navigation";
-import { useEffect, useRef, useState, type FormEvent } from "react";
+import { useEffect, useRef, useState, useSyncExternalStore, type FormEvent } from "react";
 import { useStore } from "./store";
 import { Container } from "./ui";
 import { INFO_LINKS, type NavGroup } from "@/lib/nav-data";
+
+const emptySubscribe = () => () => {};
 
 function Wordmark({ isTransparent = false }: { isTransparent?: boolean }) {
   return (
@@ -18,7 +20,7 @@ function Wordmark({ isTransparent = false }: { isTransparent?: boolean }) {
       <svg
         viewBox="0 0 40 40"
         fill="none"
-        className={`size-10 transition-colors duration-200 ${isTransparent ? "text-white" : "text-ink"
+        className={`size-8 transition-colors duration-200 sm:size-10 ${isTransparent ? "text-white" : "text-ink"
           }`}
         aria-hidden="true"
       >
@@ -32,7 +34,7 @@ function Wordmark({ isTransparent = false }: { isTransparent?: boolean }) {
         />
       </svg>
       <span
-        className={`text-xl font-bold transition-colors duration-200 ${isTransparent ? "text-white" : "text-ink"
+        className={`whitespace-nowrap text-lg font-bold transition-colors duration-200 sm:text-xl ${isTransparent ? "text-white" : "text-ink"
           }`}
       >
         Gear Shop
@@ -44,10 +46,12 @@ function Wordmark({ isTransparent = false }: { isTransparent?: boolean }) {
 function SearchForm({
   className = "",
   isTransparent = false,
+  autoFocus = false,
   onDone,
 }: {
   className?: string;
   isTransparent?: boolean;
+  autoFocus?: boolean;
   onDone?: () => void;
 }) {
   const router = useRouter();
@@ -82,9 +86,10 @@ function SearchForm({
       <input
         type="search"
         name="q"
+        autoFocus={autoFocus}
         placeholder="Tìm chuột, bàn phím..."
         aria-label="Tìm sản phẩm"
-        className={`h-11 w-full bg-transparent text-[15px] outline-none transition-colors duration-200 ${isTransparent
+        className={`h-11 min-w-0 w-full bg-transparent text-[15px] outline-none transition-colors duration-200 ${isTransparent
             ? "text-white placeholder:text-white/60"
             : "text-ink placeholder:text-muted"
           }`}
@@ -136,9 +141,9 @@ function NavGroupItem({
       </Link>
       <div className="pointer-events-none absolute inset-x-0 top-full z-50 pt-2 opacity-0 transition-[opacity,transform] delay-75 duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
         <Container>
-          <div className="flex -translate-y-1 justify-between gap-8 rounded-card border border-line bg-bg p-8 shadow-float transition-transform duration-200 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0">
+          <div className="flex max-h-[calc(100vh-8rem)] -translate-y-1 justify-between gap-6 overflow-y-auto rounded-card border border-line bg-bg p-6 shadow-float transition-transform duration-200 ease-out group-hover:translate-y-0 group-focus-within:translate-y-0 xl:gap-8 xl:p-8">
           {/* Cột trái: Tên nhóm và link Xem tất cả */}
-          <div className="flex w-44 shrink-0 flex-col gap-2 border-e border-line pe-6">
+          <div className="flex w-40 shrink-0 flex-col gap-2 border-e border-line pe-5 xl:w-44 xl:pe-6">
             <span className="text-xl font-bold tracking-tight text-ink">
               {group.name}
             </span>
@@ -163,9 +168,9 @@ function NavGroupItem({
           </div>
 
           {/* Cột giữa: Các chuyên mục danh mục con */}
-          <div className="grid flex-1 grid-cols-2 gap-x-8 gap-y-6 sm:grid-cols-3 md:grid-cols-4">
+          <div className="grid min-w-0 flex-1 grid-cols-2 gap-x-6 gap-y-5 lg:grid-cols-3 xl:grid-cols-4 xl:gap-x-8 xl:gap-y-6">
             {group.columns.map((column) => (
-              <div key={column.name} className="flex flex-col gap-1.5">
+              <div key={column.name} className="flex min-w-0 flex-col gap-1.5">
                 <Link
                   href={column.href}
                   className="mb-1 text-[15px] font-bold text-ink transition-colors hover:text-accent"
@@ -186,7 +191,7 @@ function NavGroupItem({
           </div>
 
           {group.recommendations?.cards.length ? (
-            <section aria-label={`${group.recommendations.title} · ${group.name}`} className="w-72 shrink-0 ps-2">
+            <section aria-label={`${group.recommendations.title} · ${group.name}`} className="w-64 shrink-0 ps-2 xl:w-72">
               <h2 className="mb-3 text-[15px] font-bold text-ink">{group.recommendations.title}</h2>
               <div className="grid grid-cols-2 gap-2.5">
                 {group.recommendations.cards.map((card, index) => (
@@ -272,11 +277,11 @@ function AnnouncementBar() {
 
   const go = (next: number) => setIndex((next + count) % count);
   const control =
-    "flex size-7 shrink-0 items-center justify-center rounded-full text-bg opacity-0 transition-[background-color,opacity] duration-200 hover:bg-bg/15 group-hover/ann:opacity-70 group-hover/ann:hover:opacity-100 group-focus-within/ann:opacity-70 focus-visible:opacity-100";
+    "flex size-7 shrink-0 items-center justify-center rounded-full text-bg opacity-60 transition-[background-color,opacity] duration-200 hover:bg-bg/15 sm:opacity-0 group-hover/ann:opacity-70 group-hover/ann:hover:opacity-100 group-focus-within/ann:opacity-70 focus-visible:opacity-100";
 
   return (
     <div className="group/ann bg-ink text-bg">
-      <Container className="flex h-9 items-center justify-center gap-2 text-[13px] font-medium">
+      <Container className="flex h-9 items-center justify-center gap-1 text-xs font-medium sm:gap-2 sm:text-[13px]">
         <button
           type="button"
           aria-label="Tin trước"
@@ -301,7 +306,7 @@ function AnnouncementBar() {
             <span
               key={message}
               aria-hidden={i !== index}
-              className={`block whitespace-nowrap transition-opacity duration-300 ${i === index ? "opacity-100" : "absolute inset-0 opacity-0"
+              className={`block truncate whitespace-nowrap transition-opacity duration-300 ${i === index ? "opacity-100" : "absolute inset-0 opacity-0"
                 }`}
             >
               {message}
@@ -370,8 +375,11 @@ function AnnouncementBar() {
 
 export function Header({ nav }: { nav: NavGroup[] }) {
   const { user, cartCount, cartOpen, ready, openCart } = useStore();
+  const mounted = useSyncExternalStore(emptySubscribe, () => true, () => false);
+  const activeUser = mounted ? user : null;
   const pathname = usePathname();
   const [open, setOpen] = useState(false);
+  const [mobileSearchOpen, setMobileSearchOpen] = useState(false);
   const [expandedGroups, setExpandedGroups] = useState<Record<string, boolean>>({
     "Gaming Gear": true,
     "Office Gear": true,
@@ -393,7 +401,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
       group.columns.some(
         (column) => column.href.split("?")[0] === `/danh-muc/${currentSlug}`,
       ));
-  const accountHref = user ? "/don-hang" : "/dang-nhap";
+  const accountHref = activeUser ? "/don-hang" : "/dang-nhap";
 
   // Kiểm tra trang chủ để có hiệu ứng trong suốt (overlay trên hero slideshow)
   const isHomePage = pathname === "/";
@@ -408,6 +416,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
   if (lastPath !== pathname) {
     setLastPath(pathname);
     setOpen(false);
+    setMobileSearchOpen(false);
   }
 
   useEffect(() => {
@@ -429,7 +438,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
       } else if (delta > 4) {
         // Cuộn xuống -> tích luỹ khoảng cách, vượt 40px thì thụt lên
         accumulatedScroll.current += delta;
-        if (accumulatedScroll.current > 40 && !open) {
+        if (accumulatedScroll.current > 40 && !open && !mobileSearchOpen) {
           setIsVisible(false);
         }
       }
@@ -440,18 +449,25 @@ export function Header({ nav }: { nav: NavGroup[] }) {
     window.addEventListener("scroll", handleScroll, { passive: true });
     handleScroll();
     return () => window.removeEventListener("scroll", handleScroll);
-  }, [open]);
+  }, [open, mobileSearchOpen]);
 
   useEffect(() => {
     if (!open) return;
+    document.body.style.overflow = "hidden";
     const onKey = (event: KeyboardEvent) => {
       if (event.key === "Escape") setOpen(false);
     };
     document.addEventListener("keydown", onKey);
-    return () => document.removeEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = "";
+      document.removeEventListener("keydown", onKey);
+    };
   }, [open]);
 
-  const isTransparent = isHomePage && isAtTop && !isHovered;
+  const isTransparent = isHomePage && isAtTop && !isHovered && !mobileSearchOpen;
+  const iconBtn = `flex h-11 w-9 min-[360px]:w-11 items-center justify-center rounded-btn transition-colors duration-200 ${
+    isTransparent ? "text-white hover:bg-white/15" : "text-ink hover:bg-subtle"
+  }`;
 
   return (
     <>
@@ -471,13 +487,13 @@ export function Header({ nav }: { nav: NavGroup[] }) {
         <AnnouncementBar />
 
         <div className="relative">
-          <Container className="flex h-[4.5rem] items-center gap-3 lg:gap-4">
+          <Container className="flex h-[4.5rem] items-center gap-2 sm:gap-3 lg:gap-4">
             <Wordmark isTransparent={isTransparent} />
 
             {nav.length > 0 ? (
               <nav
                 aria-label="Danh mục sản phẩm"
-                className="hidden shrink-0 items-center gap-5 xl:flex"
+                className="hidden shrink-0 items-center gap-4 xl:flex 2xl:gap-5"
               >
                 {nav.map((group) => (
                   <NavGroupItem
@@ -498,17 +514,37 @@ export function Header({ nav }: { nav: NavGroup[] }) {
               </nav>
             ) : null}
 
-            {/* Thanh tìm kiếm trên Header */}
+            {/* Thanh tìm kiếm trên Header (tablet trở lên) */}
             <SearchForm
               isTransparent={isTransparent}
-              className="mx-auto hidden min-w-0 md:flex md:max-w-xs md:flex-1 lg:max-w-sm xl:max-w-md 2xl:max-w-xl"
+              className="mx-auto hidden min-w-0 md:flex md:max-w-xs md:flex-1 lg:max-w-sm 2xl:max-w-xl"
             />
 
-            <div className="ml-auto flex items-center gap-1 md:ml-0">
-            {user?.role === "admin" ? (
+            <div className="ml-auto flex shrink-0 items-center gap-0.5 sm:gap-1 md:ml-0">
+            <button
+              type="button"
+              onClick={() => setMobileSearchOpen((value) => !value)}
+              aria-expanded={mobileSearchOpen}
+              aria-label={mobileSearchOpen ? "Đóng tìm kiếm" : "Tìm kiếm sản phẩm"}
+              className={`${iconBtn} md:hidden`}
+            >
+              <svg
+                viewBox="0 0 24 24"
+                fill="none"
+                stroke="currentColor"
+                strokeWidth="1.8"
+                strokeLinecap="round"
+                className="size-5"
+                aria-hidden="true"
+              >
+                <circle cx="11" cy="11" r="7" />
+                <path d="m16.5 16.5 4 4" />
+              </svg>
+            </button>
+            {activeUser?.role === "admin" ? (
               <Link
                 href="/admin"
-                className={`rounded-btn px-3 py-2 text-sm font-medium transition-colors duration-200 ${
+                className={`hidden items-center rounded-btn px-3 py-2 text-sm font-medium transition-colors duration-200 md:inline-flex ${
                   isTransparent ? "text-white hover:bg-white/15" : "text-ink hover:bg-subtle"
                 }`}
               >
@@ -517,11 +553,8 @@ export function Header({ nav }: { nav: NavGroup[] }) {
             ) : null}
             <Link
               href={accountHref}
-              aria-label={user ? `Tài khoản ${user.username}` : "Đăng nhập"}
-              className={`flex size-11 items-center justify-center rounded-btn transition-colors duration-200 ${isTransparent
-                  ? "text-white hover:bg-white/15"
-                  : "text-ink hover:bg-subtle"
-                }`}
+              aria-label={activeUser ? `Tài khoản ${activeUser.username}` : "Đăng nhập"}
+              className={iconBtn}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -544,10 +577,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
               aria-label={
                 ready && cartCount > 0 ? `Mở giỏ hàng, ${cartCount} sản phẩm` : "Mở giỏ hàng"
               }
-              className={`relative flex size-11 items-center justify-center rounded-btn transition-colors duration-200 ${isTransparent
-                  ? "text-white hover:bg-white/15"
-                  : "text-ink hover:bg-subtle"
-                }`}
+              className={`relative ${iconBtn}`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -563,7 +593,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                 <path d="M9 8V6a3 3 0 0 1 6 0v2" />
               </svg>
               {ready && cartCount > 0 ? (
-                <span className="absolute right-0.5 top-0.5 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-text">
+                <span className="absolute right-0.5 top-1 flex min-w-4 items-center justify-center rounded-full bg-accent px-1 text-[10px] font-semibold text-accent-text">
                   {cartCount}
                 </span>
               ) : null}
@@ -573,10 +603,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
               aria-expanded={open}
               aria-label={open ? "Đóng menu" : "Mở menu"}
               onClick={() => setOpen((value) => !value)}
-              className={`flex size-11 items-center justify-center rounded-btn transition-colors duration-200 xl:hidden ${isTransparent
-                  ? "text-white hover:bg-white/15"
-                  : "text-ink hover:bg-subtle"
-                }`}
+              className={`${iconBtn} xl:hidden`}
             >
               <svg
                 viewBox="0 0 24 24"
@@ -594,6 +621,16 @@ export function Header({ nav }: { nav: NavGroup[] }) {
         </Container>
       </div>
 
+      {mobileSearchOpen ? (
+        <div className="border-t border-line bg-bg px-4 py-2.5 text-ink shadow-sm md:hidden">
+          <SearchForm
+            autoFocus
+            className="w-full"
+            onDone={() => setMobileSearchOpen(false)}
+          />
+        </div>
+      ) : null}
+
       </header>
 
       {open ? (
@@ -605,7 +642,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
           />
           <nav
             aria-label="Menu di động"
-            className="fixed inset-y-0 left-0 z-50 flex h-full w-72 flex-col gap-2 overflow-y-auto bg-bg p-5 text-ink shadow-float xl:hidden"
+            className="fixed inset-y-0 left-0 z-50 flex h-full w-[min(20rem,calc(100vw-2rem))] flex-col gap-2 overflow-y-auto bg-bg p-4 text-ink shadow-float sm:p-5 xl:hidden"
           >
             <div className="flex items-center justify-between border-b border-line pb-3">
               <span className="text-lg font-bold">Menu</span>
@@ -613,7 +650,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                 type="button"
                 onClick={() => setOpen(false)}
                 aria-label="Đóng menu"
-                className="flex size-10 items-center justify-center rounded-btn hover:bg-subtle"
+                className="flex size-11 items-center justify-center rounded-btn hover:bg-subtle"
               >
                 <svg
                   viewBox="0 0 24 24"
@@ -629,6 +666,8 @@ export function Header({ nav }: { nav: NavGroup[] }) {
               </button>
             </div>
 
+            <SearchForm className="my-1 md:hidden" onDone={() => setOpen(false)} />
+
             <div className="flex flex-col gap-1 py-1">
               {nav.map((group) => {
                 const isExpanded = Boolean(expandedGroups[group.name]);
@@ -638,7 +677,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                       type="button"
                       onClick={() => toggleGroup(group.name)}
                       aria-expanded={isExpanded}
-                      className="flex w-full items-center justify-between rounded-btn px-3 py-2.5 text-sm font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-subtle hover:text-accent"
+                      className="flex min-h-11 w-full items-center justify-between rounded-btn px-3 py-2.5 text-sm font-semibold uppercase tracking-wider text-ink transition-colors hover:bg-subtle hover:text-accent"
                     >
                       <span>{group.name}</span>
                       <svg
@@ -662,7 +701,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                         <Link
                           href={group.viewAll.href}
                           onClick={() => setOpen(false)}
-                          className="rounded-btn px-3 py-2 text-xs font-medium text-accent hover:bg-subtle"
+                          className="flex min-h-10 items-center rounded-btn px-3 py-2 text-xs font-medium text-accent hover:bg-subtle"
                         >
                           {group.viewAll.label} →
                         </Link>
@@ -671,7 +710,7 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                             key={column.href}
                             href={column.href}
                             onClick={() => setOpen(false)}
-                            className="rounded-btn px-3 py-2 text-sm text-ink/80 hover:bg-subtle hover:text-ink"
+                            className="flex min-h-10 items-center rounded-btn px-3 py-2 text-sm text-ink/80 hover:bg-subtle hover:text-ink"
                           >
                             {column.name}
                           </Link>
@@ -689,16 +728,16 @@ export function Header({ nav }: { nav: NavGroup[] }) {
                   key={link.href}
                   href={link.href}
                   onClick={() => setOpen(false)}
-                  className="block rounded-btn px-3 py-2.5 text-sm font-medium hover:bg-subtle hover:text-accent"
+                  className="flex min-h-11 items-center rounded-btn px-3 py-2 text-sm font-medium hover:bg-subtle hover:text-accent"
                 >
                   {link.label}
                 </Link>
               ))}
-              {user?.role === "admin" ? (
+              {activeUser?.role === "admin" ? (
                 <Link
                   href="/admin"
                   onClick={() => setOpen(false)}
-                  className="block rounded-btn px-3 py-2.5 text-sm font-medium text-accent hover:bg-subtle"
+                  className="flex min-h-11 items-center rounded-btn px-3 py-2 text-sm font-medium text-accent hover:bg-subtle"
                 >
                   Trang quản trị
                 </Link>

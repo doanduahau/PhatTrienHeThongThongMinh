@@ -11,21 +11,22 @@ import json
 import logging
 import math
 import os
+import re
 from pathlib import Path
 from typing import Any
 
 import pandas as pd
 
-from src.config import DATA_DIR
-from src.curation import CurationStore, curation_store
+from src.core.config import DATA_DIR
+from src.services.curation import CurationStore, curation_store
 
 logger = logging.getLogger(__name__)
 
-FEATURED_CSV = "featured(SanPhamNoiBat).csv"
-KNN_CSV = "knn(SanPhamTuongTu).csv"
-FP_GROWTH_CSV = "fp_growth(ThuongMuaKem).csv"
-KMEANS_CSV = "cosine_kmeans(GoiYChoBan).csv"
-SVM_CSV = "nb_regex(TimKiemThongMinh).csv"
+FEATURED_CSV = "DecisionTree_SanPhamNoiBat.csv"
+PRODUCTS_DIR = "products"
+FP_GROWTH_CSV = "FPGrowth_ThuongMuaKem.csv"
+KMEANS_CSV = "CosineKMeans_GoiYChoBan.csv"
+SVM_CSV = "NaiveBayesRegex_TimKiemThongMinh.csv"
 
 
 def _has_database_url() -> bool:
@@ -37,26 +38,6 @@ def _write_csv_atomic(df: pd.DataFrame, target: Path) -> None:
     tmp = target.with_name(f".{target.name}.{os.getpid()}.tmp")
     df.to_csv(tmp, index=False, encoding="utf-8")
     os.replace(tmp, target)
-
-
-def _fetch_product_tags_map() -> dict[str, str]:
-    """Đọc bảng product_tags JOIN tags nếu tồn tại trong DB; trả về {product_id: 'slug1,slug2'}."""
-    from src.db.config import get_cursor
-
-    with get_cursor(commit=False) as cur:
-        cur.execute("SELECT to_regclass('public.tags'), to_regclass('public.product_tags');")
-        tags_tbl, pt_tbl = cur.fetchone()
-        if not tags_tbl or not pt_tbl:
-            return {}
-        cur.execute(
-            """
-            SELECT pt.product_id, STRING_AGG(DISTINCT t.slug, ',' ORDER BY t.slug) AS tags
-            FROM product_tags pt
-            JOIN tags t ON t.id = pt.tag_id
-            GROUP BY pt.product_id;
-            """
-        )
-        return {str(pid): str(tags or "") for pid, tags in cur.fetchall()}
 
 
 def _fetch_clean_order_items_df() -> pd.DataFrame:
@@ -175,38 +156,92 @@ def _sync_featured_csv(data_dir: Path, curation: dict[str, Any], use_db: bool) -
         return {"synced": False, "source": source_used, "rows": 0}
 
     df["featured_label"] = _compute_featured_labels(df, min_rating, min_sold, overrides)
-    df["label_source"] = "curation_rules"
     _write_csv_atomic(df, csv_path)
     return {"synced": True, "source": source_used, "rows": int(len(df))}
 
 
-def _sync_knn_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
-    csv_path = data_dir / KNN_CSV
+def _slug_to_camel(slug: str) -> str:
+    parts = [p for p in re.split(r"[-_\s]+", str(slug or "").strip()) if p]
+    return "".join(p.capitalize() for p in parts) or "Khac"
+
+
+def _is_all_empty_series(series: pd.Series) -> bool:
+    if series.empty:
+        return True
+    non_null = series.dropna()
+    if non_null.empty:
+        return True
+    return bool((non_null.astype(str).str.strip() == "").all())
+
+
+def _write_category_csvs(
+    df: pd.DataFrame,
+    target_dir: Path,
+    category_slugs: pd.Series,
+) -> list[Path]:
+    """Tách DataFrame theo danh mục thành nhiều CSV, loại bỏ cột rỗng hoàn toàn theo từng danh mục."""
+    target_dir.mkdir(parents=True, exist_ok=True)
+    written: list[Path] = []
+    slug_series = category_slugs.reindex(df.index).fillna("").astype(str).str.strip()
+    work_df = df.assign(_group_slug=slug_series.where(slug_series != "", "khac"))
+
+    for slug, cat_df in work_df.groupby("_group_slug", sort=False):
+        clean_df = cat_df.drop(columns=["_group_slug"], errors="ignore")
+        keep_cols = [col for col in clean_df.columns if not _is_all_empty_series(clean_df[col])]
+        if str(slug) == "soundcard":
+            excluded = {"connectivity", "headphone_type", "has_mic", "has_anc"}
+            keep_cols = [col for col in keep_cols if col not in excluded]
+        target = target_dir / f"{_slug_to_camel(str(slug))}.csv"
+        _write_csv_atomic(clean_df[keep_cols], target)
+        written.append(target)
+
+    written_names = {p.name for p in written}
+    for existing in target_dir.glob("*.csv"):
+        if existing.name not in written_names:
+            existing.unlink()
+    return written
+
+
+def _count_products_rows(products_dir: Path) -> int:
+    csv_files = sorted(products_dir.glob("*.csv")) if products_dir.is_dir() else []
+    if csv_files:
+        return int(sum(len(pd.read_csv(p)) for p in csv_files))
+    return 0
+
+
+def _sync_products_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
+    """Đồng bộ bảng sản phẩm dùng chung ra data/products/<CategoryCamel>.csv."""
+    products_dir = data_dir / PRODUCTS_DIR
     if not use_db:
-        rows = len(pd.read_csv(csv_path)) if csv_path.is_file() else 0
-        return {"synced": False, "source": "csv", "rows": int(rows)}
+        rows = _count_products_rows(products_dir)
+        return {"synced": False, "source": "csv", "rows": rows}
 
     try:
         from src.db.repository import fetch_master_products_df
 
         df = fetch_master_products_df()
         if df.empty:
-            return {"synced": False, "source": "db_empty", "rows": 0}
-        tags_map = _fetch_product_tags_map()
+            rows = _count_products_rows(products_dir)
+            return {"synced": False, "source": "db_empty", "rows": rows}
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Không đồng bộ được sản phẩm từ DB sang %s: %s", KNN_CSV, exc)
-        return {"synced": False, "source": "csv_fallback", "rows": 0}
+        logger.warning("Không đồng bộ được sản phẩm từ DB sang %s: %s", PRODUCTS_DIR, exc)
+        rows = _count_products_rows(products_dir)
+        return {"synced": False, "source": "csv_fallback", "rows": rows}
 
     switch_col = df["mouse_switch"].fillna("")
     kb_switch = df["keyboard_switch"].fillna("")
     combined_switch = switch_col.where(switch_col.astype(str).str.strip() != "", kb_switch)
+    category_slugs = (
+        df["category_slug"]
+        if "category_slug" in df.columns
+        else pd.Series([""] * len(df), index=df.index)
+    )
 
     out = pd.DataFrame(
         {
             "product_id": df["product_id"].astype(str),
             "name": df["name"].fillna(""),
             "category": df["category_name"].fillna(""),
-            "category_slug": df["category_slug"].fillna(""),
             "brand": df["brand"].fillna(""),
             "price": df["price"],
             "color": df["color"].fillna(""),
@@ -217,11 +252,21 @@ def _sync_knn_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
             "layout": df["layout"].fillna(""),
             "weight_g": df["weight_g"],
             "polling_rate_hz": df["polling_rate_hz"],
-            "tags": df["product_id"].astype(str).map(lambda pid: tags_map.get(pid, "")),
+            "has_rapid_trigger": df["has_rapid_trigger"] if "has_rapid_trigger" in df.columns else None,
+            "has_hotswap": df["has_hotswap"] if "has_hotswap" in df.columns else None,
+            "support_macos": df["support_macos"] if "support_macos" in df.columns else None,
+            "headphone_type": df["headphone_type"].fillna("") if "headphone_type" in df.columns else "",
+            "has_mic": df["has_mic"] if "has_mic" in df.columns else None,
+            "has_anc": df["has_anc"] if "has_anc" in df.columns else None,
+            "pad_type": df["pad_type"].fillna("") if "pad_type" in df.columns else "",
+            "mouse_control": df["mouse_control"].fillna("") if "mouse_control" in df.columns else "",
+            "speed": df["speed"].fillna("") if "speed" in df.columns else "",
+            "size": df["size"].fillna("") if "size" in df.columns else "",
+            "max_load_kg": df["max_load_kg"] if "max_load_kg" in df.columns else None,
         }
     )
-    _write_csv_atomic(out, csv_path)
-    return {"synced": True, "source": "db", "rows": int(len(out))}
+    written = _write_category_csvs(out, products_dir, category_slugs)
+    return {"synced": True, "source": "db", "rows": int(len(out)), "files": len(written)}
 
 
 def _sync_fp_growth_csv(data_dir: Path, curation: dict[str, Any], use_db: bool) -> dict[str, Any]:
@@ -342,7 +387,7 @@ def sync_db_to_csv(
     summary = {
         "database_configured": use_db,
         "featured": _sync_featured_csv(data_dir, curation, use_db),
-        "similar": _sync_knn_csv(data_dir, use_db),
+        "products": _sync_products_csv(data_dir, use_db),
         "bundles": _sync_fp_growth_csv(data_dir, curation, use_db),
         "personalized": _sync_kmeans_csv(data_dir, use_db),
         "search": _sync_search_csv(data_dir, use_db),
@@ -370,11 +415,6 @@ def _fetch_db_fingerprint_payload() -> dict[str, Any] | None:
                 """
             )
             p_cnt, p_max, o_cnt, o_max, r_cnt, pv_cnt = cur.fetchone()
-            pt_cnt = 0
-            cur.execute("SELECT to_regclass('public.product_tags');")
-            if cur.fetchone()[0]:
-                cur.execute("SELECT COUNT(*) FROM product_tags;")
-                pt_cnt = cur.fetchone()[0]
             ss_cnt = 0
             cur.execute("SELECT to_regclass('public.search_samples'), to_regclass('public.\"SearchSample\"');")
             ss_snake, ss_pascal = cur.fetchone()
@@ -389,7 +429,6 @@ def _fetch_db_fingerprint_payload() -> dict[str, Any] | None:
             "orders_created": str(o_max or ""),
             "ratings": int(r_cnt or 0),
             "product_views": int(pv_cnt or 0),
-            "product_tags": int(pt_cnt or 0),
             "search_samples": int(ss_cnt or 0),
         }
     except Exception as exc:  # noqa: BLE001

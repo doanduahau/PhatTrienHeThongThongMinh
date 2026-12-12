@@ -14,10 +14,10 @@ function ContactContent() {
       </p>
       <p>
         <span className="block text-footer-text/60">Email</span>
-        <a href="mailto:n23dccn009@student.ptithcm.edu.vn" className="block hover:underline">
+        <a href="mailto:n23dccn009@student.ptithcm.edu.vn" className="block break-words hover:underline">
           n23dccn009@student.ptithcm.edu.vn
         </a>
-        <a href="mailto:n23dccn010@student.ptithcm.edu.vn" className="block hover:underline">
+        <a href="mailto:n23dccn010@student.ptithcm.edu.vn" className="block break-words hover:underline">
           n23dccn010@student.ptithcm.edu.vn
         </a>
       </p>
@@ -65,14 +65,14 @@ function Brand() {
 
 function Accordion({ title, children }: { title: string; children: React.ReactNode }) {
   return (
-    <details className="group border-t border-footer-text/10 py-4">
-      <summary className="flex cursor-pointer list-none items-center justify-between font-semibold [&::-webkit-details-marker]:hidden">
+    <details className="group border-t border-footer-text/10 py-2">
+      <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between py-2 font-semibold [&::-webkit-details-marker]:hidden">
         {title}
-        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 transition-transform group-open:rotate-180" aria-hidden="true">
+        <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4 shrink-0 transition-transform group-open:rotate-180" aria-hidden="true">
           <path d="m6 9 6 6 6-6" />
         </svg>
       </summary>
-      <div className="mt-3">{children}</div>
+      <div className="pb-3 pt-1">{children}</div>
     </details>
   );
 }
@@ -81,17 +81,19 @@ export function Footer() {
   return (
     <footer className="bg-footer text-footer-text">
       {/* Desktop: lưới cột tĩnh */}
-      <Container className="hidden gap-10 py-12 md:grid md:grid-cols-2 lg:grid-cols-4">
-        <Brand />
-        <div className="space-y-3">
+      <Container className="hidden gap-8 py-12 md:grid md:grid-cols-2 lg:grid-cols-[1.1fr_1.4fr_0.75fr_0.75fr] xl:gap-10">
+        <div className="min-w-0">
+          <Brand />
+        </div>
+        <div className="min-w-0 space-y-3">
           <h3 className="font-semibold">Liên hệ & hỗ trợ</h3>
           <ContactContent />
         </div>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <h3 className="font-semibold">Mua sắm</h3>
           <ShopContent />
         </div>
-        <div className="space-y-3">
+        <div className="min-w-0 space-y-3">
           <h3 className="font-semibold">Tài khoản</h3>
           <AccountContent />
         </div>

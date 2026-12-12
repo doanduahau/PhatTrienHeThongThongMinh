@@ -103,13 +103,22 @@ def fetch_user_interactions(user_id: str | int | None = None) -> pd.DataFrame:
         return pd.DataFrame(columns=["user_id", "product_id", "interaction_type", "weight"])
     records = []
     uid_param = {"uid": int(user_id)} if user_id is not None else None
-    where_v = "WHERE user_id = %(uid)s" if uid_param else ""
+    where_v = "AND user_id = %(uid)s" if uid_param else ""
 
     with get_cursor(commit=False) as cur:
         cur.execute(f"""
-            SELECT user_id, product_id, 'view' as interaction_type, LEAST(view_count, 3)::float as weight
-            FROM product_views
-            {where_v};
+            WITH recent_views AS (
+                SELECT user_id, product_id, view_count,
+                       ROW_NUMBER() OVER (
+                           PARTITION BY user_id ORDER BY updated_at DESC, id DESC
+                       ) AS position
+                FROM product_views
+                WHERE updated_at >= CURRENT_TIMESTAMP - INTERVAL '30 days'
+                {where_v}
+            )
+            SELECT user_id, product_id, 'view' as interaction_type, view_count::float as weight
+            FROM recent_views
+            WHERE position <= 100;
         """, uid_param)
         for u, p, itype, w in cur.fetchall():
             records.append({"user_id": str(u), "product_id": str(p), "interaction_type": itype, "weight": float(w)})

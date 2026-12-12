@@ -49,40 +49,46 @@ const CONTACT_CHANNELS = [
 
 export default function ContactPage() {
   return (
-    <div className="py-12 lg:py-16">
-      <Container className="max-w-4xl space-y-12">
+    <div className="py-8 sm:py-12 lg:py-16">
+      <Container className="max-w-4xl space-y-8 sm:space-y-12">
         {/* Header */}
         <header className="space-y-3">
-          <p className="text-sm font-semibold uppercase tracking-wider text-accent">Thông tin liên lạc</p>
-          <h1 className="text-3xl font-bold tracking-tight text-ink lg:text-4xl">Liên hệ & Hệ thống Showroom</h1>
-          <p className="text-base text-muted">
+          <p className="text-xs font-semibold uppercase tracking-wider text-accent sm:text-sm">
+            Thông tin liên lạc
+          </p>
+          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
+            Liên hệ & Hệ thống Showroom
+          </h1>
+          <p className="text-sm text-muted sm:text-base">
             Ghé thăm không gian trải nghiệm thực tế hoặc liên hệ với đội ngũ Gear Shop để được tư vấn chu đáo nhất.
           </p>
         </header>
 
         {/* Hệ thống Showroom */}
-        <section aria-labelledby="stores-heading" className="space-y-6">
-          <h2 id="stores-heading" className="text-xl font-bold text-ink">
+        <section aria-labelledby="stores-heading" className="space-y-5 sm:space-y-6">
+          <h2 id="stores-heading" className="text-lg font-bold text-ink sm:text-xl">
             1. Địa chỉ cửa hàng & Showroom trải nghiệm
           </h2>
-          <div className="grid gap-6 md:grid-cols-2">
+          <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
             {STORES.map((store) => (
               <div
                 key={store.name}
-                className="flex flex-col justify-between rounded-card border border-line bg-card p-6 shadow-xs space-y-4"
+                className="flex min-w-0 flex-col justify-between space-y-4 rounded-card border border-line bg-bg p-4 sm:p-6"
               >
                 <div className="space-y-3">
-                  <span className="inline-block rounded-full bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
+                  <span className="inline-block max-w-full rounded-btn bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
                     {store.name}
                   </span>
                   <div className="space-y-1.5 text-sm">
-                    <p className="font-medium text-ink leading-relaxed">📍 {store.address}</p>
+                    <p className="font-medium leading-relaxed text-ink">📍 {store.address}</p>
                     <p className="text-muted">⏰ {store.hours}</p>
-                    <p className="text-muted">📞 Hotline: <span className="font-semibold text-ink">{store.hotline}</span></p>
+                    <p className="text-muted">
+                      📞 Hotline: <span className="font-semibold text-ink">{store.hotline}</span>
+                    </p>
                   </div>
                 </div>
                 <div className="border-t border-line/60 pt-3">
-                  <p className="text-xs text-muted italic">✨ {store.tag}</p>
+                  <p className="text-xs italic text-muted">✨ {store.tag}</p>
                 </div>
               </div>
             ))}
@@ -90,24 +96,24 @@ export default function ContactPage() {
         </section>
 
         {/* Các kênh liên hệ trực tiếp */}
-        <section aria-labelledby="channels-heading" className="space-y-6">
-          <h2 id="channels-heading" className="text-xl font-bold text-ink">
+        <section aria-labelledby="channels-heading" className="space-y-5 sm:space-y-6">
+          <h2 id="channels-heading" className="text-lg font-bold text-ink sm:text-xl">
             2. Các kênh liên hệ trực tiếp
           </h2>
-          <div className="grid gap-4 sm:grid-cols-3">
+          <div className="grid gap-4 md:grid-cols-3">
             {CONTACT_CHANNELS.map((ch) => (
               <div
                 key={ch.title}
-                className="flex flex-col justify-between rounded-card border border-line bg-subtle/50 p-5 space-y-4"
+                className="flex min-w-0 flex-col justify-between space-y-4 rounded-card border border-line bg-subtle/50 p-4 sm:p-5"
               >
-                <div className="space-y-2">
-                  <h3 className="font-semibold text-ink text-sm">{ch.title}</h3>
-                  <p className="text-xs font-mono font-medium text-accent break-all">{ch.detail}</p>
-                  <p className="text-xs text-muted leading-relaxed">{ch.sub}</p>
+                <div className="min-w-0 space-y-2">
+                  <h3 className="text-sm font-semibold text-ink">{ch.title}</h3>
+                  <p className="break-all font-mono text-xs font-medium text-accent">{ch.detail}</p>
+                  <p className="text-xs leading-relaxed text-muted">{ch.sub}</p>
                 </div>
                 <a
                   href={ch.action}
-                  className="inline-flex h-9 items-center justify-center rounded-btn border border-line bg-bg text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
+                  className="inline-flex h-10 items-center justify-center rounded-btn border border-line bg-bg px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
                 >
                   {ch.actionLabel}
                 </a>
@@ -117,9 +123,9 @@ export default function ContactPage() {
         </section>
 
         {/* Trải nghiệm showroom */}
-        <section className="rounded-card border border-line bg-subtle/40 p-6 sm:p-8 space-y-3">
-          <h3 className="text-lg font-bold text-ink">Ghé showroom để thử đúng cảm giác</h3>
-          <p className="text-sm text-muted leading-relaxed">
+        <section className="space-y-3 rounded-card border border-line bg-subtle/40 p-5 sm:p-8">
+          <h3 className="text-base font-bold text-ink sm:text-lg">Ghé showroom để thử đúng cảm giác</h3>
+          <p className="text-sm leading-relaxed text-muted">
             Mỗi game thủ đều có cỡ tay, dáng cầm chuột và cảm giác phím khác nhau. Đừng ngần ngại ghé showroom Gear Shop để cầm thử form chuột, gõ thử từng switch và ngồi thử các dòng ghế công thái học trước khi quyết định mua.
           </p>
         </section>

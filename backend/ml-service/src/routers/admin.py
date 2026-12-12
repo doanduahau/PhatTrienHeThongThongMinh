@@ -4,9 +4,9 @@ from __future__ import annotations
 
 from fastapi import APIRouter, Body, Depends, HTTPException, status
 
-from src.curation import curation_store
-from src.deps import require_internal_token
-from src.model_store import store
+from src.services.curation import curation_store
+from src.core.deps import require_internal_token
+from src.services.model_store import store
 from src.schemas import (
     AdminStatusResponse,
     AutoLearnConfig,
@@ -21,7 +21,7 @@ from src.schemas import (
     TrainRequest,
     TrainStatusResponse,
 )
-from src.trainer import TrainingAlreadyRunningError, UnknownModelKeyError, trainer
+from src.services.trainer import TrainingAlreadyRunningError, UnknownModelKeyError, trainer
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_internal_token)])
 

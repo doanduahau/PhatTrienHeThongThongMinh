@@ -2,6 +2,7 @@ import { prisma } from "../clients/prisma.client.js";
 import { removeUndefined } from "../utils/response.js";
 import { notFound, badRequest } from "../utils/AppError.js";
 import { getDetailModel, parseDetail } from "../utils/productDetail.js";
+import { pruneProductViews } from "./product-view-retention.service.js";
 
 const categorySelect = { id: true, name: true, slug: true };
 const brandSelect = { id: true, name: true };
@@ -432,10 +433,17 @@ export const recordView = async (userId, productId) => {
   });
   if (!product) throw notFound("Không tồn tại sản phẩm!");
 
-  return prisma.productView.upsert({
-    where: { userId_productId: { userId, productId } },
-    create: { userId, productId, viewCount: 1 },
-    update: { viewCount: { increment: 1 } },
-    select: { productId: true, viewCount: true },
+  return prisma.$transaction(async (tx) => {
+    // Serialize views from the same user, including requests from other server instances.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(73421, ${userId}::int)`;
+    await pruneProductViews(tx, userId);
+    const view = await tx.productView.upsert({
+      where: { userId_productId: { userId, productId } },
+      create: { userId, productId, viewCount: 1 },
+      update: { viewCount: { increment: 1 } },
+      select: { productId: true, viewCount: true },
+    });
+    await pruneProductViews(tx, userId);
+    return view;
   });
 };

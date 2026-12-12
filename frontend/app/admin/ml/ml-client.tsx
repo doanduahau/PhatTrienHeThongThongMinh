@@ -174,10 +174,10 @@ export default function AdminMlClient() {
       {/* (1) Tự động học */}
       <section
         aria-label="Tự động học"
-        className="space-y-4 rounded-card border border-line bg-bg p-5"
+        className="space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5"
       >
-        <div className="flex flex-wrap items-center justify-between gap-3">
-          <div className="flex flex-wrap items-center gap-2.5">
+        <div className="flex flex-col items-stretch gap-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
+          <div className="flex min-w-0 flex-wrap items-center gap-2.5">
             <h2 className="text-lg font-semibold">Tự động học</h2>
             {loading ? (
               <Pill tone="neutral">Đang kiểm tra…</Pill>
@@ -195,6 +195,7 @@ export default function AdminMlClient() {
             type="button"
             variant="primary"
             size="sm"
+            className="w-full shrink-0 sm:w-auto"
             disabled={loading || isTraining || triggering || !status?.online}
             onClick={() => void triggerTrain()}
           >
@@ -202,23 +203,28 @@ export default function AdminMlClient() {
           </Button>
         </div>
 
-        <div className="flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line bg-subtle/50 px-4 py-2.5">
-          <div className="flex flex-wrap items-center gap-3">
+        <div className="flex flex-col gap-3 rounded-btn border border-line bg-subtle/50 p-3.5 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between sm:px-4 sm:py-2.5">
+          <div className="flex min-w-0 items-start gap-3 sm:items-center">
             <Switch
               checked={autoLearn.enabled}
               disabled={loading || savingAutoLearn || !status?.online}
               label="Tự động học định kỳ"
               onChange={(next) => void updateAutoLearn({ enabled: next })}
             />
-            <span className="text-sm font-medium text-ink">Tự động học định kỳ</span>
-            {autoLearn.last_auto_trained_at ? (
-              <span className="text-xs text-muted">
-                · Gần nhất: {dateTime(autoLearn.last_auto_trained_at)}
-              </span>
-            ) : null}
+            <div className="flex min-w-0 flex-col gap-0.5 sm:flex-row sm:flex-wrap sm:items-center sm:gap-x-2">
+              <span className="text-sm font-medium text-ink">Tự động học định kỳ</span>
+              {autoLearn.last_auto_trained_at ? (
+                <span className="text-xs text-muted">
+                  <span className="hidden sm:inline" aria-hidden="true">
+                    ·{" "}
+                  </span>
+                  Gần nhất: {dateTime(autoLearn.last_auto_trained_at)}
+                </span>
+              ) : null}
+            </div>
           </div>
 
-          <div className="w-36">
+          <div className="w-full sm:w-40 sm:shrink-0">
             <Select
               aria-label="Chu kỳ tự động học"
               value={String(autoLearn.interval_hours)}
@@ -238,15 +244,25 @@ export default function AdminMlClient() {
           <div
             role="status"
             aria-live="polite"
-            className="flex flex-wrap items-center justify-between gap-2 rounded-btn border border-accent/30 bg-accent-soft/60 px-4 py-2.5 text-sm"
+            className="space-y-2 rounded-btn border border-accent/30 bg-accent-soft/60 px-3.5 py-2.5 text-sm sm:px-4"
           >
-            <span className="font-medium text-accent">
-              {currentFeatureName ? `Đang cập nhật: ${currentFeatureName}…` : "Đang cập nhật…"}
-            </span>
-            {totalSteps > 0 ? (
-              <span className="text-xs font-medium text-accent tabular-nums">
-                {doneSteps}/{totalSteps}
+            <div className="flex flex-wrap items-center justify-between gap-2">
+              <span className="min-w-0 break-words font-medium text-accent">
+                {currentFeatureName ? `Đang cập nhật: ${currentFeatureName}…` : "Đang cập nhật…"}
               </span>
+              {totalSteps > 0 ? (
+                <span className="shrink-0 text-xs font-medium text-accent tabular-nums">
+                  {doneSteps}/{totalSteps}
+                </span>
+              ) : null}
+            </div>
+            {totalSteps > 0 ? (
+              <div className="h-1.5 w-full overflow-hidden rounded-full bg-bg">
+                <div
+                  className="h-full rounded-full bg-accent transition-all duration-300"
+                  style={{ width: `${Math.round((doneSteps / totalSteps) * 100)}%` }}
+                />
+              </div>
             ) : null}
           </div>
         ) : trainStatus?.finished_at && failedSteps > 0 ? (

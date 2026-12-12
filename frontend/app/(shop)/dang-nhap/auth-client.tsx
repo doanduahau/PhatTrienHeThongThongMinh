@@ -69,12 +69,12 @@ function AuthForms() {
   };
 
   const field =
-    "h-11 w-full rounded-btn border border-line px-3 text-sm";
+    "h-11 w-full min-w-0 rounded-btn border border-line bg-bg px-3 text-sm focus:border-accent focus:outline-none";
   const label = "mb-1 block text-sm font-medium";
 
   return (
-    <Container className="py-12">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-card border border-line lg:grid-cols-2">
+    <Container className="py-8 sm:py-12 lg:py-16">
+      <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-card border border-line bg-bg lg:max-w-4xl lg:grid-cols-2">
         <aside className="hidden flex-col justify-between gap-8 bg-ink p-8 text-bg lg:flex">
           <p className="text-lg font-bold">Gear Shop</p>
           <div className="space-y-3">
@@ -91,8 +91,8 @@ function AuthForms() {
           <p className="text-xs text-bg/50">Tài khoản demo: khachhang1 / 123456</p>
         </aside>
 
-        <div className="p-8">
-          <h1 className="text-2xl font-bold">
+        <div className="min-w-0 p-5 sm:p-8">
+          <h1 className="text-xl font-bold sm:text-2xl">
             {mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
           </h1>
 

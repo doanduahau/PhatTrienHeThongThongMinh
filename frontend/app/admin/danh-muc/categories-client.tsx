@@ -10,6 +10,7 @@ import {
   ErrorNote,
   Field,
   Modal,
+  PageHeader,
   Row,
   Table,
   TextInput,
@@ -124,14 +125,14 @@ export default function AdminCategoriesClient() {
 
   return (
     <section aria-label="Danh mục">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {categories.length} danh mục
-        </span>
-        <Button type="button" size="sm" onClick={openCreate}>
-          Thêm danh mục
-        </Button>
-      </div>
+      <PageHeader
+        title={`${categories.length} danh mục`}
+        action={
+          <Button type="button" size="sm" onClick={openCreate}>
+            Thêm danh mục
+          </Button>
+        }
+      />
 
       <ErrorNote message={error} />
 
@@ -143,19 +144,19 @@ export default function AdminCategoriesClient() {
             Chưa có danh mục nào.
           </p>
         ) : (
-          <Table head={["Danh mục", "Slug", "Số sản phẩm", "Thao tác"]}>
+          <Table head={["Danh mục", "Slug", "Số sản phẩm", "Thao tác"]} minWidth="min-w-[520px]">
             {categories.map((category) => (
               <Row key={category.id}>
                 <Cell className="font-medium">{category.name}</Cell>
                 <Cell className="text-muted">{category.slug}</Cell>
                 <Cell className="tabular-nums">{category._count?.products ?? 0}</Cell>
                 <Cell className="whitespace-nowrap">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => openEdit(category)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50"
                     >
                       Sửa
                     </button>
@@ -163,7 +164,7 @@ export default function AdminCategoriesClient() {
                       type="button"
                       disabled={busy}
                       onClick={() => setRemoving(category)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs text-danger hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-1.5 text-xs text-danger hover:bg-subtle disabled:opacity-50"
                     >
                       Xoá
                     </button>

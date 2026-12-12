@@ -11,7 +11,7 @@ from datetime import datetime, timezone
 from pathlib import Path
 from typing import Any
 
-from src.config import DATA_DIR
+from src.core.config import DATA_DIR
 
 CURATION_FILE = DATA_DIR / "ml_curation.json"
 

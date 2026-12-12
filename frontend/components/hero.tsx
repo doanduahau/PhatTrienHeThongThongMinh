@@ -36,7 +36,7 @@ function Chevron({ direction }: { direction: "left" | "right" }) {
 }
 
 export function HeroSlideshow({ products }: { products: Product[] }) {
-  const slides = products.slice(0, 3);
+  const slides = products.slice(0, 5);
   const [current, setCurrent] = useState(0);
   const [paused, setPaused] = useState(false);
   const timer = useRef<ReturnType<typeof setInterval> | null>(null);
@@ -92,7 +92,7 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
       onBlurCapture={start}
     >
       {/* Bù 108px của header cố định để mép dưới khớp với banner trang danh mục. */}
-      <div className="relative h-[calc(clamp(26rem,100svh_-_19rem,46rem)_+_108px)] w-full">
+      <div className="relative min-h-[30rem] h-[calc(clamp(26rem,100svh_-_19rem,46rem)_+_108px)] w-full">
         {/* Lớp ảnh: crossfade giữa các slide */}
         {slides.map((product, index) => {
           const image = resolveImage(product.imageUrl);
@@ -114,7 +114,7 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
                 />
               ) : (
                 <div className="flex size-full items-center justify-center bg-ink">
-                  <CategoryArt slug={product.category?.slug} className="size-28 text-bg/40" />
+                  <CategoryArt slug={product.category?.slug} className="size-24 text-bg/40 sm:size-28" />
                 </div>
               )}
             </div>
@@ -132,13 +132,13 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
           aria-hidden="true"
         />
 
-        {/* Chữ overlay: một h1 + một dòng phụ + một CTA, căn giữa */}
-        <div className="absolute inset-0 flex flex-col items-center justify-center gap-4 px-5 text-center text-bg">
-          <h1 className="max-w-3xl text-display font-bold">{active.name}</h1>
-          <p className="max-w-xl text-lead text-bg/85">{copy}</p>
+        {/* Chữ overlay: một h1 + một dòng phụ + một CTA, căn giữa trong vùng dưới header */}
+        <div className="absolute inset-0 flex flex-col items-center justify-center gap-3 px-5 pt-[108px] pb-16 text-center text-bg sm:gap-4 sm:px-16 sm:pb-20">
+          <h1 className="max-w-3xl text-3xl font-bold break-words sm:text-display">{active.name}</h1>
+          <p className="max-w-xl text-base text-bg/85 sm:text-lead">{copy}</p>
           <Link
             href={`/san-pham/${active.id}`}
-            className="mt-2 inline-flex h-12 items-center rounded-btn bg-bg px-8 font-medium text-ink transition-colors hover:bg-bg/90"
+            className="mt-1 inline-flex h-11 items-center rounded-btn bg-bg px-6 text-sm font-medium text-ink transition-colors hover:bg-bg/90 sm:mt-2 sm:h-12 sm:px-8 sm:text-base"
           >
             Xem chi tiết
           </Link>
@@ -150,7 +150,7 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
               type="button"
               aria-label="Slide trước"
               onClick={() => go(current - 1)}
-              className="absolute left-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-bg focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute left-4 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-bg focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
             >
               <Chevron direction="left" />
             </button>
@@ -158,13 +158,13 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
               type="button"
               aria-label="Slide sau"
               onClick={() => go(current + 1)}
-              className="absolute right-4 top-1/2 flex size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-bg focus-visible:opacity-100 group-hover:opacity-100"
+              className="absolute right-4 top-1/2 hidden size-11 -translate-y-1/2 items-center justify-center rounded-full bg-bg/90 text-ink opacity-0 transition-opacity duration-150 hover:bg-bg focus-visible:opacity-100 group-hover:opacity-100 sm:flex"
             >
               <Chevron direction="right" />
             </button>
 
-            <div className="absolute bottom-4 right-4 flex items-center gap-2">
-              <div role="tablist" aria-label="Chọn slide" className="flex gap-2">
+            <div className="absolute bottom-3 left-1/2 flex -translate-x-1/2 items-center gap-1.5 sm:bottom-4 sm:left-auto sm:right-4 sm:translate-x-0 sm:gap-2">
+              <div role="tablist" aria-label="Chọn slide" className="flex gap-1.5 sm:gap-2">
                 {slides.map((product, index) => (
                   <button
                     key={product.id}
@@ -173,7 +173,7 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
                     aria-selected={index === current}
                     aria-label={`Slide ${index + 1}: ${product.name}`}
                     onClick={() => go(index)}
-                    className={`flex size-10 items-center justify-center rounded-full text-sm font-medium tabular-nums transition-colors ${index === current ? "bg-bg text-ink" : "bg-bg/15 text-bg hover:bg-bg/25"}`}
+                    className={`flex size-9 items-center justify-center rounded-full text-xs font-medium tabular-nums transition-colors sm:size-10 sm:text-sm ${index === current ? "bg-bg text-ink" : "bg-bg/15 text-bg hover:bg-bg/25"}`}
                   >
                     {index + 1}
                   </button>
@@ -184,7 +184,7 @@ export function HeroSlideshow({ products }: { products: Product[] }) {
                 aria-pressed={paused}
                 aria-label={paused ? "Tiếp tục tự động chuyển slide" : "Tạm dừng tự động chuyển slide"}
                 onClick={() => setPaused((value) => !value)}
-                className="flex size-10 items-center justify-center rounded-full bg-bg/15 text-bg transition-colors hover:bg-bg/25"
+                className="flex size-9 items-center justify-center rounded-full bg-bg/15 text-bg transition-colors hover:bg-bg/25 sm:size-10"
               >
                 {paused ? (
                   <svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" className="size-4" aria-hidden="true">

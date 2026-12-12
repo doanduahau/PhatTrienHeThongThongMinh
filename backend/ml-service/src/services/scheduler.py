@@ -7,9 +7,9 @@ import threading
 from datetime import datetime, timezone
 from typing import Callable
 
-from src.curation import CurationStore, curation_store
-from src.data_sync import compute_data_fingerprint
-from src.trainer import ModelTrainer, TrainingAlreadyRunningError, trainer as default_trainer
+from src.services.curation import CurationStore, curation_store
+from src.services.data_sync import compute_data_fingerprint
+from src.services.trainer import ModelTrainer, TrainingAlreadyRunningError, trainer as default_trainer
 
 logger = logging.getLogger(__name__)
 

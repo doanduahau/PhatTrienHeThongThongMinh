@@ -30,7 +30,7 @@ class RecommendResponse(BaseModel):
 class SimilarRequest(BaseModel):
     product_id: str | int
     top_n: int = Field(default=8, ge=1, le=50)
-    same_category_only: bool = False
+    same_category_only: bool = True
 
 
 class BundleRequest(BaseModel):

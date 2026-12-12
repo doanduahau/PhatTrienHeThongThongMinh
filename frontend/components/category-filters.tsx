@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState } from "react";
+import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Brand } from "@/lib/types";
 
@@ -212,11 +212,11 @@ function AccordionGroup({
 }: {
   title: string;
   defaultOpen?: boolean;
-  children: React.ReactNode;
+  children: ReactNode;
 }) {
   return (
     <details open={defaultOpen} className="group border-b border-line py-3.5">
-      <summary className="flex cursor-pointer items-center justify-between text-sm font-semibold text-ink select-none">
+      <summary className="flex cursor-pointer list-none items-center justify-between gap-2 text-sm font-semibold text-ink select-none [&::-webkit-details-marker]:hidden">
         <span>{title}</span>
         <svg
           viewBox="0 0 24 24"
@@ -225,7 +225,7 @@ function AccordionGroup({
           strokeWidth="2"
           strokeLinecap="round"
           strokeLinejoin="round"
-          className="size-4 text-muted transition-transform duration-200 group-open:rotate-180"
+          className="size-4 shrink-0 text-muted transition-transform duration-200 group-open:rotate-180"
           aria-hidden="true"
         >
           <path d="m6 9 6 6 6-6" />
@@ -237,7 +237,7 @@ function AccordionGroup({
 }
 
 const rowClass = (active: boolean) =>
-  `flex items-center justify-between rounded-btn px-2.5 py-1.5 transition-colors ${
+  `flex items-center justify-between gap-2 rounded-btn px-2.5 py-2 transition-colors sm:py-1.5 ${
     active ? "bg-accent-soft font-semibold text-accent" : "text-ink hover:bg-subtle"
   }`;
 
@@ -272,14 +272,15 @@ function OptionGroup({
           );
           return (
             <Link key={row.label} href={createUrl(row.set)} scroll={false} className={rowClass(active)}>
-              <span>{row.label}</span>
+              <span className="min-w-0 break-words">{row.label}</span>
               {active ? (
                 <svg
                   viewBox="0 0 24 24"
                   fill="none"
                   stroke="currentColor"
                   strokeWidth="2.5"
-                  className="size-3.5 text-accent"
+                  className="size-3.5 shrink-0 text-accent"
+                  aria-hidden="true"
                 >
                   <polyline points="20 6 9 17 4 12" />
                 </svg>
@@ -307,18 +308,18 @@ function FlagGroup({
   const router = useRouter();
   return (
     <AccordionGroup title={title}>
-      <div className="space-y-2 pt-1 text-sm">
+      <div className="space-y-2.5 pt-1 text-sm sm:space-y-2">
         {flags.map((flag) => (
-          <label key={flag.param} className="flex cursor-pointer items-center gap-2 select-none">
+          <label key={flag.param} className="flex cursor-pointer items-center gap-2.5 py-0.5 select-none sm:gap-2 sm:py-0">
             <input
               type="checkbox"
               checked={getParam(flag.param) === "1"}
               onChange={(event) =>
                 router.push(createUrl({ [flag.param]: event.target.checked ? "1" : undefined }), { scroll: false })
               }
-              className="size-4 rounded border-line text-accent focus:ring-accent"
+              className="size-5 shrink-0 rounded border-line text-accent focus:ring-accent sm:size-4"
             />
-            <span>{flag.label}</span>
+            <span className="min-w-0 break-words">{flag.label}</span>
           </label>
         ))}
       </div>
@@ -326,146 +327,30 @@ function FlagGroup({
   );
 }
 
-export function CategoryFilters({
-  slugs = [],
-  basePath = "/san-pham",
+function FilterSections({
+  slugs,
   brands,
+  inStock,
+  onToggleInStock,
+  getParam,
+  createUrl,
 }: {
-  slugs?: string[];
-  basePath?: string;
+  slugs: string[];
   brands: Brand[];
+  inStock: boolean;
+  onToggleInStock: () => void;
+  getParam: GetParam;
+  createUrl: CreateUrl;
 }) {
-  const router = useRouter();
-  const searchParams = useSearchParams();
-  const [maxHeight, setMaxHeight] = useState<number | null>(null);
-
-  useEffect(() => {
-    let ticking = false;
-    const updateMaxHeight = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        const resultsEl = document.getElementById("product-results-section");
-        if (resultsEl) {
-          const newH = resultsEl.offsetHeight;
-          setMaxHeight((prev) => (prev !== newH ? newH : prev));
-        }
-        ticking = false;
-      });
-    };
-
-    updateMaxHeight();
-    const resultsEl = document.getElementById("product-results-section");
-    if (!resultsEl) return;
-
-    const observer = new ResizeObserver(updateMaxHeight);
-    observer.observe(resultsEl);
-    window.addEventListener("resize", updateMaxHeight);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateMaxHeight);
-    };
-  }, [searchParams]);
-
-  const getParam = (key: string) => searchParams.get(key) ?? "";
-
-  const createUrl = (updates: QueryUpdates) => {
-    const params = new URLSearchParams(searchParams.toString());
-    // Luôn reset về trang 1 khi đổi bộ lọc
-    params.delete("page");
-
-    for (const [key, val] of Object.entries(updates)) {
-      if (val === undefined || val === "" || val === null) {
-        params.delete(key);
-      } else {
-        params.set(key, val);
-      }
-    }
-    const qs = params.toString();
-    return qs ? `${basePath}?${qs}` : basePath;
-  };
-
-  const inStock = getParam("inStock") === "1";
   const hasSlug = (slug: string) => slugs.includes(slug);
   const singleCategory = slugs.length === 1;
   const setupPresent = SETUP_SLUGS.filter(hasSlug);
-
-  const hasActiveFilters = FILTER_KEYS.some((key) => getParam(key) !== "");
   const priceOptions =
     (singleCategory ? PRICE_BY_SLUG[slugs[0]] : undefined) ?? PRICE_ALL;
   const loadOptions = singleCategory ? LOAD_BY_SLUG[slugs[0]] : undefined;
 
-  // Bộ lọc đã chọn được lưu vào localStorage theo từng trang (basePath);
-  // q/smart/page là trạng thái điều hướng nên không lưu.
-  const storageKey = `gear_filters${basePath}`;
-
-  useEffect(() => {
-    const saved = new URLSearchParams();
-    for (const key of FILTER_KEYS) {
-      const value = searchParams.get(key);
-      if (value) saved.set(key, value);
-    }
-    const qs = saved.toString();
-    if (qs) localStorage.setItem(storageKey, qs);
-    else localStorage.removeItem(storageKey);
-  }, [searchParams, storageKey]);
-
-  // Vào trang với URL sạch (không có bộ lọc nào) thì khôi phục bộ lọc cũ từ localStorage.
-  useEffect(() => {
-    const hasAnyFilter = FILTER_KEYS.some((key) => searchParams.has(key));
-    if (hasAnyFilter) return;
-
-    try {
-      const saved = localStorage.getItem(storageKey);
-      if (saved) {
-        // Giữ lại các param điều hướng hiện tại nếu có (ví dụ sort, q)
-        const currentParams = new URLSearchParams(searchParams.toString());
-        const savedParams = new URLSearchParams(saved);
-        savedParams.forEach((val, key) => {
-          if (!currentParams.has(key)) currentParams.set(key, val);
-        });
-        const targetQs = currentParams.toString();
-        if (targetQs) {
-          router.replace(`${basePath}?${targetQs}`, { scroll: false });
-        }
-      }
-    } catch {
-      // bỏ qua lỗi nếu localStorage bị chặn
-    }
-  }, [basePath, router, searchParams, storageKey]);
-
   return (
-    <aside
-      aria-label="Bộ lọc"
-      className="flex flex-col space-y-1"
-      style={maxHeight ? { maxHeight: `${maxHeight}px` } : undefined}
-    >
-      {/* Tiêu đề & Đặt lại */}
-      <div className="flex h-11 shrink-0 items-center justify-between border-b border-line bg-bg pb-4">
-        <div className="flex items-center gap-2 font-bold text-base leading-none text-ink">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-4"
-          >
-            <path d="M4 6h16M7 12h10M10 18h4" />
-          </svg>
-          <span>Bộ lọc</span>
-        </div>
-        {hasActiveFilters ? (
-          <Link href={basePath} scroll={false} className="text-xs font-semibold text-accent hover:underline">
-            Đặt lại tất cả
-          </Link>
-        ) : null}
-      </div>
-
-      {/* Phần thân sidebar: ẩn scrollbar hoàn toàn, có padding phải tránh đè mũi tên */}
-      <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+    <>
       {/* Switch Còn hàng */}
       <div className="flex items-center justify-between border-b border-line py-3">
         <span className="text-sm font-medium text-ink">Còn hàng</span>
@@ -473,14 +358,15 @@ export function CategoryFilters({
           type="button"
           role="switch"
           aria-checked={inStock}
-          onClick={() => router.push(createUrl({ inStock: inStock ? undefined : "1" }), { scroll: false })}
+          aria-label="Chỉ hiện sản phẩm còn hàng"
+          onClick={onToggleInStock}
           className={`relative inline-flex h-6 w-11 shrink-0 cursor-pointer rounded-full border-2 border-transparent transition-colors duration-200 ease-in-out focus:outline-none ${
             inStock ? "bg-accent" : "bg-line"
           }`}
         >
           <span
             aria-hidden="true"
-            className={`pointer-events-none inline-block size-5 transform rounded-full bg-white shadow ring-0 transition duration-200 ease-in-out ${
+            className={`pointer-events-none inline-block size-5 transform rounded-full bg-bg shadow ring-0 transition duration-200 ease-in-out ${
               inStock ? "translate-x-5" : "translate-x-0"
             }`}
           />
@@ -673,7 +559,303 @@ export function CategoryFilters({
         getParam={getParam}
         createUrl={createUrl}
       />
+    </>
+  );
+}
+
+export function CategoryFilters({
+  slugs = [],
+  basePath = "/san-pham",
+  brands,
+}: {
+  slugs?: string[];
+  basePath?: string;
+  brands: Brand[];
+}) {
+  const router = useRouter();
+  const searchParams = useSearchParams();
+  const [maxHeight, setMaxHeight] = useState<number | null>(null);
+  const [mobileOpen, setMobileOpen] = useState(false);
+
+  useEffect(() => {
+    let ticking = false;
+    const updateMaxHeight = () => {
+      if (ticking) return;
+      ticking = true;
+      requestAnimationFrame(() => {
+        if (window.innerWidth >= 1024) {
+          const resultsEl = document.getElementById("product-results-section");
+          if (resultsEl) {
+            const newH = resultsEl.offsetHeight;
+            setMaxHeight((prev) => (prev !== newH ? newH : prev));
+          }
+        }
+        ticking = false;
+      });
+    };
+
+    updateMaxHeight();
+    const resultsEl = document.getElementById("product-results-section");
+    if (!resultsEl) return;
+
+    const observer = new ResizeObserver(updateMaxHeight);
+    observer.observe(resultsEl);
+    window.addEventListener("resize", updateMaxHeight);
+
+    return () => {
+      observer.disconnect();
+      window.removeEventListener("resize", updateMaxHeight);
+    };
+  }, [searchParams]);
+
+  useEffect(() => {
+    if (!mobileOpen) return;
+    const prevOverflow = document.body.style.overflow;
+    document.body.style.overflow = "hidden";
+    const onKey = (event: KeyboardEvent) => {
+      if (event.key === "Escape") setMobileOpen(false);
+    };
+    document.addEventListener("keydown", onKey);
+    return () => {
+      document.body.style.overflow = prevOverflow;
+      document.removeEventListener("keydown", onKey);
+    };
+  }, [mobileOpen]);
+
+  const getParam = (key: string) => searchParams.get(key) ?? "";
+
+  const createUrl = (updates: QueryUpdates) => {
+    const params = new URLSearchParams(searchParams.toString());
+    // Luôn reset về trang 1 khi đổi bộ lọc
+    params.delete("page");
+
+    for (const [key, val] of Object.entries(updates)) {
+      if (val === undefined || val === "" || val === null) {
+        params.delete(key);
+      } else {
+        params.set(key, val);
+      }
+    }
+    const qs = params.toString();
+    return qs ? `${basePath}?${qs}` : basePath;
+  };
+
+  const inStock = getParam("inStock") === "1";
+  const activeFilterCount = FILTER_KEYS.filter((key) => {
+    if (key === "maxPrice" && getParam("minPrice") !== "") return false;
+    if (key === "maxWeight" && getParam("minWeight") !== "") return false;
+    return getParam(key) !== "";
+  }).length;
+  const hasActiveFilters = activeFilterCount > 0;
+
+  // Bộ lọc đã chọn được lưu vào localStorage theo từng trang (basePath);
+  // q/smart/page là trạng thái điều hướng nên không lưu.
+  const storageKey = `gear_filters${basePath}`;
+
+  useEffect(() => {
+    const saved = new URLSearchParams();
+    for (const key of FILTER_KEYS) {
+      const value = searchParams.get(key);
+      if (value) saved.set(key, value);
+    }
+    const qs = saved.toString();
+    if (qs) localStorage.setItem(storageKey, qs);
+    else localStorage.removeItem(storageKey);
+  }, [searchParams, storageKey]);
+
+  // Vào trang với URL sạch (không có bộ lọc nào) thì khôi phục bộ lọc cũ từ localStorage.
+  useEffect(() => {
+    const hasAnyFilter = FILTER_KEYS.some((key) => searchParams.has(key));
+    if (hasAnyFilter) return;
+
+    try {
+      const saved = localStorage.getItem(storageKey);
+      if (saved) {
+        // Giữ lại các param điều hướng hiện tại nếu có (ví dụ sort, q)
+        const currentParams = new URLSearchParams(searchParams.toString());
+        const savedParams = new URLSearchParams(saved);
+        savedParams.forEach((val, key) => {
+          if (!currentParams.has(key)) currentParams.set(key, val);
+        });
+        const targetQs = currentParams.toString();
+        if (targetQs) {
+          router.replace(`${basePath}?${targetQs}`, { scroll: false });
+        }
+      }
+    } catch {
+      // bỏ qua lỗi nếu localStorage bị chặn
+    }
+  }, [basePath, router, searchParams, storageKey]);
+
+  const toggleInStock = () =>
+    router.push(createUrl({ inStock: inStock ? undefined : "1" }), { scroll: false });
+
+  return (
+    <>
+      {/* Thanh mở bộ lọc trên mobile/tablet (< lg) */}
+      <div className="flex flex-wrap items-center justify-between gap-3 lg:hidden">
+        <button
+          type="button"
+          onClick={() => setMobileOpen(true)}
+          aria-expanded={mobileOpen}
+          aria-controls="mobile-filters-drawer"
+          className="inline-flex h-11 items-center gap-2 rounded-btn border border-line bg-bg px-4 text-sm font-semibold text-ink transition-colors hover:bg-subtle"
+        >
+          <svg
+            viewBox="0 0 24 24"
+            fill="none"
+            stroke="currentColor"
+            strokeWidth="2"
+            strokeLinecap="round"
+            strokeLinejoin="round"
+            className="size-4"
+            aria-hidden="true"
+          >
+            <path d="M4 6h16M7 12h10M10 18h4" />
+          </svg>
+          <span>Bộ lọc</span>
+          {activeFilterCount > 0 ? (
+            <span className="inline-flex min-w-5 items-center justify-center rounded-full bg-accent px-1.5 py-0.5 text-xs font-semibold text-accent-text tabular-nums">
+              {activeFilterCount}
+            </span>
+          ) : null}
+        </button>
+        {hasActiveFilters ? (
+          <Link href={basePath} scroll={false} className="text-sm font-semibold text-accent hover:underline">
+            Đặt lại tất cả
+          </Link>
+        ) : null}
       </div>
-    </aside>
+
+      {/* Drawer bộ lọc mobile/tablet */}
+      {mobileOpen ? (
+        <>
+          <div
+            className="fixed inset-0 z-50 bg-ink/40 lg:hidden"
+            onClick={() => setMobileOpen(false)}
+            aria-hidden="true"
+          />
+          <aside
+            id="mobile-filters-drawer"
+            role="dialog"
+            aria-modal="true"
+            aria-label="Bộ lọc sản phẩm"
+            className="fixed inset-y-0 left-0 z-50 flex h-full w-[min(88vw,340px)] flex-col bg-bg text-ink shadow-float lg:hidden"
+          >
+            <div className="flex items-center justify-between gap-2 border-b border-line px-4 py-3">
+              <div className="flex items-center gap-2 text-base font-bold text-ink">
+                <svg
+                  viewBox="0 0 24 24"
+                  fill="none"
+                  stroke="currentColor"
+                  strokeWidth="2"
+                  strokeLinecap="round"
+                  strokeLinejoin="round"
+                  className="size-4"
+                  aria-hidden="true"
+                >
+                  <path d="M4 6h16M7 12h10M10 18h4" />
+                </svg>
+                <span>Bộ lọc</span>
+              </div>
+              <div className="flex items-center gap-2">
+                {hasActiveFilters ? (
+                  <Link
+                    href={basePath}
+                    scroll={false}
+                    onClick={() => setMobileOpen(false)}
+                    className="text-xs font-semibold text-accent hover:underline"
+                  >
+                    Đặt lại tất cả
+                  </Link>
+                ) : null}
+                <button
+                  type="button"
+                  onClick={() => setMobileOpen(false)}
+                  aria-label="Đóng bộ lọc"
+                  className="flex size-10 items-center justify-center rounded-btn text-ink hover:bg-subtle"
+                >
+                  <svg
+                    viewBox="0 0 24 24"
+                    fill="none"
+                    stroke="currentColor"
+                    strokeWidth="1.8"
+                    strokeLinecap="round"
+                    className="size-5"
+                    aria-hidden="true"
+                  >
+                    <path d="M6 6l12 12M18 6L6 18" />
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <div className="min-h-0 flex-1 space-y-1 overflow-y-auto px-4 py-2">
+              <FilterSections
+                slugs={slugs}
+                brands={brands}
+                inStock={inStock}
+                onToggleInStock={toggleInStock}
+                getParam={getParam}
+                createUrl={createUrl}
+              />
+            </div>
+
+            <div className="border-t border-line bg-bg px-4 py-3">
+              <button
+                type="button"
+                onClick={() => setMobileOpen(false)}
+                className="h-11 w-full rounded-btn bg-accent text-sm font-semibold text-accent-text transition-colors hover:bg-accent/90"
+              >
+                Xem kết quả
+              </button>
+            </div>
+          </aside>
+        </>
+      ) : null}
+
+      {/* Sidebar bộ lọc desktop (lg+) */}
+      <aside
+        aria-label="Bộ lọc"
+        className="hidden flex-col space-y-1 lg:flex lg:max-h-[var(--filters-max-h)]"
+        style={maxHeight ? ({ "--filters-max-h": `${maxHeight}px` } as CSSProperties) : undefined}
+      >
+        {/* Tiêu đề & Đặt lại */}
+        <div className="flex h-11 shrink-0 items-center justify-between border-b border-line bg-bg pb-4">
+          <div className="flex items-center gap-2 text-base font-bold leading-none text-ink">
+            <svg
+              viewBox="0 0 24 24"
+              fill="none"
+              stroke="currentColor"
+              strokeWidth="2"
+              strokeLinecap="round"
+              strokeLinejoin="round"
+              className="size-4"
+              aria-hidden="true"
+            >
+              <path d="M4 6h16M7 12h10M10 18h4" />
+            </svg>
+            <span>Bộ lọc</span>
+          </div>
+          {hasActiveFilters ? (
+            <Link href={basePath} scroll={false} className="text-xs font-semibold text-accent hover:underline">
+              Đặt lại tất cả
+            </Link>
+          ) : null}
+        </div>
+
+        {/* Phần thân sidebar: ẩn scrollbar hoàn toàn, có padding phải tránh đè mũi tên */}
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+          <FilterSections
+            slugs={slugs}
+            brands={brands}
+            inStock={inStock}
+            onToggleInStock={toggleInStock}
+            getParam={getParam}
+            createUrl={createUrl}
+          />
+        </div>
+      </aside>
+    </>
   );
 }

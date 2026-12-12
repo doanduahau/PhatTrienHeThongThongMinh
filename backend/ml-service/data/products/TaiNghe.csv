@@ -1,0 +1,64 @@
+product_id,name,category,brand,price,color,connectivity,headphone_type,has_mic,has_anc
+155,HyperX Cloud II,Tai nghe,HyperX,1890000.0,Đỏ Đen,wired_3.5mm,over_ear,True,False
+156,HyperX Cloud II,Tai nghe,HyperX,1890000.0,Xám Đen,wired_3.5mm,over_ear,True,False
+157,HyperX Cloud II,Tai nghe,HyperX,2990000.0,Đỏ Đen,wireless_2.4g,over_ear,True,False
+158,HyperX Cloud III,Tai nghe,HyperX,2090000.0,Đen,wired_3.5mm,over_ear,True,False
+159,HyperX Cloud III,Tai nghe,HyperX,2090000.0,Đỏ Đen,wired_3.5mm,over_ear,True,False
+160,HyperX Cloud III Wireless,Tai nghe,HyperX,3490000.0,Đen,wireless_2.4g,over_ear,True,False
+161,HyperX Cloud Alpha,Tai nghe,HyperX,2190000.0,Đen,wired_3.5mm,over_ear,True,False
+162,HyperX Cloud Alpha,Tai nghe,HyperX,4490000.0,Đỏ Đen,wireless_2.4g,over_ear,True,False
+163,HyperX Cloud Stinger 2 Core,Tai nghe,HyperX,790000.0,Đen,wired_3.5mm,over_ear,True,False
+164,HyperX Cloud Stinger 2,Tai nghe,HyperX,1790000.0,Đen,wireless_2.4g,over_ear,True,False
+165,Logitech G Pro X Gaming Headset,Tai nghe,Logitech,2490000.0,Đen,wired_3.5mm,over_ear,True,False
+166,Logitech G Pro X 2,Tai nghe,Logitech,5490000.0,Đen,wireless_2.4g,over_ear,True,False
+167,Logitech G Pro X 2,Tai nghe,Logitech,5490000.0,Trắng,wireless_2.4g,over_ear,True,False
+168,Logitech G Pro X 2,Tai nghe,Logitech,5490000.0,Hồng Magenta,wireless_2.4g,over_ear,True,False
+169,Logitech G435,Tai nghe,Logitech,1290000.0,Đen Neon,wireless_2.4g,over_ear,True,False
+170,Logitech G435,Tai nghe,Logitech,1290000.0,Trắng Xanh,wireless_2.4g,over_ear,True,False
+171,Logitech G435,Tai nghe,Logitech,1290000.0,Xanh Hồng,wireless_2.4g,over_ear,True,False
+172,Logitech G733 RGB,Tai nghe,Logitech,2790000.0,Đen,wireless_2.4g,over_ear,True,False
+173,Logitech G733 RGB,Tai nghe,Logitech,2790000.0,Trắng,wireless_2.4g,over_ear,True,False
+174,Logitech G335 Gaming Headset,Tai nghe,Logitech,1090000.0,Đen,wired_3.5mm,over_ear,True,False
+175,Logitech G535,Tai nghe,Logitech,2090000.0,Đen,wireless_2.4g,over_ear,True,False
+176,Razer BlackShark V2 X,Tai nghe,Razer,1190000.0,Đen,wired_3.5mm,over_ear,True,False
+177,Razer BlackShark V2 X,Tai nghe,Razer,1290000.0,Trắng,wired_3.5mm,over_ear,True,False
+178,Razer BlackShark V2 Pro 2023,Tai nghe,Razer,4490000.0,Đen,wireless_2.4g,over_ear,True,False
+179,Razer BlackShark V2 Pro 2023,Tai nghe,Razer,4490000.0,Trắng,wireless_2.4g,over_ear,True,False
+180,Razer Barracuda X 2022,Tai nghe,Razer,2190000.0,Đen,wireless_2.4g,over_ear,True,False
+181,Razer Barracuda X 2022,Tai nghe,Razer,2290000.0,Trắng,wireless_2.4g,over_ear,True,False
+182,Razer Barracuda Pro,Tai nghe,Razer,5990000.0,Đen,wireless_2.4g,over_ear,True,True
+183,Razer Kraken V3 X USB,Tai nghe,Razer,1290000.0,Đen,wired_3.5mm,over_ear,True,False
+184,Razer Kraken Kitty V2 RGB,Tai nghe,Razer,2490000.0,Hồng Quartz,wired_3.5mm,over_ear,True,False
+185,SteelSeries Arctis Nova 1,Tai nghe,SteelSeries,1590000.0,Đen,wired_3.5mm,over_ear,True,False
+186,SteelSeries Arctis Nova 1,Tai nghe,SteelSeries,1590000.0,Trắng,wired_3.5mm,over_ear,True,False
+187,SteelSeries Arctis Nova 3 RGB,Tai nghe,SteelSeries,2490000.0,Đen,wired_3.5mm,over_ear,True,False
+188,SteelSeries Arctis Nova 7,Tai nghe,SteelSeries,4590000.0,Đen,wireless_2.4g,over_ear,True,False
+189,SteelSeries Arctis Nova 7P,Tai nghe,SteelSeries,4690000.0,Trắng,wireless_2.4g,over_ear,True,False
+190,SteelSeries Arctis Nova Pro,Tai nghe,SteelSeries,8990000.0,Đen,wireless_2.4g,over_ear,True,True
+191,Corsair HS55 Stereo,Tai nghe,Corsair,1190000.0,Đen,wired_3.5mm,over_ear,True,False
+192,Corsair HS80 RGB,Tai nghe,Corsair,3490000.0,Đen Than,wireless_2.4g,over_ear,True,False
+193,Corsair Void RGB Elite,Tai nghe,Corsair,2390000.0,Đen Than,wireless_2.4g,over_ear,True,False
+194,Corsair Virtuoso RGB XT,Tai nghe,Corsair,5990000.0,Bạc Xám,wireless_2.4g,over_ear,True,False
+195,Asus ROG Delta S RGB,Tai nghe,ASUS,4290000.0,Đen,wired_3.5mm,over_ear,True,False
+196,Asus ROG Delta S,Tai nghe,ASUS,4790000.0,Đen,wireless_2.4g,over_ear,True,False
+197,Asus TUF Gaming H3,Tai nghe,ASUS,890000.0,Xám,wired_3.5mm,over_ear,True,False
+198,EPOS Sennheiser GSP 300,Tai nghe,EPOS Sennheiser,1790000.0,Đen Xanh,wired_3.5mm,over_ear,True,False
+199,EPOS Sennheiser H6PRO Closed Acoustic,Tai nghe,EPOS Sennheiser,4290000.0,Xanh Đen,wired_3.5mm,over_ear,True,False
+200,EPOS Sennheiser H6PRO Open Acoustic,Tai nghe,EPOS Sennheiser,4290000.0,Trắng,wired_3.5mm,over_ear,True,False
+201,Sony INZONE H3 Gaming Headset,Tai nghe,Sony,1790000.0,Trắng Đen,wired_3.5mm,over_ear,True,False
+202,Sony INZONE H5 Gaming Headset,Tai nghe,Sony,3490000.0,Trắng,wireless_2.4g,over_ear,True,False
+203,Sony INZONE H9 Noise Canceling,Tai nghe,Sony,5990000.0,Trắng,wireless_2.4g,over_ear,True,True
+204,Sony INZONE Buds True Gaming,Tai nghe,Sony,4490000.0,Trắng,wireless_2.4g,in_ear,True,True
+205,Sony WH-1000XM5 Wireless Noise Cancelling,Tai nghe,Sony,7990000.0,Đen,bluetooth,over_ear,True,True
+206,Moondrop Chu II Type-C,Tai nghe,Moondrop,550000.0,Đen Bạc,wired_3.5mm,in_ear,True,False
+207,Moondrop Aria 2 High-Performance IEM,Tai nghe,Moondrop,1990000.0,Bạc,wired_3.5mm,in_ear,False,False
+208,Tangzu Wan'er S.G Gaming IEM,Tai nghe,Tangzu,450000.0,Trắng Trong,wired_3.5mm,in_ear,True,False
+209,7Hz Zero 2 IEM,Tai nghe,7Hz,550000.0,Cam Bạc,wired_3.5mm,in_ear,True,False
+210,KZ Castor Harman Target IEM,Tai nghe,KZ,390000.0,Bạc Đen,wired_3.5mm,in_ear,True,False
+211,Truthear x Crinacle Zero:RED,Tai nghe,Truthear,1390000.0,Đỏ Trong,wired_3.5mm,in_ear,False,False
+212,Truthear Hexa Hybrid 1DD+3BA,Tai nghe,Truthear,1990000.0,Đen Nhám,wired_3.5mm,in_ear,False,False
+213,Shure SE215 Special Edition,Tai nghe,Shure,2690000.0,Xanh Trong,wired_3.5mm,in_ear,False,False
+214,Audio-Technica ATH-M50x,Tai nghe,Audio-Technica,3790000.0,Đen,wired_3.5mm,over_ear,False,False
+215,Audio-Technica ATH-M20x,Tai nghe,Audio-Technica,1390000.0,Đen,wired_3.5mm,over_ear,False,False
+216,Beyerdynamic DT 770 Pro 80 Ohm,Tai nghe,Beyerdynamic,3990000.0,Xám Đen,wired_3.5mm,over_ear,False,False
+217,Beyerdynamic DT 990 Pro 250 Ohm,Tai nghe,Beyerdynamic,4190000.0,Xám Đen,wired_3.5mm,over_ear,False,False

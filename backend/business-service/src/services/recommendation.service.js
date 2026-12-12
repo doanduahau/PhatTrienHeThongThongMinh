@@ -108,25 +108,9 @@ export const getProductBundles = async (productId, limit = 4) => {
   if (!target) throw notFound("Không tồn tại sản phẩm!");
 
   const response = await mlClient.bundles([productId], limit);
-  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
+  const items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
 
-  if (items.length === 0) {
-    const fallbackRows = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        id: { not: productId },
-        categoryId: { not: target.categoryId },
-        stockQuantity: { gt: 0 },
-      },
-      orderBy: [{ rating: "desc" }, { ratingCount: "desc" }, { id: "asc" }],
-      take: limit,
-      include: productInclude,
-    });
-    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
-    return { source: "fallback", reason: "no_rules", model: null, items };
-  }
-
-  return { source: "ml", model: response.model ?? null, items };
+  return { source: "ml", model: response?.model ?? null, items };
 };
 
 /** Gợi ý mua kèm theo giỏ hàng (FP-Growth). */
@@ -151,17 +135,30 @@ export const getCartSuggestions = async (userId, limit = 6) => {
     });
     const categoryIds = [...new Set(cartProducts.map((row) => row.categoryId))];
 
-    const fallbackRows = await prisma.product.findMany({
+    const candidates = await prisma.product.findMany({
       where: {
         isActive: true,
         id: { notIn: cartProductIds },
         ...(categoryIds.length ? { categoryId: { in: categoryIds } } : {}),
       },
-      orderBy: [{ rating: "desc" }, { id: "asc" }],
-      take: limit,
-      include: productInclude,
+      select: { id: true },
     });
-    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
+    for (let i = candidates.length - 1; i > 0; i -= 1) {
+      const j = Math.floor(Math.random() * (i + 1));
+      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
+    }
+    const pickedIds = candidates.slice(0, limit).map((c) => c.id);
+    const fallbackRows = pickedIds.length
+      ? await prisma.product.findMany({
+          where: { id: { in: pickedIds } },
+          include: productInclude,
+        })
+      : [];
+    const byId = new Map(fallbackRows.map((row) => [row.id, row]));
+    items = pickedIds
+      .map((id) => byId.get(id))
+      .filter(Boolean)
+      .map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
     return { source: "fallback", reason: "no_rules", model: null, items };
   }
 

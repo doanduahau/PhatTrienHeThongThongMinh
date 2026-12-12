@@ -13,6 +13,7 @@ import {
   Field,
   Modal,
   Note,
+  PageHeader,
   Pager,
   Row,
   Select,
@@ -194,12 +195,14 @@ export default function AdminProductsClient() {
     const first = categories[0];
     const categoryId = first ? String(first.id) : "";
     setFormError(null);
+    setTagMenuOpen(false);
     setForm({ ...EMPTY_FORM, categoryId, detail: defaultDetail(SPEC_BY_SLUG[first?.slug ?? ""]) });
   };
 
   const openEdit = (product: Product) => {
     const categoryId = String(product.categoryId);
     setFormError(null);
+    setTagMenuOpen(false);
     setForm({
       id: product.id,
       hasDetail: Boolean(product.detail),
@@ -240,6 +243,7 @@ export default function AdminProductsClient() {
       else await api.admin.updateProduct(form.id, payload);
       toast(form.id === null ? "Đã tạo sản phẩm." : "Đã lưu sản phẩm.");
       setForm(null);
+      setTagMenuOpen(false);
       await load(applied, page);
     } catch (err) {
       setFormError(errorMessage(err, "Không lưu được sản phẩm."));
@@ -280,21 +284,21 @@ export default function AdminProductsClient() {
 
   return (
     <section aria-label="Danh sách sản phẩm">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {pagination ? `${pagination.total} sản phẩm` : "Đang tải..."}
-        </span>
-        <Button type="button" size="sm" onClick={openCreate}>
-          Thêm sản phẩm
-        </Button>
-      </div>
+      <PageHeader
+        title={pagination ? `${pagination.total} sản phẩm` : "Đang tải..."}
+        action={
+          <Button type="button" size="sm" onClick={openCreate}>
+            Thêm sản phẩm
+          </Button>
+        }
+      />
 
       <Toolbar
         onSubmit={(event) => {
           event.preventDefault();
         }}
       >
-        <div className="min-w-[200px] flex-1">
+        <div className="w-full min-w-0 sm:min-w-[200px] sm:flex-1">
           <label htmlFor="q" className={labelClass}>
             Tìm sản phẩm
           </label>
@@ -306,7 +310,7 @@ export default function AdminProductsClient() {
             placeholder="Tên sản phẩm..."
           />
         </div>
-        <div className="w-44">
+        <div className="w-full sm:w-44">
           <label htmlFor="categoryId" className={labelClass}>
             Danh mục
           </label>
@@ -324,7 +328,7 @@ export default function AdminProductsClient() {
             ))}
           </Select>
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-40">
           <label htmlFor="brandId" className={labelClass}>
             Thương hiệu
           </label>
@@ -342,7 +346,7 @@ export default function AdminProductsClient() {
             ))}
           </Select>
         </div>
-        <div className="w-36">
+        <div className="w-full sm:w-36">
           <label htmlFor="isActive" className={labelClass}>
             Trạng thái
           </label>
@@ -368,13 +372,16 @@ export default function AdminProductsClient() {
           Không có sản phẩm nào.
         </p>
       ) : (
-        <Table head={["Ảnh", "Sản phẩm", "Danh mục", "Thương hiệu", "Giá", "Tồn", "Bán", "Thao tác"]}>
+        <Table
+          head={["Ảnh", "Sản phẩm", "Danh mục", "Thương hiệu", "Giá", "Tồn", "Bán", "Thao tác"]}
+          minWidth="min-w-[840px]"
+        >
           {items.map((product) => (
             <Row key={product.id}>
               <Cell>
                 <Thumb src={product.imageUrl} alt={product.name} />
               </Cell>
-              <Cell className="max-w-72">
+              <Cell className="min-w-[180px] max-w-72">
                 <p className="truncate font-medium">{product.name}</p>
                 <p className="text-xs text-muted">#{product.id} · {product.color ?? "Không màu"}</p>
                 {product.tags?.length ? (
@@ -402,20 +409,22 @@ export default function AdminProductsClient() {
                 />
               </Cell>
               <Cell className="whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => openEdit(product)}
-                  className="rounded-btn px-2.5 py-1 text-xs text-accent hover:bg-accent-soft"
-                >
-                  Sửa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRemoving(product)}
-                  className="rounded-btn px-2.5 py-1 text-xs text-danger hover:bg-subtle"
-                >
-                  Xoá
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(product)}
+                    className="rounded-btn px-2.5 py-1.5 text-xs text-accent hover:bg-accent-soft"
+                  >
+                    Sửa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemoving(product)}
+                    className="rounded-btn px-2.5 py-1.5 text-xs text-danger hover:bg-subtle"
+                  >
+                    Xoá
+                  </button>
+                </div>
               </Cell>
             </Row>
           ))}
@@ -430,7 +439,10 @@ export default function AdminProductsClient() {
         <Modal
           title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`}
           className="max-w-5xl"
-          onClose={() => setForm(null)}
+          onClose={() => {
+            setForm(null);
+            setTagMenuOpen(false);
+          }}
         >
           <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
           <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
@@ -503,7 +515,7 @@ export default function AdminProductsClient() {
                 required
               />
             </Field>
-            <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
+            <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
               <Switch
                 checked={form.isActive}
                 label="Trạng thái mở bán"
@@ -514,12 +526,12 @@ export default function AdminProductsClient() {
             </div>
 
             {tags.length > 0 ? (
-              <div className="relative sm:col-span-2 lg:col-span-3">
+              <div className="sm:col-span-2 lg:col-span-3">
                 <span className={labelClass}>Tag gợi ý</span>
                 <button
                   type="button"
                   onClick={() => setTagMenuOpen((prev) => !prev)}
-                  className="flex h-10 w-full items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3 text-left text-sm text-ink hover:bg-subtle"
+                  className="flex h-11 w-full items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3 text-left text-sm text-ink hover:bg-subtle"
                 >
                   <span className={`truncate ${form.tagIds.length === 0 ? "text-muted" : ""}`}>
                     {form.tagIds.length === 0
@@ -534,13 +546,13 @@ export default function AdminProductsClient() {
                   </span>
                 </button>
                 {tagMenuOpen ? (
-                  <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-btn border border-line bg-bg p-1.5 shadow-float">
+                  <div className="mt-1.5 max-h-48 overflow-y-auto rounded-btn border border-line bg-bg p-1.5">
                     {tags.map((tag) => {
                       const checked = form.tagIds.includes(tag.id);
                       return (
                         <label
                           key={tag.id}
-                          className="flex cursor-pointer items-center gap-2.5 rounded-btn px-2.5 py-1.5 text-sm hover:bg-subtle"
+                          className="flex cursor-pointer items-center gap-2.5 rounded-btn px-2.5 py-2 text-sm hover:bg-subtle"
                         >
                           <input
                             type="checkbox"
@@ -553,7 +565,7 @@ export default function AdminProductsClient() {
                                   : [...form.tagIds, tag.id],
                               })
                             }
-                            className="size-4 accent-accent"
+                            className="size-4 shrink-0 accent-accent"
                           />
                           <span>{tag.name}</span>
                         </label>
@@ -573,7 +585,7 @@ export default function AdminProductsClient() {
               <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
                 {editingSpec.map((field) =>
                   field.kind === "boolean" ? (
-                    <div key={field.key} className="flex items-center gap-3 sm:col-span-2">
+                    <div key={field.key} className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
                       <Switch
                         checked={form.detail[field.key] === true}
                         label={field.label}
@@ -634,8 +646,16 @@ export default function AdminProductsClient() {
           <div className="mt-4">
             <ErrorNote message={formError} />
           </div>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setForm(null)}>
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
+            <Button
+              type="button"
+              variant="ghost"
+              size="sm"
+              onClick={() => {
+                setForm(null);
+                setTagMenuOpen(false);
+              }}
+            >
               Huỷ
             </Button>
             <Button type="submit" size="sm" disabled={saving}>

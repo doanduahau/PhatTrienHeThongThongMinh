@@ -37,7 +37,7 @@ def test_rejects_missing_class():
 
 def test_featured_api_uses_trained_model_and_category(monkeypatch):
     import src.db.repository as repository
-    from src.model_store import store
+    from src.services.model_store import store
 
     products = purchase_training_data()
     ranker = FeaturedProductsRanker().fit(products, (products.sold_count > 0).astype(int))

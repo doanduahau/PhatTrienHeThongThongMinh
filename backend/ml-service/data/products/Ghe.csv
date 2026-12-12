@@ -1,0 +1,21 @@
+product_id,name,category,brand,price,color,max_load_kg
+328,Herman Miller Aeron Remastered,Ghế,Herman Miller,34500000.0,Mineral,159.0
+329,Herman Miller Aeron Remastered,Ghế,Herman Miller,32500000.0,Graphite,159.0
+330,Herman Miller Embody Gaming Edition,Ghế,Herman Miller,42900000.0,Black Cyan,136.0
+331,Steelcase Gesture,Ghế,Steelcase,29500000.0,Dark Gray,180.0
+332,Steelcase Leap V2,Ghế,Steelcase,24500000.0,Black,180.0
+333,Haworth Fern,Ghế,Haworth,28900000.0,Gray,150.0
+334,Sihoo M18,Ghế,Sihoo,2990000.0,Black,130.0
+335,Sihoo M18,Ghế,Sihoo,3190000.0,Gray,130.0
+336,Sihoo M57 Full Mesh,Ghế,Sihoo,3890000.0,Black,135.0
+337,Sihoo M57 Full Mesh,Ghế,Sihoo,4090000.0,Gray,135.0
+338,Sihoo Doro C300,Ghế,Sihoo,6990000.0,Black,136.0
+339,Sihoo Doro C300,Ghế,Sihoo,7290000.0,White,136.0
+340,Sihoo V1,Ghế,Sihoo,6490000.0,Black,150.0
+341,Manson Ergonomic Vera,Ghế,Manson,3990000.0,Black,130.0
+342,Manson Ergonomic Iris,Ghế,Manson,5290000.0,Gray,140.0
+343,Epione Easy 2.0,Ghế,Epione,5990000.0,Black,150.0
+344,Epione Easy 2.0,Ghế,Epione,6190000.0,Gray,150.0
+345,Epione Fortis,Ghế,Epione,8990000.0,Black,150.0
+346,GTChair Dvary Butterfly,Ghế,GTChair,15900000.0,Black,150.0
+347,Ergohuman Elite 2 Full Mesh,Ghế,Ergohuman,14500000.0,Gray,150.0

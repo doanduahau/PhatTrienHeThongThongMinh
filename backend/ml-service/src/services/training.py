@@ -11,12 +11,12 @@ from typing import Any
 
 import pandas as pd
 
-from src.config import DATA_DIR, MODELS_DIR
-from src.data_sync import (
+from src.core.config import DATA_DIR, MODELS_DIR
+from src.services.data_sync import (
     FEATURED_CSV,
     FP_GROWTH_CSV,
     KMEANS_CSV,
-    KNN_CSV,
+    PRODUCTS_DIR,
     SVM_CSV,
 )
 
@@ -88,23 +88,21 @@ def train_featured(
     if df.empty:
         raise ValueError("Không có sản phẩm để huấn luyện model nổi bật.")
 
-    if "featured_label" not in df.columns:
+    has_supplied_labels = "featured_label" in df.columns
+    if not has_supplied_labels:
         df["featured_label"] = make_demo_labels(df)
-        df["label_source"] = "demo_rule_v1"
 
     labels = pd.to_numeric(df["featured_label"], errors="coerce").fillna(-1).astype(int)
     counts = labels.value_counts()
     if set(counts.index) != {0, 1}:
         raise ValueError("Cần đủ nhãn Nổi bật (1) và Bình thường (0) để huấn luyện.")
 
-    label_source = ",".join(sorted(df.get("label_source", pd.Series(["csv_supplied"])).astype(str).unique()))
     sold_series = pd.to_numeric(df.get("sold_count", 0), errors="coerce").fillna(0)
     metrics: dict[str, Any] = {
         "data_source": "csv",
         "samples": int(len(df)),
         "features": list(FEATURE_COLUMNS),
-        "label_source": label_source,
-        "label_policy": DEMO_LABEL_POLICY if label_source == "demo_rule_v1" else "featured_label supplied in CSV",
+        "label_policy": "featured_label supplied in CSV" if has_supplied_labels else DEMO_LABEL_POLICY,
         "label_counts": {str(k): int(v) for k, v in counts.items()},
         "delivered_units": int(sold_series.sum()),
         "constant_features": [col for col in FEATURE_COLUMNS if df[col].nunique() <= 1],
@@ -128,27 +126,50 @@ def train_featured(
         save_path,
         ranker.save,
         FeaturedProductsRanker.load,
-        source="src.training.train_featured",
+        source="src.services.training.train_featured",
         metrics=metrics,
     )
     return metrics
+
+
+def _count_categories(df: pd.DataFrame) -> int:
+    """Đếm số danh mục khác rỗng trong DataFrame sản phẩm."""
+    for col in ("category", "category_name"):
+        if col in df.columns:
+            non_empty = df[col].dropna().astype(str).str.strip()
+            non_empty = non_empty[non_empty != ""]
+            if not non_empty.empty:
+                return int(non_empty.nunique())
+    return 0
+
+
+def _load_products_df(
+    data_dir: Path,
+    *,
+    missing_label: str = "huấn luyện",
+) -> tuple[pd.DataFrame, int]:
+    """Đọc và gộp các CSV sản phẩm theo danh mục trong PRODUCTS_DIR."""
+    products_dir = data_dir / PRODUCTS_DIR
+    csv_files = sorted(products_dir.glob("*.csv")) if products_dir.is_dir() else []
+    if not csv_files:
+        raise FileNotFoundError(f"Thiếu tệp dữ liệu {missing_label}: {products_dir}")
+    return pd.concat((pd.read_csv(path) for path in csv_files), ignore_index=True), len(csv_files)
 
 
 def train_similar(
     data_dir: Path = DATA_DIR,
     models_dir: Path = MODELS_DIR,
 ) -> dict[str, Any]:
-    """Huấn luyện Cosine Similarity (sản phẩm tương tự) từ CSV."""
+    """Huấn luyện Cosine Similarity (sản phẩm tương tự) từ các CSV theo danh mục."""
     from src.algorithms.knn.model import SimilarProductsRecommender
 
-    csv_path = data_dir / KNN_CSV
-    if not csv_path.is_file():
-        raise FileNotFoundError(f"Thiếu tệp dữ liệu huấn luyện: {csv_path}")
+    df, file_count = _load_products_df(data_dir, missing_label="huấn luyện")
 
-    df = pd.read_csv(csv_path)
     recommender = SimilarProductsRecommender().fit(df)
     metrics = {
         "products": int(len(recommender.products_df)),
+        "categories": _count_categories(recommender.products_df),
+        "files": file_count,
         "data_source": "csv",
     }
     save_path = models_dir / "similar_model.joblib"
@@ -156,7 +177,7 @@ def train_similar(
         save_path,
         recommender.save,
         SimilarProductsRecommender.load,
-        source="src.training.train_similar",
+        source="src.services.training.train_similar",
         metrics=metrics,
     )
     return metrics
@@ -184,7 +205,7 @@ def train_bundles(
         save_path,
         recommender.save,
         FPGrowthRecommender.load,
-        source="src.training.train_bundles",
+        source="src.services.training.train_bundles",
         metrics=metrics,
     )
     return metrics
@@ -197,28 +218,20 @@ def train_personalized(
     """Huấn luyện Cosine + K-Means (gợi ý cá nhân hóa) từ CSV."""
     from src.algorithms.cosine_kmeans.model import PersonalizedRecommender
 
-    products_path = data_dir / KNN_CSV
+    products_df, product_file_count = _load_products_df(data_dir, missing_label="sản phẩm")
+
     inter_path = data_dir / KMEANS_CSV
-    if not products_path.is_file():
-        raise FileNotFoundError(f"Thiếu tệp dữ liệu sản phẩm: {products_path}")
     if not inter_path.is_file():
         raise FileNotFoundError(f"Thiếu tệp dữ liệu tương tác: {inter_path}")
 
-    products_df = pd.read_csv(products_path)
     inter_df = pd.read_csv(inter_path)
     recommender = PersonalizedRecommender(n_clusters=4, random_state=42).fit(products_df, inter_df)
-
-    tag_col = recommender.products_df["tags"]
-    exploded_tags = recommender.products_df["tag_list"].explode().dropna()
-    exploded_tags = exploded_tags[exploded_tags.astype(str).str.strip() != ""]
-    tag_counts = {str(k): int(v) for k, v in exploded_tags.value_counts().items()}
 
     metrics = {
         "users": int(len(recommender.user_profiles)),
         "products": int(len(recommender.products_df)),
-        "tagged_products": int(tag_col.ne("").sum()),
-        "distinct_product_tags": int(len(tag_counts)),
-        "tag_counts": tag_counts,
+        "categories": _count_categories(recommender.products_df),
+        "product_files": product_file_count,
         "clusters": int(len(set(recommender.user_clusters.values()))),
         "data_source": "csv",
     }
@@ -227,7 +240,7 @@ def train_personalized(
         save_path,
         recommender.save,
         PersonalizedRecommender.load,
-        source="src.training.train_personalized",
+        source="src.services.training.train_personalized",
         metrics=metrics,
     )
     return metrics
@@ -260,7 +273,7 @@ def train_search(
         save_path,
         classifier.save,
         IntentClassifier.load,
-        source="src.training.train_search",
+        source="src.services.training.train_search",
         metrics=metrics,
     )
     return metrics

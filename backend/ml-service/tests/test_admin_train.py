@@ -6,26 +6,27 @@ import threading
 import time
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
-from src.config import settings
-from src.data_sync import (
+from src.core.config import settings
+from src.services.data_sync import (
     FEATURED_CSV,
     FP_GROWTH_CSV,
     KMEANS_CSV,
-    KNN_CSV,
+    PRODUCTS_DIR,
     SVM_CSV,
 )
 from src.main import app
 from src.routers import admin
-from src.trainer import (
+from src.services.trainer import (
     TRAIN_TARGETS,
     VALID_TRAIN_KEYS,
     ModelTrainer,
     TrainTarget,
     _default_run_target,
 )
-from src.training import (
+from src.services.training import (
     train_bundles,
     train_featured,
     train_personalized,
@@ -224,18 +225,26 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
         [
             {"product_id": str(i), "rating": 4.8 if i >= 5 else 3.2, "rating_count": 10 if i >= 5 else 1,
              "positive_ratio": 0.9 if i >= 5 else 0.4, "sold_count": 10 if i >= 5 else 0,
-             "featured_label": 1 if i >= 5 else 0, "label_source": "curation_rules"}
+             "featured_label": 1 if i >= 5 else 0}
             for i in range(12)
         ]
     ).to_csv(data_dir / FEATURED_CSV, index=False)
 
-    pd.DataFrame(
+    products_df = pd.DataFrame(
         [
-            {"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000, "tags": "fps"},
-            {"product_id": "2", "name": "Mouse B", "category": "Chuột", "brand": "Razer", "price": 1200, "tags": "fps"},
-            {"product_id": "3", "name": "Keyboard C", "category": "Bàn phím", "brand": "Keychron", "price": 2000, "tags": "rgb"},
+            {"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000, "sensor": "HERO 25K", "connectivity": "Wireless"},
+            {"product_id": "2", "name": "Mouse B", "category": "Chuột", "brand": "Razer", "price": 1200, "sensor": "Focus Pro", "connectivity": "Wireless"},
+            {"product_id": "3", "name": "Keyboard C", "category": "Bàn phím", "brand": "Keychron", "price": 2000, "layout": "75%", "has_hotswap": True},
         ]
-    ).to_csv(data_dir / KNN_CSV, index=False)
+    )
+    products_dir = data_dir / PRODUCTS_DIR
+    products_dir.mkdir(parents=True, exist_ok=True)
+    products_df[products_df["category"] == "Chuột"].to_csv(
+        products_dir / "Chuot.csv", index=False
+    )
+    products_df[products_df["category"] == "Bàn phím"].to_csv(
+        products_dir / "BanPhim.csv", index=False
+    )
 
     pd.DataFrame(
         [
@@ -269,5 +278,41 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
     for fn, filename in expected_files:
         metrics = fn(data_dir=data_dir, models_dir=models_dir)
         assert isinstance(metrics, dict)
+        if fn is train_featured:
+            assert metrics["label_policy"] == "featured_label supplied in CSV"
+        elif fn is train_similar:
+            assert metrics["files"] == 2
+            assert metrics["categories"] == 2
+            assert metrics["products"] == 3
+        elif fn is train_personalized:
+            assert metrics["product_files"] == 2
+            assert metrics["categories"] == 2
+            assert metrics["products"] == 3
         assert (models_dir / filename).is_file()
         assert (models_dir / filename).with_suffix(".manifest.json").is_file()
+
+
+def test_training_requires_products_dir_without_root_csv_fallback(tmp_path: Path):
+    import pandas as pd
+
+    data_dir = tmp_path / "data"
+    models_dir = tmp_path / "models"
+    data_dir.mkdir()
+
+    pd.DataFrame(
+        [{"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000}]
+    ).to_csv(data_dir / "root_products.csv", index=False)
+    pd.DataFrame(
+        [{"user_id": "1", "product_id": "1", "interaction_type": "view", "weight": 2.0}]
+    ).to_csv(data_dir / KMEANS_CSV, index=False)
+
+    with pytest.raises(FileNotFoundError):
+        train_similar(data_dir=data_dir, models_dir=models_dir)
+    with pytest.raises(FileNotFoundError):
+        train_personalized(data_dir=data_dir, models_dir=models_dir)
+
+    (data_dir / PRODUCTS_DIR).mkdir()
+    with pytest.raises(FileNotFoundError):
+        train_similar(data_dir=data_dir, models_dir=models_dir)
+    with pytest.raises(FileNotFoundError):
+        train_personalized(data_dir=data_dir, models_dir=models_dir)

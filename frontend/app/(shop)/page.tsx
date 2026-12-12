@@ -1,4 +1,5 @@
 import { Suspense } from "react";
+import { connection } from "next/server";
 import { getHomeData } from "@/lib/home-data";
 import { Container, SectionHeader, ProductGridSkeleton, ButtonLink } from "@/components/ui";
 import { ProductGrid } from "@/components/product-card";
@@ -50,12 +51,12 @@ const TRUST_ITEMS = [
 
 function StaticHero() {
   return (
-    <section className="pb-10 lg:pb-14">
-      <Container className="pt-8 lg:pt-14">
-        <h1 className="max-w-4xl text-display font-bold">
+    <section className="bg-ink pb-12 text-bg lg:pb-16">
+      <Container className="pt-[124px] lg:pt-[148px]">
+        <h1 className="max-w-4xl text-3xl font-bold sm:text-display">
           Gear gọn, chuẩn gu cho góc máy chơi game.
         </h1>
-        <p className="mt-4 max-w-2xl text-lead text-muted">
+        <p className="mt-4 max-w-2xl text-base text-bg/75 sm:text-lead">
           Chuột, bàn phím, tai nghe và ghế với thông số ghi rõ cho từng sản phẩm.
         </p>
         <div className="mt-7">
@@ -67,9 +68,10 @@ function StaticHero() {
 }
 
 async function HomeContent() {
+  await connection();
   const { recommendations, featuredProducts: featured, categories } = await getHomeData();
   const { items, title } = recommendations;
-  const heroProducts = (items.length >= 3 ? items : [...items, ...featured]).slice(0, 3);
+  const heroProducts = (items.length >= 5 ? items : [...items, ...featured]).filter((product, index, products) => products.findIndex((candidate) => candidate.id === product.id) === index).slice(0, 5);
   const heroIds = new Set(heroProducts.map((product) => product.id));
   const featuredProducts = featured.filter((product) => !heroIds.has(product.id)).slice(0, 8);
   const shownIds = new Set([...heroProducts, ...featuredProducts].map((product) => product.id));
@@ -94,7 +96,7 @@ async function HomeContent() {
       <CategoryCarousel categories={categories} />
 
       {featuredProducts.length > 0 ? (
-        <section className="bg-subtle py-12 lg:py-16" aria-labelledby="featured-heading">
+        <section className="bg-subtle py-10 sm:py-12 lg:py-16" aria-labelledby="featured-heading">
           <Container>
             <SectionHeader
               id="featured-heading"
@@ -104,7 +106,7 @@ async function HomeContent() {
             />
             <ProductGrid
               products={featuredProducts}
-              className="grid-cols-none grid-flow-col auto-cols-[220px] sm:auto-cols-[250px] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
+              className="grid-flow-col auto-cols-[min(74vw,230px)] sm:auto-cols-[250px] md:auto-cols-[calc((100%-2*1rem)/3)] lg:auto-cols-[calc((100%-3*1.5rem)/4)] overflow-x-auto scrollbar-hover pb-4"
             />
           </Container>
         </section>
@@ -112,8 +114,8 @@ async function HomeContent() {
 
       <SmartSearchBand items={searchSlides} title={title} />
 
-      <section className="py-12 lg:py-16" aria-label="Cam kết dịch vụ">
-        <Container className="grid gap-8 sm:grid-cols-2 lg:grid-cols-4">
+      <section className="py-10 sm:py-12 lg:py-16" aria-label="Cam kết dịch vụ">
+        <Container className="grid gap-6 sm:grid-cols-2 sm:gap-8 lg:grid-cols-4">
           {TRUST_ITEMS.map((item) => (
             <article key={item.title} className="flex gap-4">
               <svg
@@ -128,7 +130,7 @@ async function HomeContent() {
               >
                 {item.icon}
               </svg>
-              <div>
+              <div className="min-w-0">
                 <h3 className="text-h3 font-semibold">{item.title}</h3>
                 <p className="mt-1 text-sm text-muted">{item.text}</p>
               </div>
@@ -144,8 +146,8 @@ async function HomeContent() {
 
 function HomeSkeleton() {
   return (
-    <Container className="space-y-10 py-6">
-      <div className="h-80 animate-pulse rounded-card bg-subtle" />
+    <Container className="space-y-10 pb-10 pt-[124px]">
+      <div className="h-72 animate-pulse rounded-card bg-subtle sm:h-80" />
       <ProductGridSkeleton />
     </Container>
   );

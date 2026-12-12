@@ -8,9 +8,9 @@ from dataclasses import dataclass
 from datetime import datetime, timezone
 from typing import Any, Callable
 
-from src.data_sync import sync_db_to_csv
-from src.model_store import store as default_store
-from src.training import (
+from src.services.data_sync import sync_db_to_csv
+from src.services.model_store import store as default_store
+from src.services.training import (
     train_bundles,
     train_featured,
     train_personalized,
