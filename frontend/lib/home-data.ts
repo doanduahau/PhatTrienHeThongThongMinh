@@ -16,10 +16,10 @@ export const getStorefrontRecommendations = cache(async (slug = "") => {
         query: `?${new URLSearchParams({ limit: String(RECOMMENDATION_LIMIT), ...(slug ? { slug } : {}) })}`,
       });
       const data: FeaturedList | undefined = res.ok ? payload.data : undefined;
-      if (data?.items.length) {
+      if (data && (data.items.length || data.source === "preferences")) {
         return {
           items: data.items,
-          title: data.source === "ml" ? "Gợi ý cho bạn" : "Gợi ý mua sắm",
+          title: ["ml", "preferences"].includes(data.source) ? "Gợi ý cho bạn" : "Gợi ý mua sắm",
         };
       }
     } catch {

@@ -1,5 +1,7 @@
 import * as recommendationService from "../services/recommendation.service.js";
 import * as smartSearchService from "../services/smartSearch.service.js";
+import * as preferenceService from "../services/preference.service.js";
+import { preferenceSchema } from "../validators/preference.validator.js";
 import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import { validateInput } from "../validators/validate.js";
 import { productIdParamSchema } from "../validators/product.validator.js";
@@ -18,6 +20,23 @@ const validateOrReject = (res, schema, input) => {
     return null;
   }
   return result.data;
+};
+
+export const getPreferences = async (req, res) => {
+  try { return sendSuccess(res, await preferenceService.getPreferences(req.user.id), "Lấy sở thích thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lấy sở thích thất bại!"); }
+};
+
+export const savePreferences = async (req, res) => {
+  const input = validateOrReject(res, preferenceSchema, req.body);
+  if (!input) return;
+  try { return sendSuccess(res, await preferenceService.savePreferences(req.user.id, input), "Lưu sở thích thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lưu sở thích thất bại!"); }
+};
+
+export const getPreferenceOptions = async (_req, res) => {
+  try { return sendSuccess(res, await preferenceService.getPreferenceOptions(), "Lấy lựa chọn thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lấy lựa chọn thất bại!"); }
 };
 
 export const getSimilar = async (req, res) => {
@@ -94,6 +113,7 @@ export const smartSearch = async (req, res) => {
     const data = await smartSearchService.smartSearch(query.q, {
       page: query.page,
       limit: query.limit,
+      preferences: query.preferences,
     });
     return sendSuccess(res, data, "Tìm kiếm thông minh thành công!");
   } catch (error) {

@@ -94,7 +94,7 @@ def test_admin_status_auto_learn_and_curation_crud(monkeypatch, tmp_path: Path):
     assert client.delete(f"/admin/curation/bundle-samples/{bs_data['id']}", headers=headers).status_code == 200
     assert client.delete(f"/admin/curation/bundle-samples/{bs_data['id']}", headers=headers).status_code == 404
 
-    # search-samples & keyword-tags are managed in PostgreSQL by business-service (not ml-service)
+    # Search samples belong to business-service; obsolete keyword-tag routes stay unavailable.
     assert client.post(
         "/admin/curation/search-samples",
         json={"text": "bàn phím cơ", "intent": "tim_kiem_san_pham"},

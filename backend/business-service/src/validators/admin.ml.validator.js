@@ -83,54 +83,6 @@ export const createSearchSampleBodySchema = z
   })
   .strict();
 
-export const createKeywordTagBodySchema = z
-  .object({
-    keyword: z
-      .string({ required_error: "Vui lòng nhập từ khóa." })
-      .trim()
-      .min(1, "Từ khóa không được để trống.")
-      .max(120, "Từ khóa tối đa 120 ký tự."),
-    tag_slug: z
-      .string({ required_error: "Vui lòng chọn tag tương ứng." })
-      .trim()
-      .min(1, "Mã tag không được để trống.")
-      .max(100, "Mã tag tối đa 100 ký tự."),
-  })
-  .strict();
-
 export const curationItemIdParamSchema = z.object({
   id: z.string().trim().min(1, "Mã mục không hợp lệ.").max(100),
 });
-
-export const createTagBodySchema = z
-  .object({
-    name: z
-      .string({ required_error: "Vui lòng nhập tên tag." })
-      .trim()
-      .min(1, "Tên tag không được để trống.")
-      .max(100, "Tên tag tối đa 100 ký tự."),
-    slug: z.string().trim().min(1).max(100).optional(),
-  })
-  .strict();
-
-export const tagIdParamSchema = z.object({
-  id: z.coerce
-    .number()
-    .int("Mã tag không hợp lệ.")
-    .positive("Mã tag không hợp lệ.")
-    .max(DB_ID_MAX, "Mã tag không hợp lệ."),
-});
-
-export const setTagProductsBodySchema = z
-  .object({
-    productIds: z
-      .array(
-        z.coerce
-          .number()
-          .int("Mã sản phẩm phải là số nguyên.")
-          .positive("Mã sản phẩm phải lớn hơn 0.")
-          .max(DB_ID_MAX, "Mã sản phẩm không hợp lệ."),
-      )
-      .max(500, "Tối đa 500 sản phẩm cho một tag."),
-  })
-  .strict();

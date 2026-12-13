@@ -2,12 +2,8 @@ import * as service from "../services/admin.ml.service.js";
 import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import {
   createBundleSampleBodySchema,
-  createKeywordTagBodySchema,
   createSearchSampleBodySchema,
-  createTagBodySchema,
   curationItemIdParamSchema,
-  setTagProductsBodySchema,
-  tagIdParamSchema,
   trainBodySchema,
   updateAutoLearnBodySchema,
   updateFeaturedRulesBodySchema,
@@ -36,7 +32,6 @@ export const getStatus = respond(service.getStatus, "Không lấy được trạ
 export const getTrainStatus = respond(service.getTrainStatus, "Không lấy được tiến trình cập nhật gợi ý.");
 export const getAutoLearn = respond(service.getAutoLearn, "Không lấy được cấu hình tự động học.");
 export const getCuration = respond(service.getCuration, "Không lấy được dữ liệu tùy chỉnh gợi ý.");
-export const listTags = respond(service.listTags, "Không lấy được danh sách tag sản phẩm.");
 
 export const trainModels = async (req, res) => {
   const body = validate(res, trainBodySchema, req.body);
@@ -105,57 +100,5 @@ export const deleteSearchSample = async (req, res) => {
     return sendSuccess(res, await service.deleteSearchSample(params.id), "Xóa câu tìm kiếm mẫu thành công!");
   } catch (error) {
     return sendAppError(res, error, "Xóa câu tìm kiếm mẫu thất bại.");
-  }
-};
-
-export const addKeywordTag = async (req, res) => {
-  const body = validate(res, createKeywordTagBodySchema, req.body);
-  if (!body) return;
-  try {
-    return sendSuccess(res, await service.addKeywordTag(body), "Thêm ánh xạ từ khóa sang tag thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Thêm ánh xạ từ khóa sang tag thất bại.");
-  }
-};
-
-export const deleteKeywordTag = async (req, res) => {
-  const params = validate(res, curationItemIdParamSchema, req.params);
-  if (!params) return;
-  try {
-    return sendSuccess(res, await service.deleteKeywordTag(params.id), "Xóa ánh xạ từ khóa thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Xóa ánh xạ từ khóa thất bại.");
-  }
-};
-
-export const createTag = async (req, res) => {
-  const body = validate(res, createTagBodySchema, req.body);
-  if (!body) return;
-  try {
-    return sendSuccess(res, await service.createTag(body), "Tạo tag sản phẩm thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Tạo tag sản phẩm thất bại.");
-  }
-};
-
-export const deleteTag = async (req, res) => {
-  const params = validate(res, tagIdParamSchema, req.params);
-  if (!params) return;
-  try {
-    return sendSuccess(res, await service.deleteTag(params.id), "Xóa tag sản phẩm thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Xóa tag sản phẩm thất bại.");
-  }
-};
-
-export const setTagProducts = async (req, res) => {
-  const params = validate(res, tagIdParamSchema, req.params);
-  if (!params) return;
-  const body = validate(res, setTagProductsBodySchema, req.body);
-  if (!body) return;
-  try {
-    return sendSuccess(res, await service.setTagProducts(params.id, body.productIds), "Cập nhật sản phẩm cho tag thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Cập nhật sản phẩm cho tag thất bại.");
   }
 };

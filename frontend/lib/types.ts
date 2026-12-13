@@ -8,8 +8,6 @@ export type Category = {
 
 export type Brand = { id: number; name: string; slug?: string };
 
-export type TagSummary = { id: number; name: string; slug: string };
-
 export type Product = {
   id: number;
   categoryId: number;
@@ -24,7 +22,6 @@ export type Product = {
   createdAt?: string;
   category?: { id: number; name: string; slug: string };
   brand?: { id: number; name: string };
-  tags?: TagSummary[];
   isInStock?: boolean;
   /** false = ngừng bán: ẩn khỏi storefront/ML, admin vẫn thấy và sửa được. */
   isActive?: boolean;
@@ -65,9 +62,21 @@ export type SmartSearchResult = ProductList & {
       min_price?: number;
       connectivity?: string[];
       max_weight_g?: number;
-      layout?: string;
+      layout?: string | null;
+      min_weight_g?: number | null;
+      polling_rate_hz?: number | null;
+      hotswap?: boolean | null;
+      mac_support?: boolean | null;
+      has_mic?: boolean | null;
+      noise_cancelling?: boolean | null;
+      silent?: boolean | null;
+      rapid_trigger?: boolean | null;
+      hand_orientation?: string | null;
+      switch_type?: string | null;
+      switch?: string | null;
+      headphone_type?: string | null;
+      size?: string | null;
     };
-    softTags?: string[];
   } | null;
 };
 
@@ -81,6 +90,31 @@ export type User = {
 };
 
 export type Session = { user: User; token?: string };
+
+export type ShoppingPreferences = {
+  categorySlug?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  attributes?: Record<string, string | boolean>;
+};
+
+export type PreferenceState = {
+  completed: boolean;
+  preferences: ShoppingPreferences;
+};
+
+export type PreferenceOptions = {
+  categories: {
+    slug: string;
+    name: string;
+    budgetOptions: { label: string; min?: number; max?: number }[];
+    attributes: {
+      key: string;
+      label: string;
+      options: { value: string | boolean; label: string }[];
+    }[];
+  }[];
+};
 
 export type CartLine = {
   productId: number;
@@ -269,26 +303,10 @@ export type MlSearchSample = {
   created_at: string;
 };
 
-export type MlKeywordTag = {
-  id: string;
-  keyword: string;
-  tag_slug: string;
-};
-
 export type MlCuration = {
   featured_rules: MlFeaturedRules;
   bundle_samples: MlBundleSample[];
   search_samples: MlSearchSample[];
-  keyword_tags: MlKeywordTag[];
-};
-
-export type AdminTag = {
-  id: number;
-  name: string;
-  slug: string;
-  createdAt: string;
-  productCount: number;
-  productIds: number[];
 };
 
 /** Body của POST/PUT /api/products — bỏ trống trường nào thì giữ nguyên trường đó khi sửa. */
@@ -301,6 +319,5 @@ export type ProductInput = {
   price?: number;
   imageUrl?: string;
   isActive?: boolean;
-  tagIds?: number[];
   detail?: Record<string, unknown> | null;
 };

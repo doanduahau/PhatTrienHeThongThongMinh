@@ -17,7 +17,7 @@ backend/ml-service/
 │   ├── schemas.py                # Pydantic request/response
 │   ├── model_store.py            # Registry load/auto-reload model .joblib (thread-safe)
 │   ├── curation.py               # Store thread-safe cho data/ml_curation.json (auto_learn, featured_rules, bundle_samples)
-│   ├── data_sync.py              # Đồng bộ dữ liệu sạch PostgreSQL (products, tags, orders, views, search_samples) + curation -> 5 file CSV
+│   ├── data_sync.py              # Đồng bộ dữ liệu sạch PostgreSQL (products, orders, views, search_samples) + curation -> 5 file CSV
 │   ├── trainer.py                # Huấn luyện nền tuần tự (--source csv) + tự động reload model
 │   ├── scheduler.py              # AutoLearnScheduler (lifespan) định kỳ kiểm tra fingerprint & tự train lại
 │   ├── routers/
@@ -27,9 +27,9 @@ backend/ml-service/
 │   │   ├── ranking.py            # /ranking/featured
 │   │   └── search.py             # /search/parse
 │   ├── algorithms/
-│   │   ├── knn/                  # Cosine Similarity (sản phẩm tương tự, dùng cả cột tags từ DB)
+│   │   ├── knn/                  # Cosine Similarity (sản phẩm tương tự, dùng thông số sản phẩm)
 │   │   ├── fp_growth/            # FP-Growth (thường mua kèm)
-│   │   ├── cosine_kmeans/        # Cosine + K-Means (gợi ý cá nhân hóa, dùng cột tags từ DB, không hard-code tag)
+│   │   ├── cosine_kmeans/        # Cosine + K-Means (gợi ý cá nhân hóa, dùng thông số sản phẩm)
 │   │   ├── nb_regex/             # LinearSVC + Regex (phân loại intent & ràng buộc tìm kiếm)
 │   │   └── decision_tree/        # Decision Tree (sản phẩm nổi bật)
 │   └── db/
@@ -78,7 +78,7 @@ Sao chép `.env.example` thành `.env`, cấu hình `ML_INTERNAL_TOKEN` và `DAT
 | POST | `/recommend/similar` | Sản phẩm tương tự (`{ product_id, top_n, same_category_only? }`) |
 | POST | `/recommend/bundles` | Thường mua kèm (`{ product_ids[], top_n }`) |
 | POST | `/recommend/personalized` | Cá nhân hóa (`{ user_id, top_n, category_slugs? }`) |
-| POST | `/search/parse` | Phân tích câu tìm kiếm (intent + hard constraints + soft tags) |
+| POST | `/search/parse` | Phân tích câu tìm kiếm (intent + bộ lọc thuộc tính DB) |
 | GET | `/ranking/featured` | Sản phẩm nổi bật (`?category_id&limit`) |
 | GET | `/admin/status` | Trạng thái tổng quan (`online`, `last_trained_at`, `auto_learn`, `training`) |
 | POST | `/admin/train` | Khởi chạy huấn luyện nền (tùy chọn `key`) + tự động reload |
@@ -88,14 +88,14 @@ Sao chép `.env.example` thành `.env`, cấu hình `ML_INTERNAL_TOKEN` và `DAT
 | PATCH | `/admin/curation/featured-rules` | Cập nhật ngưỡng & danh sách ghi đè sản phẩm nổi bật |
 | POST / DELETE | `/admin/curation/bundle-samples` | Thêm / xóa mẫu sản phẩm thường mua kèm |
 
-> Lưu ý: `Tag`/`ProductTag`, `SearchSample`, và `KeywordTag` được lưu và quản lý trực tiếp trong PostgreSQL bởi `backend/business-service`. Tất cả endpoint `/admin/*` yêu cầu header `X-Internal-Token` khi `ML_INTERNAL_TOKEN` được cấu hình.
+> Lưu ý: `SearchSample` được lưu và quản lý trực tiếp trong PostgreSQL bởi `backend/business-service`. Tất cả endpoint `/admin/*` yêu cầu header `X-Internal-Token` khi `ML_INTERNAL_TOKEN` được cấu hình.
 
 ---
 
 ## 4. Pipeline đồng bộ, huấn luyện & Tự động học (Single CSV Source of Truth)
 
 1. **Đồng bộ DB -> CSV (`src/data_sync.py`)**: `sync_db_to_csv()` xuất dữ liệu sạch từ PostgreSQL khi `DATABASE_URL` được cấu hình:
-   - `data/products/<DanhMuc>.csv`: thư mục chứa 9 tệp CSV sản phẩm đang bán (`is_active = true`) dùng chung cho cả Cosine Similarity (sản phẩm tương tự) và Cosine + K-Means (gợi ý cá nhân hóa), tách theo `category_slug` (`Chuot`, `BanPhim`, `TaiNghe`, `Soundcard`, `LotChuot`, `Ghe`, `ArmManHinh`, `Ban`, `PhuKienCongThaiHoc`), giữ đầy đủ thuộc tính danh mục (không gồm `category_slug` và `tags`) và tự động loại bỏ các cột rỗng hoàn toàn theo từng danh mục.
+   - `data/products/<DanhMuc>.csv`: thư mục chứa 9 tệp CSV sản phẩm đang bán (`is_active = true`) dùng chung cho cả Cosine Similarity (sản phẩm tương tự) và Cosine + K-Means (gợi ý cá nhân hóa), tách theo `category_slug` (`Chuot`, `BanPhim`, `TaiNghe`, `Soundcard`, `LotChuot`, `Ghe`, `ArmManHinh`, `Ban`, `PhuKienCongThaiHoc`), giữ đầy đủ thuộc tính danh mục (không gồm `category_slug`) và tự động loại bỏ các cột rỗng hoàn toàn theo từng danh mục.
    - `FPGrowth_ThuongMuaKem.csv`: đơn hàng chưa hủy + gộp `bundle_samples` từ `data/ml_curation.json`.
    - `data/CosineKMeans_GoiYChoBan.csv`: lịch sử tương tác `product_views` của sản phẩm đang bán cho K-Means cá nhân hóa.
    - `NaiveBayesRegex_TimKiemThongMinh.csv`: câu mẫu từ bảng `search_samples` trong PostgreSQL (fallback CSV hiện có nếu bảng trống).
@@ -111,3 +111,13 @@ Sao chép `.env.example` thành `.env`, cấu hình `ML_INTERNAL_TOKEN` và `DAT
 cd backend/ml-service
 .\venv\Scripts\python.exe -m pytest -v
 ```
+
+
+Tìm kiếm dùng SVM để phân loại ý định và rules để trích xuất giá, danh mục,
+thương hiệu, kết nối, trọng lượng, polling rate, layout, kiểu switch, rapid
+trigger, hotswap, macOS, dáng chuột, loại tai nghe, micro và ANC. Backend ánh
+xạ trực tiếp các giá trị này sang thuộc tính PostgreSQL, không dùng tags.
+Ví dụ `chuột chống ồn dưới 1 triệu` trả `silent: true`, `max_price: 1000000`
+và danh mục chuột; backend tìm `switchType` chứa `silent`. `Bàn phím layout
+87%` hoặc `87 phím` được chuẩn hóa thành `layout: "TKL"`. Các mục đích như
+MOBA/FPS không tự suy diễn thành thông số kỹ thuật.

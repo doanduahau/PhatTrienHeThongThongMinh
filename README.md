@@ -27,7 +27,7 @@ Hệ thống gồm **3 service** độc lập dùng chung cơ sở dữ liệu *
   │ (Express + Prisma ORM)           │                        │ http://localhost:8000 (chỉ nội bộ) │
   │ http://localhost:5001 (hoặc :3000)                        │ - Cosine, FP-Growth, Cosine+KMeans │
   │ - Nghiệp vụ, kho, đơn hàng, auth │                        │ - LinearSVC+Regex, Decision Tree   │
-  │ - Tag, SearchSample, KeywordTag  │                        │ - DB→CSV sync, trainer, AutoLearn  │
+  │ - Thuộc tính DB, SearchSample   │                        │ - DB→CSV sync, trainer, AutoLearn  │
   │ - Hydrate giá/ảnh & fallback DB  │                        │ - Chỉ đọc PostgreSQL (read-only)   │
   └────────────────┬─────────────────┘                        └─────────────────┬──────────────────┘
                    │                                                            │
@@ -35,7 +35,7 @@ Hệ thống gồm **3 service** độc lập dùng chung cơ sở dữ liệu *
                    └────────────────────────► PostgreSQL ◄──────────────────────┘
 ```
 
-- **Business Service là nguồn sự thật nghiệp vụ**: mọi giá bán, tồn kho, đơn hàng, đánh giá, `Tag`/`ProductTag`, `SearchSample` và `KeywordTag` đều do Express + Prisma quản lý.
+- **Business Service là nguồn sự thật nghiệp vụ**: mọi giá bán, tồn kho, đơn hàng, đánh giá, thuộc tính sản phẩm và `SearchSample` đều do Express + Prisma quản lý.
 - **ML Service là thành phần nâng cao (enhancement)**: chỉ trả `product_id` + điểm số (hoặc kết quả parse tìm kiếm). Nếu ML tắt hoặc timeout (`1200ms`), Business Service tự động fallback sang truy vấn Prisma để cửa hàng luôn hoạt động bình thường.
 
 ---
@@ -82,7 +82,7 @@ npm install
 Copy-Item .env.example .env      # cấu hình DATABASE_URL, JWT_SECRET, PORT=5001, ML_INTERNAL_TOKEN
 npx prisma generate
 npx prisma migrate deploy
-npm run seed                     # seed sản phẩm, tài khoản demo, 10 Tag, 250 SearchSample, 27 KeywordTag
+npm run seed                     # seed sản phẩm, tài khoản demo và câu tìm kiếm mẫu
 npm run dev
 ```
 
@@ -130,15 +130,15 @@ npm run dev                      # http://localhost:3000 (hoặc: npm run dev --
 | Tính năng | Thuật toán (`backend/ml-service`) | Dữ liệu đầu vào |
 | :--- | :--- | :--- |
 | **Sản phẩm nổi bật** | Decision Tree (`decision_tree/`) | Rating, số lượt chấm, tỷ lệ tích cực, lượt bán + `featured_rules` |
-| **Sản phẩm tương tự** | Cosine Similarity (`knn/`) | Thuộc tính sản phẩm đang bán + `Tag` từ PostgreSQL |
+| **Sản phẩm tương tự** | Cosine Similarity (`knn/`) | Thuộc tính sản phẩm đang bán từ PostgreSQL |
 | **Thường mua kèm** | FP-Growth (`fp_growth/`) | Đơn hàng chưa hủy + `bundle_samples` do admin dạy |
-| **Gợi ý cho bạn** | Cosine + K-Means (`cosine_kmeans/`) | Lịch sử xem sản phẩm (`product_views`) + `Tag` từ PostgreSQL |
-| **Tìm kiếm thông minh** | LinearSVC + TF-IDF + Regex (`nb_regex/`) | `SearchSample` (intent) + Regex ràng buộc cứng/mềm + khớp `KeywordTag` / `ProductTag` ở PostgreSQL |
+| **Gợi ý cho bạn** | Cosine + K-Means (`cosine_kmeans/`) | Lịch sử xem sản phẩm (`product_views`) + thuộc tính sản phẩm từ PostgreSQL |
+| **Tìm kiếm thông minh** | LinearSVC + TF-IDF + Regex (`nb_regex/`) | `SearchSample` (intent) + Regex trích xuất thuộc tính → bộ lọc Prisma |
 
 ### Quy trình đồng bộ DB → CSV & Tự động học
 
 1. **Quản lý dữ liệu dạy gợi ý**:
-   - PostgreSQL lưu `Tag`, `ProductTag`, `SearchSample` và `KeywordTag`.
+   - PostgreSQL lưu thuộc tính sản phẩm và `SearchSample`.
    - `backend/ml-service/data/ml_curation.json` lưu cấu hình `auto_learn`, `featured_rules` (ngưỡng sao/lượt bán, ghim/ẩn sản phẩm) và `bundle_samples`.
 2. **Đồng bộ & Huấn luyện (`Single CSV Source of Truth`)**:
    - `src/data_sync.py` (`sync_db_to_csv()`) đồng bộ dữ liệu sạch từ PostgreSQL và `ml_curation.json` ra 5 tệp CSV trong `data/`.
@@ -149,12 +149,11 @@ npm run dev                      # http://localhost:3000 (hoặc: npm run dev --
 ### Giao diện quản trị phi kỹ thuật (Admin)
 
 - **`/admin/ml` (Tự động học)**: xem trạng thái hệ thống gợi ý, bật/tắt tự động học định kỳ, chọn chu kỳ (6h / 12h / 24h) và bấm **Cập nhật gợi ý ngay** với thanh tiến độ thời gian thực.
-- **`/admin/ml/day-goi-y` (Dạy gợi ý)**: 4 tab thao tác bằng ngôn ngữ cửa hàng:
-  - **Tag**: tạo/xóa tag sở thích và tick gán sản phẩm (tự lưu ngay).
+- **`/admin/ml/day-goi-y` (Dạy gợi ý)**: 3 tab thao tác bằng ngôn ngữ cửa hàng:
   - **Mua kèm**: tạo/xóa nhóm sản phẩm thường mua chung.
   - **Nổi bật**: chỉnh điều kiện sao/lượt bán tối thiểu và ghim/ẩn từng sản phẩm.
-  - **Tìm kiếm**: thêm/xóa câu tìm kiếm mẫu (`SearchSample`) và liên kết `Từ khóa → Tag` (`KeywordTag`).
-- **`/admin/san-pham`**: tạo/sửa sản phẩm kèm gắn trực tiếp `Tag gợi ý`.
+  - **Tìm kiếm**: thêm/xóa câu tìm kiếm mẫu (`SearchSample`).
+- **`/admin/san-pham`**: tạo/sửa sản phẩm cùng thông số kỹ thuật theo danh mục.
 
 ---
 

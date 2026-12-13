@@ -2,7 +2,6 @@ import bcrypt from "bcryptjs";
 import { prisma } from "../src/clients/prisma.client.js";
 import { env } from "../src/config/env.js";
 import { ROLES } from "../src/utils/constants.js";
-import { seedPreferenceTags } from "./seed-tags.js";
 import { seedSearchSamples } from "./seed-search.js";
 
 const categories = [
@@ -209,14 +208,9 @@ const main = async () => {
     console.log(`[SEED] ${createdProducts} sản phẩm mẫu mới`);
   }
 
-  const tagSummary = await seedPreferenceTags(prisma);
-  console.log(
-    `[SEED] ${tagSummary.totalTags} tag gợi ý, ${tagSummary.totalProductTags} liên kết sản phẩm-tag`,
-  );
-
   const searchSummary = await seedSearchSamples(prisma);
   console.log(
-    `[SEED] ${searchSummary.totalSearchSamples} câu tìm kiếm mẫu, ${searchSummary.totalKeywordTags} ánh xạ từ khóa-tag`,
+    `[SEED] ${searchSummary.totalSearchSamples} câu tìm kiếm mẫu`,
   );
 
   console.log("[SEED] Hoàn tất!");

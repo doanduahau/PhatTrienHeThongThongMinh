@@ -1,10 +1,9 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { money } from "@/lib/format";
 import type {
-  AdminTag,
   MlCuration,
   MlSearchIntent,
   Product,
@@ -22,7 +21,7 @@ import {
   errorMessage,
 } from "@/components/admin/ui";
 
-type CurationTab = "tags" | "bundles" | "featured" | "search";
+type CurationTab = "bundles" | "featured" | "search";
 
 export function MlCurationSection({
   online: onlineProp,
@@ -32,13 +31,9 @@ export function MlCurationSection({
   onChanged?: () => void;
 }) {
   const { toast } = useStore();
-  const [tab, setTab] = useState<CurationTab>("tags");
+  const [tab, setTab] = useState<CurationTab>("bundles");
   const [detectedOnline, setDetectedOnline] = useState<boolean>(onlineProp ?? true);
   const online = onlineProp ?? detectedOnline;
-
-  const [tags, setTags] = useState<AdminTag[]>([]);
-  const [tagsError, setTagsError] = useState<string | null>(null);
-  const [tagsLoading, setTagsLoading] = useState(true);
 
   const [curation, setCuration] = useState<MlCuration | null>(null);
   const [curationError, setCurationError] = useState<string | null>(null);
@@ -47,51 +42,21 @@ export function MlCurationSection({
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
 
-  // Tab 1: Tag
-  const [newTagName, setNewTagName] = useState("");
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
-  const [tagProductSearch, setTagProductSearch] = useState("");
-  const [busyTag, setBusyTag] = useState(false);
-  const tagSaveSeqRef = useRef(0);
-
-  // Tab 2: Mua kèm
+  // Tab 1: Mua kèm
   const [bundleSearch, setBundleSearch] = useState("");
   const [bundleProductIds, setBundleProductIds] = useState<number[]>([]);
   const [busyBundle, setBusyBundle] = useState(false);
 
-  // Tab 3: Nổi bật
+  // Tab 2: Nổi bật
   const [minRating, setMinRating] = useState("4.2");
   const [minSoldCount, setMinSoldCount] = useState("3");
   const [featuredSearch, setFeaturedSearch] = useState("");
   const [busyFeatured, setBusyFeatured] = useState(false);
 
-  // Tab 4: Tìm kiếm
+  // Tab 3: Tìm kiếm
   const [sampleText, setSampleText] = useState("");
   const [sampleIntent, setSampleIntent] = useState<MlSearchIntent>("tim_kiem_san_pham");
-  const [keywordText, setKeywordText] = useState("");
-  const [keywordTagSlug, setKeywordTagSlug] = useState("");
   const [busySearch, setBusySearch] = useState(false);
-
-  const loadTags = useCallback(async () => {
-    setTagsLoading(true);
-    try {
-      const res = await api.admin.mlTags();
-      setTags(res.items);
-      setTagsError(null);
-      setSelectedTagId((prev) => {
-        if (prev && res.items.some((t) => t.id === prev)) return prev;
-        return res.items[0]?.id ?? null;
-      });
-      setKeywordTagSlug((prev) => {
-        if (prev && res.items.some((t) => t.slug === prev)) return prev;
-        return res.items[0]?.slug ?? "";
-      });
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không tải được tag."));
-    } finally {
-      setTagsLoading(false);
-    }
-  }, []);
 
   const loadCuration = useCallback(async () => {
     setCurationLoading(true);
@@ -122,7 +87,6 @@ export function MlCurationSection({
 
   useEffect(() => {
     queueMicrotask(() => {
-      void loadTags();
       void loadCuration();
       void loadProducts();
       if (onlineProp === undefined) {
@@ -132,12 +96,7 @@ export function MlCurationSection({
           .catch(() => setDetectedOnline(false));
       }
     });
-  }, [loadTags, loadCuration, loadProducts, onlineProp]);
-
-  const selectedTag = useMemo(
-    () => tags.find((t) => t.id === selectedTagId) ?? null,
-    [tags, selectedTagId],
-  );
+  }, [loadCuration, loadProducts, onlineProp]);
 
   const productMap = useMemo(
     () => new Map(products.map((p) => [String(p.id), p])),
@@ -149,98 +108,7 @@ export function MlCurationSection({
     return found ? found.name : `#${id}`;
   };
 
-  /* ------------------------------- Tab 1: Tag ------------------------------- */
-  const handleCreateTag = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = newTagName.trim();
-    if (!trimmed) return;
-    setBusyTag(true);
-    setTagsError(null);
-    try {
-      const created = await api.admin.createMlTag({ name: trimmed });
-      setTags((prev) => [...prev, created]);
-      setSelectedTagId(created.id);
-      setKeywordTagSlug((prev) => prev || created.slug);
-      setNewTagName("");
-      toast(`Đã tạo tag "${created.name}".`);
-      onChanged?.();
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không tạo được tag."));
-    } finally {
-      setBusyTag(false);
-    }
-  };
-
-  const handleDeleteTag = async (tag: AdminTag) => {
-    if (!window.confirm(`Xóa tag "${tag.name}"?`)) return;
-    setBusyTag(true);
-    setTagsError(null);
-    try {
-      await api.admin.deleteMlTag(tag.id);
-      setTags((prev) => {
-        const next = prev.filter((t) => t.id !== tag.id);
-        if (selectedTagId === tag.id) setSelectedTagId(next[0]?.id ?? null);
-        return next;
-      });
-      toast(`Đã xóa tag "${tag.name}".`);
-      onChanged?.();
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không xóa được tag."));
-    } finally {
-      setBusyTag(false);
-    }
-  };
-
-  const toggleTagProduct = async (productId: number) => {
-    if (!selectedTag) return;
-    const tagId = selectedTag.id;
-    const prevIds = selectedTag.productIds;
-    const nextIds = prevIds.includes(productId)
-      ? prevIds.filter((id) => id !== productId)
-      : [...prevIds, productId];
-
-    const seq = ++tagSaveSeqRef.current;
-    setTagsError(null);
-    setTags((prev) =>
-      prev.map((t) =>
-        t.id === tagId ? { ...t, productIds: nextIds, productCount: nextIds.length } : t,
-      ),
-    );
-
-    try {
-      const updated = await api.admin.setMlTagProducts(tagId, nextIds);
-      if (tagSaveSeqRef.current === seq) {
-        setTags((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      }
-      onChanged?.();
-    } catch (err) {
-      if (tagSaveSeqRef.current === seq) {
-        setTags((prev) =>
-          prev.map((t) =>
-            t.id === tagId ? { ...t, productIds: prevIds, productCount: prevIds.length } : t,
-          ),
-        );
-      }
-      const message = errorMessage(err, "Không lưu được thay đổi tag.");
-      setTagsError(message);
-      toast(message);
-    }
-  };
-
-  const filteredTagProducts = useMemo(() => {
-    const kw = tagProductSearch.trim().toLowerCase();
-    if (!kw) return products.slice(0, 30);
-    return products
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(kw) ||
-          p.brand?.name.toLowerCase().includes(kw) ||
-          p.category?.name.toLowerCase().includes(kw),
-      )
-      .slice(0, 30);
-  }, [products, tagProductSearch]);
-
-  /* ------------------------------ Tab 2: Mua kèm ----------------------------- */
+  /* ------------------------------ Tab 1: Mua kèm ----------------------------- */
   const filteredBundleProducts = useMemo(() => {
     const kw = bundleSearch.trim().toLowerCase();
     return products
@@ -296,7 +164,7 @@ export function MlCurationSection({
     }
   };
 
-  /* --------------------------- Tab 3: Nổi bật ------------------------- */
+  /* --------------------------- Tab 2: Nổi bật ------------------------- */
   const handleSaveFeaturedRules = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const ratingVal = Number(minRating);
@@ -351,7 +219,7 @@ export function MlCurationSection({
 
   const overrideEntries = Object.entries(curation?.featured_rules.overrides ?? {});
 
-  /* ---------------------------- Tab 4: Tìm kiếm -------------------------- */
+  /* ---------------------------- Tab 3: Tìm kiếm -------------------------- */
   const handleAddSearchSample = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = sampleText.trim();
@@ -395,52 +263,6 @@ export function MlCurationSection({
     }
   };
 
-  const handleAddKeywordTag = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const kw = keywordText.trim();
-    const slug = keywordTagSlug.trim();
-    if (!kw || !slug) return;
-    setBusySearch(true);
-    setCurationError(null);
-    try {
-      const created = await api.admin.addMlKeywordTag({ keyword: kw, tag_slug: slug });
-      setCuration((prev) =>
-        prev ? { ...prev, keyword_tags: [...prev.keyword_tags, created] } : prev,
-      );
-      setKeywordText("");
-      toast("Đã thêm liên kết.");
-      onChanged?.();
-    } catch (err) {
-      setCurationError(errorMessage(err, "Không thêm được liên kết."));
-    } finally {
-      setBusySearch(false);
-    }
-  };
-
-  const handleDeleteKeywordTag = async (id: string) => {
-    setBusySearch(true);
-    setCurationError(null);
-    try {
-      await api.admin.deleteMlKeywordTag(id);
-      setCuration((prev) =>
-        prev
-          ? { ...prev, keyword_tags: prev.keyword_tags.filter((k) => k.id !== id) }
-          : prev,
-      );
-      toast("Đã xóa.");
-      onChanged?.();
-    } catch (err) {
-      setCurationError(errorMessage(err, "Không xóa được."));
-    } finally {
-      setBusySearch(false);
-    }
-  };
-
-  const tagNameBySlug = useMemo(
-    () => new Map(tags.map((t) => [t.slug, t.name])),
-    [tags],
-  );
-
   return (
     <section
       aria-label="Dạy gợi ý"
@@ -451,7 +273,6 @@ export function MlCurationSection({
         <div role="tablist" aria-label="Nhóm dạy gợi ý" className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: "tags", label: "Tag" },
               { id: "bundles", label: "Mua kèm" },
               { id: "featured", label: "Nổi bật" },
               { id: "search", label: "Tìm kiếm" },
@@ -478,120 +299,7 @@ export function MlCurationSection({
         </div>
       </div>
 
-      {/* Tab 1: Tag */}
-      {tab === "tags" ? (
-        <div className="space-y-4">
-          <form onSubmit={handleCreateTag} className="flex items-center gap-2">
-            <div className="min-w-0 flex-1">
-              <TextInput
-                value={newTagName}
-                onChange={(e) => setNewTagName(e.target.value)}
-                placeholder="Tên tag mới…"
-                aria-label="Tên tag mới"
-                disabled={busyTag}
-              />
-            </div>
-            <Button type="submit" className="shrink-0" disabled={busyTag || !newTagName.trim()}>
-              Thêm
-            </Button>
-          </form>
-
-          <ErrorNote message={tagsError} />
-
-          {tagsLoading ? (
-            <Note>Đang tải…</Note>
-          ) : tags.length === 0 ? (
-            <Note>Chưa có tag nào.</Note>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-[280px_minmax(0,1fr)] xl:grid-cols-[320px_minmax(0,1fr)]">
-              <ul className="max-h-[240px] space-y-1.5 overflow-y-auto rounded-card border border-line bg-subtle/40 p-2.5 lg:max-h-[480px]">
-                {tags.map((tag) => {
-                  const active = tag.id === selectedTagId;
-                  return (
-                    <li
-                      key={tag.id}
-                      className={`flex items-center justify-between gap-2 rounded-btn px-3 py-2 text-sm ${
-                        active ? "bg-accent-soft font-medium text-accent" : "bg-bg hover:bg-subtle"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTagId(tag.id)}
-                        className="min-w-0 flex-1 truncate text-left"
-                      >
-                        {tag.name}{" "}
-                        <span className="text-xs text-muted">({tag.productCount})</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteTag(tag)}
-                        disabled={busyTag}
-                        className="shrink-0 px-1 py-0.5 text-xs text-danger hover:underline disabled:opacity-50"
-                        aria-label={`Xóa tag ${tag.name}`}
-                      >
-                        Xóa
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="min-w-0 space-y-3 rounded-card border border-line p-3.5 sm:p-4">
-                {selectedTag ? (
-                  <>
-                    <h3 className="break-words text-sm font-semibold">
-                      {selectedTag.name} ({selectedTag.productIds.length})
-                    </h3>
-
-                    <TextInput
-                      value={tagProductSearch}
-                      onChange={(e) => setTagProductSearch(e.target.value)}
-                      placeholder="Tìm sản phẩm…"
-                      aria-label="Tìm sản phẩm cho tag"
-                    />
-
-                    {productsLoading ? (
-                      <Note>Đang tải…</Note>
-                    ) : (
-                      <div className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
-                        {filteredTagProducts.map((product) => {
-                          const checked = selectedTag.productIds.includes(product.id);
-                          return (
-                            <label
-                              key={product.id}
-                              className={`flex min-w-0 cursor-pointer items-center gap-3 rounded-btn border px-3 py-2 text-sm ${
-                                checked
-                                  ? "border-accent/50 bg-accent-soft/40"
-                                  : "border-line bg-bg hover:bg-subtle/60"
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => void toggleTagProduct(product.id)}
-                                className="size-4 shrink-0 accent-accent"
-                              />
-                              <Thumb src={product.imageUrl} alt={product.name} />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate font-medium">{product.name}</p>
-                                <p className="text-xs text-muted">{money(product.price)}</p>
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Note>Chọn một tag.</Note>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      ) : null}
-
-      {/* Tab 2: Mua kèm */}
+      {/* Tab 1: Mua kèm */}
       {tab === "bundles" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
@@ -715,7 +423,7 @@ export function MlCurationSection({
         </div>
       ) : null}
 
-      {/* Tab 3: Nổi bật */}
+      {/* Tab 2: Nổi bật */}
       {tab === "featured" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
@@ -849,13 +557,13 @@ export function MlCurationSection({
         </div>
       ) : null}
 
-      {/* Tab 4: Tìm kiếm */}
+      {/* Tab 3: Tìm kiếm */}
       {tab === "search" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
           <ErrorNote message={curationError} />
 
-          <div className="grid gap-4 lg:grid-cols-2">
+          <div className="grid gap-4">
             <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
               <h3 className="text-sm font-semibold">Câu tìm kiếm mẫu</h3>
               <form
@@ -914,73 +622,6 @@ export function MlCurationSection({
                 </ul>
               ) : (
                 <Note>Chưa có mẫu nào.</Note>
-              )}
-            </div>
-
-            <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
-              <h3 className="text-sm font-semibold">Từ khóa → Tag</h3>
-              <form
-                onSubmit={handleAddKeywordTag}
-                className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto] lg:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_180px_auto]"
-              >
-                <TextInput
-                  value={keywordText}
-                  onChange={(e) => setKeywordText(e.target.value)}
-                  placeholder="Từ khóa (VD: văn phòng, fps)…"
-                  aria-label="Từ khóa"
-                  className="lg:col-span-2 xl:col-span-1"
-                  disabled={!online || busySearch || tags.length === 0}
-                />
-                <Select
-                  aria-label="Chọn tag"
-                  value={keywordTagSlug}
-                  disabled={!online || busySearch || tags.length === 0}
-                  onChange={(e) => setKeywordTagSlug(e.target.value)}
-                >
-                  {tags.length === 0 ? (
-                    <option value="">Chưa có tag</option>
-                  ) : (
-                    tags.map((tag) => (
-                      <option key={tag.id} value={tag.slug}>
-                        {tag.name}
-                      </option>
-                    ))
-                  )}
-                </Select>
-                <Button
-                  type="submit"
-                  className="w-full sm:w-auto"
-                  disabled={!online || busySearch || !keywordText.trim() || !keywordTagSlug}
-                >
-                  Thêm
-                </Button>
-              </form>
-
-              {curation?.keyword_tags.length ? (
-                <ul className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
-                  {curation.keyword_tags.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
-                    >
-                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
-                        <span className="min-w-0 break-words font-medium">“{item.keyword}”</span>
-                        <span className="text-muted">→</span>
-                        <Pill tone="ok">{tagNameBySlug.get(item.tag_slug) ?? item.tag_slug}</Pill>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busySearch}
-                        onClick={() => void handleDeleteKeywordTag(item.id)}
-                        className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
-                      >
-                        Xóa
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Note>Chưa có liên kết nào.</Note>
               )}
             </div>
           </div>

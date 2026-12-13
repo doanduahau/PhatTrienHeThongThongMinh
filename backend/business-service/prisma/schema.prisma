@@ -23,6 +23,8 @@ model User {
   verifyTokenHash String? @map("verify_token_hash") @db.VarChar(64)
   verifyTokenExpires DateTime? @map("verify_token_expires")
   createdAt DateTime @default(now()) @map("created_at")
+  recommendationPreferences Json? @map("recommendation_preferences")
+  preferencesCompletedAt DateTime? @map("preferences_completed_at")
 
   cart         Cart?
   orders       Order[]
@@ -188,7 +190,6 @@ model Product {
   ratings      Rating[]
   reviews      Review[]
   productViews ProductView[]
-  productTags  ProductTag[]
   mouse        Mouse?
   keyboard   Keyboard?
   headphone  Headphone?
@@ -296,32 +297,7 @@ model Mousepad {
   @@map("mousepads")
 }
 
-/// Tag sản phẩm do admin gắn (dùng cho tìm kiếm thông minh & gợi ý)
-model Tag {
-  id        Int      @id @default(autoincrement())
-  name      String   @db.VarChar(100)
-  slug      String   @unique @db.VarChar(100)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  products ProductTag[]
-
-  @@map("tags")
-}
-
-/// Bảng nối N-N giữa sản phẩm và tag
-model ProductTag {
-  productId Int @map("product_id")
-  tagId     Int @map("tag_id")
-
-  product Product @relation(fields: [productId], references: [id], onDelete: Cascade)
-  tag     Tag     @relation(fields: [tagId], references: [id], onDelete: Cascade)
-
-  @@id([productId, tagId])
-  @@index([tagId])
-  @@map("product_tags")
-}
-
-/// Câu tìm kiếm mẫu huấn luyện phân loại ý định (Naive Bayes)
+/// Câu tìm kiếm mẫu huấn luyện phân loại ý định (SVM)
 model SearchSample {
   id        Int      @id @default(autoincrement())
   text      String   @unique @db.VarChar(300)
@@ -329,15 +305,4 @@ model SearchSample {
   createdAt DateTime @default(now()) @map("created_at")
 
   @@map("search_samples")
-}
-
-/// Ánh xạ từ khóa tìm kiếm -> mã tag sản phẩm (Tag.slug)
-model KeywordTag {
-  id        Int      @id @default(autoincrement())
-  keyword   String   @db.VarChar(120)
-  tagSlug   String   @map("tag_slug") @db.VarChar(100)
-  createdAt DateTime @default(now()) @map("created_at")
-
-  @@unique([keyword, tagSlug])
-  @@map("keyword_tags")
 }

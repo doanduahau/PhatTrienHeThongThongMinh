@@ -282,6 +282,8 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
     folded = fold_vietnamese(text)
     money_text = _normalize_money_text(text)
     categories = _detect_categories(folded)
+    if "chuot" in categories and "ban_phim" in categories and not re.search(r"ban phim|keyboard", folded):
+        categories.remove("ban_phim")
     brands = _detect_brands(folded)
     polling_context = bool(
         re.search(r"\b(?:polling|hz|tan so quet|do tre|rate)\b", folded)
@@ -294,12 +296,17 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
         "min_weight_g": None,
         "polling_rate_hz": None,
         "connectivity": [],
-        "hotswap": False,
-        "mac_support": False,
-        "has_mic": False,
-        "noise_cancelling": False,
-        "silent": False,
-        "rgb": False,
+        "hotswap": None,
+        "mac_support": None,
+        "has_mic": None,
+        "noise_cancelling": None,
+        "silent": None,
+        "layout": None,
+        "rapid_trigger": None,
+        "hand_orientation": None,
+        "switch_type": None,
+        "switch": None,
+        "headphone_type": None,
         "category": categories[0] if categories else None,
         "categories": categories,
         "brand": brands[0] if brands else None,
@@ -410,28 +417,74 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
     ]
 
     # ---------------- Thuoc tinh boolean ----------------
-    result["hotswap"] = bool(
-        re.search(
-            r"hot[\s-]?swap|thay switch|thay phim|doi switch|socket\s*(?:3|5)\s*pin",
-            folded,
-        )
+    def boolean_attribute(pattern: str) -> bool | None:
+        match = re.search(pattern, folded)
+        if match is None:
+            return None
+        prefix = folded[max(0, match.start() - 24):match.start()]
+        return not bool(re.search(r"khong(?:\s+(?:co|can|ho|tro))*\s*$|without\s*$|no\s*$", prefix))
+
+    result["hotswap"] = boolean_attribute(
+        r"hot[\s-]?swap|thay switch|doi switch|socket\s*(?:3|5)\s*pin"
     )
-    result["mac_support"] = bool(
-        re.search(r"\bmac\b|macos|mac os|macbook|layout mac|phim mac", folded)
-    )
-    result["has_mic"] = bool(re.search(r"\bmic\b|micro", folded))
-    result["noise_cancelling"] = bool(
-        re.search(
-            r"chong on|khu on|\banc\b|noise cancel|active noise|cach am", folded
-        )
-    )
-    result["silent"] = bool(
-        re.search(
-            r"\bsilent\b|im lang|khong on|it on|khong tieng|nhe nhang|phong hop",
-            folded,
-        )
-    )
-    result["rgb"] = bool(re.search(r"\brgb\b|\bargb\b|\bled\b|den led", folded))
+    result["mac_support"] = boolean_attribute(r"\bmac\b|macos|mac os|macbook")
+    result["has_mic"] = boolean_attribute(r"\bmic\b|micro")
+
+    # "Chống ồn" của chuột/bàn phím là switch silent, của tai nghe là ANC.
+    is_input_device = bool(set(categories) & {"chuot", "ban_phim"})
+    noise_pattern = r"chong on|khu on|\banc\b|noise cancel|active noise"
+    result["noise_cancelling"] = None if is_input_device else boolean_attribute(noise_pattern)
+    quiet_pattern = r"\bsilent\b|im lang|khong on|it on|khong tieng|click em|go em|chuot em"
+    if is_input_device:
+        quiet_pattern += r"|chong on|khu on"
+    result["silent"] = boolean_attribute(quiet_pattern)
+
+    layout_match = re.search(r"(?<!\d)(60|65|75)\s*%", folded)
+    if layout_match:
+        result["layout"] = layout_match.group(1) + "%"
+    elif re.search(r"\btkl\b|tenkeyless|\b87\s*(?:%|phim|keys?\b)|khong (?:co )?numpad", folded):
+        result["layout"] = "TKL"
+    elif re.search(r"full[\s-]?size|(?:\b104|\b108)\s*(?:phim|keys?\b)|co numpad|day du phim", folded):
+        result["layout"] = "Fullsize"
+    if result["layout"] and not categories:
+        categories.append("ban_phim")
+        result["category"] = "ban_phim"
+
+    rapid_pattern = r"rapid\s*trigger|\brapid\b|hall effect|cam bien hall"
+    if re.search(rapid_pattern, folded):
+        result["rapid_trigger"] = not bool(re.search(r"khong (?:co |can )?(?:rapid|hall)", folded))
+
+    if re.search(r"doi xung|\bambidextrous\b|\bsymmetrical\b", folded):
+        result["hand_orientation"] = "symmetrical"
+    elif re.search(r"cong thai hoc|\bergonomic\b", folded) and "chuot" in categories:
+        result["hand_orientation"] = "ergonomic"
+
+    switch_patterns = [
+        ("Linear", r"\blinear\b|tuyen tinh|switch do|red switch|switch red"),
+        ("Tactile", r"\btactile\b|switch nau|brown switch|switch brown|co khac"),
+        ("Clicky", r"\bclicky\b|switch xanh|blue switch|switch blue"),
+    ]
+    for switch_name, pattern in switch_patterns:
+        if re.search(pattern, folded):
+            result["switch"] = switch_name
+            break
+    mouse_switch_match = re.search(r"\b(huano|omron|kailh|optical)\b", folded)
+    if mouse_switch_match and "chuot" in categories:
+        result["switch_type"] = mouse_switch_match.group(1)
+        # "switch Omron" không phải yêu cầu tìm bàn phím.
+        if "ban_phim" in categories and not re.search(r"ban phim|keyboard", folded):
+            categories.remove("ban_phim")
+            result["category"] = categories[0]
+
+    for headphone_type, pattern in [
+        ("in_ear", r"\biem\b|in[\s-]?ear|nhet tai|nhot tai"),
+        ("on_ear", r"on[\s-]?ear"),
+        ("over_ear", r"over[\s-]?ear|chup tai"),
+        ("soundcard", r"sound\s*card|\bdac\b"),
+    ]:
+        if re.search(pattern, folded):
+            result["headphone_type"] = headphone_type
+            break
 
     # ---------------- Tu khoa ten model cu the (Model keyword) ----------------
     model_keywords: list[str] = []

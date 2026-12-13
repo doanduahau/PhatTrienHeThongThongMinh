@@ -11,46 +11,6 @@ const DEFAULT_SEARCH_CSV = path.resolve(
 
 const VALID_INTENTS = new Set(["tim_kiem_san_pham", "ngoai_pham_vi"]);
 
-export const DEFAULT_KEYWORD_TAGS = [
-  // game_cs2_valorant
-  { keyword: "fps", tagSlug: "game_cs2_valorant" },
-  { keyword: "valorant", tagSlug: "game_cs2_valorant" },
-  { keyword: "cs2", tagSlug: "game_cs2_valorant" },
-  { keyword: "bắn súng", tagSlug: "game_cs2_valorant" },
-  // game_moba
-  { keyword: "moba", tagSlug: "game_moba" },
-  { keyword: "lol", tagSlug: "game_moba" },
-  { keyword: "liên minh", tagSlug: "game_moba" },
-  // van_phong_lam_viec
-  { keyword: "văn phòng", tagSlug: "van_phong_lam_viec" },
-  { keyword: "làm việc", tagSlug: "van_phong_lam_viec" },
-  { keyword: "im lặng", tagSlug: "van_phong_lam_viec" },
-  // setup_cong_thai_hoc
-  { keyword: "công thái học", tagSlug: "setup_cong_thai_hoc" },
-  { keyword: "ergo", tagSlug: "setup_cong_thai_hoc" },
-  { keyword: "chống mỏi", tagSlug: "setup_cong_thai_hoc" },
-  // setup_toi_gian_minimalism
-  { keyword: "tối giản", tagSlug: "setup_toi_gian_minimalism" },
-  { keyword: "minimal", tagSlug: "setup_toi_gian_minimalism" },
-  // setup_rgb
-  { keyword: "rgb", tagSlug: "setup_rgb" },
-  { keyword: "đèn led", tagSlug: "setup_rgb" },
-  // ket_noi_khong_day
-  { keyword: "không dây", tagSlug: "ket_noi_khong_day" },
-  { keyword: "wireless", tagSlug: "ket_noi_khong_day" },
-  // ket_noi_da_thiet_bi
-  { keyword: "đa thiết bị", tagSlug: "ket_noi_da_thiet_bi" },
-  { keyword: "bluetooth", tagSlug: "ket_noi_da_thiet_bi" },
-  { keyword: "tri-mode", tagSlug: "ket_noi_da_thiet_bi" },
-  // am_thanh
-  { keyword: "âm thanh", tagSlug: "am_thanh" },
-  { keyword: "chống ồn", tagSlug: "am_thanh" },
-  { keyword: "tai nghe", tagSlug: "am_thanh" },
-  // dieu_khien_chuot_ban_phim
-  { keyword: "chuột bàn phím", tagSlug: "dieu_khien_chuot_ban_phim" },
-  { keyword: "bộ gear", tagSlug: "dieu_khien_chuot_ban_phim" },
-];
-
 /** Parse một dòng CSV hỗ trợ dấu ngoặc kép (RFC 4180). */
 function parseCsvLine(line) {
   const fields = [];
@@ -122,21 +82,11 @@ export async function seedSearchSamples(client = prisma, csvPath = DEFAULT_SEARC
     inserted += res.count;
   }
 
-  const keywordRes = await client.keywordTag.createMany({
-    data: DEFAULT_KEYWORD_TAGS,
-    skipDuplicates: true,
-  });
-
-  const [totalSearchSamples, totalKeywordTags] = await Promise.all([
-    client.searchSample.count(),
-    client.keywordTag.count(),
-  ]);
+  const totalSearchSamples = await client.searchSample.count();
   return {
     csvRowsParsed: rows.length,
     newlyInserted: inserted,
     totalSearchSamples,
-    newlyInsertedKeywordTags: keywordRes.count,
-    totalKeywordTags,
   };
 }
 

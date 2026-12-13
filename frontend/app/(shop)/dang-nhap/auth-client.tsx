@@ -1,10 +1,11 @@
 "use client";
 
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useStore } from "@/components/store";
 import { Button, Container } from "@/components/ui";
+import { hasPreferenceChoices } from "@/lib/preference-search";
 
 /** Chỉ nhận đường dẫn nội bộ để tránh chuyển hướng ra ngoài. */
 const safeNext = (requested: string | null) =>
@@ -18,15 +19,27 @@ function AuthForms() {
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const next = safeNext(searchParams.get("next"));
+  const destination = useRef<string | null>(null);
 
   useEffect(() => {
-    if (ready && user) router.replace(next);
+    if (ready && user) router.replace(destination.current ?? next);
   }, [ready, user, router, next]);
 
-  const finish = async (session: Awaited<ReturnType<typeof api.login>>) => {
+  const finish = async (session: Awaited<ReturnType<typeof api.login>>, onboarding = false) => {
+    if (!onboarding && session.user.role !== "admin") {
+      try {
+        const saved = await api.preferences();
+        onboarding = !hasPreferenceChoices(saved.preferences);
+      } catch {
+        onboarding = true;
+      }
+    }
+    const returnTo = searchParams.has("next") ? next : "/";
+    const target = onboarding ? `/so-thich?next=${encodeURIComponent(returnTo)}` : next;
+    destination.current = target;
     await login(session);
     toast(`Xin chào ${session.user.username}.`);
-    router.push(next);
+    router.push(target);
     router.refresh();
   };
 
@@ -60,7 +73,7 @@ function AuthForms() {
         password: data.get("password")?.toString() ?? "",
         address: data.get("address")?.toString().trim() || undefined,
       });
-      await finish(session);
+      await finish(session, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng ký thất bại.");
     } finally {

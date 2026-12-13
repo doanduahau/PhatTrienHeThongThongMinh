@@ -53,12 +53,13 @@ test("category slug cannot break the detail mapping; display name remains editab
 test("login returns public fields while retaining role and token for the admin UI", async (t) => {
   const password = await hashPassword("test-password");
   stub(t, prisma.user, "findFirst", async () => ({
-    id: 1, username: "fixture", email: "fixture@example.test", address: null,
+    id: 1, username: "fixture", fullName: "Fixture User", email: "fixture@example.test", address: null,
     role: "admin", emailVerified: true, createdAt: new Date(), password, isLocked: false,
     resetTokenHash: "private", verifyTokenHash: "private", resetTokenExpires: new Date(), verifyTokenExpires: new Date(),
   }));
   const result = await login({ account: "fixture", password: "test-password" });
-  assert.deepEqual(Object.keys(result.user).sort(), ["id", "username", "email", "address", "role", "emailVerified", "createdAt"].sort());
+  assert.deepEqual(Object.keys(result.user).sort(), ["id", "username", "fullName", "email", "address", "role", "emailVerified", "createdAt"].sort());
+  assert.equal(result.user.fullName, "Fixture User");
   assert.equal(result.user.role, "admin");
   assert.equal(typeof result.token, "string");
   await assert.rejects(login({ account: "fixture", password: "wrong-password" }), (error) => error.httpStatus === 401);

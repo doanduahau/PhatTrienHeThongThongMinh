@@ -10,7 +10,7 @@ const SUGGESTIONS = [
   "chuột không dây dưới 2 triệu",
   "bàn phím 75% có rapid trigger",
   "tai nghe chống ồn dưới 3 triệu",
-  "ghế công thái học lưng lưới",
+  "bàn phím 87 phím có hotswap",
 ];
 
 type SearchSlideItem = {

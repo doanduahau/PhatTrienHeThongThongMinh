@@ -1,8 +1,9 @@
 import { prisma } from "../clients/prisma.client.js";
 import { mlClient } from "../clients/ml.client.js";
+import { getPreferenceConfig } from "./preference.service.js";
 
 /**
- * Tìm kiếm thông minh: ML (Naive Bayes + Regex) chỉ phân tích câu truy vấn,
+ * Tìm kiếm thông minh: ML (SVM + Regex) chỉ phân tích câu truy vấn,
  * backend tự dựng filter Prisma. Nhờ vậy schema CSDL chỉ tồn tại ở backend.
  */
 
@@ -37,7 +38,11 @@ const isHeadphone = (filter) => ({ headphone: { is: filter } });
 
 const buildConnectivityFilters = (values = []) => {
   const filters = [];
-  const wantsWireless = values.includes("wireless") || values.includes("multi");
+  const wantsWireless = values.includes("wireless");
+
+  if (values.includes("multi")) {
+    return [isMouse({ connectivity: "tri_mode" }), isKeyboard({ connectivity: "tri_mode" })];
+  }
 
   if (wantsWireless) {
     filters.push(
@@ -66,55 +71,12 @@ const buildConnectivityFilters = (values = []) => {
   return filters;
 };
 
-const switchFilter = (keywords) => ({
-  OR: keywords.map((keyword) => isKeyboard({ switch: containsInsensitive(keyword) })),
-});
-
-/** Map soft tag -> filter Prisma. Tag không có cột tương ứng sẽ bị bỏ qua. */
-const SOFT_TAG_FILTERS = {
-  cong_thai_hoc: isMouse({ handOrientation: "ergonomic" }),
-  doi_xung: isMouse({ handOrientation: "symmetrical" }),
-  sieu_nhe_under_60g: isMouse({ weightG: { lt: 60 } }),
-  rapid_trigger: isKeyboard({ hasRapidTrigger: true }),
-  hot_swap: isKeyboard({ hasHotswap: true }),
-  layout_mac_chuan: isKeyboard({ supportMacos: true }),
-  switch_linear: switchFilter(["Red", "Linear", "Yellow", "Silver", "Magnetic"]),
-  switch_tactile: switchFilter(["Brown", "Tactile", "Banana", "Purple"]),
-  switch_clicky: switchFilter(["Blue", "Clicky", "Green"]),
-  layout_compact: isKeyboard({ layout: { in: ["60%", "65%", "75%", "TKL"] } }),
-  fullsize_nhap_lieu_excel: isKeyboard({ layout: "Fullsize" }),
-  iem: isHeadphone({ headphoneType: "in_ear" }),
-  tai_nghe_on_ear_nhe: isHeadphone({ headphoneType: "on_ear" }),
-  cach_am_tot: isHeadphone({ hasAnc: true }),
-  mic_loc_on_dam_thoai_hop: isHeadphone({ hasMic: true }),
-  tri_mode: {
-    OR: [
-      isMouse({ connectivity: "tri_mode" }),
-      isKeyboard({ connectivity: "tri_mode" }),
-    ],
-  },
-  polling_rate_cao: {
-    OR: [
-      isMouse({ pollingRateHz: { gte: 4000 } }),
-      isKeyboard({ pollingRateHz: { gte: 4000 } }),
-    ],
-  },
-  game_cs2_valorant: {
-    OR: [
-      isMouse({ pollingRateHz: { gte: 1000 } }),
-      isKeyboard({ hasRapidTrigger: true }),
-    ],
-  },
-};
-
 /**
  * Chuyển kết quả parse của ML thành `where` của Prisma.
  */
 export const buildSmartSearchWhere = (
   hardConstraints = {},
-  softTags = [],
   rawQuery = "",
-  dbTagSlugs = new Set(),
 ) => {
   const clauses = [];
 
@@ -143,8 +105,8 @@ export const buildSmartSearchWhere = (
   }
 
   const price = {};
-  if (hardConstraints.min_price) price.gte = hardConstraints.min_price;
-  if (hardConstraints.max_price) price.lte = hardConstraints.max_price;
+  if (hardConstraints.min_price != null) price.gte = hardConstraints.min_price;
+  if (hardConstraints.max_price != null) price.lte = hardConstraints.max_price;
   if (Object.keys(price).length > 0) {
     clauses.push({ price });
   }
@@ -170,24 +132,49 @@ export const buildSmartSearchWhere = (
     });
   }
 
-  if (hardConstraints.hotswap) clauses.push(isKeyboard({ hasHotswap: true }));
-  if (hardConstraints.mac_support) clauses.push(isKeyboard({ supportMacos: true }));
-  if (hardConstraints.has_mic) clauses.push(isHeadphone({ hasMic: true }));
-  if (hardConstraints.noise_cancelling) clauses.push(isHeadphone({ hasAnc: true }));
+  if (typeof hardConstraints.hotswap === "boolean") {
+    clauses.push(isKeyboard({ hasHotswap: hardConstraints.hotswap }));
+  }
+  if (typeof hardConstraints.mac_support === "boolean") {
+    clauses.push(isKeyboard({ supportMacos: hardConstraints.mac_support }));
+  }
+  if (typeof hardConstraints.has_mic === "boolean") {
+    clauses.push(isHeadphone({ hasMic: hardConstraints.has_mic }));
+  }
+  if (typeof hardConstraints.noise_cancelling === "boolean") {
+    clauses.push(isHeadphone({ hasAnc: hardConstraints.noise_cancelling }));
+  }
 
-  const matchedDbTags = dbTagSlugs instanceof Set ? dbTagSlugs : new Set(dbTagSlugs ?? []);
-  for (const tag of softTags) {
-    const filter = SOFT_TAG_FILTERS[tag];
-    const hasDbTag = matchedDbTags.has(tag);
-    if (filter && hasDbTag) {
-      clauses.push({
-        OR: [filter, { productTags: { some: { tag: { slug: tag } } } }],
-      });
-    } else if (filter) {
-      clauses.push(filter);
-    } else if (hasDbTag) {
-      clauses.push({ productTags: { some: { tag: { slug: tag } } } });
-    }
+  // Thuộc tính được trích xuất trực tiếp từ truy vấn, đối chiếu cột thông số DB.
+  if (hardConstraints.layout) clauses.push(isKeyboard({ layout: hardConstraints.layout }));
+  if (typeof hardConstraints.rapid_trigger === "boolean") {
+    clauses.push(isKeyboard({ hasRapidTrigger: hardConstraints.rapid_trigger }));
+  }
+  if (hardConstraints.hand_orientation) {
+    clauses.push(isMouse({ handOrientation: hardConstraints.hand_orientation }));
+  }
+  if (hardConstraints.switch_type) {
+    clauses.push(isMouse({ switchType: containsInsensitive(hardConstraints.switch_type) }));
+  }
+  if (hardConstraints.switch) {
+    const switchKeywords = {
+      Linear: ["Linear", "Red", "Yellow", "Silver", "Magnetic"],
+      Tactile: ["Tactile", "Brown", "Banana", "Purple"],
+      Clicky: ["Clicky", "Blue", "Green"],
+    }[hardConstraints.switch] ?? [hardConstraints.switch];
+    clauses.push({ OR: switchKeywords.map((value) => isKeyboard({ switch: containsInsensitive(value) })) });
+  }
+  if (hardConstraints.headphone_type) {
+    clauses.push(isHeadphone({ headphoneType: hardConstraints.headphone_type }));
+  }
+  if (typeof hardConstraints.silent === "boolean") {
+    const silentFilter = hardConstraints.silent
+      ? containsInsensitive("silent")
+      : { not: { contains: "silent" }, mode: "insensitive" };
+    clauses.push({ OR: [
+      isMouse({ switchType: silentFilter }),
+      isKeyboard({ switch: silentFilter }),
+    ] });
   }
 
   // Không bóc tách được gì -> tìm tự do theo tên/hãng, tránh trả toàn bộ sản phẩm.
@@ -214,7 +201,6 @@ const normalizeAnalysis = (parsed) => ({
   isSearch: parsed.is_search,
   shouldQueryDb: parsed.should_query_db,
   hardConstraints: parsed.hard_constraints ?? {},
-  softTags: parsed.soft_tags ?? [],
 });
 
 const emptyPage = (page, limit) => ({
@@ -224,9 +210,11 @@ const emptyPage = (page, limit) => ({
   totalPages: 1,
 });
 
-export const smartSearch = async (query, { page = 1, limit = 20 } = {}) => {
-  const parsed = await mlClient.parseSearch(query);
-  const source = parsed ? "ml" : "fallback";
+export const smartSearch = async (query, { page = 1, limit = 20, preferences } = {}) => {
+  // Explicit onboarding choices already have validated product attributes.
+  // Preserve them exactly rather than guessing their meaning from the display query.
+  const parsed = preferences ? null : await mlClient.parseSearch(query);
+  const source = preferences ? "preferences" : parsed ? "ml" : "fallback";
 
   const analysis = parsed
     ? normalizeAnalysis(parsed)
@@ -236,53 +224,53 @@ export const smartSearch = async (query, { page = 1, limit = 20 } = {}) => {
         isSearch: true,
         shouldQueryDb: true,
         hardConstraints: {},
-        softTags: [],
       };
 
   if (analysis.shouldQueryDb === false || analysis.isSearch === false) {
     return { query, source, analysis, items: [], pagination: emptyPage(page, limit) };
   }
 
-  // Ghép thêm tag_slug từ bảng keyword_tags nếu câu truy vấn chứa từ khóa admin đã cấu hình.
-  const queryLower = String(query ?? "").toLowerCase();
-  const keywordMappings = queryLower
-    ? await prisma.keywordTag.findMany({ select: { keyword: true, tagSlug: true } })
-    : [];
-  const keywordMatchedSlugs = keywordMappings
-    .filter((row) => row.keyword && queryLower.includes(row.keyword.toLowerCase()))
-    .map((row) => row.tagSlug);
-
-  const mergedSoftTags = [...new Set([...analysis.softTags, ...keywordMatchedSlugs])];
-  if (keywordMatchedSlugs.length > 0) {
-    analysis.softTags = mergedSoftTags;
+  let preferenceWhere;
+  if (preferences) {
+    const config = getPreferenceConfig(preferences.categorySlug);
+    const fields = { category: { slug: preferences.categorySlug } };
+    const constraints = { categories: [preferences.categorySlug.replaceAll("-", "_")] };
+    const price = {};
+    if (preferences.budgetMin !== undefined) {
+      price.gte = preferences.budgetMin;
+      constraints.min_price = preferences.budgetMin;
+    }
+    if (preferences.budgetMax !== undefined) {
+      price.lte = preferences.budgetMax;
+      constraints.max_price = preferences.budgetMax;
+    }
+    if (Object.keys(price).length) fields.price = price;
+    const detail = {};
+    const constraintKeys = { connectivity: "connectivity", handOrientation: "hand_orientation", layout: "layout", supportMacos: "mac_support", headphoneType: "headphone_type", hasMic: "has_mic", hasAnc: "noise_cancelling", size: "size" };
+    for (const [key, value] of Object.entries(preferences.attributes ?? {})) {
+      detail[key] = key === "connectivity" && ["wired", "wireless"].includes(value)
+        ? { in: [value, "tri_mode"] } : value;
+      constraints[constraintKeys[key]] = key === "connectivity" ? [value] : value;
+    }
+    if (config && Object.keys(detail).length) fields[config.relation] = { is: detail };
+    preferenceWhere = fields;
+    analysis.hardConstraints = constraints;
+    analysis.confidence = 1;
   }
 
-  let dbTagSlugs = new Set();
-  if (mergedSoftTags.length > 0) {
-    const matchedTags = await prisma.tag.findMany({
-      where: { slug: { in: mergedSoftTags } },
-      select: { slug: true },
-    });
-    dbTagSlugs = new Set(matchedTags.map((row) => row.slug));
-  }
-
-  // is_active: hàng đã ngưng bán không xuất hiện ở mọi luồng tìm kiếm.
+  // Hàng đã ngưng bán không xuất hiện trong kết quả tìm kiếm.
   const where = {
-    ...(source === "fallback" && dbTagSlugs.size === 0
-      ? {
-          OR: [
-            { name: containsInsensitive(query) },
-            { brand: { name: containsInsensitive(query) } },
-          ],
-        }
-      : buildSmartSearchWhere(analysis.hardConstraints, mergedSoftTags, query, dbTagSlugs)),
+    ...(preferenceWhere ?? buildSmartSearchWhere(analysis.hardConstraints, query)),
     isActive: true,
+    ...(preferences ? { stockQuantity: { gt: 0 } } : {}),
   };
 
   const [items, total] = await prisma.$transaction([
     prisma.product.findMany({
       where,
-      orderBy: [{ rating: "desc" }, { price: "asc" }],
+      orderBy: preferences
+        ? [{ rating: "desc" }, { ratingCount: "desc" }, { price: "asc" }, { id: "asc" }]
+        : [{ rating: "desc" }, { price: "asc" }],
       skip: (page - 1) * limit,
       take: limit,
       include: productInclude,
