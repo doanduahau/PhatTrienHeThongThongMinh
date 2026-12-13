@@ -488,8 +488,9 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
 
     # ---------------- Tu khoa ten model cu the (Model keyword) ----------------
     model_keywords: list[str] = []
-    for m_tok in re.findall(r"\b(?:g\s*pro\s*x|superlight|g502|g304|mx\s*master|viper|deathadder|orochi|basilisk|f75|f87|nb\s*f80|nb\s*f160|wh-1000xm5|cloud\s*ii|cloud\s*3|cloud\s*iii|x2\s*v2|sora|atlantis|maya|thorn|zero|hien|wan'er|waner|aeron)\b", folded):
-        model_keywords.append(m_tok.strip())
+    for m_tok in re.findall(r"\b(?:g\s*pro\s*x|super\s*light(?:\s*2)?|g502|g304|mx\s*master|viper|deathadder|orochi|basilisk|f75|f87|nb\s*f80|nb\s*f160|wh-1000xm5|cloud\s*ii|cloud\s*3|cloud\s*iii|x2\s*v2|sora|atlantis|maya|thorn|zero|hien|wan'er|waner|aeron)\b", folded):
+        normalized_tok = re.sub(r"super\s+light", "superlight", m_tok.strip())
+        model_keywords.append(normalized_tok)
     if model_keywords:
         result["keyword"] = model_keywords[0]
 

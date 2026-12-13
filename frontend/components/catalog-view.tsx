@@ -377,6 +377,7 @@ export async function CatalogView({
                         {image ? (
                           <Image
                             src={image}
+                            unoptimized={image.startsWith("http:")}
                             alt={product.name}
                             fill
                             sizes="56px"

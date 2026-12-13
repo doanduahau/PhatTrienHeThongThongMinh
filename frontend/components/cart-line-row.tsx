@@ -21,6 +21,7 @@ function Thumb({
       {image ? (
         <Image
           src={image}
+          unoptimized={image.startsWith("http:")}
           alt={line.name}
           width={88}
           height={88}

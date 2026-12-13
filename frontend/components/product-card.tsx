@@ -10,7 +10,7 @@ import { QuickAdd } from "./quick-add";
  * Ảnh + tên + giá. Toàn bộ card là một link (pseudo-element phủ hết card),
  * nút thêm nhanh nằm ngoài link nên vẫn bấm được.
  */
-export function ProductCard({ product }: { product: Product }) {
+export function ProductCard({ product, openInNewTab = false }: { product: Product; openInNewTab?: boolean }) {
   const image = resolveImage(product.imageUrl);
   // List API chỉ trả `isInStock`; chi tiết mới có `stockQuantity` → thiếu số lượng thì vẫn còn hàng.
   const out =
@@ -20,12 +20,15 @@ export function ProductCard({ product }: { product: Product }) {
     <li className="relative list-none">
       <Link
         href={`/san-pham/${product.id}`}
+        target={openInNewTab ? "_blank" : undefined}
+        rel={openInNewTab ? "noopener noreferrer" : undefined}
         className="group flex h-full flex-col overflow-hidden rounded-card border border-line bg-bg transition-colors after:absolute after:inset-0 after:content-[''] hover:border-accent/40"
       >
         <div className="relative aspect-[3/2] w-full overflow-hidden bg-subtle">
           {image ? (
             <Image
               src={image}
+              unoptimized={image.startsWith("http:")}
               alt={product.name}
               fill
               sizes="(min-width: 1280px) 25vw, (min-width: 768px) 33vw, (min-width: 360px) 50vw, 100vw"
@@ -62,16 +65,18 @@ export function ProductCard({ product }: { product: Product }) {
 export function ProductGrid({
   products,
   className,
+  openInNewTab = false,
 }: {
   products: Product[];
   className?: string;
+  openInNewTab?: boolean;
 }) {
   const layoutClass =
     className ?? "grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-4";
   return (
     <ul className={`grid gap-3 sm:gap-4 lg:gap-6 ${layoutClass}`}>
       {products.map((product) => (
-        <ProductCard key={product.id} product={product} />
+        <ProductCard key={product.id} product={product} openInNewTab={openInNewTab} />
       ))}
     </ul>
   );

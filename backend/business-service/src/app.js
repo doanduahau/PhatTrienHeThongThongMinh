@@ -18,12 +18,20 @@ import recommendationRoute from "./routes/recommendation.route.js";
 import paymentRoute from "./routes/payment.route.js";
 import { sendSuccess, sendError } from "./utils/response.js";
 import { env } from "./config/env.js";
+import { UPLOAD_DIR } from "./services/upload.service.js";
 
 const app = express();
 
 // 1. Middleware cơ bản
 app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static(UPLOAD_DIR, {
+  dotfiles: "deny",
+  index: false,
+  maxAge: "1y",
+  immutable: true,
+  setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+}));
 
 if (env.nodeEnv !== "test") {
   app.use(morgan("dev"));

@@ -5,7 +5,6 @@ import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useStore } from "@/components/store";
 import { Button, Container } from "@/components/ui";
-import { hasPreferenceChoices } from "@/lib/preference-search";
 
 /** Chỉ nhận đường dẫn nội bộ để tránh chuyển hướng ra ngoài. */
 const safeNext = (requested: string | null) =>
@@ -29,7 +28,7 @@ function AuthForms() {
     if (!onboarding && session.user.role !== "admin") {
       try {
         const saved = await api.preferences();
-        onboarding = !hasPreferenceChoices(saved.preferences);
+        onboarding = !saved.completed;
       } catch {
         onboarding = true;
       }
@@ -39,7 +38,7 @@ function AuthForms() {
     destination.current = target;
     await login(session);
     toast(`Xin chào ${session.user.username}.`);
-    router.push(target);
+    router.replace(target);
     router.refresh();
   };
 

@@ -210,6 +210,49 @@ const emptyPage = (page, limit) => ({
   totalPages: 1,
 });
 
+const tokenizeSearchQuery = (rawQuery = "") =>
+  rawQuery
+    .trim()
+    .split(/\s+/)
+    .map((token) => token.trim())
+    .filter((token) => token.length >= 2 || /^[0-9a-zA-Z]$/.test(token));
+
+const buildTokenNameWhere = (rawQuery = "") => {
+  const tokens = tokenizeSearchQuery(rawQuery);
+  if (tokens.length === 0) return null;
+  const clauses = tokens.map((token) => ({
+    OR: [
+      { name: containsInsensitive(token) },
+      { brand: { name: containsInsensitive(token) } },
+    ],
+  }));
+  return clauses.length === 1 ? clauses[0] : { AND: clauses };
+};
+
+const hasOnlyBroadTaxonomyConstraints = (constraints = {}) => {
+  if (constraints.keyword) return false;
+  const specificKeys = [
+    "min_price",
+    "max_price",
+    "max_weight_g",
+    "min_weight_g",
+    "polling_rate_hz",
+    "hotswap",
+    "mac_support",
+    "has_mic",
+    "noise_cancelling",
+    "silent",
+    "layout",
+    "rapid_trigger",
+    "hand_orientation",
+    "switch_type",
+    "switch",
+    "headphone_type",
+  ];
+  if (specificKeys.some((key) => constraints[key] != null)) return false;
+  return (constraints.connectivity?.length ?? 0) === 0;
+};
+
 export const smartSearch = async (query, { page = 1, limit = 20, preferences } = {}) => {
   // Explicit onboarding choices already have validated product attributes.
   // Preserve them exactly rather than guessing their meaning from the display query.
@@ -227,6 +270,42 @@ export const smartSearch = async (query, { page = 1, limit = 20, preferences } =
       };
 
   if (analysis.shouldQueryDb === false || analysis.isSearch === false) {
+    const tokenWhere = buildTokenNameWhere(query);
+    if (tokenWhere) {
+      const fallbackWhere = { ...tokenWhere, isActive: true };
+      const [items, total] = await prisma.$transaction([
+        prisma.product.findMany({
+          where: fallbackWhere,
+          orderBy: [{ rating: "desc" }, { price: "asc" }],
+          skip: (page - 1) * limit,
+          take: limit,
+          include: productInclude,
+        }),
+        prisma.product.count({ where: fallbackWhere }),
+      ]);
+      if (total > 0) {
+        return {
+          query,
+          source: "catalog",
+          analysis: {
+            ...analysis,
+            intent: "tim_kiem_san_pham",
+            isSearch: true,
+            shouldQueryDb: true,
+          },
+          items: items.map((product) => ({
+            ...product,
+            isInStock: product.stockQuantity > 0,
+          })),
+          pagination: {
+            page,
+            limit,
+            total,
+            totalPages: Math.max(1, Math.ceil(total / limit)),
+          },
+        };
+      }
+    }
     return { query, source, analysis, items: [], pagination: emptyPage(page, limit) };
   }
 
@@ -259,11 +338,49 @@ export const smartSearch = async (query, { page = 1, limit = 20, preferences } =
   }
 
   // Hàng đã ngưng bán không xuất hiện trong kết quả tìm kiếm.
+  const baseWhere = preferenceWhere ?? buildSmartSearchWhere(analysis.hardConstraints, query);
   const where = {
-    ...(preferenceWhere ?? buildSmartSearchWhere(analysis.hardConstraints, query)),
+    ...baseWhere,
     isActive: true,
     ...(preferences ? { stockQuantity: { gt: 0 } } : {}),
   };
+
+  if (!preferences && hasOnlyBroadTaxonomyConstraints(analysis.hardConstraints)) {
+    const tokenWhere = buildTokenNameWhere(query);
+    if (tokenWhere && tokenizeSearchQuery(query).length >= 2) {
+      const narrowedWhere = {
+        AND: [baseWhere, tokenWhere],
+        isActive: true,
+      };
+      const [narrowedItems, narrowedTotal] = await prisma.$transaction([
+        prisma.product.findMany({
+          where: narrowedWhere,
+          orderBy: [{ rating: "desc" }, { price: "asc" }],
+          skip: (page - 1) * limit,
+          take: limit,
+          include: productInclude,
+        }),
+        prisma.product.count({ where: narrowedWhere }),
+      ]);
+      if (narrowedTotal > 0) {
+        return {
+          query,
+          source,
+          analysis,
+          items: narrowedItems.map((product) => ({
+            ...product,
+            isInStock: product.stockQuantity > 0,
+          })),
+          pagination: {
+            page,
+            limit,
+            total: narrowedTotal,
+            totalPages: Math.max(1, Math.ceil(narrowedTotal / limit)),
+          },
+        };
+      }
+    }
+  }
 
   const [items, total] = await prisma.$transaction([
     prisma.product.findMany({

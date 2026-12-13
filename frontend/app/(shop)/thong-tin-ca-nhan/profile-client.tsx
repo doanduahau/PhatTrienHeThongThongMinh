@@ -6,7 +6,6 @@ import { Button, ButtonLink, Container, EmptyState } from "@/components/ui";
 import { AccountSidebar } from "@/components/account-sidebar";
 import { api, ApiError } from "@/lib/api";
 import type { User } from "@/lib/types";
-import { hasPreferenceChoices } from "@/lib/preference-search";
 
 function ProfileForms({
   user,
@@ -152,7 +151,7 @@ function ProfileForms({
                 value={address}
                 onChange={(e) => setAddress(e.target.value)}
                 placeholder="Số nhà, tên đường, phường/xã, quận/huyện, tỉnh/thành..."
-                className="w-full min-w-0 rounded-btn border border-line bg-bg px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
+                className="w-full min-w-0 resize-none rounded-btn border border-line bg-bg px-3 py-2.5 text-sm focus:border-accent focus:outline-none"
               />
             </div>
           </form>
@@ -251,9 +250,8 @@ export default function ProfileClient() {
   useEffect(() => {
     if (!userId) return;
     let cancelled = false;
-    void api.preferences().then(({ preferences }) => {
-      const hasChoices = hasPreferenceChoices(preferences);
-      if (!cancelled) setPreferencesPromptFor(hasChoices ? null : userId);
+    void api.preferences().then(({ completed }) => {
+      if (!cancelled) setPreferencesPromptFor(completed ? null : userId);
     }).catch(() => { /* Keep the profile usable if preferences cannot be loaded. */ });
     return () => { cancelled = true; };
   }, [userId]);

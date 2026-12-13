@@ -1,4 +1,7 @@
 import crypto from "node:crypto";
+import { mkdir, writeFile } from "node:fs/promises";
+import { fileURLToPath } from "node:url";
+import path from "node:path";
 import { createClient } from "@supabase/supabase-js";
 import { env } from "../config/env.js";
 import { AppError } from "../utils/AppError.js";
@@ -11,6 +14,7 @@ const EXT_BY_MIME = {
 };
 
 let client = null;
+export const UPLOAD_DIR = fileURLToPath(new URL("../../uploads/", import.meta.url));
 
 const getClient = () => {
   if (!env.supabaseUrl || !env.supabaseServiceKey) {
@@ -27,11 +31,19 @@ const getClient = () => {
   return client;
 };
 
-export const uploadImage = async (file) => {
-  const storage = getClient().storage.from(env.supabaseBucket);
-  const path = `products/${crypto.randomUUID()}.${EXT_BY_MIME[file.mimetype]}`;
+export const uploadImage = async (file, publicBaseUrl = `http://localhost:${env.port}`) => {
+  const imagePath = `products/${crypto.randomUUID()}.${EXT_BY_MIME[file.mimetype]}`;
 
-  const { error } = await storage.upload(path, file.buffer, {
+  if (!env.supabaseUrl || !env.supabaseServiceKey) {
+    await mkdir(path.join(UPLOAD_DIR, "products"), { recursive: true });
+    await writeFile(path.join(UPLOAD_DIR, imagePath), file.buffer, { flag: "wx" });
+    const url = new URL(`/uploads/${imagePath}`, env.publicApiUrl || publicBaseUrl).href;
+    return { url, source: "upload", path: imagePath, size: file.size, contentType: file.mimetype };
+  }
+
+  const storage = getClient().storage.from(env.supabaseBucket);
+
+  const { error } = await storage.upload(imagePath, file.buffer, {
     contentType: file.mimetype,
     upsert: false,
   });
@@ -40,6 +52,6 @@ export const uploadImage = async (file) => {
     throw new AppError("Upload ảnh lên storage thất bại!", { status: "502", httpStatus: 502 });
   }
 
-  const { data } = storage.getPublicUrl(path);
-  return { url: data.publicUrl, source: "upload", path, size: file.size, contentType: file.mimetype };
+  const { data } = storage.getPublicUrl(imagePath);
+  return { url: data.publicUrl, source: "upload", path: imagePath, size: file.size, contentType: file.mimetype };
 };

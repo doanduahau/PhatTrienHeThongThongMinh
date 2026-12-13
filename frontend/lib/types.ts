@@ -39,6 +39,28 @@ export type Pagination = {
 
 export type ProductList = { items: Product[]; pagination: Pagination };
 
+export type ProductRatingSummary = {
+  rating: number;
+  ratingCount: number;
+  distribution: { score: number; count: number }[];
+};
+
+export type ProductReview = {
+  id: string;
+  username: string;
+  content: string;
+  score: number | null;
+  createdAt: string;
+};
+
+export type ProductReviewList = { items: ProductReview[]; pagination: Pagination };
+
+export type MyProductReview = {
+  myScore: number | null;
+  review: { id: string; content: string; createdAt: string } | null;
+  canReview: boolean;
+};
+
 export type FeaturedList = {
   source: string;
   reason?: string;

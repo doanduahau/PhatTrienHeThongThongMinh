@@ -24,7 +24,12 @@ export default async function proxy(req: NextRequest) {
     const token = req.cookies.get(COOKIE_NAME)?.value;
     if (token) {
       const { res, payload } = await beFetch("auth/me", { token });
-      if (res.ok && payload.data?.id) return NextResponse.next();
+      if (res.ok && payload.data?.id) {
+        const saved = await beFetch("recommendations/preferences", { token });
+        if (saved.res.ok && saved.payload.data?.completed === false) {
+          return NextResponse.next();
+        }
+      }
     }
     return NextResponse.rewrite(new URL("/khong-tim-thay", req.url));
   }

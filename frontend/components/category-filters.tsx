@@ -1,7 +1,7 @@
 "use client";
 
 import Link from "next/link";
-import { useEffect, useState, type CSSProperties, type ReactNode } from "react";
+import { useEffect, useState, type ReactNode } from "react";
 import { useRouter, useSearchParams } from "next/navigation";
 import type { Brand } from "@/lib/types";
 
@@ -574,39 +574,7 @@ export function CategoryFilters({
 }) {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const [maxHeight, setMaxHeight] = useState<number | null>(null);
   const [mobileOpen, setMobileOpen] = useState(false);
-
-  useEffect(() => {
-    let ticking = false;
-    const updateMaxHeight = () => {
-      if (ticking) return;
-      ticking = true;
-      requestAnimationFrame(() => {
-        if (window.innerWidth >= 1024) {
-          const resultsEl = document.getElementById("product-results-section");
-          if (resultsEl) {
-            const newH = resultsEl.offsetHeight;
-            setMaxHeight((prev) => (prev !== newH ? newH : prev));
-          }
-        }
-        ticking = false;
-      });
-    };
-
-    updateMaxHeight();
-    const resultsEl = document.getElementById("product-results-section");
-    if (!resultsEl) return;
-
-    const observer = new ResizeObserver(updateMaxHeight);
-    observer.observe(resultsEl);
-    window.addEventListener("resize", updateMaxHeight);
-
-    return () => {
-      observer.disconnect();
-      window.removeEventListener("resize", updateMaxHeight);
-    };
-  }, [searchParams]);
 
   useEffect(() => {
     if (!mobileOpen) return;
@@ -817,8 +785,7 @@ export function CategoryFilters({
       {/* Sidebar bộ lọc desktop (lg+) */}
       <aside
         aria-label="Bộ lọc"
-        className="hidden flex-col space-y-1 lg:flex lg:max-h-[var(--filters-max-h)]"
-        style={maxHeight ? ({ "--filters-max-h": `${maxHeight}px` } as CSSProperties) : undefined}
+        className="hidden min-w-0 flex-col space-y-1 lg:sticky lg:top-[calc(108px+1rem)] lg:flex lg:max-h-[calc(100dvh-108px-2rem)]"
       >
         {/* Tiêu đề & Đặt lại */}
         <div className="flex h-11 shrink-0 items-center justify-between border-b border-line bg-bg pb-4">
@@ -844,8 +811,8 @@ export function CategoryFilters({
           ) : null}
         </div>
 
-        {/* Phần thân sidebar: ẩn scrollbar hoàn toàn, có padding phải tránh đè mũi tên */}
-        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto pr-3 [scrollbar-width:none] [&::-webkit-scrollbar]:hidden">
+        {/* Giới hạn theo màn hình, độc lập với số sản phẩm; cuộn khi mở nhiều nhóm. */}
+        <div className="min-h-0 flex-1 space-y-1 overflow-y-auto overscroll-contain pr-3 [scrollbar-width:thin]">
           <FilterSections
             slugs={slugs}
             brands={brands}
