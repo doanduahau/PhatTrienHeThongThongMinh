@@ -22,14 +22,15 @@ export async function beFetch(
     query = "",
   }: { method?: string; body?: unknown; token?: string; query?: string } = {},
 ) {
-  const headers: Record<string, string> = { "Content-Type": "application/json" };
+  const multipart = body instanceof FormData;
+  const headers: Record<string, string> = multipart ? {} : { "Content-Type": "application/json" };
   if (token) headers.Authorization = `Bearer ${token}`;
   let res: Response;
   try {
     res = await fetch(`${BE_BASE}/api/${path}${query}`, {
       method,
       headers,
-      body: body === undefined ? undefined : JSON.stringify(body),
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
       cache: "no-store",
     });
   } catch {

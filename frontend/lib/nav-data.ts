@@ -129,7 +129,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Các trang thông tin trên topbar. */
 export const INFO_LINKS: NavGroupLink[] = [
   { label: "Giao hàng", href: "/giao-hang" },
-  { label: "Đổi trả & bảo hành", href: "/doi-tra-bao-hanh" },
+  { label: "Đổi trả", href: "/doi-tra-bao-hanh" },
   { label: "Liên hệ", href: "/lien-he" },
 ];
 

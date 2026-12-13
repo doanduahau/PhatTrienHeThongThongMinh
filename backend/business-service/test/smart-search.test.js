@@ -162,3 +162,41 @@ test("explicit negative booleans are constraints while null values are omitted",
     ],
   });
 });
+
+test("product name rejected by SVM still finds matching products in catalog", async (t) => {
+  replace(t, mlClient, "parseSearch", async () => ({
+    intent: "ngoai_pham_vi", confidence: 0.98, is_search: false, should_query_db: false, hard_constraints: {},
+  }));
+  let capturedWhere;
+  replace(t, prisma.product, "findMany", ({ where }) => {
+    capturedWhere = where;
+    return Promise.resolve([{ id: 7, name: "Logitech Pebble M350", stockQuantity: 5 }]);
+  });
+  replace(t, prisma.product, "count", () => Promise.resolve(1));
+  replace(t, prisma, "$transaction", async (queries) => Promise.all(queries));
+
+  const result = await smartSearch("Pebble M350");
+  assert.equal(result.analysis.shouldQueryDb, true);
+  assert.equal(result.items.length, 1);
+  assert.equal(capturedWhere.isActive, true);
+  assert.equal(capturedWhere.AND.length, 2);
+});
+
+test("brand-only ML parse narrows by product name tokens when catalog matches exist", async (t) => {
+  replace(t, mlClient, "parseSearch", async () => ({
+    intent: "tim_kiem_san_pham", confidence: 0.95, is_search: true, should_query_db: true,
+    hard_constraints: { brands: ["Logitech"] },
+  }));
+  let capturedWhere;
+  replace(t, prisma.product, "findMany", ({ where }) => {
+    capturedWhere = where;
+    return Promise.resolve([{ id: 7, name: "Logitech Pebble M350", stockQuantity: 5 }]);
+  });
+  replace(t, prisma.product, "count", () => Promise.resolve(1));
+  replace(t, prisma, "$transaction", async (queries) => Promise.all(queries));
+
+  const result = await smartSearch("logitech pebble m350");
+  assert.equal(result.items.length, 1);
+  assert.equal(capturedWhere.isActive, true);
+  assert.equal(capturedWhere.AND.length, 2);
+});

@@ -113,10 +113,11 @@ Chưa cấu hình SMTP thì nội dung mail (kèm token) được in ra console 
 | GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity`, `isInStock`, `detail` |
 | GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại; thương hiệu nằm ở `brand: { id, name }` |
 | POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục (không chứa `brand`, không nhận `rating`) |
-| GET | `/api/products/:id/rating` | — | Điểm trung bình + số lượt chấm: `{ rating, ratingCount }` |
+| GET | `/api/products/:id/rating` | — | Điểm trung bình, số lượt chấm và phân bố 1–5 sao từ bảng `ratings`: `{ rating, ratingCount, distribution: [{ score, count }] }` |
 | POST | `/api/products/:id/rating` | Đăng nhập | `{ score }` nguyên 1–5, không cần mua hàng; chấm lại = đổi điểm → `{ rating, ratingCount, myScore }` |
 | DELETE | `/api/products/:id/rating` | Đăng nhập | Rút đánh giá của mình → `{ rating, ratingCount, myScore: null }` |
 | GET | `/api/products/:id/reviews` | — | `?page&limit` — nhận xét kèm `username`, `score`, `content` |
+| GET | `/api/products/:id/reviews/mine` | Đăng nhập | Điểm sao, nhận xét của tài khoản hiện tại và quyền viết nhận xét: `{ myScore, review, canReview }` |
 | POST | `/api/products/:id/reviews` | Đăng nhập | `{ score, content }` — **chỉ người đã mua** (đơn không huỷ); viết lại = sửa |
 | DELETE | `/api/products/:id/reviews` | Đăng nhập | Xoá nhận xét của mình, **giữ** phiếu sao |
 | DELETE | `/api/products/:id/reviews/:reviewId` | Admin | Admin xoá nhận xét theo sản phẩm (`NX-XXXX`) — moderation |
@@ -274,7 +275,7 @@ Content-Type: application/json
 Với upload, gửi `multipart/form-data` có một file tên field `image`; để HTTP client tự tạo boundary. Lấy `data.url` từ response của một trong hai cách và gửi trong JSON `{ "imageUrl": "..." }` của `POST /api/products` hoặc `PUT /api/products/:id`. Endpoint nhập ảnh không tự tạo/sửa sản phẩm. Có thể gửi trực tiếp link HTTP/HTTPS trong JSON sản phẩm nếu không cần bước kiểm tra link riêng.
 
 Ảnh đẩy lên **Supabase Storage** (bucket `SUPABASE_STORAGE_BUCKET`, mặc định `product-images`,
-phải để public). Chưa cấu hình `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì nhánh upload file trả 503; nhánh nhập link vẫn dùng được.
+phải để public). Chưa cấu hình `SUPABASE_URL` + `SUPABASE_SERVICE_ROLE_KEY` thì ảnh được lưu tại `uploads/products/` và phục vụ công khai qua `/uploads/`. Nếu backend chạy sau reverse proxy, đặt `PUBLIC_API_URL` bằng URL công khai. Thư mục `uploads/` cần được giữ lại khi triển khai hoặc gắn ổ lưu trữ bền vững.
 Dùng `url` trả về làm `imageUrl` khi tạo/sửa sản phẩm.
 
 DB lưu một URL tại `products.image_url` (text). URL có thể trỏ đến ảnh bên ngoài hoặc file đã upload lên Storage; file ảnh không lưu trực tiếp trong PostgreSQL. Frontend lấy `imageUrl` từ API sản phẩm để hiển thị theo cùng một cách cho cả hai nguồn.
@@ -308,7 +309,7 @@ Ngoài các biến cũ (xem `.env.example`), các tính năng mới cần:
 | Nhóm | Biến | Ghi chú |
 | :--- | :--- | :--- |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `APP_URL` | Thiếu `SMTP_HOST` → mail in ra console (test local được ngay) |
-| Storage | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Thiếu → upload trả 503 |
+| Storage | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Thiếu → lưu vào `uploads/`; `PUBLIC_API_URL` tuỳ chọn |
 | Ngân hàng | `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | Hiển thị qua `/api/payment-info` |
 | Múi giờ | `APP_TIME_ZONE` | Mặc định `Asia/Ho_Chi_Minh`; ảnh hưởng định dạng ngày và gom nhóm doanh thu |
 

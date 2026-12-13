@@ -1,5 +1,10 @@
 import type { PreferenceOptions, ShoppingPreferences } from "./types";
 
+export function preferenceReturnPath(requested: string | null) {
+  return requested && /^\/[a-z0-9\-/]*(\?.*)?$/i.test(requested) && !requested.startsWith("/so-thich")
+    ? requested : "/";
+}
+
 export function hasPreferenceChoices(preferences: ShoppingPreferences) {
   return Boolean(preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined
     || Object.keys(preferences.attributes ?? {}).length);

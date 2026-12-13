@@ -1,135 +1,37 @@
 import type { Metadata } from "next";
-import { Container } from "@/components/ui";
+import { SupportPage } from "@/components/support-page";
 
 export const metadata: Metadata = {
-  title: "Liên hệ & Hệ thống Showroom",
-  description: "Địa chỉ cửa hàng, kênh hỗ trợ khách hàng và thông tin liên hệ của Gear Shop.",
+  title: "Liên hệ",
+  description: "Số điện thoại, email hỗ trợ và địa chỉ cửa hàng Gear Shop.",
 };
 
 const STORES = [
-  {
-    name: "Showroom PTITHCM (Cơ sở Man Thiện)",
-    address: "97 Man Thiện, Phường Hiệp Phú, TP. Thủ Đức, TP. Hồ Chí Minh",
-    hours: "08:30 – 20:00 (Tất cả các ngày trong tuần)",
-    hotline: "0904.135.321",
-    tag: "Trải nghiệm hơn 100+ mẫu chuột, bàn phím cơ & ghế công thái học",
-  },
-  {
-    name: "Showroom PTITHCM (Cơ sở Quận 1)",
-    address: "11 Nguyễn Đình Chiểu, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh",
-    hours: "08:30 – 20:00 (Tất cả các ngày trong tuần)",
-    hotline: "0904.135.321",
-    tag: "Khu vực test switch, lót chuột Cerapad & đo tư vấn setup",
-  },
-];
-
-const CONTACT_CHANNELS = [
-  {
-    title: "Hotline tư vấn & đặt hàng",
-    detail: "0904.135.321",
-    sub: "Hỗ trợ kỹ thuật, kiểm tra tồn kho và giải đáp thắc mắc 9:00 – 21:00",
-    action: "tel:0904135321",
-    actionLabel: "Gọi ngay",
-  },
-  {
-    title: "Hòm thư hỗ trợ / CSKH",
-    detail: "n23dccn009@student.ptithcm.edu.vn",
-    sub: "Phản hồi thông tin bảo hành, khiếu nại và hóa đơn VAT trong vòng 24h",
-    action: "mailto:n23dccn009@student.ptithcm.edu.vn",
-    actionLabel: "Gửi Email",
-  },
-  {
-    title: "Hợp tác kinh doanh & B2B",
-    detail: "n23dccn010@student.ptithcm.edu.vn",
-    sub: "Cung cấp bàn ghế công thái học, trang bị gaming gear số lượng lớn cho studio, văn phòng",
-    action: "mailto:n23dccn010@student.ptithcm.edu.vn",
-    actionLabel: "Liên hệ đối tác",
-  },
+  { name: "Man Thiện", address: "97 Man Thiện, Phường Hiệp Phú, TP. Thủ Đức, TP. Hồ Chí Minh" },
+  { name: "Nguyễn Đình Chiểu", address: "11 Nguyễn Đình Chiểu, Phường Đa Kao, Quận 1, TP. Hồ Chí Minh" },
 ];
 
 export default function ContactPage() {
   return (
-    <div className="py-8 sm:py-12 lg:py-16">
-      <Container className="max-w-4xl space-y-8 sm:space-y-12">
-        {/* Header */}
-        <header className="space-y-3">
-          <p className="text-xs font-semibold uppercase tracking-wider text-accent sm:text-sm">
-            Thông tin liên lạc
-          </p>
-          <h1 className="text-2xl font-bold tracking-tight text-ink sm:text-3xl lg:text-4xl">
-            Liên hệ & Hệ thống Showroom
-          </h1>
-          <p className="text-sm text-muted sm:text-base">
-            Ghé thăm không gian trải nghiệm thực tế hoặc liên hệ với đội ngũ Gear Shop để được tư vấn chu đáo nhất.
-          </p>
-        </header>
+    <SupportPage title="Liên hệ" intro="Tư vấn sản phẩm và hỗ trợ đơn hàng.">
+      <section aria-label="Gọi hỗ trợ" className="border-b border-line pb-8">
+        <a href="tel:0904135321" className="inline-block text-3xl font-medium tracking-tight transition-colors hover:text-accent sm:text-5xl">0904 135 321 <span aria-hidden="true" className="text-muted">↗</span></a>
+        <p className="mt-3 text-sm text-muted">Tư vấn & hỗ trợ · 09:00–21:00 hằng ngày</p>
+      </section>
 
-        {/* Hệ thống Showroom */}
-        <section aria-labelledby="stores-heading" className="space-y-5 sm:space-y-6">
-          <h2 id="stores-heading" className="text-lg font-bold text-ink sm:text-xl">
-            1. Địa chỉ cửa hàng & Showroom trải nghiệm
-          </h2>
-          <div className="grid gap-4 sm:gap-6 md:grid-cols-2">
-            {STORES.map((store) => (
-              <div
-                key={store.name}
-                className="flex min-w-0 flex-col justify-between space-y-4 rounded-card border border-line bg-bg p-4 sm:p-6"
-              >
-                <div className="space-y-3">
-                  <span className="inline-block max-w-full rounded-btn bg-accent/10 px-3 py-1 text-xs font-semibold text-accent">
-                    {store.name}
-                  </span>
-                  <div className="space-y-1.5 text-sm">
-                    <p className="font-medium leading-relaxed text-ink">📍 {store.address}</p>
-                    <p className="text-muted">⏰ {store.hours}</p>
-                    <p className="text-muted">
-                      📞 Hotline: <span className="font-semibold text-ink">{store.hotline}</span>
-                    </p>
-                  </div>
-                </div>
-                <div className="border-t border-line/60 pt-3">
-                  <p className="text-xs italic text-muted">✨ {store.tag}</p>
-                </div>
-              </div>
-            ))}
-          </div>
-        </section>
+      <section aria-label="Email liên hệ" className="grid gap-7 sm:grid-cols-2 sm:gap-10">
+        <div className="min-w-0"><h2 className="mb-2 text-sm text-muted">Hỗ trợ khách hàng</h2><a href="mailto:n23dccn009@student.ptithcm.edu.vn" className="break-all text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink">n23dccn009@student.ptithcm.edu.vn</a><p className="mt-2 text-xs text-muted">Phản hồi trong 24 giờ</p></div>
+        <div className="min-w-0"><h2 className="mb-2 text-sm text-muted">Hợp tác kinh doanh</h2><a href="mailto:n23dccn010@student.ptithcm.edu.vn" className="break-all text-sm font-medium underline decoration-line underline-offset-4 hover:decoration-ink">n23dccn010@student.ptithcm.edu.vn</a></div>
+      </section>
 
-        {/* Các kênh liên hệ trực tiếp */}
-        <section aria-labelledby="channels-heading" className="space-y-5 sm:space-y-6">
-          <h2 id="channels-heading" className="text-lg font-bold text-ink sm:text-xl">
-            2. Các kênh liên hệ trực tiếp
-          </h2>
-          <div className="grid gap-4 md:grid-cols-3">
-            {CONTACT_CHANNELS.map((ch) => (
-              <div
-                key={ch.title}
-                className="flex min-w-0 flex-col justify-between space-y-4 rounded-card border border-line bg-subtle/50 p-4 sm:p-5"
-              >
-                <div className="min-w-0 space-y-2">
-                  <h3 className="text-sm font-semibold text-ink">{ch.title}</h3>
-                  <p className="break-all font-mono text-xs font-medium text-accent">{ch.detail}</p>
-                  <p className="text-xs leading-relaxed text-muted">{ch.sub}</p>
-                </div>
-                <a
-                  href={ch.action}
-                  className="inline-flex h-10 items-center justify-center rounded-btn border border-line bg-bg px-3 text-xs font-semibold text-ink transition-colors hover:border-accent hover:text-accent"
-                >
-                  {ch.actionLabel}
-                </a>
-              </div>
-            ))}
-          </div>
-        </section>
-
-        {/* Trải nghiệm showroom */}
-        <section className="space-y-3 rounded-card border border-line bg-subtle/40 p-5 sm:p-8">
-          <h3 className="text-base font-bold text-ink sm:text-lg">Ghé showroom để thử đúng cảm giác</h3>
-          <p className="text-sm leading-relaxed text-muted">
-            Mỗi game thủ đều có cỡ tay, dáng cầm chuột và cảm giác phím khác nhau. Đừng ngần ngại ghé showroom Gear Shop để cầm thử form chuột, gõ thử từng switch và ngồi thử các dòng ghế công thái học trước khi quyết định mua.
-          </p>
-        </section>
-      </Container>
-    </div>
+      <section aria-labelledby="stores-title">
+        <div className="mb-5 flex flex-wrap items-center justify-between gap-3"><h2 id="stores-title" className="text-xl font-medium">Ghé cửa hàng</h2><p className="text-xs text-muted">08:30–20:00 · Mỗi ngày</p></div>
+        <div className="grid gap-6 border-t border-line pt-6 sm:grid-cols-2 sm:gap-10">
+          {STORES.map((store) => (
+            <div key={store.name}><h3 className="text-base font-medium">{store.name}</h3><p className="mt-2 max-w-xs text-sm leading-relaxed text-muted">{store.address}</p><a href={`https://www.google.com/maps/search/?api=1&query=${encodeURIComponent(store.address)}`} target="_blank" rel="noreferrer" className="mt-3 inline-flex min-h-11 items-center gap-2 text-sm underline underline-offset-4">Chỉ đường <span aria-hidden="true">↗</span><span className="sr-only"> (mở tab mới)</span></a></div>
+          ))}
+        </div>
+      </section>
+    </SupportPage>
   );
 }

@@ -9,6 +9,17 @@ import {
   adminReviewsQuerySchema,
 } from "../validators/review.validator.js";
 
+export const getMyReview = async (req, res) => {
+  const params = validateInput(productIdParamSchema, req.params);
+  if (!params.success) return sendError(res, "Dữ liệu không hợp lệ!", "400", params.errors, 400);
+  try {
+    const data = await reviewService.getMyReview(req.user.id, params.data.id);
+    return sendSuccess(res, data, "Lấy đánh giá của bạn thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Không lấy được đánh giá của bạn!");
+  }
+};
+
 export const createOrUpdate = async (req, res) => {
   const params = validateInput(productIdParamSchema, req.params);
   if (!params.success) {

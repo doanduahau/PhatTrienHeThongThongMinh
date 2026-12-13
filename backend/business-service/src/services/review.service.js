@@ -4,16 +4,27 @@ import { ORDER_STATUS } from "../utils/constants.js";
 import { endOfDayInAppTz, startOfDayInAppTz } from "../utils/date.js";
 import { lockProduct, applyVoteInTx } from "./rating.service.js";
 
+export const getMyReview = async (userId, productId) => {
+  const product = await prisma.product.findUnique({ where: { id: productId }, select: { id: true } });
+  if (!product) throw notFound("Không tồn tại sản phẩm!");
+  const [vote, review, purchased] = await Promise.all([
+    prisma.rating.findUnique({ where: { userId_productId: { userId, productId } }, select: { score: true } }),
+    prisma.review.findUnique({ where: { userId_productId: { userId, productId } }, select: { id: true, content: true, createdAt: true } }),
+    prisma.orderItem.findFirst({ where: { productId, order: { userId, status: ORDER_STATUS.DELIVERED } }, select: { id: true } }),
+  ]);
+  return { myScore: vote?.score ?? null, review, canReview: Boolean(purchased) };
+};
+
 export const createOrUpdate = async (userId, productId, { score, content }) => {
   return prisma.$transaction(async (tx) => {
     await lockProduct(tx, productId);
 
     const purchased = await tx.orderItem.findFirst({
-      where: { productId, order: { userId, status: { not: ORDER_STATUS.CANCELLED } } },
+      where: { productId, order: { userId, status: ORDER_STATUS.DELIVERED } },
       select: { id: true },
     });
     if (!purchased) {
-      throw badRequest("Bạn cần mua sản phẩm này trước khi viết nhận xét!");
+      throw badRequest("Bạn chỉ có thể viết nhận xét sau khi đơn hàng chứa sản phẩm này đã giao thành công!");
     }
 
     const review = await tx.review.upsert({

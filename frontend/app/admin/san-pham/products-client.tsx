@@ -7,6 +7,7 @@ import { SPEC_BY_SLUG, type SpecField } from "@/lib/product-specs";
 import { money } from "@/lib/format";
 import { useStore } from "@/components/store";
 import { Button } from "@/components/ui";
+import { ProductImageEditor } from "@/components/admin/product-image-editor";
 import {
   Cell,
   ErrorNote,
@@ -120,6 +121,7 @@ export default function AdminProductsClient() {
   const [form, setForm] = useState<Form | null>(null);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [editingImage, setEditingImage] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
   const updateFilter = (patch: Partial<Filters>) => {
     setDraft((prev) => {
@@ -412,7 +414,7 @@ export default function AdminProductsClient() {
         <Pager pagination={pagination} busy={loading} onPage={(next) => setPage(next)} />
       ) : null}
 
-      {form ? (
+      {form && !editingImage ? (
         <Modal
           title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`}
           className="max-w-5xl"
@@ -498,7 +500,17 @@ export default function AdminProductsClient() {
                 onChange={(next) => setForm({ ...form, isActive: next })}
               />
               <span className="text-sm">Đang bán</span>
-              <Thumb src={form.imageUrl} />
+              <button
+                type="button"
+                onClick={() => setEditingImage(true)}
+                title="Bấm để cắt và chỉnh ảnh"
+                aria-label="Cắt và chỉnh ảnh sản phẩm"
+                className="group relative rounded-btn border border-line transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
+              >
+                <Thumb src={form.imageUrl} alt="Ảnh sản phẩm" />
+                <span aria-hidden="true" className="absolute bottom-0 right-0 flex size-5 items-center justify-center rounded-tl-btn rounded-br-btn bg-accent text-xs text-accent-text">✎</span>
+              </button>
+              <button type="button" onClick={() => setEditingImage(true)} className="text-sm text-accent hover:underline">Cắt / chỉnh ảnh</button>
             </div>
 
 
@@ -590,6 +602,17 @@ export default function AdminProductsClient() {
           </div>
           </form>
         </Modal>
+      ) : null}
+
+      {form && editingImage ? (
+        <ProductImageEditor
+          src={form.imageUrl}
+          onClose={() => setEditingImage(false)}
+          onApply={(url) => {
+            setForm((current) => current ? { ...current, imageUrl: url } : current);
+            setEditingImage(false);
+          }}
+        />
       ) : null}
 
       {removing ? (

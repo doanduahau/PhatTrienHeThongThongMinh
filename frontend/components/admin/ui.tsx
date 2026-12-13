@@ -195,7 +195,7 @@ export function Thumb({ src, alt = "" }: { src: string | null | undefined; alt?:
   return (
     <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-btn bg-subtle">
       {image ? (
-        <Image src={image} alt={alt} width={48} height={48} className="size-full object-cover" />
+        <Image src={image} unoptimized={image.startsWith("http:")} alt={alt} width={48} height={48} className="size-full object-cover" />
       ) : null}
     </span>
   );

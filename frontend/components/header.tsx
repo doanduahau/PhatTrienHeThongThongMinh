@@ -116,7 +116,7 @@ function NavGroupItem({
       <Link
         href={group.viewAll.href}
         aria-current={isActive ? "page" : undefined}
-        className={`flex items-center gap-0.5 whitespace-nowrap text-base font-medium transition-colors duration-200 ${isActive
+        className={`flex items-center whitespace-nowrap text-base font-medium transition-colors duration-200 ${isActive
             ? "text-accent underline underline-offset-8"
             : isTransparent
               ? "text-white/90 hover:text-white"
@@ -124,20 +124,6 @@ function NavGroupItem({
           }`}
       >
         {group.name}
-        <span className="flex w-0 shrink-0 items-center overflow-visible ps-1">
-          <svg
-            viewBox="0 0 24 24"
-            fill="none"
-            stroke="currentColor"
-            strokeWidth="2"
-            strokeLinecap="round"
-            strokeLinejoin="round"
-            className="size-3 opacity-70 transition-transform duration-200 group-hover:rotate-180"
-            aria-hidden="true"
-          >
-            <path d="m6 9.5 6 6 6-6" />
-          </svg>
-        </span>
       </Link>
       <div className="pointer-events-none absolute inset-x-0 top-full z-50 pt-2 opacity-0 transition-[opacity,transform] delay-75 duration-200 ease-out group-hover:pointer-events-auto group-hover:opacity-100 group-focus-within:pointer-events-auto group-focus-within:opacity-100">
         <Container>
@@ -487,13 +473,13 @@ export function Header({ nav }: { nav: NavGroup[] }) {
         <AnnouncementBar />
 
         <div className="relative">
-          <Container className="flex h-[4.5rem] items-center gap-2 sm:gap-3 lg:gap-4">
+          <Container className="flex h-[4.5rem] items-center gap-2 sm:gap-3 lg:gap-4 xl:gap-6">
             <Wordmark isTransparent={isTransparent} />
 
             {nav.length > 0 ? (
               <nav
                 aria-label="Danh mục sản phẩm"
-                className="hidden shrink-0 items-center gap-4 xl:flex 2xl:gap-5"
+                className="hidden shrink-0 items-center gap-6 xl:flex"
               >
                 {nav.map((group) => (
                   <NavGroupItem

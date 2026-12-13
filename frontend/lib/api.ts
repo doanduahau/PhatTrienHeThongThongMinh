@@ -23,6 +23,9 @@ import type {
   Product,
   ProductInput,
   ProductList,
+  ProductRatingSummary,
+  ProductReviewList,
+  MyProductReview,
   PreferenceOptions,
   PreferenceState,
   ShoppingPreferences,
@@ -108,12 +111,13 @@ async function authRequest<T>(
   path: string,
   { method = "GET", body }: { method?: string; body?: unknown } = {},
 ): Promise<T> {
+  const multipart = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/proxy/${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: multipart ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
       cache: "no-store",
     });
   } catch {
@@ -158,6 +162,8 @@ async function authFetch<T>(
 
 /** API công khai — đọc phía server, cache ngắn theo Catalog. */
 export const catalogApi = {
+  ratingSummary: (id: number) => request<ProductRatingSummary>(`/api/products/${id}/rating`, { cache: "no-store" }),
+  productReviews: (id: number, page = 1) => request<ProductReviewList>(`/api/products/${id}/reviews${buildQuery({ page, limit: 3 })}`, { cache: "no-store" }),
   categories: () =>
     request<Category[]>("/api/categories", { revalidate: 300 }),
   brands: (params?: QueryParams) => request<Brand[]>(`/api/brands${buildQuery(params)}`, { revalidate: 300 }),
@@ -191,6 +197,11 @@ export const catalogApi = {
 
 /** API phía client — đăng nhập qua cookie httpOnly, không cache. */
 export const api = {
+  myProductReview: (id: number) => authRequest<MyProductReview>(`products/${id}/reviews/mine`),
+  rateProduct: (id: number, score: number) => authRequest<{ rating: number; ratingCount: number; myScore: number }>(`products/${id}/rating`, { method: "POST", body: { score } }),
+  reviewProduct: (id: number, body: { score: number; content: string }) => authRequest<{ myScore: number }>(`products/${id}/reviews`, { method: "POST", body }),
+  removeProductRating: (id: number) => authRequest<unknown>(`products/${id}/rating`, { method: "DELETE" }),
+  removeProductReview: (id: number) => authRequest<unknown>(`products/${id}/reviews`, { method: "DELETE" }),
   searchPreferences: (params: { q: string; preferences: string }) =>
     authRequest<SmartSearchResult>(`products/search/smart${buildQuery({ ...params, limit: 8 })}`),
   preferenceOptions: () => authRequest<PreferenceOptions>("recommendations/preference-options"),
@@ -303,6 +314,11 @@ export const api = {
 
     products: (params: QueryParams = {}) =>
       authRequest<ProductList>(`products${buildQuery(params)}`),
+    uploadProductImage: (image: Blob) => {
+      const body = new FormData();
+      body.append("image", image, "product.webp");
+      return authRequest<{ url: string }>("admin/uploads", { method: "POST", body });
+    },
     createProduct: (payload: ProductInput) =>
       authRequest<Product>("products", { method: "POST", body: payload }),
     updateProduct: (id: number, payload: ProductInput) =>

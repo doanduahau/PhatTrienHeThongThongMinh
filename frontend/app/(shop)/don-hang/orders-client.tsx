@@ -46,7 +46,7 @@ function OrderCard({
             <li key={item.id} className="flex items-center gap-3 text-sm">
               <span className="flex size-12 shrink-0 items-center justify-center overflow-hidden rounded-btn bg-subtle">
                 {image ? (
-                  <Image src={image} alt="" width={48} height={48} className="size-full object-cover" />
+                  <Image src={image} unoptimized={image.startsWith("http:")} alt="" width={48} height={48} className="size-full object-cover" />
                 ) : null}
               </span>
               <span className="min-w-0 flex-1 break-words">

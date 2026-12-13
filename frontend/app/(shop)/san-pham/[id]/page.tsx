@@ -5,12 +5,14 @@ import { notFound } from "next/navigation";
 import type { Metadata } from "next";
 import type { Product } from "@/lib/types";
 import { catalogApi, ApiError } from "@/lib/api";
+import { getStorefrontRecommendations } from "@/lib/home-data";
 import { money, resolveImage } from "@/lib/format";
 import { Container, Rating, ColorDot, Skeleton } from "@/components/ui";
 import { CategoryArt } from "@/components/category-art";
 import { AddToCart } from "@/components/add-to-cart";
 import { ProductCard } from "@/components/product-card";
 import { ProductViewTracker } from "@/components/product-view-tracker";
+import { ProductReviews } from "@/components/product-reviews";
 
 const DETAIL_LABELS: Record<string, string> = {
   connectivity: "Kết nối",
@@ -90,7 +92,7 @@ export async function generateMetadata({
 
 async function ProductDetail({ product }: { product: Product }) {
   // ML tắt vẫn có fallback ở server; nếu cả hai lỗi thì bỏ qua khối này.
-  const [similar, bundles] = await Promise.all([
+  const [similar, bundles, ratingSummary] = await Promise.all([
     catalogApi
       .similar(product.id, 6)
       .then((data) => data.items)
@@ -99,7 +101,25 @@ async function ProductDetail({ product }: { product: Product }) {
       .bundles(product.id, 8)
       .then((data) => data.items)
       .catch(() => []),
+    catalogApi.ratingSummary(product.id).catch(() => null),
   ]);
+
+  let bottomItems = bundles;
+  let bottomHeading = "Thường mua kèm";
+
+  if (bottomItems.length === 0) {
+    const recommendations = await getStorefrontRecommendations().catch(() => null);
+    if (recommendations?.items.length) {
+      const excludedIds = new Set([product.id, ...similar.map((item) => item.id)]);
+      bottomItems = recommendations.items
+        .filter((item) => !excludedIds.has(item.id))
+        .slice(0, 8);
+      if (bottomItems.length > 0) {
+        bottomHeading =
+          recommendations.title === "Gợi ý cho bạn" ? "Gợi ý cho bạn" : "Gợi ý sản phẩm";
+      }
+    }
+  }
 
   const image = resolveImage(product.imageUrl);
   const available = product.stockQuantity > 0;
@@ -112,30 +132,33 @@ async function ProductDetail({ product }: { product: Product }) {
     <>
       <ProductViewTracker productId={product.id} />
       <Container className="py-6 sm:py-8">
-        <section className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-2 lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_19rem]" aria-labelledby="product-name">
-          <div className="relative flex aspect-[4/3] min-w-0 items-center justify-center overflow-hidden rounded-card border border-line bg-bg lg:col-start-1 lg:row-start-1">
+        <section className="grid grid-cols-1 items-start gap-6 sm:gap-8 lg:grid-cols-2 lg:items-stretch lg:gap-10 xl:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_19rem]" aria-labelledby="product-name">
+          <div className="relative flex aspect-[4/3] min-w-0 items-center justify-center overflow-hidden rounded-card border border-line bg-bg lg:col-start-1 lg:row-start-1 lg:aspect-auto lg:h-full lg:min-h-[420px]">
             {image ? (
               <Image
                 src={image}
+                unoptimized={image.startsWith("http:")}
                 alt={product.name}
                 fill
                 sizes="(min-width: 1280px) 40vw, (min-width: 1024px) 50vw, 100vw"
                 priority
-                className="object-cover"
+                className="object-contain p-4 sm:p-6"
               />
             ) : (
               <CategoryArt slug={product.category?.slug} className="size-24 text-muted sm:size-28" />
             )}
           </div>
 
-          <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-span-2 lg:row-start-1">
+          <div className="min-w-0 space-y-4 lg:col-start-2 lg:row-start-1">
             {product.brand?.name ? (
               <p className="text-sm font-medium text-muted">{product.brand.name}</p>
             ) : null}
             <h1 id="product-name" className="text-2xl font-bold leading-tight break-words sm:text-3xl lg:text-4xl">
               {product.name}
             </h1>
-            <Rating value={product.rating} count={product.ratingCount} />
+            <Link href="#danh-gia" className="inline-block text-sm text-muted hover:text-accent">
+              {ratingSummary?.ratingCount ? <Rating value={ratingSummary.rating} count={ratingSummary.ratingCount} /> : "Chưa có đánh giá"}
+            </Link>
             <p className="border-b border-line pb-4 text-2xl font-bold text-ink tabular-nums sm:text-3xl">
               {money(product.price)}
             </p>
@@ -205,8 +228,12 @@ async function ProductDetail({ product }: { product: Product }) {
             </div>
           </div>
 
+          <div className="min-w-0 self-start lg:col-start-2 lg:row-start-2">
+            <ProductReviews key={product.id} productId={product.id} initialSummary={ratingSummary} />
+          </div>
+
           {specs.length > 0 ? (
-            <div className="min-w-0 rounded-card border border-line bg-bg p-4 sm:p-6 lg:col-start-1 lg:row-start-2">
+            <div className="min-w-0 self-start rounded-card border border-line bg-bg p-4 sm:p-6 lg:col-start-1 lg:row-start-2">
               <h2 className="mb-4 text-lg font-semibold text-ink sm:text-xl">Thông số kỹ thuật</h2>
               <div className="overflow-x-auto">
                 <table className="w-full text-sm">
@@ -244,6 +271,7 @@ async function ProductDetail({ product }: { product: Product }) {
                           {thumb ? (
                             <Image
                               src={thumb}
+                              unoptimized={thumb.startsWith("http:")}
                               alt={item.name}
                               fill
                               sizes="56px"
@@ -273,13 +301,13 @@ async function ProductDetail({ product }: { product: Product }) {
           ) : null}
         </section>
 
-        {bundles.length > 0 ? (
+        {bottomItems.length > 0 ? (
           <section className="mt-10 border-t border-line pt-8 sm:mt-12 sm:pt-10" aria-labelledby="bundles-heading">
             <h2 id="bundles-heading" className="mb-5 text-lg font-bold text-ink sm:text-xl">
-              Thường mua kèm
+              {bottomHeading}
             </h2>
             <ul className="grid grid-flow-col auto-cols-[min(74vw,230px)] gap-4 overflow-x-auto scrollbar-hover pb-4 sm:auto-cols-[250px] md:auto-cols-[calc((100%-2*1rem)/3)] lg:auto-cols-[calc((100%-3*1.5rem)/4)] lg:gap-6">
-              {bundles.map((item) => (
+              {bottomItems.map((item) => (
                 <ProductCard key={item.id} product={item} />
               ))}
             </ul>

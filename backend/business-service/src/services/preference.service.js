@@ -52,7 +52,7 @@ export const getPreferenceOptions = async () => {
     const prices = products.map((p) => Number(p.price));
     const thresholds = [...new Set([0.25, 0.5, 0.75].map((q) => Math.ceil(prices[Math.floor((prices.length - 1) * q)] / 100000) * 100000))].filter((p) => p > 0 && p < prices.at(-1));
     const money = (value) => `${value.toLocaleString("vi-VN")} ₫`;
-    const budgetOptions = thresholds.map((max, i) => ({ label: i ? `${money(thresholds[i - 1] + 1)} – ${money(max)}` : `Đến ${money(max)}`, ...(i ? { min: thresholds[i - 1] + 1 } : {}), max }));
+    const budgetOptions = thresholds.map((max, i) => ({ label: i ? `${money(thresholds[i - 1])} – ${money(max)}` : `Đến ${money(max)}`, ...(i ? { min: thresholds[i - 1] + 1 } : {}), max }));
     if (thresholds.length) budgetOptions.push({ label: `Trên ${money(thresholds.at(-1))}`, min: thresholds.at(-1) + 1 });
     const config = getPreferenceConfig(slug);
     const attributes = (config?.fields ?? []).map((field) => ({ ...field, options: field.options.filter(({ value }) => products.some((p) => p[config.relation]?.[field.key] === value)) })).filter((field) => field.options.length > 0);

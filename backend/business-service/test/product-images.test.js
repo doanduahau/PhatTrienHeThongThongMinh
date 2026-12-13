@@ -1,5 +1,7 @@
 import assert from "node:assert/strict";
 import http from "node:http";
+import { unlink } from "node:fs/promises";
+import path from "node:path";
 import { after, test } from "node:test";
 import request from "supertest";
 import app from "../src/app.js";
@@ -8,6 +10,7 @@ import { prisma } from "../src/clients/prisma.client.js";
 import { signToken } from "../src/services/auth.service.js";
 import { updateProductSchema } from "../src/validators/product.validator.js";
 import { UPLOAD_MAX_BYTES } from "../src/utils/constants.js";
+import { UPLOAD_DIR } from "../src/services/upload.service.js";
 
 const png = Buffer.from("iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAwMCAO+jkZkAAAAASUVORK5CYII=", "base64");
 const adminToken = signToken({ id: 91, role: "admin" });
@@ -47,10 +50,24 @@ test("file input validates missing, ambiguous, unsupported and oversized files",
   assert.equal((await post().field("imageUrl", "https://example.test/a.png").attach("image", png, "a.png")).status, 400);
   assert.equal((await post().attach("image", Buffer.from("text"), "a.txt")).status, 400);
   assert.equal((await post().attach("image", Buffer.alloc(UPLOAD_MAX_BYTES + 1), "large.png")).status, 400);
-  const original = env.supabaseServiceKey;
-  env.supabaseServiceKey = "";
-  t.after(() => { env.supabaseServiceKey = original; });
-  assert.equal((await post().attach("image", png, "a.png")).status, 503);
+});
+
+test("without Storage, uploaded images persist locally and can be read publicly", async (t) => {
+  authenticateFixture(t);
+  const original = { supabaseServiceKey: env.supabaseServiceKey, publicApiUrl: env.publicApiUrl };
+  Object.assign(env, { supabaseServiceKey: "", publicApiUrl: "https://gear.example" });
+  t.after(() => Object.assign(env, original));
+  const response = await post().attach("image", png, { filename: "../../photo.png", contentType: "image/png" });
+  assert.equal(response.status, 200);
+  const { data } = response.body;
+  t.after(() => unlink(path.join(UPLOAD_DIR, data.path)));
+  assert.match(data.path, /^products\/[\da-f-]+\.png$/);
+  assert.equal(data.url, `https://gear.example/uploads/${data.path}`);
+  assert.equal(updateProductSchema.safeParse({ imageUrl: data.url }).success, true);
+  const downloaded = await request(app).get(`/uploads/${data.path}`);
+  assert.equal(downloaded.status, 200);
+  assert.equal(downloaded.headers["x-content-type-options"], "nosniff");
+  assert.deepEqual(downloaded.body, png);
 });
 
 test("file input uploads to Storage and returns a public URL usable as imageUrl", async (t) => {
