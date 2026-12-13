@@ -42,7 +42,7 @@ Trình duyệt (Storefront & Admin)
 │ :5001 (hoặc :3000 mặc định)           │ ─────► │ :8000 (bind 127.0.0.1 / localhost)       │
 │                                       │        │                                          │
 │ - Auth, sản phẩm, giỏ hàng, đơn hàng  │        │ - Cosine / FP-Growth / Cosine+KMeans     │
-│ - Tag, SearchSample, KeywordTag (DB)  │        │ - LinearSVC+Regex / Decision Tree        │
+│ - Thuộc tính sản phẩm, SearchSample   │        │ - LinearSVC+Regex / Decision Tree        │
 │ - Hydrate dữ liệu & fallback Prisma   │        │ - DB->CSV sync, trainer, AutoLearn       │
 │ - Proxy điều khiển /api/admin/ml/*    │        │ - Chỉ đọc PostgreSQL (read-only)         │
 └───────────────────┬───────────────────┘        └────────────────────┬─────────────────────┘
@@ -53,10 +53,10 @@ Trình duyệt (Storefront & Admin)
 
 Nguyên tắc cốt lõi:
 
-1. **Business service là nguồn sự thật nghiệp vụ.** Giá, tồn kho, ảnh, trạng thái đơn, tag sản phẩm (`Tag`/`ProductTag`), câu mẫu tìm kiếm (`SearchSample`) và ánh xạ từ khóa (`KeywordTag`) chỉ service này quản lý và ghi vào PostgreSQL.
+1. **Business service là nguồn sự thật nghiệp vụ.** Giá, tồn kho, ảnh, trạng thái đơn, thuộc tính sản phẩm và câu mẫu tìm kiếm (`SearchSample`) chỉ service này quản lý và ghi vào PostgreSQL.
 2. **ML chỉ trả `product_id` + điểm số.** ML **không** trả giá/tồn kho/ảnh vì model có thể cũ; business service luôn hydrate từ Prisma.
 3. **ML là dependency phụ.** ML tắt, timeout hay lỗi thì business service **luôn fallback bằng Prisma** và trả `source: "fallback"`; API nghiệp vụ không được sập.
-4. **Tìm kiếm thông minh: ML chỉ parse.** ML trả `intent`, `hard_constraints` và `soft_tags`; business service tự dựng `where` Prisma và kết hợp khớp `KeywordTag` + `ProductTag` trong PostgreSQL.
+4. **Tìm kiếm thông minh: ML chỉ parse.** ML dùng SVM phân loại ý định và rules trích xuất thuộc tính, trả `intent` và `hard_constraints`; business service tự dựng `where` Prisma theo các cột DB sẵn có.
 5. **ML dùng tài khoản DB read-only.** Không INSERT/UPDATE/DELETE trong `backend/ml-service/`. Mọi cấu hình biên tập ML (`featured_rules`, `bundle_samples`, `auto_learn`) lưu ở `data/ml_curation.json`.
 6. **Quản trị ML phi kỹ thuật (non-tech).** Giao diện admin chỉ dùng ngôn ngữ vận hành cửa hàng tại `/admin/ml` (**Tự động học**) và `/admin/ml/day-goi-y` (**Dạy gợi ý**); không lộ CSV, upload/download dataset, reload model thủ công, tên thuật toán, `serviceUrl`, raw metrics hay trang xem thử `/admin/ml/xem-thu`.
 
@@ -73,9 +73,9 @@ frontend/
         page.tsx                   # /admin/ml (Tự động học)
         ml-client.tsx
         day-goi-y/
-          page.tsx                 # /admin/ml/day-goi-y (Dạy gợi ý: 4 tab Tag, Mua kèm, Nổi bật, Tìm kiếm)
+          page.tsx                 # /admin/ml/day-goi-y (Dạy gợi ý: 3 tab Mua kèm, Nổi bật, Tìm kiếm)
           ml-curation.tsx
-      san-pham/                    # /admin/san-pham (CRUD sản phẩm + gắn Tag gợi ý)
+      san-pham/                    # /admin/san-pham (CRUD sản phẩm + thông số theo danh mục)
       ...                          # don-hang, khach-hang, nhan-xet, danh-muc, thuong-hieu, van-chuyen
     api/
       auth/{login,register,me,logout}/
@@ -95,9 +95,8 @@ backend/
     prisma/
       schema.prisma                # Nguồn schema CSDL chính (21 model)
       migrations/                  # Lịch sử migration
-      seed.js                      # Seed toàn bộ dữ liệu mẫu + gọi seed tags & search
-      seed-tags.js                 # Seed idempotent 10 Tag gợi ý & ProductTag
-      seed-search.js               # Seed idempotent 250 SearchSample & 27 KeywordTag
+      seed.js                      # Seed toàn bộ dữ liệu mẫu + câu tìm kiếm
+      seed-search.js               # Seed idempotent SearchSample
     src/
       clients/
         prisma.client.js           # Prisma singleton
@@ -107,11 +106,10 @@ backend/
       middlewares/                 # auth.middleware.js, upload.middleware.js (multer)
       routes/                      # admin.ml.route.js, product.route.js, recommendation.route.js, ...
       services/                    # Nghiệp vụ + Prisma (không dùng req/res)
-        admin.ml.service.js        # Điều phối /api/admin/ml/*, tags & curation PostgreSQL + ML
-        tag.service.js             # CRUD Tag & gán ProductTag
+        admin.ml.service.js        # Điều phối /api/admin/ml/*, curation PostgreSQL + ML
         brand.service.js           # CRUD thương hiệu (bảng brands)
         recommendation.service.js  # Similar / bundles / for-you / featured + fallback Prisma
-        smartSearch.service.js     # Parse của ML + KeywordTag/ProductTag → where Prisma
+        smartSearch.service.js     # Parse thuộc tính từ ML → where Prisma
       utils/                       # response.js, AppError.js, money.js, constants.js, date.js, mailer.js
       validators/                  # Zod schema + idCode.js
       app.js                       # Cấu hình Express
@@ -136,9 +134,9 @@ backend/
         ranking.py                 # /ranking/featured
         search.py                  # /search/parse (không chạm DB)
       algorithms/
-        knn/                       # Cosine Similarity (sản phẩm tương tự, có dùng cột tags từ DB)
+        knn/                       # Cosine Similarity (sản phẩm tương tự, dùng thông số kỹ thuật từ DB)
         fp_growth/                 # FP-Growth (thường mua kèm)
-        cosine_kmeans/             # Cosine + K-Means (gợi ý cá nhân hóa, đọc cột tags từ DB)
+        cosine_kmeans/             # Cosine + K-Means (gợi ý cá nhân hóa, dùng thuộc tính sản phẩm)
         nb_regex/                  # Calibrated LinearSVC + TF-IDF + Regex (tìm kiếm thông minh)
         decision_tree/             # Decision Tree (sản phẩm nổi bật)
       db/
@@ -171,7 +169,7 @@ npm install
 Copy-Item .env.example .env      # sửa DATABASE_URL, JWT_SECRET, PORT=5001 (nếu FE dùng :3000)
 npx prisma generate
 npx prisma migrate deploy
-npm run seed                     # tạo dữ liệu mẫu, 10 Tag, 250 SearchSample, 27 KeywordTag & tài khoản demo
+npm run seed                     # tạo dữ liệu mẫu, SearchSample & tài khoản demo
 npm run dev                      # http://localhost:5001 (hoặc :3000 theo .env)
 ```
 
@@ -284,14 +282,11 @@ ALTER DEFAULT PRIVILEGES IN SCHEMA public GRANT SELECT ON TABLES TO ml_reader;
 
 ### 5.1. Bảng PostgreSQL phục vụ gợi ý & tìm kiếm
 
-Ngoài các bảng nghiệp vụ cốt lõi (`users`, `products`, `categories`, `brands`, `orders`, `order_items`, `ratings`, `reviews`, `product_views`, `shipping_methods`, 5 bảng chi tiết), schema Prisma (`21` model) bổ sung 4 bảng cho hệ thống gợi ý & tìm kiếm:
+Ngoài các bảng nghiệp vụ cốt lõi (`users`, `products`, `categories`, `brands`, `orders`, `order_items`, `ratings`, `reviews`, `product_views`, `shipping_methods`, 5 bảng chi tiết), schema Prisma giữ bảng câu mẫu tìm kiếm cho SVM:
 
 | Model (Bảng) | Cột chính | Mục đích | Dữ liệu seed mặc định |
 | :--- | :--- | :--- | :--- |
-| `Tag` (`tags`) | `id` (Int), `name`, `slug` (unique), `created_at` | Nhãn sở thích/công năng sản phẩm do admin quản lý | `10` tag (`seed-tags.js`) |
-| `ProductTag` (`product_tags`) | `(product_id, tag_id)` (composite PK) | Quan hệ N-N giữa sản phẩm và tag (cascade delete) | Gắn vào sản phẩm đang bán |
 | `SearchSample` (`search_samples`) | `id` (Int), `text` (unique), `intent`, `created_at` | Câu mẫu huấn luyện phân loại intent (`tim_kiem_san_pham` \| `ngoai_pham_vi`) | `250` câu (`seed-search.js`) |
-| `KeywordTag` (`keyword_tags`) | `id` (Int), `keyword`, `tag_slug`, unique `(keyword, tag_slug)` | Ánh xạ từ khóa tìm kiếm sang `Tag.slug` để khớp `ProductTag` trong smart search | `27` ánh xạ (`seed-search.js`) |
 
 ### 5.2. Business service (client & frontend gọi)
 
@@ -301,7 +296,7 @@ Response luôn theo envelope:
 { "status": "200", "message": "Thành công!", "data": {} }
 ```
 
-Dữ liệu sản phẩm dùng thương hiệu chuẩn hoá (`products.brand_id` → `brands`, body tạo/sửa dùng `brandId`) và có thể gắn danh sách tag (`tagIds?: number[]` khi POST/PUT; response trả `tags: [{ id, name, slug }]`).
+Dữ liệu sản phẩm dùng thương hiệu chuẩn hoá (`products.brand_id` → `brands`, body tạo/sửa dùng `brandId`) và các thông số kỹ thuật trong `detail`.
 
 Bộ lọc theo danh mục ở `GET /api/products?slug=` và `GET /api/brands?slug=` nhận một hoặc nhiều slug cách nhau bởi dấu phẩy (`slug=chuot,ban-phim`).
 
@@ -313,7 +308,7 @@ Các endpoint storefront gợi ý & tìm kiếm thông minh:
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/products/search/smart?q&page&limit` | — | Tìm kiếm thông minh (ML parse + khớp `KeywordTag`/`ProductTag` & Prisma) |
+| GET | `/api/products/search/smart?q&page&limit` | — | Tìm kiếm thông minh (ML parse thuộc tính + Prisma) |
 | GET | `/api/products/:id/similar?limit` | — | Sản phẩm tương tự |
 | GET | `/api/products/:id/bundles?limit` | — | Sản phẩm thường mua kèm theo sản phẩm |
 | GET | `/api/cart/suggestions?limit` | Đăng nhập | Gợi ý mua kèm theo giỏ hàng |
@@ -329,13 +324,10 @@ Các endpoint quản trị ML, tự động học & dạy gợi ý (`/api/admin/
 | POST | `/api/admin/ml/train` | Kích hoạt huấn luyện nền (`{ key?: "featured" \| "similar" \| "bundles" \| "personalized" \| "search" \| null }`; 409 nếu đang chạy) |
 | GET | `/api/admin/ml/train/status` | Theo dõi tiến trình huấn luyện nền & trạng thái từng tính năng |
 | GET / PATCH | `/api/admin/ml/auto-learn` | Đọc / cập nhật cấu hình tự động học (`enabled`, `interval_hours` 1..168) |
-| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (ML service) + `search_samples` & `keyword_tags` (PostgreSQL) |
+| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (ML service) + `search_samples` (PostgreSQL) |
 | PATCH | `/api/admin/ml/curation/featured-rules` | Cập nhật điều kiện & ghim/ẩn sản phẩm nổi bật (`min_rating?`, `min_sold_count?`, `overrides?`) |
 | POST / DELETE | `/api/admin/ml/curation/bundle-samples[/:id]` | Thêm / xóa nhóm sản phẩm thường mua kèm mẫu |
 | POST / DELETE | `/api/admin/ml/curation/search-samples[/:id]` | Thêm / xóa câu tìm kiếm mẫu trong PostgreSQL (`SearchSample`) |
-| POST / DELETE | `/api/admin/ml/curation/keyword-tags[/:id]` | Thêm / xóa ánh xạ từ khóa → `tag_slug` trong PostgreSQL (`KeywordTag`) |
-| GET / POST / DELETE | `/api/admin/ml/tags[/:id]` | Liệt kê / tạo / xóa tag sản phẩm (`Tag`) |
-| PUT | `/api/admin/ml/tags/:id/products` | Gán danh sách `{ productIds: number[] }` cho một tag (`ProductTag`) |
 
 Dạng `data` của các endpoint gợi ý:
 
@@ -357,7 +349,7 @@ Dạng `data` của các endpoint gợi ý:
 | POST | `/recommend/similar` | `{ product_id, top_n, same_category_only? }` | `{ model, version, items: [{ product_id, score }] }` |
 | POST | `/recommend/bundles` | `{ product_ids[], top_n }` | `{ model, version, items: [{ product_id, score, confidence, lift, support }] }` |
 | POST | `/recommend/personalized` | `{ user_id, top_n, category_slugs? }` | `{ model, version, cold_start, items }` |
-| POST | `/search/parse` | `{ query }` | `intent`, `confidence`, `is_search`, `should_query_db`, `hard_constraints`, `soft_tags` |
+| POST | `/search/parse` | `{ query }` | `intent`, `confidence`, `is_search`, `should_query_db`, `hard_constraints` |
 | GET | `/ranking/featured` | `?category_id&limit` | `{ model, items: [{ product_id, rank, score }] }` |
 | GET | `/admin/status` | Header `X-Internal-Token` | `{ online, last_trained_at, auto_learn, training }` |
 | POST | `/admin/train` | Header `X-Internal-Token`, `{ key? }` | `202` `{ running, ... }` (409 nếu đang chạy) |
@@ -376,9 +368,9 @@ Dạng `data` của các endpoint gợi ý:
   - `/api/proxy/[...path]`: proxy các request cần đăng nhập tới business service, tự đính kèm Bearer JWT từ cookie httpOnly (client không đọc JWT trực tiếp).
 - **Storefront (`app/(shop)/`)**: `/`, `/san-pham`, `/danh-muc/[slug]`, `/san-pham/[id]`, `/gio-hang`, `/thanh-toan`, `/dang-nhap`, `/don-hang`, `/thong-tin-ca-nhan`.
 - **Quản trị (`app/admin/`)**: được bảo vệ bởi `AdminGate` + khung `components/admin/shell.tsx`:
-  - `/admin` (Tổng quan), `/admin/don-hang`, `/admin/san-pham` (modal CRUD hỗ trợ gắn `tagIds`), `/admin/khach-hang`, `/admin/nhan-xet`, `/admin/danh-muc`, `/admin/thuong-hieu`, `/admin/van-chuyen`.
+  - `/admin` (Tổng quan), `/admin/don-hang`, `/admin/san-pham` (modal CRUD thông số theo danh mục), `/admin/khach-hang`, `/admin/nhan-xet`, `/admin/danh-muc`, `/admin/thuong-hieu`, `/admin/van-chuyen`.
   - `/admin/ml` (**Tự động học**): hiển thị trạng thái hệ thống gợi ý, công tắc bật/tắt tự động học định kỳ (6h / 12h / 24h), nút **Cập nhật gợi ý ngay** với thanh tiến độ polling 2.5s.
-  - `/admin/ml/day-goi-y` (**Dạy gợi ý**): 4 tab **Tag** (tạo/xóa tag, tự lưu ngay khi tick sản phẩm), **Mua kèm** (nhóm sản phẩm mua chung), **Nổi bật** (ngưỡng sao/lượt bán + ghim/ẩn sản phẩm), **Tìm kiếm** (câu tìm kiếm mẫu & liên kết `Từ khóa → Tag`).
+  - `/admin/ml/day-goi-y` (**Dạy gợi ý**): 3 tab **Mua kèm** (nhóm sản phẩm mua chung), **Nổi bật** (ngưỡng sao/lượt bán + ghim/ẩn sản phẩm), **Tìm kiếm** (câu tìm kiếm mẫu).
   - Các đường dẫn kỹ thuật/xem thử cũ (`/admin/ml/xem-thu`, `/api/proxy/admin/ml/datasets`) đã bị xóa hoàn toàn và **không** được tạo lại.
 
 ---
@@ -391,7 +383,7 @@ Dạng `data` của các endpoint gợi ý:
 | Thường mua kèm | Giỏ rỗng / không có luật / ML lỗi | Sản phẩm nổi bật; nếu có sản phẩm đầu vào thì ưu tiên cùng danh mục |
 | Gợi ý cho bạn | `cold_start` hoặc ML lỗi | Bảng xếp hạng featured (`rating desc`) trong danh mục tương ứng |
 | Sản phẩm nổi bật | ML 503 (thiếu DB/model) | `rating desc`, `id asc` |
-| Tìm kiếm thông minh | ML lỗi | Tìm `name`/`brand.name` chứa nguyên câu query (vẫn kết hợp khớp tag nếu có) |
+| Tìm kiếm thông minh | ML lỗi | Tìm `name`/`brand.name` chứa nguyên câu query |
 
 `ml.client.js` đảm bảo **không ném lỗi** ở các hàm gợi ý/tìm kiếm: mọi thất bại trả `null`. Riêng luồng `/api/admin/ml/*` dùng `mlClient.adminRequest(...)` và ánh xạ lỗi kết nối/auth thành 503 thân thiện (trừ `GET /api/admin/ml/status` trả 200 với `online: false`).
 
@@ -404,16 +396,14 @@ Client GET /api/products/search/smart?q=...
   → recommendation.controller.smartSearch (validate Zod)
   → smartSearch.service
       → mlClient.parseSearch(q)
-          → POST /search/parse  (LinearSVC + TF-IDF intent + Regex hard constraints + soft tags)
-      → tra cứu KeywordTag trong PostgreSQL (tìm tag_slug khớp từ khóa trong q)
-      → buildSmartSearchWhere(hardConstraints, softTags, rawQuery, dbTagSlugs)
+          → POST /search/parse  (LinearSVC + TF-IDF intent + Regex thuộc tính DB)
+      → buildSmartSearchWhere(hardConstraints, rawQuery)
       → prisma.product.findMany + count (transaction)
   → trả items + analysis + pagination
 ```
 
 Quy tắc khi mở rộng:
-- Thêm ràng buộc cứng mới: sửa `nb_regex/hard_rules.py` (ML) **và** `smartSearch.service.js` (map sang Prisma).
-- Thêm soft tag mới: khai báo trong `nb_regex/constants.py` + `tag_extractor.py`, và/hoặc thêm vào `SOFT_TAG_FILTERS` ở business service; đồng thời có thể gán qua `Tag` + `ProductTag` + `KeywordTag` ngay trong PostgreSQL.
+- Thêm thuộc tính tìm kiếm mới: sửa `nb_regex/hard_rules.py` (ML) **và** `smartSearch.service.js` (map sang Prisma).
 - **Không** để business service tự đoán lại intent; tin kết quả `should_query_db` của ML.
 - **Không** để ML truy vấn DB trong `/search/parse`.
 
@@ -436,9 +426,9 @@ PostgreSQL (dữ liệu sạch) + data/ml_curation.json
 ```
 
 Chi tiết 5 tệp CSV đồng bộ từ PostgreSQL (`src/data_sync.py`):
-1. `knn(SanPhamTuongTu).csv`: sản phẩm đang bán (`is_active = true`) kèm cột `tags` nối từ `tags`/`product_tags`.
+1. `knn(SanPhamTuongTu).csv`: sản phẩm đang bán (`is_active = true`) kèm thông số kỹ thuật từ các bảng chi tiết.
 2. `fp_growth(ThuongMuaKem).csv`: đơn hàng chưa hủy (`order_items`) gộp thêm `bundle_samples` từ `data/ml_curation.json`.
-3. `cosine_kmeans(GoiYChoBan).csv`: lịch sử tương tác (`product_views`) của sản phẩm đang bán (`cosine_kmeans` đọc cột `tags` trực tiếp từ sản phẩm đã đồng bộ, không hard-code tag).
+3. `cosine_kmeans(GoiYChoBan).csv`: lịch sử tương tác (`product_views`) của sản phẩm đang bán (`cosine_kmeans` dùng thuộc tính sản phẩm đã đồng bộ).
 4. `nb_regex(TimKiemThongMinh).csv`: câu mẫu từ bảng `search_samples` trong PostgreSQL (giữ CSV hiện có nếu bảng trống).
 5. `featured(SanPhamNoiBat).csv`: thống kê rating/lượt bán áp dụng `featured_rules` (`min_rating`, `min_sold_count`, `overrides`); giữ nguyên CSV 2 nhãn hiện có nếu DB chưa đủ cả 2 nhãn `0` và `1`.
 
@@ -464,7 +454,7 @@ Thêm model mới:
 .\venv\Scripts\python.exe -m pytest -q
 ```
 
-Bộ test gồm 5 file (`test_api.py`, `test_admin_train.py`, `test_curation_and_sync.py`, `test_featured.py`, `test_personalized_preferences.py`) bao phủ endpoint gợi ý/ranking/search, admin train & auto-learn, đồng bộ DB→CSV, curation và personalization theo tags.
+Bộ test gồm 5 file (`test_api.py`, `test_admin_train.py`, `test_curation_and_sync.py`, `test_featured.py`, `test_personalized_preferences.py`) bao phủ endpoint gợi ý/ranking/search, admin train & auto-learn, đồng bộ DB→CSV, curation và personalization theo thuộc tính.
 
 ### Business service (`backend/business-service`)
 

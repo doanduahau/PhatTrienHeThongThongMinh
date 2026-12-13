@@ -16,7 +16,7 @@ router = APIRouter(prefix="/search", tags=["search"])
 
 @router.post("/parse")
 def parse_query(payload: SearchParseRequest) -> dict[str, Any]:
-    """Trả intent + ràng buộc cứng + soft tags; không chạm database."""
+    """Trả intent + các bộ lọc thuộc tính DB; không chạm database."""
     try:
         engine = store.get("search")
     except ModelNotReady as exc:

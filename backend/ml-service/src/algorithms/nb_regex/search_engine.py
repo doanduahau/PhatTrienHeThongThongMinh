@@ -3,7 +3,6 @@
 Kết hợp:
 1. SVM (Calibrated LinearSVC + TF-IDF): Phân loại intent (tim_kiem_san_pham vs ngoai_pham_vi).
 2. Regex Rules: Bóc tách ràng buộc cứng (giá min/max, danh mục, kết nối, cân nặng...).
-3. Regex Soft Tags: Bóc tách 42 thuộc tính mềm (claw grip, silent, thocky, ergonomic...).
 
 Business service ánh xạ kết quả parse sang truy vấn Prisma.
 """
@@ -16,7 +15,6 @@ from typing import Any
 from .constants import INTENT_LABELS
 from .hard_rules import extract_hard_constraints
 from .intent_classifier import IntentClassifier
-from .tag_extractor import extract_soft_tags
 
 from src.core.config import MODELS_DIR
 
@@ -33,6 +31,7 @@ class SmartSearchEngine:
         self.classifier: IntentClassifier | None = None
         if self.model_path and self.model_path.exists():
             self.classifier = IntentClassifier.load(self.model_path)
+
     def process_query(self, query: str) -> dict[str, Any]:
         """Phân tích câu truy vấn của người dùng từ thanh tìm kiếm."""
         cleaned_query = query.strip()
@@ -43,22 +42,12 @@ class SmartSearchEngine:
                 "intent": "ngoai_pham_vi",
                 "confidence": 1.0,
                 "hard_constraints": {},
-                "soft_tags": [],
                 "should_query_db": False,
                 "message": "Truy vấn rỗng",
             }
 
         # 1. Bóc tách ràng buộc cứng (Regex)
         hard_constraints = extract_hard_constraints(cleaned_query)
-
-        # 2. Bóc tách thuộc tính mềm (Regex)
-        soft_tags = extract_soft_tags(cleaned_query)
-        categories = set(hard_constraints.get("categories") or [])
-        if "dinh_huong_fps" in soft_tags and categories & {"chuot", "ban_phim", "lot_chuot"}:
-            if "tai_nghe" not in categories:
-                soft_tags.remove("dinh_huong_fps")
-            if "game_cs2_valorant" not in soft_tags:
-                soft_tags.append("game_cs2_valorant")
 
         # Kiểm tra xem có chứa bất kỳ thuộc tính/từ khóa sản phẩm máy tính nào không
         has_domain_features = (
@@ -68,18 +57,23 @@ class SmartSearchEngine:
             or hard_constraints.get("min_price") is not None
             or hard_constraints.get("max_price") is not None
             or bool(hard_constraints.get("connectivity"))
+            or hard_constraints.get("min_weight_g") is not None
             or hard_constraints.get("max_weight_g") is not None
             or hard_constraints.get("polling_rate_hz") is not None
-            or hard_constraints.get("hotswap")
-            or hard_constraints.get("mac_support")
-            or hard_constraints.get("has_mic")
-            or hard_constraints.get("noise_cancelling")
-            or hard_constraints.get("silent")
-            or hard_constraints.get("rgb")
-            or bool(soft_tags)
+            or hard_constraints.get("hotswap") is not None
+            or hard_constraints.get("mac_support") is not None
+            or hard_constraints.get("has_mic") is not None
+            or hard_constraints.get("noise_cancelling") is not None
+            or hard_constraints.get("silent") is not None
+            or hard_constraints.get("layout")
+            or hard_constraints.get("rapid_trigger") is not None
+            or hard_constraints.get("hand_orientation")
+            or hard_constraints.get("switch_type")
+            or hard_constraints.get("switch")
+            or hard_constraints.get("headphone_type")
         )
 
-        # 3. Phân loại intent bằng SVM
+        # 2. Phân loại intent bằng SVM
         if self.classifier:
             pred = self.classifier.predict(cleaned_query)
             intent = pred["intent"]
@@ -118,6 +112,5 @@ class SmartSearchEngine:
             "intent_label": INTENT_LABELS.get(intent, intent),
             "confidence": min(1.0, confidence),
             "hard_constraints": hard_constraints,
-            "soft_tags": soft_tags,
             "should_query_db": should_query_db,
         }

@@ -17,8 +17,7 @@ This block is written and re-added by `next dev` — verify at `node_modules/nex
   - Reusable admin primitives live in `components/admin/ui.tsx` (`Modal` accepts `className`, e.g. `max-w-4xl` for product editing; `Switch`, `Pill`, `Table`, `TextInput`, `Select`, `Thumb`, `ErrorNote`, `Note`).
   - ML admin is split into 2 non-tech routes:
     - `/admin/ml` (`app/admin/ml/page.tsx`, `ml-client.tsx`): status, auto-learn toggle/interval (`PATCH /api/admin/ml/auto-learn`), and manual trigger (`POST /api/admin/ml/train` + 2.5s polling on `GET /api/admin/ml/train/status`).
-    - `/admin/ml/day-goi-y` (`app/admin/ml/day-goi-y/page.tsx`, `ml-curation.tsx`): 4 tabs (`Tag`, `Mua kèm`, `Nổi bật`, `Tìm kiếm`) backed by `/api/admin/ml/tags*` and `/api/admin/ml/curation*`. Tag checkboxes auto-save immediately on toggle; all 4 tabs use bounded internal scroll (`max-h-[480px]`).
-  - `/admin/san-pham` (`products-client.tsx`) loads `api.admin.mlTags()` and submits `tagIds` on product create/update.
+    - `/admin/ml/day-goi-y` (`app/admin/ml/day-goi-y/page.tsx`, `ml-curation.tsx`): 3 tabs (`Mua kèm`, `Nổi bật`, `Tìm kiếm`) backed by `/api/admin/ml/curation*`. All tabs use bounded internal scroll (`max-h-[480px]`). Product search maps natural language to existing database attributes; there is no separate product tag system.
   - Do **not** re-introduce technical ML UI (dataset CSV upload/download, manual model reload, `serviceUrl`, raw metrics JSON, per-feature on/off toggles, or `/admin/ml/xem-thu`).
 - **React 19 / ESLint**: Avoid calling `setState` synchronously inside `useEffect` bodies (`react-hooks/set-state-in-effect`); schedule initial async fetches via `queueMicrotask(() => void ...)`.
 - **Verification**: Whenever adding or deleting routes under `app/`, run `npx next typegen` (clear `.next/types` if a deleted route lingers), `npx tsc --noEmit`, and `npx eslint` on touched files.

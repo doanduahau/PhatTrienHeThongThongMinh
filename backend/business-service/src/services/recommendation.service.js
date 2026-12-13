@@ -1,6 +1,7 @@
 import { prisma } from "../clients/prisma.client.js";
 import { mlClient } from "../clients/ml.client.js";
 import { notFound } from "../utils/AppError.js";
+import { getPreferences, getPreferenceRecommendations } from "./preference.service.js";
 
 /**
  * Tầng nghiệp vụ gợi ý:
@@ -167,6 +168,16 @@ export const getCartSuggestions = async (userId, limit = 6) => {
 
 /** Gợi ý cá nhân hóa (Cosine + K-Means). Cold-start -> featured. */
 export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
+  const { preferences } = await getPreferences(userId);
+  const hasPreferences = Boolean(preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined);
+  // Match ML's live-history window, avoiding a model request for a new account.
+  const recentView = await prisma.productView.findFirst({
+    where: { userId, updatedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } }, select: { id: true },
+  });
+  if (!recentView) {
+    const result = hasPreferences ? await getPreferenceRecommendations(preferences, limit, categorySlugs) : null;
+    return result ?? { source: "fallback", reason: "no_preferences", model: null, items: await fallbackFeatured(undefined, limit, categorySlugs) };
+  }
   const response = await mlClient.personalized(userId, limit, categorySlugs);
 
   if (response && !response.cold_start && response.items?.length) {
@@ -177,6 +188,8 @@ export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
     if (items.length > 0) return { source: "ml", model: response.model ?? null, items };
   }
 
+  const preferred = hasPreferences ? await getPreferenceRecommendations(preferences, limit, categorySlugs) : null;
+  if (preferred) return preferred;
   return {
     source: "fallback",
     reason: response?.cold_start ? "cold_start" : "ml_unavailable",

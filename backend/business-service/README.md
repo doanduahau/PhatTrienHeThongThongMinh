@@ -42,29 +42,29 @@ Kiểm tra server sống: `GET /api/health`.
 | `npm run prisma:deploy` | Áp migration lên DB (production/CI) |
 | `npx prisma db push` | Đồng bộ schema trực tiếp lên DB dev |
 | `npm run prisma:studio` | Xem dữ liệu bằng Prisma Studio |
-| `npm run seed` | Chạy toàn bộ seed (`seed.js`: danh mục, vận chuyển, user, sản phẩm mẫu, 10 tag gợi ý & 250 câu tìm kiếm mẫu + 27 ánh xạ từ khóa) |
-| `node prisma/seed-tags.js` | Seed idempotent 10 tag gợi ý mặc định (`Tag`) và gán vào sản phẩm đang bán (`ProductTag`), không đụng user/đơn hàng |
-| `node prisma/seed-search.js` | Seed idempotent 250 câu tìm kiếm mẫu (`SearchSample`) từ CSV và 27 ánh xạ từ khóa (`KeywordTag`) |
+| `npm run seed` | Chạy toàn bộ seed (`seed.js`: danh mục, vận chuyển, user, sản phẩm mẫu và 250 câu tìm kiếm mẫu) |
+| `node prisma/seed-search.js` | Seed idempotent 250 câu tìm kiếm mẫu (`SearchSample`) từ CSV |
 | `npm run prisma:reset` | Xoá và seed lại toàn bộ dữ liệu dev |
-| `node --test test/admin-ml.test.js` | Chạy test cho các API quản trị ML, curation, tag và tìm kiếm theo tag DB |
+| `node --test test/admin-ml.test.js` | Chạy test cho các API quản trị ML và curation |
+| `node --test test/smart-search.test.js` | Kiểm tra bộ lọc thuộc tính và luồng tìm kiếm thông minh |
 | `npm run test:admin` | Kiểm tra các lỗi validation/nghiệp vụ admin (`test/admin-readiness.test.js`) |
 | `npm run test:images` | Kiểm tra hai cách nhập ảnh (`test/product-images.test.js`) |
 
 ## 4. Cấu trúc
 
 ```text
-prisma/            schema.prisma, migrations, seed.js, seed-tags.js, seed-search.js
+prisma/            schema.prisma, migrations, seed.js, seed-search.js
 src/
   clients/         prisma.client.js (singleton), ml.client.js (HTTP tới ML)
   config/          env.js
   controllers/     nhận req, validate, gọi service, trả res
   middlewares/     auth.middleware.js (authenticate, requireAdmin)
   routes/          khai báo method + path
-  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res; gồm tag.service.js, recommendation.service.js, smartSearch.service.js, admin.ml.service.js, ...)
+  services/        nghiệp vụ + truy vấn Prisma (không đụng req/res; gồm recommendation.service.js, smartSearch.service.js, admin.ml.service.js, ...)
   utils/           response.js, AppError.js, constants.js, money.js, productDetail.js
   validators/      schema Zod
   app.js           cấu hình Express
-test/              admin-ml.test.js, admin-readiness.test.js, product-images.test.js
+test/              admin-ml.test.js, smart-search.test.js, admin-readiness.test.js, product-images.test.js
 server.js          app.listen
 ```
 
@@ -110,9 +110,9 @@ Chưa cấu hình SMTP thì nội dung mail (kèm token) được in ra console 
 | GET | `/api/brands` | — | Danh sách thương hiệu kèm `_count.products` |
 | GET | `/api/brands/:id` | — | Chi tiết thương hiệu |
 | POST/PUT/DELETE | `/api/brands/:id` | Admin | Thêm/sửa/xoá thương hiệu (`name`) |
-| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity`, `isInStock`, `tags: [{ id, name, slug }]` |
-| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại + `tags`; thương hiệu nằm ở `brand: { id, name }` |
-| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục và `tagIds?: number[]` (không chứa `brand`, không nhận `rating`) |
+| GET | `/api/products` | — | `?page&limit&categoryId&brandId&brand&slug&search&sort` (`sort`: newest, price_asc, price_desc, name_asc, rating_desc); mỗi item có `stockQuantity`, `isInStock`, `detail` |
+| GET | `/api/products/:id` | — | Chi tiết + `detail` theo loại; thương hiệu nằm ở `brand: { id, name }` |
+| POST/PUT/DELETE | `/api/products/:id` | Admin | `brandId` bắt buộc khi tạo; body có `detail` ứng với danh mục (không chứa `brand`, không nhận `rating`) |
 | GET | `/api/products/:id/rating` | — | Điểm trung bình + số lượt chấm: `{ rating, ratingCount }` |
 | POST | `/api/products/:id/rating` | Đăng nhập | `{ score }` nguyên 1–5, không cần mua hàng; chấm lại = đổi điểm → `{ rating, ratingCount, myScore }` |
 | DELETE | `/api/products/:id/rating` | Đăng nhập | Rút đánh giá của mình → `{ rating, ratingCount, myScore: null }` |
@@ -141,21 +141,17 @@ Slug danh mục không được đổi sau khi tạo vì dùng để ánh xạ b
 | `ratings` | `DG-XXXX` | `DG-0001` |
 | `reviews` | `NX-XXXX` | `NX-0001` |
 | `shipping_methods` | `VC-XXXX` | `VC-0001` |
-| `product_tags` | Khoá ghép `(product_id, tag_id)` | `(12, 3)` |
-| 16 bảng còn lại (`users`, `products`, `orders`, `tags`, `search_samples`, `keyword_tags`, ...) | `Int` tự tăng | `7` |
+| Các bảng còn lại (`users`, `products`, `orders`, `search_samples`, ...) | `Int` tự tăng | `7` |
 
 Ba bảng đầu dùng mã vì id của chúng hiện ra trước người dùng (quản trị vận chuyển, danh sách
 nhận xét) và không có hệ thống nào bên ngoài lưu lại.
-Các bảng nghiệp vụ và ML giữ `Int` vì `products`, `orders`, `carts`, `users`, `tags`, `product_tags`,
-`search_samples`, `keyword_tags` và các bảng chi tiết là đầu vào trực tiếp của ML (đồng bộ DB → CSV
+Các bảng nghiệp vụ và ML giữ `Int` vì `products`, `orders`, `carts`, `users`,
+`search_samples` và các bảng chi tiết là đầu vào trực tiếp của ML (đồng bộ DB → CSV
 rồi huấn luyện `.joblib`).
 
 ### Bảng dữ liệu phục vụ gợi ý & tìm kiếm (PostgreSQL)
 
-- `tags` (`Tag`): `id`, `name`, `slug` (unique), `created_at` — nhãn sản phẩm do admin quản lý (mặc định seed 10 tag sở thích).
-- `product_tags` (`ProductTag`): `(product_id, tag_id)` — bảng nối N-N giữa sản phẩm và tag (cascade delete).
 - `search_samples` (`SearchSample`): `id`, `text` (unique), `intent` (`tim_kiem_san_pham` | `ngoai_pham_vi`), `created_at` — tập câu mẫu huấn luyện phân loại ý định tìm kiếm (mặc định seed 250 câu).
-- `keyword_tags` (`KeywordTag`): `id`, `keyword`, `tag_slug`, `created_at`, unique `(keyword, tag_slug)` — ánh xạ từ khoá tìm kiếm sang `Tag.slug` để khớp `ProductTag` trong smart search (mặc định seed 27 ánh xạ).
 
 Mã do sequence + `DEFAULT` ở PostgreSQL sinh, không sinh trong service. Validator nhận mã dùng
 `idCode()` (`src/validators/idCode.js`), không dùng `z.coerce.number()`.
@@ -167,12 +163,23 @@ backend tự fallback bằng Prisma và trả `data.source = "fallback"`; API v�
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/products/search/smart` | — | `?q&page&limit` — ML (Naive Bayes + Regex) phân tích ý định/ràng buộc, kết hợp khớp `KeywordTag` & `ProductTag` trong DB |
+| GET | `/api/products/search/smart` | — | `?q&page&limit` — SVM phân loại ý định; rules trích xuất thuộc tính; backend lọc trực tiếp các cột DB |
 | GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (KNN) |
 | GET | `/api/products/:id/bundles` | — | `?limit` — sản phẩm thường mua kèm theo sản phẩm (FP-Growth) |
 | GET | `/api/recommendations/featured` | — | `?categoryId&limit` — sản phẩm nổi bật |
-| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — gợi ý cá nhân hoá theo tài khoản trong danh mục (nhiều slug cách nhau bằng dấu phẩy; cold-start fallback theo đánh giá) |
+| GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — dùng sở thích khai báo khi chưa có lịch sử xem; có lịch sử thì ưu tiên ML, dự phòng bằng sở thích hoặc rating |
+| GET | `/api/recommendations/preference-options` | Đăng nhập | Danh mục đang bán, khoảng ngân sách theo giá trong catalog và câu hỏi thuộc tính tương ứng |
+| GET | `/api/recommendations/preferences` | Đăng nhập | `{ completed, preferences }` — sở thích của tài khoản hiện tại |
+| PUT | `/api/recommendations/preferences` | Đăng nhập | `{ categorySlug?, budgetMin?, budgetMax?, attributes? }` — thay thế sở thích; `{}` ghi nhận bỏ qua toàn bộ |
 | GET | `/api/recommendations/ml-status` | Admin | Kiểm tra nhanh trạng thái health của dịch vụ gợi ý |
+
+Biểu mẫu sau đăng ký cho chọn một danh mục muốn tìm trước, ngân sách và thuộc tính theo danh mục. Mọi lựa chọn đều có thể bỏ qua. Khi lưu lựa chọn, ngay trong `/so-thich` hiện tối đa 8 sản phẩm còn hàng phù hợp, ưu tiên rating rồi số lượt đánh giá. API tìm kiếm thông minh nhận `q`, `limit=8` và `preferences` JSON được kiểm tra bằng schema sở thích, không cần ML suy đoán lại. Khách chưa lưu lựa chọn (kể cả đã bấm để sau) được đưa vào biểu mẫu mỗi lần đăng nhập và vẫn thấy lời nhắc trong thông tin cá nhân. Sở thích được lưu riêng, không tạo lượt xem giả và không cần train lại ML. Với gợi ý trang chủ, danh mục/ngân sách giới hạn ứng viên; thuộc tính dùng để xếp hạng mức độ phù hợp. Nếu bỏ qua toàn bộ và chưa có lịch sử, hệ thống vẫn gợi ý chung theo rating.
+
+Khi cập nhật phiên bản có biểu mẫu sở thích, chạy `npx prisma migrate deploy` và `npx prisma generate` trong thư mục business service trước khi khởi động. Migration chỉ bổ sung các cột sở thích vào `users`, không cần seed hay reset dữ liệu.
+
+Tìm kiếm thông minh dùng các trường sẵn có: giá, thương hiệu, kết nối, trọng lượng, polling rate, layout, hotswap, rapid trigger, macOS, kiểu switch, dạng tai nghe, micro và ANC. Ví dụ “bàn phím 87 phím” được chuẩn hóa thành `layout = TKL`; “chuột chống ồn dưới 1 triệu” đối chiếu switch chứa `Silent` và ngân sách. Boolean không xuất hiện trong câu có giá trị `null`; yêu cầu phủ định được giữ là `false`.
+
+Khi nâng cấp tìm kiếm theo thuộc tính, chạy `npx prisma migrate deploy` và `npx prisma generate` trước khi khởi động. Migration xóa ba bảng nhãn sản phẩm cũ; các bảng sản phẩm, thông số và câu mẫu SVM được giữ nguyên.
 
 ### Quản trị hệ thống gợi ý & Dạy gợi ý (Admin)
 
@@ -185,13 +192,10 @@ Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
 | GET | `/api/admin/ml/train/status` | Tiến trình huấn luyện hiện tại và kết quả từng tính năng |
 | GET | `/api/admin/ml/auto-learn` | Lấy cấu hình tự động học định kỳ (`enabled`, `interval_hours`, `last_checked_at`, `last_auto_trained_at`) |
 | PATCH | `/api/admin/ml/auto-learn` | Cập nhật `{ enabled?, interval_hours? (1..168) }` |
-| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (từ ML service) cùng `search_samples` & `keyword_tags` (từ PostgreSQL) |
+| GET | `/api/admin/ml/curation` | Tổng hợp `featured_rules` & `bundle_samples` (từ ML service) cùng `search_samples` (từ PostgreSQL) |
 | PATCH | `/api/admin/ml/curation/featured-rules` | Cập nhật quy tắc sản phẩm nổi bật `{ min_rating?, min_sold_count?, overrides? }` |
 | POST / DELETE | `/api/admin/ml/curation/bundle-samples[/:id]` | Thêm / xoá nhóm sản phẩm thường mua kèm mẫu (`main_product_id`, `companion_product_ids`) |
 | POST / DELETE | `/api/admin/ml/curation/search-samples[/:id]` | Thêm / xoá câu tìm kiếm mẫu lưu trong PostgreSQL (`SearchSample`) |
-| POST / DELETE | `/api/admin/ml/curation/keyword-tags[/:id]` | Thêm / xoá ánh xạ từ khoá → `tag_slug` lưu trong PostgreSQL (`KeywordTag`) |
-| GET / POST / DELETE | `/api/admin/ml/tags[/:id]` | Liệt kê / tạo / xoá tag sản phẩm (`Tag`) |
-| PUT | `/api/admin/ml/tags/:id/products` | Gán danh sách `{ productIds: number[] }` cho một tag (`ProductTag`) |
 
 ### Giỏ hàng (đăng nhập)
 

@@ -37,7 +37,7 @@ def test_similar_products() -> None:
 
 
 def test_search_parse_only_returns_constraints() -> None:
-    query = "chuột gaming không dây siêu nhẹ claw grip dưới 2 triệu"
+    query = "chuột không dây dưới 60g dưới 2 triệu"
     with TestClient(app) as client:
         response = client.post("/search/parse", json={"query": query})
     assert response.status_code == 200
@@ -45,7 +45,8 @@ def test_search_parse_only_returns_constraints() -> None:
     assert payload["intent"] == "tim_kiem_san_pham"
     assert payload["should_query_db"] is True
     assert payload["hard_constraints"]["max_price"] == 2_000_000
-    assert "sieu_nhe_under_60g" in payload["soft_tags"]
+    assert payload["hard_constraints"]["max_weight_g"] == 60
+    assert "soft_tags" not in payload
 
 
 def test_search_parse_rejects_out_of_domain() -> None:

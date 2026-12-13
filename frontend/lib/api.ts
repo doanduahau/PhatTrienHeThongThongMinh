@@ -4,7 +4,6 @@ import type {
   AdminOrder,
   AdminOrderList,
   AdminReviewList,
-  AdminTag,
   Brand,
   Cart,
   Category,
@@ -15,7 +14,6 @@ import type {
   MlCuration,
   MlFeaturedRules,
   MlFeatureKey,
-  MlKeywordTag,
   MlSearchIntent,
   MlSearchSample,
   MlStatus,
@@ -25,6 +23,9 @@ import type {
   Product,
   ProductInput,
   ProductList,
+  PreferenceOptions,
+  PreferenceState,
+  ShoppingPreferences,
   RevenuePoint,
   Session,
   ShippingMethod,
@@ -184,11 +185,18 @@ export const catalogApi = {
   smartSearch: (params: QueryParams) =>
     request<SmartSearchResult>(
       `/api/products/search/smart${buildQuery(params)}`,
+      { cache: "no-store" },
     ),
 };
 
 /** API phía client — đăng nhập qua cookie httpOnly, không cache. */
 export const api = {
+  searchPreferences: (params: { q: string; preferences: string }) =>
+    authRequest<SmartSearchResult>(`products/search/smart${buildQuery({ ...params, limit: 8 })}`),
+  preferenceOptions: () => authRequest<PreferenceOptions>("recommendations/preference-options"),
+  preferences: () => authRequest<PreferenceState>("recommendations/preferences"),
+  savePreferences: (body: ShoppingPreferences) =>
+    authRequest<PreferenceState>("recommendations/preferences", { method: "PUT", body }),
   recordProductView: (productId: number) =>
     authRequest<{ productId: number; viewCount: number }>(`products/${productId}/view`, {
       method: "POST",
@@ -406,28 +414,5 @@ export const api = {
         `admin/ml/curation/search-samples/${encodeURIComponent(id)}`,
         { method: "DELETE" },
       ),
-    addMlKeywordTag: (payload: { keyword: string; tag_slug: string }) =>
-      authRequest<MlKeywordTag>("admin/ml/curation/keyword-tags", {
-        method: "POST",
-        body: payload,
-      }),
-    deleteMlKeywordTag: (id: string) =>
-      authRequest<{ deleted: boolean; id: string }>(
-        `admin/ml/curation/keyword-tags/${encodeURIComponent(id)}`,
-        { method: "DELETE" },
-      ),
-    mlTags: () => authRequest<{ items: AdminTag[] }>("admin/ml/tags"),
-    createMlTag: (payload: { name: string; slug?: string }) =>
-      authRequest<AdminTag>("admin/ml/tags", {
-        method: "POST",
-        body: payload,
-      }),
-    deleteMlTag: (id: number) =>
-      authRequest<{ id: number }>(`admin/ml/tags/${id}`, { method: "DELETE" }),
-    setMlTagProducts: (id: number, productIds: number[]) =>
-      authRequest<AdminTag>(`admin/ml/tags/${id}/products`, {
-        method: "PUT",
-        body: { productIds },
-      }),
   },
 };

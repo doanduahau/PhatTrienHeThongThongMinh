@@ -24,16 +24,41 @@ function describeAnalysis(analysis: SmartSearchResult["analysis"], query: string
   const constraints = analysis?.hardConstraints ?? {};
   const parts: string[] = [];
   if (constraints.categories?.length)
-    parts.push(`danh mục ${constraints.categories.map((s) => s.replace(/-/g, " ")).join(", ")}`);
+    parts.push(`danh mục ${constraints.categories.map((s) => s.replace(/[-_]/g, " ")).join(", ")}`);
   if (constraints.brands?.length) parts.push(`hãng ${constraints.brands.join(", ")}`);
   if (constraints.max_price) parts.push(`giá dưới ${money(constraints.max_price)}`);
   if (constraints.min_price) parts.push(`giá trên ${money(constraints.min_price)}`);
   if (constraints.connectivity?.length) {
-    const map: Record<string, string> = { wired: "có dây", wireless: "không dây", tri_mode: "3 chế độ" };
+    const map: Record<string, string> = { wired: "có dây", wireless: "không dây", tri_mode: "3 chế độ", multi: "3 chế độ", bluetooth: "Bluetooth", "wired_3.5mm": "có dây 3.5mm", "wireless_2.4g": "không dây 2.4GHz" };
     parts.push(constraints.connectivity.map((code) => map[code] ?? code).join(" hoặc "));
   }
   if (constraints.max_weight_g) parts.push(`nặng dưới ${constraints.max_weight_g} g`);
   if (constraints.layout) parts.push(`layout ${constraints.layout}`);
+  if (constraints.min_weight_g) parts.push(`nặng từ ${constraints.min_weight_g} g`);
+  if (constraints.polling_rate_hz) parts.push(`polling rate từ ${constraints.polling_rate_hz} Hz`);
+  if (constraints.hotswap != null)
+    parts.push(constraints.hotswap ? "có hotswap" : "không có hotswap");
+  if (constraints.mac_support != null)
+    parts.push(constraints.mac_support ? "hỗ trợ macOS" : "không hỗ trợ macOS");
+  if (constraints.has_mic != null)
+    parts.push(constraints.has_mic ? "có micro" : "không có micro");
+  if (constraints.noise_cancelling != null)
+    parts.push(constraints.noise_cancelling ? "có chống ồn ANC" : "không có chống ồn ANC");
+  if (constraints.silent != null)
+    parts.push(constraints.silent ? "switch silent" : "switch không silent");
+  if (constraints.rapid_trigger != null)
+    parts.push(constraints.rapid_trigger ? "có rapid trigger" : "không có rapid trigger");
+  if (constraints.hand_orientation) {
+    const shapes: Record<string, string> = { ergonomic: "công thái học", symmetrical: "đối xứng" };
+    parts.push(`dáng ${shapes[constraints.hand_orientation] ?? constraints.hand_orientation}`);
+  }
+  if (constraints.switch_type) parts.push(`switch ${constraints.switch_type}`);
+  if (constraints.switch) parts.push(`switch ${constraints.switch}`);
+  if (constraints.headphone_type) {
+    const types: Record<string, string> = { in_ear: "nhét tai", over_ear: "chụp tai", on_ear: "on-ear", soundcard: "soundcard" };
+    parts.push(types[constraints.headphone_type] ?? constraints.headphone_type);
+  }
+  if (constraints.size) parts.push(`cỡ ${constraints.size}`);
   if (parts.length === 0)
     return `Chưa nhận ra ràng buộc nào trong “${query}”, đang tìm theo tên và thương hiệu.`;
   return `Hiểu là: ${parts.join(", ")}.`;
@@ -139,7 +164,7 @@ async function ProductResults({
 
   try {
     if (smart && q) {
-      const data = await catalogApi.smartSearch({ q, page, limit: PAGE_SIZE });
+      const data = await catalogApi.smartSearch({ q, page, limit: PAGE_SIZE, preferences: one(search.preferences) });
       items = data.items;
       total = data.pagination.total;
       totalPages = data.pagination.totalPages;

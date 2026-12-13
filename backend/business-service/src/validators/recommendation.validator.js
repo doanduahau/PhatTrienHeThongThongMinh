@@ -1,5 +1,6 @@
 import { z } from "zod";
 import { DB_ID_MAX, PAGINATION } from "../utils/constants.js";
+import { preferenceSchema } from "./preference.validator.js";
 
 const limitField = (defaultValue, max = 50) =>
   z.coerce
@@ -35,6 +36,13 @@ export const featuredQuerySchema = z.object({
 });
 
 export const smartSearchQuerySchema = z.object({
+  preferences: z.string().max(2000).transform((value, ctx) => {
+    try { return JSON.parse(value); }
+    catch {
+      ctx.addIssue({ code: "custom", message: "Lựa chọn tìm kiếm không hợp lệ!" });
+      return z.NEVER;
+    }
+  }).pipe(preferenceSchema.refine((value) => Boolean(value.categorySlug), "Thiếu danh mục tìm kiếm!")).optional(),
   q: z
     .string({ required_error: "Thiếu từ khoá tìm kiếm!" })
     .trim()
