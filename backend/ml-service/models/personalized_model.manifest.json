@@ -1,9 +1,9 @@
 {
-  "version": "20261212090705",
-  "trained_at": "2026-12-12T09:07:05.742409+00:00",
+  "version": "20261214021426",
+  "trained_at": "2026-12-14T02:14:26.647735+00:00",
   "source": "src.services.training.train_personalized",
   "metrics": {
-    "users": 1,
+    "users": 3,
     "products": 405,
     "categories": 9,
     "product_files": 9,

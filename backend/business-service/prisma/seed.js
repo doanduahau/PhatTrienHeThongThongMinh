@@ -3,6 +3,7 @@ import { prisma } from "../src/clients/prisma.client.js";
 import { env } from "../src/config/env.js";
 import { ROLES } from "../src/utils/constants.js";
 import { seedSearchSamples } from "./seed-search.js";
+import { seedCategorySpecs } from "./seed-specs.js";
 
 const categories = [
   { name: "Chuột", slug: "chuot" },
@@ -212,6 +213,9 @@ const main = async () => {
   console.log(
     `[SEED] ${searchSummary.totalSearchSamples} câu tìm kiếm mẫu`,
   );
+
+  const specCount = await seedCategorySpecs(prisma);
+  console.log(`[SEED] ${specCount} thông số danh mục`);
 
   console.log("[SEED] Hoàn tất!");
   console.log(`[SEED] Admin: ${adminUser.username} / ${adminUser.password}`);

@@ -129,7 +129,7 @@ export default function OrdersPage() {
   };
 
   return (
-    <Container className="grid items-start gap-6 py-8 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-16 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
+    <Container className="grid min-h-[calc(100svh-14rem)] items-start gap-6 py-8 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-16 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
       <AccountSidebar />
 
       <section aria-labelledby="orders-heading" className="min-w-0">

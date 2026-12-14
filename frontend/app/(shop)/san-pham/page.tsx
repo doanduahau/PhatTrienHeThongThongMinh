@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { CatalogView, one, type Search } from "@/components/catalog-view";
 import { Skeleton } from "@/components/ui";
@@ -11,6 +12,7 @@ async function ProductsResults({
 }: {
   searchParams: Promise<Search>;
 }) {
+  await connection();
   const search = await searchParams;
   const slug = one(search.slug);
 

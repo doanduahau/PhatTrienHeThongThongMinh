@@ -163,7 +163,7 @@ export default function PreferencesClient() {
               : products.length ? <ProductGrid products={products} openInNewTab />
               : <p className="text-center text-sm text-muted">Chưa có sản phẩm phù hợp. Thử đổi lựa chọn nhé.</p>}
             <div className="mt-8 flex flex-wrap justify-center gap-3">
-              <button type="button" disabled={busy || productsLoading} onClick={() => { setProducts(null); setStep(0); }} className="min-h-12 rounded-full border border-line px-6 text-sm hover:bg-subtle disabled:opacity-50">Chọn lại</button>
+              <button type="button" disabled={busy || productsLoading} onClick={() => { setPreferences({}); setProducts(null); setStep(0); }} className="min-h-12 cursor-pointer rounded-full border border-line px-6 text-sm hover:bg-subtle disabled:opacity-50">Chọn lại</button>
               <button type="button" onClick={leave} className="min-h-12 rounded-full bg-ink px-6 text-sm font-medium text-bg">Tiếp tục</button>
             </div>
           </>
@@ -177,6 +177,9 @@ export default function PreferencesClient() {
             <div className="mb-9 text-center sm:mb-10" aria-live="polite">
               {step > 0 && category ? <p className="mb-3 text-sm text-muted">{category.name}</p> : null}
               <h1 id="preferences-title" className="text-3xl font-medium leading-tight tracking-tight sm:text-4xl">{step < 2 ? TITLES[step] : attribute?.label}</h1>
+              <p className="mx-auto mt-3 max-w-xl text-sm leading-relaxed text-muted">
+                Các câu hỏi lựa chọn này giúp chúng tôi hiểu bạn hơn để gợi ý các sản phẩm. Bạn vẫn có thể xem sản phẩm và mua sắm. Bạn có thể trả lời sau ở phần Thông tin cá nhân.
+              </p>
             </div>
 
             <div className="space-y-7">

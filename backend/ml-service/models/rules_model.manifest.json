@@ -1,9 +1,9 @@
 {
-  "version": "20261212090705",
-  "trained_at": "2026-12-12T09:07:05.531120+00:00",
+  "version": "20261214021426",
+  "trained_at": "2026-12-14T02:14:26.036621+00:00",
   "source": "src.services.training.train_bundles",
   "metrics": {
-    "rules": 94,
+    "rules": 2,
     "data_source": "csv"
   }
 }

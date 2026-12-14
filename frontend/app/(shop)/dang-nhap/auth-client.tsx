@@ -13,7 +13,7 @@ const safeNext = (requested: string | null) =>
 function AuthForms() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, ready, login, toast } = useStore();
+  const { user, ready, login } = useStore();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
@@ -37,7 +37,6 @@ function AuthForms() {
     const target = onboarding ? `/so-thich?next=${encodeURIComponent(returnTo)}` : next;
     destination.current = target;
     await login(session);
-    toast(`Xin chào ${session.user.username}.`);
     router.replace(target);
     router.refresh();
   };
@@ -85,7 +84,7 @@ function AuthForms() {
   const label = "mb-1 block text-sm font-medium";
 
   return (
-    <Container className="py-8 sm:py-12 lg:py-16">
+    <Container className="flex min-h-[calc(100svh-14rem)] items-center py-8 sm:py-12">
       <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-card border border-line bg-bg lg:max-w-4xl lg:grid-cols-2">
         <aside className="hidden flex-col justify-between gap-8 bg-ink p-8 text-bg lg:flex">
           <p className="text-lg font-bold">Gear Shop</p>

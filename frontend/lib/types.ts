@@ -1,9 +1,41 @@
 // Kiểu dữ liệu trả về từ business service (:3000) — payload.data
+export type CategorySpecKind = "select" | "text" | "number" | "boolean";
+
+export type CategorySpecOption = {
+  value: string;
+  label: string;
+};
+
+export type CategorySpec = {
+  id: number;
+  categoryId: number;
+  key: string;
+  label: string;
+  kind: CategorySpecKind;
+  required: boolean;
+  options: CategorySpecOption[] | null;
+  defaultValue?: string | number | boolean | null;
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+  category?: { id: number; name: string; slug: string };
+};
+
+export type CategorySpecInput = {
+  key: string;
+  label: string;
+  kind: CategorySpecKind;
+  required?: boolean;
+  options?: CategorySpecOption[] | null;
+  defaultValue?: string | number | boolean | null;
+  sortOrder?: number;
+};
+
 export type Category = {
   id: number;
   name: string;
   slug: string;
-  _count?: { products: number };
+  _count?: { products: number; specs?: number };
 };
 
 export type Brand = { id: number; name: string; slug?: string };
