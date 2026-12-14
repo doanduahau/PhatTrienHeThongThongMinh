@@ -14,10 +14,12 @@ export function ProductImageEditor({
   src,
   onClose,
   onApply,
+  inline = false,
 }: {
   src: string;
-  onClose: () => void;
+  onClose?: () => void;
   onApply: (url: string) => void;
+  inline?: boolean;
 }) {
   const canvas = useRef<HTMLCanvasElement>(null);
   const drag = useRef<(Point & { offset: Point }) | null>(null);
@@ -117,10 +119,8 @@ export function ProductImageEditor({
     }
   };
 
-  return (
-    <Modal title="Cắt và chỉnh ảnh sản phẩm" onClose={() => { if (!saving) onClose(); }} className="max-w-2xl">
+  const content = (
       <div className="space-y-4">
-        <Note>Kéo ảnh để chọn vùng cần giữ. Có thể dùng các phím mũi tên khi chọn khung ảnh.</Note>
         <div className="mx-auto w-fit max-w-full overflow-hidden rounded-card border border-line bg-subtle">
           {image && !loading ? (
             <div className="relative">
@@ -163,7 +163,7 @@ export function ProductImageEditor({
           ) : <p className="px-4 py-16 text-center text-sm text-muted" role="status">{loading ? "Đang mở ảnh…" : "Chọn một ảnh để bắt đầu."}</p>}
         </div>
         <div className="grid gap-4 sm:grid-cols-2">
-          <label className="space-y-2 text-sm font-medium">
+          <label className="flex flex-col gap-2 text-sm font-medium">
             <span>Tỷ lệ khung</span>
             <Select value={ratio} disabled={saving} onChange={(event) => { setRatio(event.target.value); setOffset({ x: 0, y: 0 }); }}>
               <option value="1">Vuông (1:1)</option>
@@ -174,7 +174,7 @@ export function ProductImageEditor({
           </label>
           <label className="flex flex-col gap-2 text-sm font-medium">
             <span>Phóng to · {zoom.toFixed(1)}×</span>
-            <input type="range" min="1" max="4" step="0.05" value={zoom} disabled={saving || !image} onChange={(event) => { setZoom(Number(event.target.value)); setOffset({ x: 0, y: 0 }); }} className="h-11 w-full accent-accent" />
+            <input type="range" min="1" max="4" step="0.05" value={zoom} disabled={saving || !image} onChange={(event) => { setZoom(Number(event.target.value)); setOffset({ x: 0, y: 0 }); }} className="h-6 w-full cursor-pointer accent-accent" />
           </label>
         </div>
         <div className="flex flex-wrap items-center gap-2">
@@ -197,12 +197,22 @@ export function ProductImageEditor({
           </label>
         </div>
         <ErrorNote message={error} />
-        <Note>Áp dụng để cập nhật ảnh trong form, sau đó bấm Lưu sản phẩm.</Note>
-        <div className="flex justify-end gap-2 border-t border-line pt-4">
-          <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={onClose}>Huỷ</Button>
-          <Button type="button" size="sm" disabled={!image || loading || saving} onClick={() => void apply()}>{saving ? "Đang lưu ảnh…" : "Áp dụng ảnh"}</Button>
-        </div>
+        {!inline ? (
+          <div className="flex justify-end gap-2 border-t border-line pt-4">
+            {onClose ? (
+              <Button type="button" variant="ghost" size="sm" disabled={saving} onClick={onClose}>Huỷ</Button>
+            ) : null}
+            <Button type="button" size="sm" disabled={!image || loading || saving} onClick={() => void apply()}>{saving ? "Đang lưu ảnh…" : "Áp dụng ảnh"}</Button>
+          </div>
+        ) : null}
       </div>
+  );
+
+  if (inline) return content;
+
+  return (
+    <Modal title="Cắt và chỉnh ảnh sản phẩm" onClose={() => { if (!saving && onClose) onClose(); }} className="max-w-2xl">
+      {content}
     </Modal>
   );
 }

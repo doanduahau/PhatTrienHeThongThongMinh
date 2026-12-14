@@ -154,8 +154,30 @@ model Category {
   slug String @unique @db.VarChar(50)
 
   products Product[]
+  specs    CategorySpec[]
 
   @@map("categories")
+}
+
+/// Định nghĩa thông số kỹ thuật động theo từng danh mục sản phẩm
+model CategorySpec {
+  id           Int      @id @default(autoincrement())
+  categoryId   Int      @map("category_id")
+  key          String   @db.VarChar(80)
+  label        String   @db.VarChar(120)
+  kind         String   @db.VarChar(20) // select | text | number | boolean
+  required     Boolean  @default(false)
+  options      Json?
+  defaultValue Json?    @map("default_value")
+  sortOrder    Int      @default(0) @map("sort_order")
+  createdAt    DateTime @default(now()) @map("created_at")
+  updatedAt    DateTime @updatedAt @map("updated_at")
+
+  category Category @relation(fields: [categoryId], references: [id], onDelete: Cascade)
+
+  @@unique([categoryId, key])
+  @@index([categoryId, sortOrder])
+  @@map("category_specs")
 }
 
 /// Bảng thương hiệu chuẩn hoá (1-N với products)
@@ -181,6 +203,8 @@ model Product {
   ratingCount   Int      @default(0) @map("rating_count")
   /// false = ẩn khỏi storefront, ML và tìm kiếm; admin vẫn xem và sửa được
   isActive      Boolean  @default(true) @map("is_active")
+  /// Thông số kỹ thuật động (cho danh mục mới hoặc thông số mở rộng ngoài bảng cứng)
+  specs         Json?
   createdAt     DateTime @default(now()) @map("created_at")
 
   category   Category    @relation(fields: [categoryId], references: [id], onDelete: Restrict)

@@ -113,7 +113,7 @@ export function AdminShell({ children }: { children: React.ReactNode }) {
                 router.push("/dang-nhap");
                 router.refresh();
               }}
-              className="whitespace-nowrap rounded-btn border border-line px-2.5 py-1.5 text-xs font-medium hover:bg-subtle sm:px-3 sm:text-sm"
+              className="cursor-pointer whitespace-nowrap rounded-btn border border-line px-2.5 py-1.5 text-xs font-medium transition-colors hover:bg-subtle sm:px-3 sm:text-sm"
             >
               Đăng xuất
             </button>

@@ -1,9 +1,14 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
+import { api, catalogApi } from "@/lib/api";
 import type { Brand, Category, Pagination, Product, ProductInput } from "@/lib/types";
-import { SPEC_BY_SLUG, type SpecField } from "@/lib/product-specs";
+import {
+  SPEC_BY_SLUG,
+  groupSpecsByCategory,
+  toSpecFields,
+  type SpecField,
+} from "@/lib/product-specs";
 import { money } from "@/lib/format";
 import { useStore } from "@/components/store";
 import { Button } from "@/components/ui";
@@ -58,8 +63,18 @@ const EMPTY_FORM: Form = {
   detail: {},
 };
 
-const specOf = (categoryId: string, categories: Category[]) =>
-  SPEC_BY_SLUG[categories.find((category) => String(category.id) === categoryId)?.slug ?? ""] ?? null;
+const specOf = (
+  categoryId: string,
+  categories: Category[],
+  specsByCategoryId: Record<string, SpecField[]>,
+): SpecField[] | null => {
+  if (!categoryId) return null;
+  if (Object.prototype.hasOwnProperty.call(specsByCategoryId, categoryId)) {
+    const dynamic = specsByCategoryId[categoryId];
+    return dynamic.length > 0 ? dynamic : null;
+  }
+  return SPEC_BY_SLUG[categories.find((category) => String(category.id) === categoryId)?.slug ?? ""] ?? null;
+};
 
 /** Chỉ gửi trường có giá trị; field bắt buộc rỗng thì báo ngay trên form. */
 function buildPayload(form: Form, spec: SpecField[] | null): { payload: ProductInput; missing: string | null } {
@@ -116,6 +131,7 @@ export default function AdminProductsClient() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
+  const [specsByCategoryId, setSpecsByCategoryId] = useState<Record<string, SpecField[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
@@ -182,15 +198,51 @@ export default function AdminProductsClient() {
         } catch (err) {
           setError(errorMessage(err, "Không tải được danh mục và thương hiệu."));
         }
+        try {
+          const allSpecs = await catalogApi.allCategorySpecs();
+          const grouped = groupSpecsByCategory(allSpecs);
+          setSpecsByCategoryId(grouped);
+        } catch {
+          // Fallback sang SPEC_BY_SLUG nếu API category-specs tạm thời lỗi.
+        }
       })();
     });
   }, []);
+
+  const refreshCategorySpecs = useCallback(
+    async (categoryId: string, sourceDetail?: Record<string, unknown> | null) => {
+      const numericId = Number(categoryId);
+      if (!Number.isFinite(numericId) || numericId <= 0) return;
+      try {
+        const list = await api.admin.categorySpecs(numericId);
+        const fields = toSpecFields(list);
+        setSpecsByCategoryId((prev) => ({ ...prev, [categoryId]: fields }));
+        setForm((current) => {
+          if (!current || current.categoryId !== categoryId) return current;
+          const defaults = defaultDetail(fields, sourceDetail);
+          const merged: Record<string, string | boolean> = { ...defaults };
+          for (const [k, v] of Object.entries(current.detail)) {
+            if (v !== "" && v !== undefined) merged[k] = v;
+          }
+          return { ...current, detail: merged };
+        });
+      } catch {
+        // Giữ nguyên cache hoặc fallback SPEC_BY_SLUG.
+      }
+    },
+    [],
+  );
 
   const openCreate = () => {
     const first = categories[0];
     const categoryId = first ? String(first.id) : "";
     setFormError(null);
-    setForm({ ...EMPTY_FORM, categoryId, detail: defaultDetail(SPEC_BY_SLUG[first?.slug ?? ""]) });
+    setForm({
+      ...EMPTY_FORM,
+      categoryId,
+      detail: defaultDetail(specOf(categoryId, categories, specsByCategoryId)),
+    });
+    if (categoryId) void refreshCategorySpecs(categoryId);
   };
 
   const openEdit = (product: Product) => {
@@ -207,8 +259,9 @@ export default function AdminProductsClient() {
       color: product.color ?? "",
       imageUrl: product.imageUrl ?? "",
       isActive: product.isActive ?? true,
-      detail: defaultDetail(SPEC_BY_SLUG[product.category?.slug ?? ""], product.detail),
+      detail: defaultDetail(specOf(categoryId, categories, specsByCategoryId), product.detail),
     });
+    void refreshCategorySpecs(categoryId, product.detail);
   };
 
   /** Đổi danh mục thì thông số reset theo danh mục mới; danh mục đã có thông số thì khoá chọn. */
@@ -217,13 +270,14 @@ export default function AdminProductsClient() {
     setForm({
       ...form,
       categoryId: next,
-      detail: defaultDetail(SPEC_BY_SLUG[categories.find((c) => String(c.id) === next)?.slug ?? ""]),
+      detail: defaultDetail(specOf(next, categories, specsByCategoryId)),
     });
+    void refreshCategorySpecs(next);
   };
 
   const save = async () => {
     if (!form) return;
-    const spec = specOf(form.categoryId, categories);
+    const spec = specOf(form.categoryId, categories, specsByCategoryId);
     const { payload, missing } = buildPayload(form, spec);
     if (missing) {
       setFormError(missing);
@@ -270,7 +324,7 @@ export default function AdminProductsClient() {
     }
   };
 
-  const editingSpec = form ? specOf(form.categoryId, categories) : null;
+  const editingSpec = form ? specOf(form.categoryId, categories, specsByCategoryId) : null;
   const lockCategory = Boolean(form?.hasDetail);
 
   return (
@@ -417,14 +471,16 @@ export default function AdminProductsClient() {
       {form && !editingImage ? (
         <Modal
           title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`}
-          className="max-w-5xl"
+          className="max-w-6xl"
           onClose={() => {
             setForm(null);
                   }}
         >
           <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Tên sản phẩm" className="sm:col-span-2 lg:col-span-3">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0">
+          <div className="grid content-start gap-3 sm:grid-cols-2">
+            <Field label="Tên sản phẩm" className="sm:col-span-2">
               <TextInput
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -493,27 +549,6 @@ export default function AdminProductsClient() {
                 required
               />
             </Field>
-            <div className="flex flex-wrap items-center gap-3 sm:col-span-2 lg:col-span-3">
-              <Switch
-                checked={form.isActive}
-                label="Trạng thái mở bán"
-                onChange={(next) => setForm({ ...form, isActive: next })}
-              />
-              <span className="text-sm">Đang bán</span>
-              <button
-                type="button"
-                onClick={() => setEditingImage(true)}
-                title="Bấm để cắt và chỉnh ảnh"
-                aria-label="Cắt và chỉnh ảnh sản phẩm"
-                className="group relative rounded-btn border border-line transition-colors hover:border-accent focus-visible:outline-2 focus-visible:outline-accent"
-              >
-                <Thumb src={form.imageUrl} alt="Ảnh sản phẩm" />
-                <span aria-hidden="true" className="absolute bottom-0 right-0 flex size-5 items-center justify-center rounded-tl-btn rounded-br-btn bg-accent text-xs text-accent-text">✎</span>
-              </button>
-              <button type="button" onClick={() => setEditingImage(true)} className="text-sm text-accent hover:underline">Cắt / chỉnh ảnh</button>
-            </div>
-
-
           </div>
 
           {editingSpec ? (
@@ -521,10 +556,10 @@ export default function AdminProductsClient() {
               <legend className="text-sm font-semibold">
                 Thông số · {categories.find((c) => String(c.id) === form.categoryId)?.name}
               </legend>
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                 {editingSpec.map((field) =>
                   field.kind === "boolean" ? (
-                    <div key={field.key} className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
+                    <div key={field.key} className="flex items-center gap-3 sm:col-span-2">
                       <Switch
                         checked={form.detail[field.key] === true}
                         label={field.label}
@@ -581,24 +616,47 @@ export default function AdminProductsClient() {
               </div>
             </fieldset>
           ) : null}
+          </div>
+
+          <aside className="flex flex-col gap-3 rounded-card border border-line bg-subtle/40 p-4">
+            <p className="text-sm font-semibold">Chỉnh sửa hình ảnh</p>
+            <ProductImageEditor
+              inline
+              src={form.imageUrl}
+              onApply={(url) => {
+                setForm((current) => current ? { ...current, imageUrl: url } : current);
+              }}
+            />
+          </aside>
+          </div>
 
           <div className="mt-4">
             <ErrorNote message={formError} />
           </div>
-          <div className="mt-4 flex flex-wrap justify-end gap-2">
-            <Button
-              type="button"
-              variant="ghost"
-              size="sm"
-              onClick={() => {
-                setForm(null);
-                          }}
-            >
-              Huỷ
-            </Button>
-            <Button type="submit" size="sm" disabled={saving}>
-              {saving ? "Đang lưu..." : "Lưu"}
-            </Button>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={form.isActive}
+                label="Trạng thái mở bán"
+                onChange={(next) => setForm({ ...form, isActive: next })}
+              />
+              <span className="text-sm">Đang bán</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setForm(null);
+                }}
+              >
+                Huỷ
+              </Button>
+              <Button type="submit" size="sm" disabled={saving}>
+                {saving ? "Đang lưu..." : "Lưu"}
+              </Button>
+            </div>
           </div>
           </form>
         </Modal>

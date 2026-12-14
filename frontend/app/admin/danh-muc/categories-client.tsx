@@ -1,10 +1,14 @@
 "use client";
 
-import { useCallback, useEffect, useState, type FormEvent } from "react";
+import { useCallback, useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import type { Category } from "@/lib/types";
 import { useStore } from "@/components/store";
 import { Button } from "@/components/ui";
+import {
+  CategorySpecsSection,
+  type CategorySpecsSectionHandle,
+} from "@/components/admin/category-specs-modal";
 import {
   Cell,
   ErrorNote,
@@ -24,8 +28,20 @@ const EMPTY_FORM: FormState = { name: "", slug: "" };
 /// Regex của backend: tối thiểu 2 ký tự, chỉ chữ thường, số và dấu gạch ngang.
 const SLUG_PATTERN = /^[a-z0-9-]+$/;
 
+function toCategorySlug(input: string): string {
+  return input
+    .normalize("NFD")
+    .replace(/[\u0300-\u036f]/g, "")
+    .replace(/đ/g, "d")
+    .replace(/Đ/g, "D")
+    .toLowerCase()
+    .replace(/[^a-z0-9]+/g, "-")
+    .replace(/^-+|-+$/g, "");
+}
+
 export default function AdminCategoriesClient() {
   const { toast } = useStore();
+  const specSectionRef = useRef<CategorySpecsSectionHandle>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
@@ -76,13 +92,13 @@ export default function AdminCategoriesClient() {
   const submit = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const name = form.name.trim();
-    const slug = form.slug.trim();
+    const slug = editingId === null ? toCategorySlug(name) : form.slug.trim();
     if (!name) {
       setFormError("Tên danh mục không được để trống.");
       return;
     }
     if (editingId === null && (!SLUG_PATTERN.test(slug) || slug.length < 2)) {
-      setFormError("Slug chỉ gồm chữ thường, số và dấu gạch ngang, tối thiểu 2 ký tự.");
+      setFormError("Tên danh mục cần tối thiểu 2 ký tự chữ hoặc số.");
       return;
     }
     setBusy(true);
@@ -91,6 +107,10 @@ export default function AdminCategoriesClient() {
         await api.admin.createCategory({ name, slug });
         toast(`Đã thêm danh mục ${name}.`);
       } else {
+        const specOk = specSectionRef.current
+          ? await specSectionRef.current.savePendingSpec()
+          : true;
+        if (!specOk) return;
         await api.admin.updateCategory(editingId, { name });
         toast(`Đã cập nhật ${name}.`);
       }
@@ -144,12 +164,14 @@ export default function AdminCategoriesClient() {
             Chưa có danh mục nào.
           </p>
         ) : (
-          <Table head={["Danh mục", "Slug", "Số sản phẩm", "Thao tác"]} minWidth="min-w-[520px]">
+          <Table head={["Danh mục", "Số sản phẩm", "Thông số", "Thao tác"]} minWidth="min-w-[520px]">
             {categories.map((category) => (
               <Row key={category.id}>
                 <Cell className="font-medium">{category.name}</Cell>
-                <Cell className="text-muted">{category.slug}</Cell>
                 <Cell className="tabular-nums">{category._count?.products ?? 0}</Cell>
+                <Cell className="tabular-nums text-muted">
+                  {category._count?.specs ?? 0} thông số
+                </Cell>
                 <Cell className="whitespace-nowrap">
                   <div className="flex flex-wrap gap-1.5">
                     <button
@@ -177,40 +199,50 @@ export default function AdminCategoriesClient() {
       </div>
 
       {formOpen ? (
-        <Modal title={editingId === null ? "Thêm danh mục" : "Sửa danh mục"} onClose={closeForm}>
-          <form className="space-y-4" onSubmit={submit}>
-            <Field label="Tên danh mục">
-              <TextInput
-                name="name"
-                value={form.name}
-                required
-                maxLength={100}
-                disabled={busy}
-                onChange={(event) => setForm({ ...form, name: event.target.value })}
-              />
-            </Field>
-            <Field label="Slug">
-              <TextInput
-                name="slug"
-                value={form.slug}
-                required
-                maxLength={50}
-                readOnly={editingId !== null}
-                disabled={editingId !== null || busy}
-                className="disabled:bg-subtle disabled:text-muted"
-                onChange={(event) => setForm({ ...form, slug: event.target.value })}
-              />
-            </Field>
-            <ErrorNote message={formError} />
-            <div className="flex justify-end gap-2">
-              <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={closeForm}>
-                Huỷ
-              </Button>
-              <Button type="submit" size="sm" disabled={busy}>
-                {editingId === null ? "Thêm" : "Lưu"}
-              </Button>
+        <Modal
+          title={editingId === null ? "Thêm danh mục" : "Sửa danh mục"}
+          onClose={closeForm}
+          className={editingId !== null ? "max-w-3xl" : "max-w-xl"}
+        >
+          <form id="category-form" className="space-y-4" onSubmit={submit}>
+            <div className="space-y-4">
+              <Field label="Tên danh mục">
+                <TextInput
+                  name="name"
+                  value={form.name}
+                  required
+                  maxLength={100}
+                  disabled={busy}
+                  onChange={(event) => setForm({ ...form, name: event.target.value })}
+                />
+              </Field>
             </div>
+            <ErrorNote message={formError} />
           </form>
+
+          {editingId !== null ? (() => {
+            const editingCategory = categories.find((c) => c.id === editingId);
+            if (!editingCategory) return null;
+            return (
+              <div className="mt-5 border-t border-line pt-4">
+                <CategorySpecsSection
+                  ref={specSectionRef}
+                  key={editingCategory.id}
+                  category={editingCategory}
+                  onChanged={() => void load()}
+                />
+              </div>
+            );
+          })() : null}
+
+          <div className="mt-5 flex justify-end gap-2 border-t border-line pt-4">
+            <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={closeForm}>
+              Huỷ
+            </Button>
+            <Button type="submit" form="category-form" size="sm" disabled={busy}>
+              {editingId === null ? "Thêm" : "Lưu"}
+            </Button>
+          </div>
         </Modal>
       ) : null}
 

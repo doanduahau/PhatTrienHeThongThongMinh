@@ -7,6 +7,8 @@ import type {
   Brand,
   Cart,
   Category,
+  CategorySpec,
+  CategorySpecInput,
   FeaturedList,
   LowStockItem,
   MlAutoLearnConfig,
@@ -166,6 +168,12 @@ export const catalogApi = {
   productReviews: (id: number, page = 1) => request<ProductReviewList>(`/api/products/${id}/reviews${buildQuery({ page, limit: 3 })}`, { cache: "no-store" }),
   categories: () =>
     request<Category[]>("/api/categories", { revalidate: 300 }),
+  categorySpecs: (categoryId: number) =>
+    request<CategorySpec[]>(`/api/categories/${categoryId}/specs`, { cache: "no-store" }),
+  categorySpecsBySlug: (slug: string) =>
+    request<CategorySpec[]>(`/api/categories/slug/${encodeURIComponent(slug)}/specs`, { cache: "no-store" }),
+  allCategorySpecs: (params?: { categoryId?: number; slug?: string }) =>
+    request<CategorySpec[]>(`/api/category-specs${buildQuery(params)}`, { cache: "no-store" }),
   brands: (params?: QueryParams) => request<Brand[]>(`/api/brands${buildQuery(params)}`, { revalidate: 300 }),
   products: (params: QueryParams) =>
     request<ProductList>(`/api/products${buildQuery(params)}`, {
@@ -333,6 +341,27 @@ export const api = {
       authRequest<Category>(`categories/${id}`, { method: "PUT", body: payload }),
     deleteCategory: (id: number) =>
       authRequest<unknown>(`categories/${id}`, { method: "DELETE" }),
+
+    categorySpecs: (categoryId: number) =>
+      authRequest<CategorySpec[]>(`admin/categories/${categoryId}/specs`),
+    createCategorySpec: (categoryId: number, payload: CategorySpecInput) =>
+      authRequest<CategorySpec>(`admin/categories/${categoryId}/specs`, {
+        method: "POST",
+        body: payload,
+      }),
+    updateCategorySpec: (
+      categoryId: number,
+      specId: number,
+      payload: Partial<CategorySpecInput>,
+    ) =>
+      authRequest<CategorySpec>(`admin/categories/${categoryId}/specs/${specId}`, {
+        method: "PUT",
+        body: payload,
+      }),
+    deleteCategorySpec: (categoryId: number, specId: number) =>
+      authRequest<unknown>(`admin/categories/${categoryId}/specs/${specId}`, {
+        method: "DELETE",
+      }),
 
     brands: () => authRequest<Brand[]>("brands"),
     createBrand: (name: string) =>

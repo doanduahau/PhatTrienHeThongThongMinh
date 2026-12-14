@@ -1,7 +1,7 @@
+import type { CategorySpec } from "./types";
+
 /**
- * Bảng thông số chi tiết theo slug danh mục — khớp 1:1 với detailSchemas trong
- * backend/business-service/src/validators/product.validator.js. Danh mục có mục ở
- * đây thì backend BẮT BUỘC gửi `detail` khi tạo sản phẩm.
+ * Bảng thông số chi tiết theo slug danh mục — fallback khi chưa tải được thông số động từ DB.
  */
 export type SpecField = {
   key: string;
@@ -11,6 +11,30 @@ export type SpecField = {
   options?: { value: string; label: string }[];
   default?: string | number | boolean;
 };
+
+export function toSpecFields(specs: CategorySpec[]): SpecField[] {
+  return specs.map((spec) => ({
+    key: spec.key,
+    label: spec.label,
+    kind: spec.kind,
+    required: spec.required,
+    options: Array.isArray(spec.options) ? spec.options : undefined,
+    default:
+      spec.defaultValue === null || spec.defaultValue === undefined
+        ? undefined
+        : spec.defaultValue,
+  }));
+}
+
+export function groupSpecsByCategory(specs: CategorySpec[]): Record<string, SpecField[]> {
+  const grouped: Record<string, SpecField[]> = {};
+  for (const spec of specs) {
+    const key = String(spec.categoryId);
+    if (!grouped[key]) grouped[key] = [];
+    grouped[key].push(...toSpecFields([spec]));
+  }
+  return grouped;
+}
 
 const SETUP_TYPES = [
   { value: "chair", label: "Ghế" },

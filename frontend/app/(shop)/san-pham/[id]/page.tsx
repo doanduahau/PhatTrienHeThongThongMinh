@@ -58,6 +58,8 @@ const VALUE_LABELS: Record<string, string> = {
   desk: "Bàn",
   arm: "Arm màn hình",
   accessory: "Phụ kiện",
+  true: "Có",
+  false: "Không",
 };
 
 const IGNORED_KEYS = new Set(["id", "productId", "createdAt"]);
@@ -92,7 +94,7 @@ export async function generateMetadata({
 
 async function ProductDetail({ product }: { product: Product }) {
   // ML tắt vẫn có fallback ở server; nếu cả hai lỗi thì bỏ qua khối này.
-  const [similar, bundles, ratingSummary] = await Promise.all([
+  const [similar, bundles, ratingSummary, categorySpecs] = await Promise.all([
     catalogApi
       .similar(product.id, 6)
       .then((data) => data.items)
@@ -102,7 +104,19 @@ async function ProductDetail({ product }: { product: Product }) {
       .then((data) => data.items)
       .catch(() => []),
     catalogApi.ratingSummary(product.id).catch(() => null),
+    catalogApi.categorySpecs(product.categoryId).catch(() => []),
   ]);
+
+  const dynamicLabels: Record<string, string> = {};
+  const dynamicValueLabels: Record<string, string> = {};
+  for (const spec of categorySpecs) {
+    dynamicLabels[spec.key] = spec.label;
+    if (Array.isArray(spec.options)) {
+      for (const opt of spec.options) {
+        dynamicValueLabels[opt.value] = opt.label;
+      }
+    }
+  }
 
   let bottomItems = bundles;
   let bottomHeading = "Thường mua kèm";
@@ -125,7 +139,13 @@ async function ProductDetail({ product }: { product: Product }) {
   const available = product.stockQuantity > 0;
   const specs = Object.entries(product.detail ?? {})
     .filter(([key]) => !IGNORED_KEYS.has(key))
-    .map(([key, value]) => [key, formatSpecValue(key, value)] as const)
+    .map(([key, value]) => {
+      const formatted =
+        typeof value === "string" && dynamicValueLabels[value]
+          ? dynamicValueLabels[value]
+          : formatSpecValue(key, value);
+      return [key, formatted] as const;
+    })
     .filter((entry): entry is readonly [string, string] => entry[1] !== null);
 
   return (
@@ -242,7 +262,7 @@ async function ProductDetail({ product }: { product: Product }) {
                     {specs.map(([key, value]) => (
                       <tr key={key} className="border-b border-line last:border-0">
                         <th scope="row" className="w-2/5 py-3 pr-4 text-left align-top font-medium text-muted break-words">
-                          {DETAIL_LABELS[key] ?? key}
+                          {dynamicLabels[key] ?? DETAIL_LABELS[key] ?? key}
                         </th>
                         <td className="py-3 align-top font-medium text-ink break-words">{value}</td>
                       </tr>

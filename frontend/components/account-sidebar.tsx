@@ -45,7 +45,7 @@ export function AccountSidebar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="inline-flex min-h-10 shrink-0 items-center rounded-btn px-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 lg:hidden"
+            className="inline-flex min-h-10 shrink-0 cursor-pointer items-center rounded-btn px-2.5 text-sm font-medium text-danger transition-colors hover:bg-danger/10 lg:hidden"
           >
             Đăng xuất
           </button>
@@ -80,7 +80,7 @@ export function AccountSidebar() {
           <button
             type="button"
             onClick={handleLogout}
-            className="block min-h-11 w-full rounded-btn px-3 py-2 text-left text-sm text-danger transition-colors hover:bg-danger/10"
+            className="block min-h-11 w-full cursor-pointer rounded-btn px-3 py-2 text-left text-sm text-danger transition-colors hover:bg-danger/10"
           >
             Đăng xuất
           </button>

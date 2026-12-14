@@ -407,7 +407,7 @@ def _fetch_db_fingerprint_payload() -> dict[str, Any] | None:
                 """
                 SELECT
                     (SELECT COUNT(*) FROM products WHERE is_active),
-                    (SELECT MAX(updated_at) FROM products),
+                    (SELECT MAX(created_at) FROM products),
                     (SELECT COUNT(*) FROM orders WHERE COALESCE(LOWER(status::text), '') NOT IN ('cancelled', 'canceled')),
                     (SELECT MAX(created_at) FROM orders),
                     (SELECT COUNT(*) FROM ratings),
