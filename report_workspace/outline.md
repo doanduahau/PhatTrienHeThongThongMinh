@@ -15,7 +15,7 @@
 - **Lưu ý 3 điểm lệch giữa tài liệu cũ trong repo và mã nguồn thực tế (tránh trích sai):**
   1. **Tìm kiếm thông minh (`intent_model`):** `README.md` và `docs/Agents.md` ghi `LinearSVC`, nhưng mã nguồn thực tế (`backend/ml-service/src/algorithms/nb_regex/intent_classifier.py` và `models/intent_model.joblib`) dùng **`TfidfVectorizer(ngram_range=(1,2)) + MultinomialNB(alpha=1.0)` (Naive Bayes)**. Báo cáo chính thức phải mô tả đúng **`MultinomialNB` + Regex**.
   2. **Huấn luyện mô hình (`trainer`):** `docs/Agents.md` còn nhắc `scripts/train_*.py`, nhưng mã nguồn đã chuyển sang huấn luyện in-process trong **`src/services/training.py`** và **`src/services/trainer.py`** (cùng cấu hình tại `src/core/config.py`, không tồn tại thư mục `scripts/`).
-  3. **MSSV thành viên:** `project_scope_note.md` đang ghi trùng `N23DCCN009` cho cả Trần Hoàng Đạt và Phạm Văn Đoàn; cần xác nhận lại MSSV của Phạm Văn Đoàn trước khi xuất bản Trang bìa `.docx`.
+  3. **MSSV thành viên:** Đã xác nhận theo `project_scope_note.md`: *Trần Hoàng Đạt (`N23DCCN009`)* và *Phạm Văn Đoàn (`N23DCCN010`)*.
 - **Quy chuẩn sơ đồ:** Toàn bộ sơ đồ viết bằng Mermaid (`.mmd`) lưu tại `report_workspace/diagrams/` (chỉ dùng `flowchart`, `sequenceDiagram`, `erDiagram`, `classDiagram`, `stateDiagram-v2`) rồi xuất ảnh độ phân giải cao (PNG/SVG >= 300 DPI) để nhúng vào `.docx`.
 - **Khi xuất bản cuối:** Xóa toàn bộ ghi chú hướng dẫn cho AI Agent (các thẻ `[Đã cài đặt]`/`[Phương án thiết kế đề xuất]` chuyển thành diễn đạt học thuật tự nhiên nhưng vẫn giữ ranh giới minh bạch giữa phần đã triển khai và phần đề xuất mở rộng).
 
@@ -39,7 +39,7 @@
 
 ### PHẦN ĐẦU BÁO CÁO (Mục tiêu: 4 trang | Biên độ: 4–5 trang)
 
-- **Trang bìa (1 trang):** Tên trường/khoa, môn học *Hệ thống thông minh*, giảng viên hướng dẫn *Ths. Nguyễn Ngọc Duy*, tên đề tài *Hệ thống Khuyến nghị Sản phẩm Website Phụ kiện Máy tính (Gear Shop)*, danh sách sinh viên (*Trần Hoàng Đạt - N23DCCN009*, *Phạm Văn Đoàn - [xác nhận lại MSSV]*).
+- **Trang bìa (1 trang):** Tên trường/khoa, môn học *Hệ thống thông minh*, giảng viên hướng dẫn *Ths. Nguyễn Ngọc Duy*, tên đề tài *Hệ thống Khuyến nghị Sản phẩm Website Phụ kiện Máy tính (Gear Shop)*, danh sách sinh viên (*Trần Hoàng Đạt - N23DCCN009*, *Phạm Văn Đoàn - N23DCCN010*).
 - **Bảng phân công công việc (0.5–1 trang):** Bảng chia vai trò 2 thành viên theo các mảng thực tế của đề tài (Backend Business + Prisma DB, ML Service + 5 thuật toán + Data Sync/AutoLearn, Frontend Storefront + Admin ML phi kỹ thuật, Kiểm thử & Soạn thảo báo cáo).
 - **Mục lục tự động (1 trang):** Hiển thị tối đa 2 cấp đề mục (`1.1.`, `2.1.`,...).
 - **Danh mục hình vẽ, Danh mục bảng biểu & Danh mục từ viết tắt (1.5 trang):** Liệt kê tự động toàn bộ Hình (`Hình 1.1`–`Hình 4.1`), Bảng (`Bảng 1.1`–`Bảng PL.1`) và các từ viết tắt trọng yếu (`AI`, `API`, `ORM`, `ML`, `TF-IDF`, `FP-Growth`, `K-Means`, `k-NN`, `NB`, `PEAS`, `JWT`, `HTTP`, `FP/FN`, `CTR`, `NDCG@K`, `PoC`).

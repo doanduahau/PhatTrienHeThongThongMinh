@@ -1,0 +1,22 @@
+flowchart TB
+    ENV["Môi trường: Website Gear Shop<br/>(Khách hàng, 405 sản phẩm / 9 danh mục,<br/>giỏ hàng, đơn hàng, truy vấn tiếng Việt)"]
+
+    subgraph AGENT["Tác tử học tập Gear Shop (Learning Agent)"]
+        direction TB
+        SENS["Cảm biến (Sensors)<br/>Câu tìm kiếm, lượt xem sản phẩm,<br/>giỏ hàng, đơn hàng, đánh giá, sở thích"]
+        CRITIC["Bộ đánh giá (Critic)<br/>Đánh giá qua điểm sao, đơn hoàn tất,<br/>kiểm tra độ khớp & đo lường từ xa (đề xuất)"]
+        LEARN["Thành phần học tập (Learning Element)<br/>Đồng bộ dữ liệu sạch và tự động<br/>tái huấn luyện 5 mô hình gợi ý/tìm kiếm"]
+        PERF["Thành phần thực thi (Performance Element)<br/>Bộ dự đoán 5 mô hình học máy kết hợp<br/>cơ chế dự phòng truy vấn cơ sở dữ liệu"]
+        PROB["Bộ sinh bài toán (Problem Generator)<br/>Thu thập sở thích khách hàng mới,<br/>gợi ý mở rộng & thử nghiệm A/B (đề xuất)"]
+        ACT["Bộ tác động (Actuators)<br/>Danh sách gợi ý, kết quả tìm kiếm thông minh,<br/>thẻ bộ lọc trích xuất, thông báo trạng thái"]
+    end
+
+    ENV -->|"Tín hiệu đầu vào"| SENS
+    SENS --> PERF
+    SENS --> CRITIC
+    CRITIC -->|"Phản hồi chất lượng"| LEARN
+    LEARN -->|"Cập nhật tri thức mới"| PERF
+    LEARN -->|"Mục tiêu khám phá"| PROB
+    PROB -->|"Đề xuất thử nghiệm"| PERF
+    PERF --> ACT
+    ACT -->|"Tác động lên trải nghiệm mua sắm"| ENV
