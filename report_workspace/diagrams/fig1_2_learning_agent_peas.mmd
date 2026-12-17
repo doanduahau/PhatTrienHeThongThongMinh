@@ -1,22 +1,28 @@
-flowchart TB
-    ENV["Môi trường: Website Gear Shop<br/>(Khách hàng, danh mục sản phẩm,<br/>giỏ hàng, đơn hàng, truy vấn tiếng Việt)"]
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
+flowchart LR
+    ENV["Môi trường Gear Shop<br/>Khách hàng, sản phẩm,<br/>giỏ hàng, đơn hàng và truy vấn"]
 
-    subgraph AGENT["Tác tử học tập Gear Shop (Learning Agent)"]
+    subgraph EXEC["Luồng thực thi"]
         direction TB
-        SENS["Cảm biến (Sensors)<br/>Câu tìm kiếm, lượt xem sản phẩm,<br/>giỏ hàng, đơn hàng, đánh giá, sở thích"]
-        CRITIC["Bộ đánh giá (Critic)<br/>Tín hiệu gián tiếp (điểm sao, đơn chưa hủy),<br/>kiểm tra độ khớp & đo lường từ xa (đề xuất)"]
-        LEARN["Thành phần học tập (Learning Element)<br/>Đồng bộ dữ liệu sạch và tự động<br/>tái huấn luyện 5 mô hình gợi ý/tìm kiếm"]
-        PERF["Thành phần thực thi (Performance Element)<br/>Bộ dự đoán 5 mô hình học máy, dùng sở thích<br/>khi thiếu lịch sử và cơ chế dự phòng CSDL"]
-        PROB["Bộ sinh bài toán (Problem Generator)<br/>Chủ động đề xuất phương án gợi ý khám phá<br/>và thử nghiệm A/B thu thêm phản hồi (đề xuất)"]
-        ACT["Bộ tác động (Actuators)<br/>Danh sách gợi ý, kết quả tìm kiếm thông minh,<br/>thẻ bộ lọc trích xuất, thông báo trạng thái"]
+        SENS["Cảm biến<br/>Truy vấn, lượt xem, giỏ hàng,<br/>đơn hàng, đánh giá và sở thích"]
+        PERF["Thành phần thực thi<br/>Dự đoán bằng 5 mô hình.<br/>Dùng sở thích khi thiếu lịch sử<br/>và xử lý dự phòng theo tính năng."]
+        ACT["Bộ tác động<br/>Hiển thị gợi ý, kết quả tìm kiếm,<br/>bộ lọc đã hiểu và thông báo"]
+
+        SENS --> PERF --> ACT
+    end
+
+    subgraph LEARNING["Luồng học tập và cải thiện"]
+        direction TB
+        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn chưa hủy. Đo chất lượng<br/>qua phép đo từ xa (đề xuất)."]
+        LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
+        PROB["Bộ sinh bài toán<br/>Đề xuất gợi ý khám phá<br/>và thử nghiệm A/B (đề xuất)"]
+
+        CRITIC -->|"Phản hồi chất lượng"| LEARN
+        LEARN -->|"Mục tiêu khám phá"| PROB
     end
 
     ENV -->|"Tín hiệu đầu vào"| SENS
-    SENS --> PERF
     SENS --> CRITIC
-    CRITIC -->|"Phản hồi chất lượng"| LEARN
-    LEARN -->|"Cập nhật tri thức mới"| PERF
-    LEARN -->|"Mục tiêu khám phá"| PROB
+    LEARN -->|"Cập nhật tri thức"| PERF
     PROB -->|"Đề xuất thử nghiệm"| PERF
-    PERF --> ACT
-    ACT -->|"Tác động lên trải nghiệm mua sắm"| ENV
+    ACT -->|"Tác động lên trải nghiệm"| ENV

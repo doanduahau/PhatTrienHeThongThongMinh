@@ -56,30 +56,34 @@ Theo quy trình thiết kế [1], mỗi tương tác cần được ghi nhận �
 Mối liên kết giữa 4 vai trò trải nghiệm thông minh và 3 khía cạnh sinh dữ liệu trên Gear Shop được minh họa tại **Hình 3.1**.
 
 ```mermaid
-flowchart LR
-    U["Người dùng Gear Shop<br/>(Khách hàng / Quản trị viên)"]
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
+flowchart TB
+    U["Người dùng Gear Shop<br/>Khách hàng và quản trị viên"]
 
-    subgraph EXP["4 Vai trò Trải nghiệm Thông minh [1]"]
-        direction TB
-        R1["1. Thể hiện trí thông minh<br/>Hiển thị kết quả kèm ràng buộc đã hiểu;<br/>chọn nguồn học máy, sở thích hoặc dự phòng"]
-        R2["2. Đạt mục tiêu hệ thống<br/>Thúc đẩy thêm giỏ hàng, lọc thuộc tính,<br/>mời chọn sở thích khi chưa khai báo"]
-        R3["3. Giảm thiểu sai sót thông minh<br/>Phân tách lỗi tự sửa vs khó nhận ra;<br/>xử lý khi thiếu lịch sử và phương án dự phòng"]
-        R4["4. Tạo dữ liệu phát triển<br/>Ghi nhận phản hồi tự nhiên & chủ động"]
+    subgraph EXP["Bốn vai trò của trải nghiệm thông minh"]
+        direction LR
+        R1["1. Thể hiện trí thông minh<br/>Hiển thị kết quả và các<br/>ràng buộc đã hiểu. Chọn nguồn<br/>gợi ý theo dữ liệu sẵn có."]
+        R2["2. Đạt mục tiêu hệ thống<br/>Lọc theo thuộc tính,<br/>hỗ trợ thêm vào giỏ và<br/>mời khai báo sở thích."]
+        R3["3. Giảm thiểu sai sót<br/>Cho phép chỉnh truy vấn,<br/>xử lý khi thiếu lịch sử<br/>hoặc dùng phương án dự phòng."]
+        R4["4. Tạo dữ liệu phát triển<br/>Ghi nhận tương tác tự nhiên<br/>và phản hồi chủ động<br/>của người dùng."]
+
+        R1 --> R2 --> R3 --> R4
     end
 
-    subgraph DATA["3 Khía cạnh Sinh dữ liệu [1]"]
-        direction TB
-        D1["1. Ngữ cảnh tương tác<br/>Sản phẩm đang xem, câu truy vấn,<br/>trạng thái giỏ hàng"]
-        D2["2. Hành động người dùng<br/>Xem sản phẩm, thêm giỏ, đặt hàng,<br/>chấm sao, nhận xét, khai báo sở thích"]
-        D3["3. Kết quả<br/>Đơn hoàn tất hay hủy, giữ hay sửa lọc;<br/>lượt hiển thị & nhấp chuột mở rộng"]
+    subgraph DATA["Ba khía cạnh của dữ liệu tương tác"]
+        direction LR
+        D1["1. Ngữ cảnh tương tác<br/>Sản phẩm đang xem,<br/>truy vấn tìm kiếm và<br/>trạng thái giỏ hàng"]
+        D2["2. Hành động người dùng<br/>Xem, thêm vào giỏ, đặt hàng,<br/>đánh giá và khai báo sở thích"]
+        D3["3. Kết quả<br/>Đơn hoàn tất hay đã hủy.<br/>Lượt hiển thị, lượt nhấp và<br/>sửa truy vấn (đề xuất)."]
+
+        D1 --> D2 --> D3
     end
 
-    ML["Dịch vụ học máy & Kho tri thức<br/>(5 mô hình & dữ liệu biên tập)"]
+    ML["Dịch vụ học máy<br/>Năm mô hình và<br/>các mẫu do quản trị viên bổ sung"]
 
-    U -->|"Truy vấn, nhấp xem,<br/>chỉnh lọc, mua hàng"| R1
-    R1 --> R2 --> R3 --> R4
-    R4 --> D1 --> D2 --> D3
-    D3 -->|"Đồng bộ dữ liệu sạch &<br/>tái huấn luyện định kỳ"| ML
+    U -->|"Tìm kiếm, xem và mua hàng"| R1
+    R4 --> D1
+    D3 -->|"Đồng bộ dữ liệu đã thu thập<br/>và tái huấn luyện"| ML
     ML -->|"Kết quả mô hình hoặc<br/>báo thiếu lịch sử xem"| R1
 ```
 
@@ -123,36 +127,45 @@ Tuy nhiên, đối chiếu thực tế cho thấy vẫn còn hai rủi ro thiên
 Quy trình dữ liệu từ khởi động đến huấn luyện được minh họa ở **Hình 3.2**.
 
 ```mermaid
-flowchart TD
-    subgraph BOOT["1. Dữ liệu khởi động (Bootstrap)"]
-        B1["Danh mục sản phẩm chuẩn hóa<br/>(405 sản phẩm, 9 danh mục)"]
-        B2["250 mẫu câu tìm kiếm<br/>(150 tìm kiếm, 100 ngoài phạm vi)"]
-        B3["Tập mẫu khởi tạo ban đầu<br/>Nổi bật (405), Mua kèm (5 dòng / 4 đơn),<br/>Cá nhân hóa (22 lượt xem)"]
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
+flowchart LR
+    subgraph BOOT["1. Dữ liệu khởi động"]
+        B1["Bộ dữ liệu ban đầu<br/>405 sản phẩm thuộc 9 danh mục.<br/>250 mẫu câu và 405 mẫu có nhãn.<br/>Mua kèm: 5 dòng thuộc 4 đơn.<br/>Cá nhân hóa: 22 lượt xem."]
     end
 
-    subgraph USAGE["2. Thu thập trong quá trình sử dụng"]
-        U1["Tương tác tự nhiên<br/>Lượt xem sản phẩm, Đơn hàng & Đánh giá"]
-        U2["Khai báo & Biên tập<br/>Khách hàng: trang khai báo sở thích (khi thiếu lịch sử)<br/>Quản trị viên: giao diện Dạy gợi ý"]
-        U3["Mở rộng thu thập tương tác<br/>Thử nghiệm nhiều mức mẫu 250-1.000;<br/>ghi nhận lượt hiển thị, nhấp chuột & giỏ hàng"]
+    subgraph USAGE["2. Dữ liệu trong quá trình sử dụng"]
+        direction TB
+        U1["Tương tác tự nhiên<br/>Lượt xem, đơn hàng và đánh giá"]
+        U2["Mẫu do quản trị viên bổ sung<br/>Cặp mua kèm, quy tắc xếp hạng<br/>và mẫu câu tìm kiếm"]
+        U3["Sở thích khách hàng khai báo<br/>Danh mục quan tâm và ngân sách"]
+        U4["Dữ liệu bổ sung (đề xuất)<br/>Lượt hiển thị, lượt nhấp,<br/>thêm vào giỏ và mua hàng"]
     end
 
-    subgraph SYNC["3. Đồng bộ sạch & Kiểm soát thành kiến"]
-        S1["Lọc dữ liệu hợp lệ<br/>Chỉ lấy sản phẩm đang bán, bỏ đơn đã hủy"]
-        S2["Tách luồng dữ liệu theo mô hình<br/>Cá nhân hóa: chỉ dùng lượt xem (tối đa 3 lần/SP, 100 SP/30 ngày)<br/>Nổi bật/Mua kèm/Tìm kiếm: từ đơn hàng, đánh giá, mẫu biên tập"]
-        S3["Kho dữ liệu chuẩn hóa & Biên tập<br/>Giữ tập 2 nhãn nếu cơ sở dữ liệu chưa đủ cả 2 lớp"]
+    subgraph SYNC["3. Đồng bộ và làm sạch"]
+        direction TB
+        S1["Lọc dữ liệu hợp lệ<br/>Giữ sản phẩm đang bán.<br/>Loại bỏ đơn đã hủy<br/>trong dữ liệu mua kèm."]
+        S2["Tách dữ liệu theo mô hình<br/>Cá nhân hóa dùng lượt xem.<br/>Các mô hình khác dùng dữ liệu<br/>sản phẩm, đơn hàng, đánh giá<br/>hoặc mẫu biên tập tương ứng."]
+        S3["Kho dữ liệu chuẩn hóa<br/>Giữ bộ dữ liệu có đủ hai lớp<br/>cho mô hình xếp hạng nổi bật."]
+
+        S1 --> S2 --> S3
     end
 
-    subgraph TRAIN["4. Huấn luyện & Kiểm soát chất lượng"]
-        T1["Huấn luyện trực tiếp trên CPU<br/>Lưu nguyên vẹn 5 mô hình kèm siêu dữ liệu"]
-        T2["Kiểm soát thiên kiến mở rộng<br/>Đánh giá lại số lượng bán cho Cây quyết định;<br/>giám sát lỗi trên nhóm danh mục ít mẫu"]
+    subgraph TRAIN["4. Huấn luyện và kiểm soát"]
+        direction TB
+        T1["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
+        T2["Kiểm soát thiên kiến (đề xuất)<br/>Đánh giá lại vai trò của số lượng bán<br/>và theo dõi lỗi ở danh mục có ít mẫu."]
+
+        T1 -.-> T2
     end
 
-    B1 & B2 & B3 --> S1
+    PREF["Tạo gợi ý theo sở thích<br/>Dùng thông tin khai báo khi<br/>khách chưa có lịch sử xem."]
+
+    B1 --> S1
     U1 --> S1
-    U2 -->|"Sở thích -> nhánh gợi ý thiếu lịch sử"| R_PREF["Tạo gợi ý trực tiếp khi thiếu lịch sử"]
-    U2 -->|"Mẫu biên tập từ quản trị viên"| S1
-    U3 -. "Tín hiệu bổ sung" .-> S1
-    S1 --> S2 --> S3 --> T1 --> T2
+    U2 --> S1
+    U3 --> PREF
+    U4 -.-> S1
+    S3 --> T1
 ```
 
 *Hình 3.2. Quy trình thu thập dữ liệu khởi động, dữ liệu sử dụng, đồng bộ sạch và kiểm soát thành kiến.*
@@ -291,33 +304,43 @@ Trong vận hành thực tế, Hệ thống thông minh có thể gặp 3 loại
 | **4. Suy giảm trí thông minh (Drift)** | Xuất hiện công nghệ hoặc từ khóa mới (*Rapid Trigger*, *8KHz*) hoặc đổi mùa mua sắm. | **Đầu tư vào tri thức** + **Điều chỉnh thông số** + **Ghi đè lỗi** | Bộ lập lịch tự động học lại theo chu kỳ khi phát hiện dữ liệu thay đổi; quản trị viên cập nhật quy tắc và mẫu mới; phương án mở rộng sẽ kích hoạt tái huấn luyện sớm khi chỉ số đo lường từ xa vượt ngưỡng cảnh báo suy giảm. |
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
 flowchart TD
-    REQ["Yêu cầu từ Người dùng / Cửa hàng<br/>(Tìm kiếm, Nổi bật, Tương tự, Mua kèm, Cho bạn)"]
-    BUS["Dịch vụ nghiệp vụ (Thành phần điều phối)<br/>Gọi dịch vụ học máy với thời gian chờ tối đa 1.200 ms"]
-    CALL["Gọi mô hình của tính năng tương ứng<br/>(1 trong 5 bộ dự đoán chuyên biệt)"]
+    subgraph REQUEST["Xử lý yêu cầu và trả kết quả"]
+        REQ["Yêu cầu của khách hàng<br/>Tìm kiếm hoặc một trong<br/>bốn tính năng gợi ý"]
+        BUS["Dịch vụ nghiệp vụ<br/>Chờ dịch vụ học máy tối đa 1.200 ms"]
+        CALL["Gọi mô hình tương ứng<br/>Mỗi yêu cầu gọi theo một tính năng"]
+        SVC_ERR["Lỗi dịch vụ<br/>Quá thời gian chờ, lỗi mạng"]
+        MODEL_ERR["Lỗi mô hình<br/>Thiếu mô hình hoặc lỗi nạp"]
+        CHECK{"Đủ dữ liệu<br/>và phù hợp?"}
+        OK["Trả kết quả học máy<br/>Hiển thị kết quả phù hợp<br/>với tính năng đã gọi."]
+        CONTEXT["Xử lý theo ngữ cảnh<br/>Dùng sở thích, dò từ khóa,<br/>trả dự phòng hoặc trả rỗng."]
+        RECOVER["Xử lý theo tính năng<br/>Trả danh sách dự phòng hoặc<br/>trả rỗng để giao diện xử lý tiếp."]
 
-    REQ --> BUS --> CALL
-    CALL -->|"Phản hồi hợp lệ trong 1.200 ms"| RES_CHECK{"Kiểm tra ngữ cảnh kết quả<br/>(đủ lịch sử / có luật / đúng ý định)"}
-
-    CALL -->|"1. Hệ thống ngừng hoạt động<br/>(Quá 1.200 ms, tắt dịch vụ, lỗi mạng)"| FB_SYS["Xử lý theo tính năng tại dịch vụ nghiệp vụ:<br/>dùng phương án dự phòng hoặc trả danh sách rỗng<br/>để giao diện xử lý"]
-    CALL -->|"2. Mô hình ngừng hoạt động<br/>(Thiếu hoặc hỏng tệp mô hình, lỗi nạp)"| FB_MOD["Ghi nhận lỗi nạp & xử lý theo tính năng:<br/>dùng phương án dự phòng hoặc trả danh sách rỗng<br/>để giao diện xử lý"]
-
-    RES_CHECK -->|"Đủ dữ liệu & phù hợp"| OK["Trả kết quả từ dịch vụ học máy<br/>kèm ghi đè luật cứng / danh sách ghim"]
-    RES_CHECK -->|"3. Lỗi vấn đề thông minh<br/>(Thiếu lịch sử, chưa có luật, từ chối ý định)"| FB_INT["Chuyển sang sở thích đã khai báo,<br/>dò từ khóa danh mục hoặc phương án dự phòng"]
-
-    subgraph OPS["Nhánh vận hành, giám sát và bảo trì độc lập (4. Suy giảm trí thông minh)"]
-        direction LR
-        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện thiếu mô hình cho quản trị viên"]
-        TEL["Đo lường từ xa & Cảnh báo<br/>Theo dõi độ trễ gọi học máy, tỷ lệ dự phòng,<br/>CTR, Add-to-Cart, tỷ lệ bỏ giỏ"]
-        SCHED["Bộ lập lịch định kỳ & Quản trị viên<br/>Huấn luyện lại khi dữ liệu thay đổi<br/>hoặc quản trị viên kích hoạt thủ công"]
-        RETRAIN["Đồng bộ dữ liệu -> Huấn luyện lại<br/>-> Nạp nóng mô hình mới"]
+        REQ --> BUS --> CALL
+        CALL --> SVC_ERR --> RECOVER
+        CALL --> MODEL_ERR --> RECOVER
+        CALL -->|"Phản hồi hợp lệ"| CHECK
+        CHECK -->|"Có"| OK
+        CHECK -->|"Thiếu dữ liệu hoặc không phù hợp"| CONTEXT
     end
 
-    OK --> TEL
-    FB_SYS & FB_MOD & FB_INT --> TEL
-    READY -. "Báo trạng thái lên trang quản trị" .-> SCHED
-    TEL -. "Phát hiện suy giảm" .-> SCHED
-    SCHED --> RETRAIN
+    subgraph OPS["Vận hành, giám sát và bảo trì"]
+        direction LR
+        TEL["Đo lường từ xa (đề xuất)<br/>Độ trễ, tỷ lệ dùng dự phòng,<br/>tỷ lệ nhấp và thêm vào giỏ"]
+        SCHED["Bộ lập lịch hoặc quản trị viên<br/>Tự học lại khi đến kỳ và có<br/>thay đổi, hoặc chạy thủ công"]
+        UPDATE["Cập nhật mô hình<br/>Đồng bộ dữ liệu, huấn luyện<br/>và nạp mô hình mới"]
+        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện mô hình còn thiếu"]
+        ADMIN["Thông báo cho quản trị viên<br/>Hiển thị trạng thái để kiểm tra"]
+
+        TEL -.-> SCHED
+        SCHED --> UPDATE
+        READY --> ADMIN
+    end
+
+    OK -.-> TEL
+    CONTEXT -.-> TEL
+    RECOVER -.-> TEL
 ```
 
 *Hình 3.3. Vòng đời điều phối, phát hiện 4 nhóm sự cố và chuyển trạng thái phục hồi/dự phòng của Gear Shop.*

@@ -69,16 +69,17 @@ Theo bài giảng môn Hệ thống thông minh [1], việc xây dựng một h�
 **Áp dụng vào đề tài Gear Shop:** Toàn bộ cấu trúc báo cáo được tổ chức bám sát quy trình 6 bước này — Bước 1 được phân tích tại Mục 1.2; Bước 2 cùng phân tích thiết kế phần mềm nền tảng nằm ở Chương 2; Bước 3, 4, 5, 6 cùng thiết kế trải nghiệm thông minh, tổ chức vận hành và khắc phục lỗi được triển khai chi tiết tại Chương 3; còn kiểm thử đánh giá, phân tích đánh đổi và đạo đức được trình bày ở Chương 4. Mối liên kết tổng thể được minh họa ở **Hình 1.1**.
 
 ```mermaid
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
 flowchart LR
-    S1["1. Tìm hiểu bài toán<br/>4 dạng bài toán [1]<br/>trên dữ liệu phụ kiện & hành vi"]
-    S2["2. Xác định mục tiêu<br/>Chọn đúng phụ kiện, tăng chuyển đổi,<br/>phản hồi nhanh và dự phòng an toàn"]
-    S3["3. Thu thập dữ liệu<br/>Thông số sản phẩm, lịch sử xem,<br/>đơn hàng, đánh giá và mẫu câu tìm kiếm"]
-    S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra, support/confidence/lift<br/>và hệ thống đo lường từ xa (đề xuất)"]
-    S5["5. Áp dụng Học máy<br/>5 bài toán: Nổi bật, Tương tự,<br/>Mua kèm, Cá nhân hóa, Tìm kiếm thông minh"]
-    S6["6. Bảo trì & Cải thiện<br/>Tự động học lại định kỳ khi dữ liệu đổi<br/>Giám sát suy giảm & A/B Testing (đề xuất)"]
+    S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán theo khung C3<br/>trên 405 sản phẩm thuộc 9 danh mục"]
+    S2["2. Xác định mục tiêu<br/>Chọn đúng phụ kiện, tăng chuyển đổi,<br/>phản hồi nhanh và có dự phòng"]
+    S3["3. Thu thập dữ liệu<br/>Thông số sản phẩm, lượt xem,<br/>đơn hàng, đánh giá và mẫu truy vấn"]
+    S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra,<br/>support, confidence và lift.<br/>Đo lường từ xa (đề xuất)."]
+    S5["5. Áp dụng học máy<br/>Nổi bật, Tương tự, Mua kèm,<br/>Cá nhân hóa và Tìm kiếm thông minh"]
+    S6["6. Bảo trì và cải thiện<br/>Học lại khi dữ liệu thay đổi.<br/>Giám sát suy giảm và thử nghiệm A/B<br/>(đề xuất)."]
 
     S1 --> S2 --> S3 --> S4 --> S5 --> S6
-    S6 -. "Vòng lặp phản hồi<br/>& tái huấn luyện" .-> S3
+    S6 -.->|"Phản hồi và tái huấn luyện"| S3
 ```
 
 *Hình 1.1. Ánh xạ quy trình 6 bước xây dựng Hệ thống thông minh [1] vào hệ thống Gear Shop.*
@@ -109,28 +110,34 @@ Bên cạnh đó, để hệ thống có thể thích nghi liên tục trong mô
 | | **Problem generator** | Chủ động đề xuất các phương án gợi ý mang tính khám phá và thử nghiệm A/B để thu thập thêm phản hồi mới từ người dùng (phần thiết kế đề xuất). |
 
 ```mermaid
-flowchart TB
-    ENV["Môi trường: Website Gear Shop<br/>(Khách hàng, danh mục sản phẩm,<br/>giỏ hàng, đơn hàng, truy vấn tiếng Việt)"]
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
+flowchart LR
+    ENV["Môi trường Gear Shop<br/>Khách hàng, sản phẩm,<br/>giỏ hàng, đơn hàng và truy vấn"]
 
-    subgraph AGENT["Tác tử học tập Gear Shop (Learning Agent)"]
+    subgraph EXEC["Luồng thực thi"]
         direction TB
-        SENS["Cảm biến (Sensors)<br/>Câu tìm kiếm, lượt xem sản phẩm,<br/>giỏ hàng, đơn hàng, đánh giá, sở thích"]
-        CRITIC["Bộ đánh giá (Critic)<br/>Tín hiệu gián tiếp (điểm sao, đơn chưa hủy),<br/>kiểm tra độ khớp & đo lường từ xa (đề xuất)"]
-        LEARN["Thành phần học tập (Learning Element)<br/>Đồng bộ dữ liệu sạch và tự động<br/>tái huấn luyện 5 mô hình gợi ý/tìm kiếm"]
-        PERF["Thành phần thực thi (Performance Element)<br/>Bộ dự đoán 5 mô hình học máy, dùng sở thích<br/>khi thiếu lịch sử và cơ chế dự phòng CSDL"]
-        PROB["Bộ sinh bài toán (Problem Generator)<br/>Chủ động đề xuất phương án gợi ý khám phá<br/>và thử nghiệm A/B thu thêm phản hồi (đề xuất)"]
-        ACT["Bộ tác động (Actuators)<br/>Danh sách gợi ý, kết quả tìm kiếm thông minh,<br/>thẻ bộ lọc trích xuất, thông báo trạng thái"]
+        SENS["Cảm biến<br/>Truy vấn, lượt xem, giỏ hàng,<br/>đơn hàng, đánh giá và sở thích"]
+        PERF["Thành phần thực thi<br/>Dự đoán bằng 5 mô hình.<br/>Dùng sở thích khi thiếu lịch sử<br/>và xử lý dự phòng theo tính năng."]
+        ACT["Bộ tác động<br/>Hiển thị gợi ý, kết quả tìm kiếm,<br/>bộ lọc đã hiểu và thông báo"]
+
+        SENS --> PERF --> ACT
+    end
+
+    subgraph LEARNING["Luồng học tập và cải thiện"]
+        direction TB
+        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn chưa hủy. Đo chất lượng<br/>qua phép đo từ xa (đề xuất)."]
+        LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
+        PROB["Bộ sinh bài toán<br/>Đề xuất gợi ý khám phá<br/>và thử nghiệm A/B (đề xuất)"]
+
+        CRITIC -->|"Phản hồi chất lượng"| LEARN
+        LEARN -->|"Mục tiêu khám phá"| PROB
     end
 
     ENV -->|"Tín hiệu đầu vào"| SENS
-    SENS --> PERF
     SENS --> CRITIC
-    CRITIC -->|"Phản hồi chất lượng"| LEARN
-    LEARN -->|"Cập nhật tri thức mới"| PERF
-    LEARN -->|"Mục tiêu khám phá"| PROB
+    LEARN -->|"Cập nhật tri thức"| PERF
     PROB -->|"Đề xuất thử nghiệm"| PERF
-    PERF --> ACT
-    ACT -->|"Tác động lên trải nghiệm mua sắm"| ENV
+    ACT -->|"Tác động lên trải nghiệm"| ENV
 ```
 
 *Hình 1.2. Mô hình Tác tử học tập (Learning Agent) và vòng phản hồi dữ liệu của Gear Shop.*

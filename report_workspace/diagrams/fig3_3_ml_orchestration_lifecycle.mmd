@@ -1,27 +1,37 @@
+%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
 flowchart TD
-    REQ["Yêu cầu từ Người dùng / Cửa hàng<br/>(Tìm kiếm, Nổi bật, Tương tự, Mua kèm, Cho bạn)"]
-    BUS["Dịch vụ nghiệp vụ (Thành phần điều phối)<br/>Gọi dịch vụ học máy với thời gian chờ tối đa 1.200 ms"]
-    CALL["Gọi mô hình của tính năng tương ứng<br/>(1 trong 5 bộ dự đoán chuyên biệt)"]
+    subgraph REQUEST["Xử lý yêu cầu và trả kết quả"]
+        REQ["Yêu cầu của khách hàng<br/>Tìm kiếm hoặc một trong<br/>bốn tính năng gợi ý"]
+        BUS["Dịch vụ nghiệp vụ<br/>Chờ dịch vụ học máy tối đa 1.200 ms"]
+        CALL["Gọi mô hình tương ứng<br/>Mỗi yêu cầu gọi theo một tính năng"]
+        SVC_ERR["Lỗi dịch vụ<br/>Quá thời gian chờ, lỗi mạng"]
+        MODEL_ERR["Lỗi mô hình<br/>Thiếu mô hình hoặc lỗi nạp"]
+        CHECK{"Đủ dữ liệu<br/>và phù hợp?"}
+        OK["Trả kết quả học máy<br/>Hiển thị kết quả phù hợp<br/>với tính năng đã gọi."]
+        CONTEXT["Xử lý theo ngữ cảnh<br/>Dùng sở thích, dò từ khóa,<br/>trả dự phòng hoặc trả rỗng."]
+        RECOVER["Xử lý theo tính năng<br/>Trả danh sách dự phòng hoặc<br/>trả rỗng để giao diện xử lý tiếp."]
 
-    REQ --> BUS --> CALL
-    CALL -->|"Phản hồi hợp lệ trong 1.200 ms"| RES_CHECK{"Kiểm tra ngữ cảnh kết quả<br/>(đủ lịch sử / có luật / đúng ý định)"}
-
-    CALL -->|"1. Hệ thống ngừng hoạt động<br/>(Quá 1.200 ms, tắt dịch vụ, lỗi mạng)"| FB_SYS["Xử lý theo tính năng tại dịch vụ nghiệp vụ:<br/>dùng phương án dự phòng hoặc trả danh sách rỗng<br/>để giao diện xử lý"]
-    CALL -->|"2. Mô hình ngừng hoạt động<br/>(Thiếu hoặc hỏng tệp mô hình, lỗi nạp)"| FB_MOD["Ghi nhận lỗi nạp & xử lý theo tính năng:<br/>dùng phương án dự phòng hoặc trả danh sách rỗng<br/>để giao diện xử lý"]
-
-    RES_CHECK -->|"Đủ dữ liệu & phù hợp"| OK["Trả kết quả từ dịch vụ học máy<br/>kèm ghi đè luật cứng / danh sách ghim"]
-    RES_CHECK -->|"3. Lỗi vấn đề thông minh<br/>(Thiếu lịch sử, chưa có luật, từ chối ý định)"| FB_INT["Chuyển sang sở thích đã khai báo,<br/>dò từ khóa danh mục hoặc phương án dự phòng"]
-
-    subgraph OPS["Nhánh vận hành, giám sát và bảo trì độc lập (4. Suy giảm trí thông minh)"]
-        direction LR
-        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện thiếu mô hình cho quản trị viên"]
-        TEL["Đo lường từ xa & Cảnh báo<br/>Theo dõi độ trễ gọi học máy, tỷ lệ dự phòng,<br/>CTR, Add-to-Cart, tỷ lệ bỏ giỏ"]
-        SCHED["Bộ lập lịch định kỳ & Quản trị viên<br/>Huấn luyện lại khi dữ liệu thay đổi<br/>hoặc quản trị viên kích hoạt thủ công"]
-        RETRAIN["Đồng bộ dữ liệu -> Huấn luyện lại<br/>-> Nạp nóng mô hình mới"]
+        REQ --> BUS --> CALL
+        CALL --> SVC_ERR --> RECOVER
+        CALL --> MODEL_ERR --> RECOVER
+        CALL -->|"Phản hồi hợp lệ"| CHECK
+        CHECK -->|"Có"| OK
+        CHECK -->|"Thiếu dữ liệu hoặc không phù hợp"| CONTEXT
     end
 
-    OK --> TEL
-    FB_SYS & FB_MOD & FB_INT --> TEL
-    READY -. "Báo trạng thái lên trang quản trị" .-> SCHED
-    TEL -. "Phát hiện suy giảm" .-> SCHED
-    SCHED --> RETRAIN
+    subgraph OPS["Vận hành, giám sát và bảo trì"]
+        direction LR
+        TEL["Đo lường từ xa (đề xuất)<br/>Độ trễ, tỷ lệ dùng dự phòng,<br/>tỷ lệ nhấp và thêm vào giỏ"]
+        SCHED["Bộ lập lịch hoặc quản trị viên<br/>Tự học lại khi đến kỳ và có<br/>thay đổi, hoặc chạy thủ công"]
+        UPDATE["Cập nhật mô hình<br/>Đồng bộ dữ liệu, huấn luyện<br/>và nạp mô hình mới"]
+        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện mô hình còn thiếu"]
+        ADMIN["Thông báo cho quản trị viên<br/>Hiển thị trạng thái để kiểm tra"]
+
+        TEL -.-> SCHED
+        SCHED --> UPDATE
+        READY --> ADMIN
+    end
+
+    OK -.-> TEL
+    CONTEXT -.-> TEL
+    RECOVER -.-> TEL

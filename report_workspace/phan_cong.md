@@ -77,3 +77,13 @@
    - Huấn luyện mô hình chạy in-process tại **`src/services/training.py`** và **`src/services/trainer.py`** (không có thư mục `scripts/`).
    - CSDL gồm đúng **19 model** trong `backend/business-service/prisma/schema.prisma`, gọi ML với timeout **`ML_TIMEOUT_MS=1200ms`** và luôn fallback về Prisma.
 4. **Chuẩn sơ đồ Mermaid:** Chỉ dùng các loại sơ đồ chuẩn (`flowchart`, `sequenceDiagram`, `erDiagram`, `classDiagram`, `stateDiagram-v2`) và lưu đúng tên tệp trong `report_workspace/diagrams/` để xuất ảnh độ phân giải cao khi ghép `.docx`.
+
+---
+
+## 4. Quy chuẩn văn phong báo cáo (áp dụng chung cho cả nhóm)
+
+1. **Giọng văn kỹ thuật mạch lạc, khách quan:** Viết bằng lời văn báo cáo kỹ thuật rõ ràng; tránh câu quá dài, tránh cách nói khẩu ngữ (*cực nhẹ*, *siêu nhẹ*, *vô hình*, *hoàn toàn không gián đoạn*), tránh từ ngữ hoa mỹ (*cầu nối chuyển hóa*, *vòng khép kín*, *tách bạch rạch ròi*) và tránh khẳng định vượt quá số liệu thực nghiệm (*độ chính xác cao hơn* khi chưa có benchmark đối chứng, *yêu cầu cấp thiết*, *hoàn toàn phù hợp*).
+2. **Không chèn định danh mã nguồn vào phần thuyết minh:** Tên hàm, biến API, đường dẫn URL, tên tệp `.py`/`.csv`/`.joblib` hay cú pháp khởi tạo code chỉ đặt ở phần đặc tả kỹ thuật/bảng tra cứu hoặc phụ lục khi cần; trong phần giải thích thiết kế, dùng tên tính năng và thuật ngữ tiếng Việt nhất quán (*dịch vụ nghiệp vụ*, *dịch vụ học máy*, *phương án dự phòng*, *quản trị viên*, *trang khai báo sở thích*). Giữ lại tên thuật toán, thông số thiết kế và độ đo có ý nghĩa kiểm chứng (như `K = 4`, `1.200 ms`, `Macro-F1`, `Precision@5`).
+3. **Không dùng nhãn trong ngoặc vuông lặp lại:** Không chèn các thẻ `[Đã cài đặt trong mã nguồn]` hoặc `(đề xuất)` lặp đi lặp lại trong thân bài, bảng và sơ đồ; phân biệt phần đã triển khai và phần mở rộng bằng lời văn tự nhiên (ví dụ: *ở giai đoạn mở rộng*, *phương án mở rộng*).
+4. **Trích dẫn tài liệu môn học bằng số `[1]`:** Không viết *"theo Chương 3"* hay *"theo Khung C3 / Slide X"* trong nội dung để tránh nhầm với Chương 3 của báo cáo; sử dụng trích dẫn `[1]` tương ứng với mục 1 trong Tài liệu tham khảo.
+5. **Tiết chế in đậm, in nghiêng:** Chỉ dùng in đậm cho tiêu đề, tên bảng/hình và tên thuật ngữ quan trọng ở lần xuất hiện đầu tiên; không in đậm hoặc in nghiêng dàn trải giữa câu.
