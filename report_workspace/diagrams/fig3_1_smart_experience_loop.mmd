@@ -1,0 +1,25 @@
+flowchart LR
+    U["Người dùng Gear Shop<br/>(Khách hàng / Quản trị viên)"]
+
+    subgraph EXP["4 Vai trò Trải nghiệm Thông minh [1]"]
+        direction TB
+        R1["1. Thể hiện trí thông minh<br/>Hiển thị kết quả kèm ràng buộc đã hiểu;<br/>chọn nguồn học máy, sở thích hoặc dự phòng"]
+        R2["2. Đạt mục tiêu hệ thống<br/>Thúc đẩy thêm giỏ hàng, lọc thuộc tính,<br/>mời chọn sở thích khi chưa khai báo"]
+        R3["3. Giảm thiểu sai sót thông minh<br/>Phân tách lỗi tự sửa vs khó nhận ra;<br/>xử lý khi thiếu lịch sử và phương án dự phòng"]
+        R4["4. Tạo dữ liệu phát triển<br/>Ghi nhận phản hồi tự nhiên & chủ động"]
+    end
+
+    subgraph DATA["3 Khía cạnh Sinh dữ liệu [1]"]
+        direction TB
+        D1["1. Ngữ cảnh tương tác<br/>Sản phẩm đang xem, câu truy vấn,<br/>trạng thái giỏ hàng"]
+        D2["2. Hành động người dùng<br/>Xem sản phẩm, thêm giỏ, đặt hàng,<br/>chấm sao, nhận xét, khai báo sở thích"]
+        D3["3. Kết quả<br/>Đơn hoàn tất hay hủy, giữ hay sửa lọc;<br/>lượt hiển thị & nhấp chuột mở rộng"]
+    end
+
+    ML["Dịch vụ học máy & Kho tri thức<br/>(5 mô hình & dữ liệu biên tập)"]
+
+    U -->|"Truy vấn, nhấp xem,<br/>chỉnh lọc, mua hàng"| R1
+    R1 --> R2 --> R3 --> R4
+    R4 --> D1 --> D2 --> D3
+    D3 -->|"Đồng bộ dữ liệu sạch &<br/>tái huấn luyện định kỳ"| ML
+    ML -->|"Kết quả mô hình hoặc<br/>báo thiếu lịch sử xem"| R1

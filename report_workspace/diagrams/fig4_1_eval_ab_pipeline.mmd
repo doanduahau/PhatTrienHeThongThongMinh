@@ -1,0 +1,29 @@
+flowchart LR
+    subgraph OFFLINE["Kiểm thử ngoại tuyến & Quality Gate"]
+        direction TB
+        DATA["Dữ liệu lịch sử & Golden Dataset<br/>(CSV sạch + tập kiểm thử chuẩn)<br/>[Đề xuất mở rộng]"]
+        TRAIN["Huấn luyện ứng viên mới<br/>(training.py: 5 mô hình ML)<br/>[Đã cài đặt]"]
+        GATE{"Quality Gate<br/>Độ đo offline (F1, NDCG@K,<br/>holdout_label_agreement) >= ngưỡng?<br/>[Đã cài đặt 1 phần / Đề xuất]"}
+        KEEP["Giữ phiên bản cũ / Rollback<br/>ModelStore hiện tại<br/>[Đề xuất]"]
+    end
+
+    subgraph ONLINE["Phát hành có kiểm soát & A/B Testing [Phương án thiết kế đề xuất]"]
+        direction TB
+        SPLIT["Bộ chia lưu lượng (Traffic Splitter)<br/>Hash theo user_id / session_id"]
+        CTRL["Nhóm đối chứng (Control)<br/>Baseline / Fallback Prisma<br/>hoặc model ổn định"]
+        TREAT["Nhóm thử nghiệm (Treatment)<br/>Ứng viên ML mới qua<br/>ModelStore & ML_TIMEOUT_MS=1200ms"]
+        TELE["Telemetry & Kiểm định thống kê<br/>(CTR, Add-to-Cart, Conversion,<br/>độ trễ p95/p99, tỷ lệ fallback)"]
+        PROMOTE{"Đạt tiêu chí &<br/>không suy giảm?"}
+        PROD["Phát hành toàn bộ (100%)<br/>& lưu manifest mới"]
+    end
+
+    DATA --> TRAIN --> GATE
+    GATE -->|"Không đạt"| KEEP
+    GATE -->|"Đạt ngưỡng"| SPLIT
+    SPLIT -->|"50% / 90% lưu lượng"| CTRL
+    SPLIT -->|"50% / 10% lưu lượng"| TREAT
+    CTRL --> TELE
+    TREAT --> TELE
+    TELE --> PROMOTE
+    PROMOTE -->|"Đạt"| PROD
+    PROMOTE -->|"Suy giảm / Lỗi"| KEEP
