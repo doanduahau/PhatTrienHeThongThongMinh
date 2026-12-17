@@ -1,132 +1,118 @@
-# CHƯƠNG 4: KIỂM THỬ, ĐÁNH ĐỔI (TRADEOFFS) VÀ ĐẠO ĐỨC
+# CHƯƠNG 4. KIỂM THỬ, ĐÁNH ĐỔI VÀ ĐẠO ĐỨC
 
-Chương 4 trình bày kế hoạch kiểm thử và đánh giá chất lượng hệ thống thông minh Gear Shop, tổng hợp kết quả thử nghiệm sơ bộ (*Proof of Concept*) được kiểm chứng trực tiếp trên mã nguồn, phân tích các quyết định đánh đổi (*Tradeoffs*) trên cấu hình phần cứng mục tiêu không có GPU (`4 vCPU`, `8 GB RAM`), và đề xuất các biện pháp bảo đảm đạo đức, an toàn cũng như chống lạm dụng dữ liệu.
-
----
+Chương này trình bày kết quả thử nghiệm sơ bộ của Gear Shop và kế hoạch đánh giá chất lượng mô hình trước khi phát hành. Chương cũng phân tích các đánh đổi khi triển khai trên máy chủ 4 vCPU, 8 GB RAM, không sử dụng GPU, đồng thời xem xét rủi ro từ dữ liệu người dùng và các gợi ý sai.
 
 ## 4.1. Kế hoạch kiểm thử và đánh giá hệ thống
 
-### Quy trình đánh giá lặp lại và kết hợp Ngoại tuyến – Trực tuyến
+### Đánh giá ngoại tuyến và trực tuyến
 
-Theo khung kiến thức Chương 3 (*Phần 1, Slides 26–27*), quá trình đánh giá Hệ thống thông minh là một vòng lặp liên tục nhằm tạo ra ứng viên mô hình mới, đối chiếu với phiên bản tiền nhiệm và lựa chọn phương án tối ưu dựa trên **3 câu hỏi cốt lõi**:
-1. *Nên sử dụng ứng viên nào trong hệ thống?*
-2. *Ứng viên nào sẽ ít gây ra rắc rối cho người dùng hơn?*
-3. *Liệu một trong hai ứng viên đã đủ tốt để giao cho khách hàng sử dụng hay chưa?*
+Theo bài giảng Chương 3 (Phần 1, slide 26–27), mỗi vòng đánh giá cần trả lời ba câu hỏi. Mô hình nào phù hợp hơn với tác vụ? Mô hình nào gây ít lỗi có ảnh hưởng đến người dùng hơn? Mô hình được chọn đã đủ tốt để phát hành chưa?
 
-Để trả lời ba câu hỏi trên mà không làm gián đoạn trải nghiệm mua sắm, Gear Shop áp dụng chiến lược kết hợp hai giai đoạn đánh giá:
+Quy trình đánh giá mô hình ứng viên của Gear Shop được trình bày trong Hình 4.1. Sơ đồ thể hiện cách kết quả đánh giá ngoại tuyến quyết định mô hình có được đưa vào thử nghiệm trên lưu lượng thực tế hay không.
 
-- **Đánh giá ngoại tuyến (*Offline Evaluation*) — `[Đã cài đặt 1 phần / Phương án thiết kế đề xuất]`:** Kiểm tra mô hình trước khi phát hành trên dữ liệu lịch sử đã ghi nhận. Hiện tại trong mã nguồn (`src/services/training.py` và bộ kiểm thử `pytest`), hệ thống đã cài đặt bước kiểm tra độ khớp `holdout_label_agreement` cho mô hình cây quyết định (`featured_model`) và kiểm tra tính toàn vẹn đầu ra của cả 5 mô hình qua unit/integration test. Ở giai đoạn mở rộng (`[Phương án thiết kế đề xuất]`), hệ thống bổ sung **Quality Gate** tự động đánh giá trên tập kiểm thử chuẩn (*Golden Dataset*) với các độ đo chuyên biệt (`Precision@K`, `Recall@K`, `NDCG@K` cho gợi ý; `F1-score` và ma trận nhầm lẫn cho tìm kiếm thông minh) trước khi cho phép nạp vào `ModelStore`.
-- **Đánh giá trực tuyến (*Online Evaluation*) — `[Phương án thiết kế đề xuất]`:** Khi ứng viên vượt qua *Quality Gate*, hệ thống thực hiện **A/B Testing** bằng cách chia lưu lượng truy cập theo `user_id` hoặc `session_id` giữa **Nhóm đối chứng (*Control*)** (sử dụng mô hình ổn định hiện tại hoặc baseline Prisma) và **Nhóm thử nghiệm (*Treatment*)** (sử dụng ứng viên mới). Các chỉ số thực tế như tỷ lệ nhấp (*CTR*), tỷ lệ thêm vào giỏ hàng (*Add-to-Cart*), tỷ lệ chuyển đổi đơn hàng, độ trễ `p95/p99` và tỷ lệ phải fallback được thu thập qua hệ thống đo lường từ xa (*Telemetry*) để kiểm định thống kê trước khi phát hành toàn bộ (`100%`).
+- **Đánh giá ngoại tuyến.** Sau khi huấn luyện cây quyết định, hệ thống ghi nhận độ khớp nhãn trên tập giữ lại (`holdout_label_agreement`, xem Bảng 4.1). Nhóm cũng dùng bộ kiểm thử tự động để kiểm tra hành vi của các chức năng. Bước đề xuất là xây dựng tập đánh giá chuẩn độc lập với dữ liệu huấn luyện. Đối với tìm kiếm, dùng F1 và ma trận nhầm lẫn để đánh giá phân loại ý định, đồng thời kiểm tra riêng việc trích xuất thông số và trả kết quả phù hợp. Đối với gợi ý, dùng Precision@K, Recall@K và NDCG@K khi có dữ liệu về mức độ liên quan. Ngưỡng đánh giá được xác định cho từng chức năng và đối chiếu với phương án hiện hành trước khi cho phép ứng viên tham gia thử nghiệm trực tuyến.
+- **Đánh giá trực tuyến (đề xuất).** Theo nhánh “Đạt” ở bước đánh giá ngoại tuyến trong Hình 4.1, mô hình ứng viên được đưa vào thử nghiệm A/B. Người dùng hoặc phiên truy cập được gán cố định vào nhóm đối chứng dùng phương án hiện hành hoặc nhóm thử nghiệm dùng mô hình ứng viên. Trước khi chạy, nhóm xác định chỉ số chính theo từng tính năng, chẳng hạn tỷ lệ nhấp vào sản phẩm gợi ý, cùng các chỉ số theo dõi như tỷ lệ thêm vào giỏ, tỷ lệ đặt hàng, độ trễ đầu cuối p95/p99 và tỷ lệ dùng phương án dự phòng. Kết quả được xem xét sau khi đạt quy mô mẫu đã định. Ở bước quyết định cuối, nhóm dựa vào kết quả thử nghiệm để phát hành cho toàn bộ người dùng hoặc tiếp tục dùng phiên bản ổn định.
 
 ```mermaid
 flowchart LR
-    subgraph OFFLINE["Kiểm thử ngoại tuyến & Quality Gate"]
+    subgraph OFFLINE["Đánh giá ngoại tuyến"]
         direction TB
-        DATA["Dữ liệu lịch sử & Golden Dataset<br/>(CSV sạch + tập kiểm thử chuẩn)<br/>[Đề xuất mở rộng]"]
-        TRAIN["Huấn luyện ứng viên mới<br/>(training.py: 5 mô hình ML)<br/>[Đã cài đặt]"]
-        GATE{"Quality Gate<br/>Độ đo offline (F1, NDCG@K,<br/>holdout_label_agreement) >= ngưỡng?<br/>[Đã cài đặt 1 phần / Đề xuất]"}
-        KEEP["Giữ phiên bản cũ / Rollback<br/>ModelStore hiện tại<br/>[Đề xuất]"]
+        DATA["Dữ liệu huấn luyện"]
+        TRAIN["Huấn luyện mô hình ứng viên<br/>(Đã triển khai)"]
+        HOLDOUT["Ghi nhận độ khớp nhãn của cây quyết định<br/>(Đã triển khai)"]
+        TEST["Tập đánh giá chuẩn độc lập<br/>(Đề xuất)"]
+        GATE{"Đạt ngưỡng chất lượng?<br/>(Đề xuất)"}
     end
 
-    subgraph ONLINE["Phát hành có kiểm soát & A/B Testing [Phương án thiết kế đề xuất]"]
+    subgraph ONLINE["Phát hành có kiểm soát và thử nghiệm A/B (Đề xuất)"]
         direction TB
-        SPLIT["Bộ chia lưu lượng (Traffic Splitter)<br/>Hash theo user_id / session_id"]
-        CTRL["Nhóm đối chứng (Control)<br/>Baseline / Fallback Prisma<br/>hoặc model ổn định"]
-        TREAT["Nhóm thử nghiệm (Treatment)<br/>Ứng viên ML mới qua<br/>ModelStore & ML_TIMEOUT_MS=1200ms"]
-        TELE["Telemetry & Kiểm định thống kê<br/>(CTR, Add-to-Cart, Conversion,<br/>độ trễ p95/p99, tỷ lệ fallback)"]
-        PROMOTE{"Đạt tiêu chí &<br/>không suy giảm?"}
-        PROD["Phát hành toàn bộ (100%)<br/>& lưu manifest mới"]
+        SPLIT["Phân nhóm cố định theo người dùng hoặc phiên"]
+        CTRL["Đối chứng: phương án hiện hành"]
+        TREAT["Thử nghiệm: mô hình ứng viên"]
+        MEASURE["Đo chỉ số mua sắm, độ trễ đầu cuối<br/>và tỷ lệ dùng phương án dự phòng"]
+        DECIDE{"Đạt tiêu chí phát hành?"}
+        PROD["Phát hành cho toàn bộ người dùng"]
     end
 
-    DATA --> TRAIN --> GATE
+    KEEP["Duy trì phiên bản ổn định<br/>(Đề xuất)"]
+    DATA --> TRAIN
+    TRAIN --> HOLDOUT
+    TRAIN --> GATE
+    TEST --> GATE
     GATE -->|"Không đạt"| KEEP
-    GATE -->|"Đạt ngưỡng"| SPLIT
-    SPLIT -->|"50% / 90% lưu lượng"| CTRL
-    SPLIT -->|"50% / 10% lưu lượng"| TREAT
-    CTRL --> TELE
-    TREAT --> TELE
-    TELE --> PROMOTE
-    PROMOTE -->|"Đạt"| PROD
-    PROMOTE -->|"Suy giảm / Lỗi"| KEEP
+    GATE -->|"Đạt"| SPLIT
+    SPLIT --> CTRL
+    SPLIT --> TREAT
+    CTRL --> MEASURE
+    TREAT --> MEASURE
+    MEASURE --> DECIDE
+    DECIDE -->|"Đạt"| PROD
+    DECIDE -->|"Không đạt"| KEEP
 ```
 
-*Hình 4.1. Quy trình kiểm thử ngoại tuyến (Quality Gate) kết hợp phát hành có kiểm soát và A/B Testing trực tuyến.*
+*Hình 4.1. Quy trình đề xuất để đánh giá mô hình trước khi phát hành, dựa trên bước huấn luyện và ghi nhận độ khớp nhãn đã triển khai.*
 
-### Kiểm tra 3 đặc tính chất lượng trí thông minh
+### Ba đặc tính cần đánh giá
 
-Theo khung đánh giá Chương 3 (*Phần 1, Slides 28–31*), một hệ thống thông minh hiệu quả không chỉ đạt điểm cao trên tập huấn luyện mà phải được kiểm chứng qua ba đặc tính cốt lõi:
+Theo bài giảng Chương 3 (Phần 1, slide 28–31), kế hoạch đánh giá cần xem xét khả năng khái quát hóa, hậu quả của từng loại lỗi và cách lỗi phân bố giữa các nhóm.
 
-- **Khái quát hóa (*Generalization*):** Đo lường khả năng xử lý các tình huống chưa từng xuất hiện khi huấn luyện. Trên Gear Shop, đặc tính này được kiểm tra bằng hai kịch bản: (1) thêm sản phẩm mới hoặc thuộc tính động mới trong `CategorySpec` để đánh giá `similar_model` có trích xuất đúng `TfidfVectorizer` và `MinMaxScaler` mà không lỗi hay không; (2) nhập các câu truy vấn tiếng Việt chứa biến thể chính tả, thiếu dấu hoặc cách diễn đạt mới chưa nằm trong `250` mẫu của `SearchSample` để kiểm tra khả năng phân loại của `MultinomialNB` kết hợp các luật trích xuất Regex trong `hard_rules.py`.
-- **Phân loại lỗi (*False Positive* vs *False Negative*):** Hai loại sai lầm gây ra hậu quả hoàn toàn khác nhau tùy ngữ cảnh:
-  - *Trên Tìm kiếm thông minh (`intent_model`):* Lỗi **False Positive (`FP`)** xảy ra khi hệ thống nhận nhầm câu hỏi ngoài phạm vi (ví dụ hỏi thời tiết, trò chuyện phiếm) thành `tim_kiem_san_pham`, dẫn đến việc truy vấn và hiển thị danh sách sản phẩm vô nghĩa gây mất thiện cảm. Ngược lại, lỗi **False Negative (`FN`)** xảy ra khi hệ thống từ chối nhầm một câu tìm mua hàng hợp lệ (`ngoai_pham_vi`), khiến khách hàng tưởng cửa hàng không có sản phẩm và rời bỏ trang — tác hại kinh doanh của `FN` lớn hơn đáng kể so với `FP`. Vì vậy, Business Service (`smartSearch.service.js`) cho phép kích hoạt tìm kiếm dự phòng theo từ khóa tên/hãng nếu người dùng điều chỉnh truy vấn.
-  - *Trên Gợi ý nổi bật (`featured_model`) và Mua kèm (`rules_model`):* Lỗi `FP` là đưa sản phẩm kém chất lượng hoặc phụ kiện không tương thích vào danh sách gợi ý (ảnh hưởng trực tiếp đến niềm tin và tỷ lệ trả hàng), trong khi lỗi `FN` là bỏ sót một sản phẩm tốt nhưng người dùng vẫn có thể tự tìm thấy qua danh mục. Do đó, hệ thống ưu tiên giảm `FP` thông qua ngưỡng `min_rating`, `min_sold_count` và `min_confidence = 0.1`, `min_lift = 1.0`.
-- **Phân bố lỗi trên các miền con (*Error Distribution*):** Kiểm tra xem sai lầm có bị dồn vào nhóm danh mục ít dữ liệu hay nhóm người dùng mới hay không. Qua thống kê `similar_model.manifest.json`, dữ liệu sản phẩm phân bố lệch giữa các danh mục: `Chuột` (`154`), `Bàn phím` (`100`), `Tai nghe` (`63`) chiếm đa số, trong khi `Bàn` (`10`), `Soundcard` (`10`) và `Phụ kiện công thái học` (`10`) có rất ít mẫu. Nếu chỉ dùng mô hình toàn cục, các danh mục nhỏ dễ bị gợi ý sai sang danh mục khác; do đó `NearestNeighbors` được xây dựng riêng cho từng danh mục trước khi fallback toàn cục. Tương tự, với người dùng mới (`cold_start`) chưa có `product_views`, hệ thống chuyển sang sử dụng `recommendation_preferences` đã khai báo tại `/so-thich` thay vì ép phân cụm `K-Means`.
+- **Khả năng khái quát hóa.** Với tìm kiếm, chuẩn bị một tập truy vấn có nhãn, gồm câu thiếu dấu, biến thể chính tả và cách diễn đạt chưa có trong dữ liệu huấn luyện. Đo F1 và kiểm tra độ chính xác khi trích xuất thông số. Với sản phẩm tương tự, chọn trước một nhóm sản phẩm truy vấn để đối chiếu gợi ý với nhãn do người đánh giá cung cấp. Giữ nhóm này độc lập với các mẫu dùng để điều chỉnh mô hình. Kiểm tra riêng khả năng xử lý thuộc tính mới trong `CategorySpec`.
+- **Loại lỗi và mức độ ảnh hưởng.** Khi coi `tim_kiem_san_pham` là lớp dương, dương tính giả (FP) là phân loại nhầm câu ngoài phạm vi thành truy vấn mua hàng. Âm tính giả (FN) là bỏ sót một truy vấn mua hàng hợp lệ. FN có thể khiến người dùng bỏ qua sản phẩm phù hợp, vì vậy cần theo dõi riêng trong ma trận nhầm lẫn. Khi mô hình trả về ý định ngoài phạm vi, Business Service thử tìm theo từ khóa trong tên sản phẩm hoặc tên hãng từ chính truy vấn ban đầu. Với gợi ý nổi bật và mua kèm, cần đánh giá riêng các kết quả kém phù hợp, đặc biệt là trường hợp phụ kiện không tương thích.
+- **Phân bố lỗi giữa các nhóm.** Dữ liệu sản phẩm có 154 mẫu Chuột, 100 mẫu Bàn phím và 63 mẫu Tai nghe, trong khi Bàn, Soundcard và Phụ kiện công thái học mỗi danh mục có 10 mẫu. Kế hoạch đánh giá cần báo cáo chỉ số theo danh mục và số mẫu tương ứng. Với cá nhân hóa, nên đo riêng trên nhóm có lịch sử xem và nhóm mới. Đây là cơ sở để đánh giá hai cơ chế hiện có: tìm sản phẩm tương tự theo danh mục và dùng sở thích khai báo để gợi ý cho người dùng chưa có lịch sử.
 
-### Kết quả thử nghiệm sơ bộ (Proof of Concept) `[Đã cài đặt & đã kiểm chứng]`
+### Kết quả thử nghiệm sơ bộ
 
-Để kiểm chứng tính đúng đắn và độ ổn định của hệ thống hiện tại, nhóm thực hiện đã chạy bộ kiểm thử tự động trên cả hai dịch vụ backend và kiểm tra tệp `.manifest.json` của 5 mô hình đã huấn luyện trong repository (mốc kiểm chứng ngày `16/12/2026`). Kết quả được tổng hợp trong **Bảng 4.1**.
+Bảng 4.1 tổng hợp kết quả kiểm thử tự động của hai dịch vụ backend được ghi nhận ngày 16/12/2026 và số liệu từ dữ liệu CSV cùng các tệp manifest của năm mô hình.
 
-**Bảng 4.1.** Kết quả thử nghiệm sơ bộ (PoC) thực tế trên mã nguồn Gear Shop
+**Bảng 4.1. Kết quả kiểm thử và thống kê mô hình trong thử nghiệm sơ bộ**
 
-| Hạng mục kiểm chứng | Phạm vi / Nguồn dữ liệu thực tế | Kết quả đo được | Ghi chú & Đánh giá trung thực |
-| :--- | :--- | :--- | :--- |
-| **ML Service Unit & Integration Tests** | `backend/ml-service/tests/test_*.py` (`pytest -q`) | **53/53 passed** (`32.56s`, 2 warnings) | Bao phủ `/health`, `/ready`, `/recommend/*`, `/search/parse`, `/ranking/featured`, `/admin/train*`, `data_sync`, `curation`, `preferences`. |
-| **Business Service Unit Tests** | `backend/business-service/test/*.test.js` (`node --test`) | **37/39 passed**, 0 failed, 2 skipped (`13.28s`) | 2 test trong `product-view-retention.test.js` tự động skip khi chạy chế độ unit test không bật PostgreSQL thật. |
-| **1. `featured_model`** | `DecisionTree_SanPhamNoiBat.csv` (`2.3 KB`) | `405` mẫu (`0`: 240, `1`: 165); `holdout` `81` mẫu đạt `holdout_label_agreement = 1.0`; `tree_depth = 3`, `tree_leaves = 4` | Trọng số đặc trưng: `rating = 0.4951`, `rating_count = 0.3865`, `positive_ratio = 0.1184`, `sold_count = 0.0` (mới có `8` đơn vị đã giao; độ khớp `1.0` phản ánh khớp nhãn rule-based CSV). |
-| **2. `similar_model`** | `data/products/*.csv` (`9.08 MB`) | `405` sản phẩm thuộc `9` danh mục (từ `10` đến `154` sản phẩm/danh mục) | Đã xây dựng mô hình `NearestNeighbors` riêng từng danh mục kèm mô hình toàn cục dự phòng. |
-| **3. `rules_model`** | `FPGrowth_ThuongMuaKem.csv` (`272 B`) | `5` dòng dữ liệu giao dịch $\rightarrow$ **2 luật kết hợp** | Đủ kiểm chứng luồng `FP-Growth` và fallback `_fit_pairwise`; cần tích lũy thêm đơn hàng thực tế để tăng độ phủ luật. |
-| **4. `personalized_model`** | `CosineKMeans_GoiYChoBan.csv` (`1.99 MB`) | `22` lượt xem của `3` người dùng trên `405` sản phẩm (`9` danh mục); `clusters = 0` | Chưa đủ tối thiểu `4` người dùng để phân `n_clusters = 4` toàn cục, hệ thống tự động fallback sang hồ sơ sở thích / tương đồng nội dung. |
-| **5. `intent_model`** | `NaiveBayesRegex_TimKiemThongMinh.csv` (`58 KB`) | `250` câu mẫu (`150` `tim_kiem_san_pham`, `100` `ngoai_pham_vi`), `2` intent | `TfidfVectorizer(ngram_range=(1,2)) + MultinomialNB(alpha=1.0)` kết hợp Regex `hard_rules.py` hoạt động ổn định qua `/search/parse`. |
+| Hạng mục | Nguồn | Kết quả và phạm vi |
+| :--- | :--- | :--- |
+| Kiểm thử ML Service | `pytest -q` | 53 ca đạt trong 32,56 giây, kèm 2 cảnh báo. Bao phủ kiểm tra trạng thái dịch vụ, API gợi ý, tìm kiếm, xếp hạng, quản trị huấn luyện, đồng bộ dữ liệu và xử lý sở thích. |
+| Kiểm thử Business Service | `node --test test/*.test.js` | 37 ca đạt, 2 ca bỏ qua, 0 ca thất bại trong 13,28 giây. Hai ca kiểm tra chính sách lưu giữ lượt xem cần kết nối PostgreSQL. |
+| Gợi ý nổi bật (`featured_model`) | `DecisionTree_SanPhamNoiBat.csv` và manifest | 405 mẫu, gồm 240 mẫu nhãn 0 và 165 mẫu nhãn 1. Trên 81 mẫu giữ lại, độ khớp với nhãn CSV đạt 100%. Cây có độ sâu 3 và 4 nút lá. |
+| Sản phẩm tương tự (`similar_model`) | `data/products/*.csv` và manifest | 405 sản phẩm thuộc 9 danh mục, từ 10 đến 154 sản phẩm mỗi danh mục. Mô hình dùng k-NN theo danh mục và có mô hình toàn cục dự phòng. |
+| Thường mua kèm (`rules_model`) | `FPGrowth_ThuongMuaKem.csv` và manifest | 5 dòng dữ liệu giao dịch tạo ra 2 luật kết hợp. |
+| Cá nhân hóa (`personalized_model`) | `CosineKMeans_GoiYChoBan.csv`, dữ liệu sản phẩm và manifest | 22 bản ghi tương tác xem của 3 người dùng. Tập sản phẩm gồm 405 mục thuộc 9 danh mục. Chưa đủ 4 hồ sơ người dùng để tạo cụm K-Means toàn cục theo cấu hình hiện tại. |
+| Phân loại ý định (`intent_model`) | `NaiveBayesRegex_TimKiemThongMinh.csv` và manifest | 250 câu mẫu, gồm 150 câu tìm sản phẩm và 100 câu ngoài phạm vi. Bộ phân loại dùng TF-IDF và Naive Bayes đa thức. Luồng tìm kiếm kết hợp thêm các quy tắc trích xuất bằng biểu thức chính quy. |
 
-**Nhận xét trung thực về PoC:** Hệ thống đã chứng minh khả năng vận hành thông suốt *end-to-end* giữa 3 service, cơ chế huấn luyện atomic qua `training.py`, lưu manifest minh bạch và fallback an toàn khi thiếu dữ liệu (`clusters = 0`, `sold_count = 0.0`). Tuy nhiên, do dữ liệu giao dịch (`orders`) và lượt xem (`product_views`) trong môi trường phát triển còn ở quy mô khởi đầu, đồng thời chưa có script đo benchmark tự động độ trễ `p95` và `NDCG@K`, các chỉ số này được đưa vào danh mục đầu việc kiểm thử cho giai đoạn hoàn thiện sản xuất.
+Các bộ kiểm thử xác nhận những hành vi được kiểm tra ở hai dịch vụ backend. Kết quả 100% của cây quyết định phản ánh độ khớp với nhãn mẫu trong CSV. Để đánh giá mức độ nổi bật trong thực tế, cần đối chiếu với dữ liệu mua hàng hoặc nhãn đánh giá độc lập. Quy mô của dữ liệu mua kèm và cá nhân hóa hiện chỉ đủ để quan sát hành vi của hệ thống trên một mẫu nhỏ. Thử nghiệm xuyên suốt từ giao diện đến hai dịch vụ backend, đánh giá chất lượng gợi ý và đo độ trễ đầu cuối trên phần cứng mục tiêu là các bước kiểm chứng tiếp theo.
 
----
+## 4.2. Phân tích các đánh đổi
 
-## 4.2. Phân tích các vấn đề đánh đổi (Tradeoffs)
+Theo bài giảng Chương 3 (Phần 2, slide 19–21), mỗi lựa chọn nâng cao chất lượng hệ thống đi kèm chi phí tính toán, dữ liệu hoặc vận hành. Gear Shop tách ML Service khỏi Business Service để có thể điều chỉnh lịch huấn luyện, thời gian chờ và phương án dự phòng theo nhu cầu vận hành. Bảng 4.2 phân tích sáu đánh đổi trên cấu hình mục tiêu 4 vCPU, 8 GB RAM, không sử dụng GPU.
 
-Theo khung lý thuyết Chương 3 (*Phần 2, Slides 19–21*), xây dựng Hệ thống thông minh luôn là bài toán đánh đổi giữa **mức độ thông minh** và **chi phí về tài nguyên phần cứng, thời gian phát triển, độ trễ vận hành**. Nguyên tắc cốt lõi để giảm thiểu các đánh đổi là **thiết kế hệ thống có tính linh hoạt**: tách ML thành service độc lập, thiết lập cơ chế fallback tức thì sang Business Service và cấu hình hóa các tham số vận hành (`interval_hours`, `ML_TIMEOUT_MS`, `featured_rules`).
+**Bảng 4.2. Các đánh đổi trên cấu hình mục tiêu**
 
-Để bám sát điều kiện triển khai thực tế của một cửa hàng vừa và nhỏ, **Bảng 4.2** trả lời đầy đủ **6 câu hỏi Tradeoffs** trên cấu hình phần cứng mục tiêu không có GPU: **4 vCPU, 8 GB RAM (CPU-only)** chạy cùng PostgreSQL/Supabase.
+| Vấn đề | Lựa chọn và hệ quả |
+| :--- | :--- |
+| Chất lượng mô hình và chi phí tính toán | TF-IDF, k-NN, Naive Bayes, cây quyết định, FP-Growth và K-Means có thể chạy trên CPU. Cần đo thời gian xử lý và chất lượng kết quả khi số lượng sản phẩm và lưu lượng truy cập tăng. |
+| Mô hình và giới hạn bộ nhớ | `ModelStore` nạp mô hình để phục vụ các yêu cầu. Năm tệp `.joblib` hiện có tổng dung lượng khoảng 11,1 MB trên đĩa. Cần đo mức sử dụng RAM khi phục vụ đồng thời và khi huấn luyện lại để đánh giá giới hạn 8 GB. |
+| Tần suất cập nhật mô hình | Khoảng cách mặc định giữa các lần kích hoạt huấn luyện tự động là 12 giờ, có thể chỉnh từ 1 đến 168 giờ. Bộ lập lịch kiểm tra điều kiện mỗi 60 giây và so sánh dấu vân tay dữ liệu sau khi đủ thời gian chờ. Cách này giảm số lần huấn luyện khi đầu vào giữ nguyên, với đánh đổi là mô hình có thể tiếp nhận thay đổi muộn hơn. |
+| Giá trị và chi phí của dữ liệu ngữ cảnh | Hệ thống giữ lịch sử xem trong 30 ngày, tối đa 100 sản phẩm mỗi người dùng. Giới hạn này giảm lượng dữ liệu cần lưu và xử lý, đồng thời giới hạn ảnh hưởng của hành vi xem cũ đến kết quả. |
+| Độ trễ đầu cuối | Business Service đặt thời gian chờ mặc định 1.200 ms cho lời gọi ML và có thể dùng Prisma để thực hiện truy vấn dự phòng. Độ trễ đầu cuối còn phụ thuộc vào truy vấn cơ sở dữ liệu và các bước xử lý tiếp theo. Cần đo p95/p99 khi tải bình thường và trong lúc huấn luyện lại. |
+| Các sai lầm có ảnh hưởng lớn | Business Service lấy lại dữ liệu sản phẩm từ cơ sở dữ liệu, lọc sản phẩm đã ngừng bán và gắn cờ tình trạng còn hàng. Luồng tìm kiếm có phương án dự phòng theo từ khóa. Với mua kèm, confidence và lift phản ánh mức độ đồng xuất hiện trong giao dịch. Để xác minh tương thích, cần quy tắc dựa trên thông số kỹ thuật. |
 
-**Bảng 4.2.** Phân tích 6 vấn đề đánh đổi (Tradeoffs) trên cấu hình mục tiêu 4 vCPU, 8 GB RAM
+## 4.3. Đạo đức, an toàn và phòng ngừa lạm dụng
 
-| # | Câu hỏi đánh đổi (Khung C3) | Lựa chọn thiết kế trên Gear Shop | Lý do đánh đổi & Lợi ích đạt được |
-| :-: | :--- | :--- | :--- |
-| **1** | **Quy mô chất lượng thông minh vs. chi phí tính toán lúc chạy?** | Chọn nhóm thuật toán cổ điển nhẹ (`TF-IDF + Cosine/k-NN`, `MultinomialNB + Regex`, `DecisionTree`, `FP-Growth`, `K-Means`) thay cho các mô hình Deep Learning / LLM / BERT. | Triệt tiêu hoàn toàn yêu cầu GPU; suy luận trên CPU diễn ra trong vài chục mili-giây, phù hợp với tập sản phẩm vài trăm đến vài nghìn mục và câu tìm kiếm ngắn tiếng Việt. |
-| **2** | **Mức thông minh đạt được vs. giới hạn RAM (`8 GB`)?** | Giữ toàn bộ 5 tệp `.joblib` trong bộ nhớ `ModelStore` với tổng dung lượng chỉ khoảng **`11.1 MB`** (`similar_model.joblib` `9.08 MB`, `personalized_model.joblib` `1.99 MB`, `intent_model.joblib` `58 KB`, `featured_model.joblib` `2.3 KB`, `rules_model.joblib` `272 B`). | Chiếm tỷ trọng rất nhỏ trong `8 GB RAM`, nhường phần lớn bộ nhớ cho PostgreSQL, Node.js và Next.js; tránh tình trạng tràn bộ nhớ (*OOM*) khi phục vụ đồng thời nhiều request. |
-| **3** | **Tần suất cập nhật tri thức mỗi tuần?** | Chu kỳ mặc định `interval_hours = 12h` (tối đa **14 lần/tuần**, có thể chỉnh `1–168h` trên `/admin/ml`), kết hợp kiểm tra `compute_data_fingerprint()` (SHA-256) mỗi 60 giây. | Đủ nhanh để cập nhật sản phẩm mới và hành vi xem trong ngày, nhưng **chỉ huấn luyện lại khi dữ liệu thực sự thay đổi**, tránh đốt CPU vô ích trên máy chủ 4 vCPU. |
-| **4** | **Chi phí vs. lợi ích của các mục ngữ cảnh tốn kém?** | Chỉ lưu và khai thác `product_views` trong vòng **30 ngày** (tối đa **100 sản phẩm/user** qua `product-view-retention.service.js`) và thông số kỹ thuật tĩnh, thay vì ghi nhận từng sự kiện di chuột, cuộn trang hay lịch sử vĩnh viễn. | Tránh phình to bảng CSDL và giảm tải truy vấn tổng hợp cho `data_sync.py`, trong khi vẫn giữ được ngữ cảnh sở thích gần nhất có giá trị dự đoán cao nhất. |
-| **5** | **Độ trễ `end-to-end` trên phần cứng mục tiêu?** | Đặt ngưỡng giới hạn cứng **`ML_TIMEOUT_MS = 1200ms`** tại `ml.client.js`; mọi yêu cầu vượt ngưỡng lập tức hủy và chuyển sang truy vấn dự phòng Prisma. | Bảo đảm trang cửa hàng luôn phản hồi trong ngưỡng chấp nhận được của người dùng web ngay cả khi CPU đang bận huấn luyện lại mô hình trên luồng nền. |
-| **6** | **Sai lầm tác động tồi tệ nhất đến khách hàng là gì?** | Xác định 3 sai lầm nghiêm trọng nhất: (a) gợi ý sản phẩm **đã hết hàng hoặc ngừng bán**, (b) gợi ý phụ kiện **không tương thích** khi mua kèm, và (c) từ chối nhầm truy vấn mua hàng hợp lệ (`FN`). | Chặn triệt để lỗi (a) bằng thiết kế **Business Service luôn hydrate tồn kho và `is_active` từ Prisma** sau khi nhận `product_id` từ ML; giảm lỗi (b) và (c) bằng ngưỡng `confidence/lift` và fallback từ khóa. |
+### Rủi ro trong bối cảnh Gear Shop
 
----
+Theo bài giảng Chương 3 (Phần 2, slide 22–23), dữ liệu bị thao túng và những sai sót trong thiết kế có thể làm hệ thống thông minh đưa ra kết quả gây hại. Với Gear Shop, ba nhóm rủi ro cần xem xét gồm:
 
-## 4.3. Vấn đề đạo đức, an toàn và chống lạm dụng hệ thống
+1. **Hệ thống có nhiều người dùng.** Ghi nhận lượt xem yêu cầu đăng nhập. Các tài khoản tạo tương tác bất thường có thể làm lệch dữ liệu dùng để cá nhân hóa gợi ý.
+2. **Dữ liệu do người dùng và quản trị viên cung cấp.** Điểm sao từ bảng `Rating` ảnh hưởng đến dữ liệu xếp hạng nổi bật. Trong luồng huấn luyện từ cơ sở dữ liệu, các mẫu truy vấn trong `SearchSample` do quản trị viên quản lý. Mẫu trùng lặp hoặc gán nhãn sai có thể làm giảm chất lượng phân loại ý định.
+3. **Gợi ý ảnh hưởng đến quyết định mua hàng.** Một phụ kiện thường được mua cùng sản phẩm vẫn có thể không phù hợp với cấu hình cụ thể của người dùng. Ví dụ, gợi ý giá đỡ có tải trọng tối đa thấp hơn trọng lượng màn hình có thể dẫn đến việc mua nhầm và gây mất an toàn khi lắp đặt.
 
-### Nguyên lý cốt lõi và 3 nguy cơ đặc trưng
+### Biện pháp đã triển khai
 
-Theo bài giảng Chương 3 (*Phần 2, Slides 22–23*) và Russell & Norvig (2010, Chương 26.3), một Hệ thống thông minh không chỉ đối mặt với các lỗ hổng bảo mật phần mềm thông thường mà còn chịu rủi ro **bị đầu độc dữ liệu (*data poisoning*)** và **thiên kiến thiết kế**: *"Tác hại từ kẻ xấu là cao, nhưng tác hại từ sự cẩu thả của chính người xây dựng Hệ thống thông minh còn cao hơn nữa."*
+- **Kiểm soát đánh giá và nhận xét.** Mỗi cặp người dùng và sản phẩm có tối đa một bản ghi chấm sao. Hệ thống khóa dòng sản phẩm trong giao dịch khi cập nhật điểm trung bình để xử lý các yêu cầu đồng thời. Việc viết nhận xét yêu cầu người dùng có đơn hàng đã giao chứa sản phẩm đó.
+- **Giới hạn ảnh hưởng của lượt xem lặp lại.** Khi đồng bộ dữ liệu ML, trọng số lượt xem của một người dùng trên cùng một sản phẩm được giới hạn ở 3. Chính sách lưu giữ giới hạn lịch sử ở 30 ngày và tối đa 100 sản phẩm mỗi người dùng.
+- **Kiểm soát truy cập.** Các tuyến quản trị ML của Business Service yêu cầu xác thực và quyền quản trị. Khi cấu hình `ML_INTERNAL_TOKEN`, các tuyến quản trị của ML Service kiểm tra header `X-Internal-Token`. Frontend dùng cookie `HttpOnly` để mã JavaScript phía trình duyệt không thể đọc trực tiếp JWT. Khi triển khai, cấu hình PostgreSQL cần cấp cho tài khoản ML quyền đọc trên các bảng cần thiết.
 
-Đối chiếu vào bối cảnh website thương mại điện tử Gear Shop, ba nguy cơ đặc trưng cần kiểm soát gồm:
+### Biện pháp đề xuất
 
-1. **Hệ thống nhiều người dùng (mở rộng bề mặt tấn công):** Bất kỳ khách truy cập nào cũng có thể gửi lượt xem (`POST /api/products/:id/view`), tạo tài khoản hoặc tìm kiếm. Kẻ xấu hoặc đối thủ cạnh tranh có thể dùng kịch bản tự động tạo hàng loạt tài khoản ảo hoặc spam lượt xem để thao túng cụm `K-Means` và đẩy sản phẩm kém chất lượng lên top gợi ý.
-2. **Tương tác với nội dung do người dùng tạo (*UGC*):** Các bảng `Rating`, `Review` và luồng tìm kiếm (`SearchSample`) trực tiếp cung cấp đầu vào cho `featured_model` (`rating`, `rating_count`, `positive_ratio`) và `intent_model`. Nếu không kiểm soát, việc đánh giá ảo (*review bombing*) hoặc chèn mẫu câu độc hại sẽ làm sai lệch hoàn toàn thứ hạng sản phẩm và phân loại ý định.
-3. **Phát sinh sai lầm ở mức hỗ trợ sâu:** Khách hàng tin tưởng vào gợi ý mua kèm và tìm kiếm thông minh theo thông số kỹ thuật. Nếu hệ thống đề xuất sai thông số quan trọng — ví dụ gợi ý arm màn hình có `max_load_kg` nhỏ hơn trọng lượng màn hình hoặc phụ kiện không tương thích — người dùng có thể mua nhầm thiết bị gây thiệt hại tài chính và mất an toàn lắp đặt.
+- **Phát hiện dữ liệu bất thường trước khi huấn luyện.** Theo dõi biến động lượt xem, rà soát các truy vấn trùng hoặc sai nhãn và giới hạn tần suất ghi nhận tương tác trên các tuyến phù hợp.
+- **Kiểm tra tương thích trước khi hiển thị gợi ý mua kèm.** Đối chiếu các thuộc tính bắt buộc như tải trọng, chuẩn lắp hoặc kích thước. Khi thiếu thông số, hiển thị trạng thái chưa xác minh để người dùng có căn cứ kiểm tra trước khi mua.
+- **Giảm dữ liệu cá nhân thu thập trong thử nghiệm A/B.** Chỉ ghi các trường cần cho việc đo lường, dùng mã phiên hoặc mã định danh giả thay cho mã người dùng trực tiếp, giới hạn quyền truy cập và xác định thời hạn lưu nhật ký.
 
-### Biện pháp bảo vệ hiện tại và hướng mở rộng
-
-Để phòng ngừa các nguy cơ trên, hệ thống phân tách rõ các cơ chế đã triển khai và các lớp bảo vệ đề xuất bổ sung:
-
-- **Các biện pháp bảo vệ `[Đã cài đặt trong mã nguồn]`:**
-  - *Chống thao túng đánh giá & xếp hạng:* `Rating` ràng buộc duy nhất một lượt chấm sao trên mỗi cặp người dùng – sản phẩm (`@@unique([userId, productId])`) kèm khóa dòng `FOR UPDATE` khi tính lại trung bình; `Review` chỉ cho phép người dùng **đã mua sản phẩm trong đơn hàng không bị hủy** thực hiện bình luận.
-  - *Chống thao túng trọng số lượt xem:* Trong `data_sync.py`, số lượt xem của một người dùng trên cùng một sản phẩm bị giới hạn trần `LEAST(view_count, 3)`, đồng thời `product-view-retention.service.js` chỉ giữ tối đa `100` sản phẩm gần nhất trong `30` ngày, hạn chế tác động của hành vi tải lại trang liên tục.
-  - *Cô lập quyền truy cập dữ liệu & xác thực:* ML Service chỉ kết nối PostgreSQL qua tài khoản **`ml_reader` chỉ đọc (`commit=False`)**, không thể sửa đổi giá, tồn kho hay đơn hàng; các route quản trị `/api/admin/ml*` yêu cầu xác thực JWT (`requireAdmin`, kiểm tra `isLocked` mỗi request) và giao tiếp nội bộ sang ML Service bắt buộc có header `X-Internal-Token`; phía Frontend, `/api/proxy/[...path]` giữ JWT trong `httpOnly` cookie `gear_token` để chống đánh cắp token qua XSS.
-  - *Bảo đảm an toàn thông số & tồn kho:* Mọi kết quả gợi ý từ ML Service chỉ trả về `product_id` và điểm số; Business Service bắt buộc kiểm tra lại `is_active`, tồn kho và thông số thực tế từ PostgreSQL trước khi hiển thị.
-- **Các biện pháp an toàn bổ sung `[Phương án thiết kế đề xuất]`:**
-  - *Giới hạn tần suất (*Rate-limiting*) & lọc bot:* Áp dụng rate-limit theo IP/phiên đối với `POST /api/products/:id/view` và `GET /api/products/search/smart` để chặn hành vi thu thập dữ liệu hoặc bơm lượt xem tự động.
-  - *Kiểm duyệt bất thường trước khi `AutoLearnScheduler` huấn luyện:* Bổ sung bước kiểm tra phân bố dữ liệu đầu vào (phát hiện đột biến bất thường về lượt xem hoặc chuỗi bất hợp lệ trong `SearchSample` / `bundle_samples`) trước khi tự động ghi đè mô hình mới.
-  - *Bảo vệ quyền riêng tư trong Telemetry:* Băm (*hash*) hoặc ẩn danh hóa `user_id` khi ghi nhận nhật ký đo lường từ xa phục vụ phân tích hiệu năng và kiểm thử A/B.
-
----
-
-*Kết thúc Chương 4: Kế hoạch kiểm thử, kết quả PoC thực tế, 6 bài toán đánh đổi trên phần cứng CPU-only và các biện pháp bảo đảm đạo đức – an toàn đã được phân tích đầy đủ. Phần cuối báo cáo sẽ tổng kết các kết quả đạt được, đề xuất hướng phát triển và trình bày bảng ánh xạ toàn bộ khung Chương 3 môn học.*
+Kết quả thử nghiệm sơ bộ là cơ sở để xác định các bước đánh giá tiếp theo. Trước khi mở rộng triển khai, nhóm cần kiểm chứng chất lượng gợi ý trên dữ liệu độc lập, đo độ trễ đầu cuối và kiểm tra các tình huống gợi ý sai có ảnh hưởng trực tiếp đến người mua.

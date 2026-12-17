@@ -29,7 +29,7 @@ Trải nghiệm thông minh trên Gear Shop được thiết kế để thúc đ
 Để giảm thiểu sai sót, nhóm xem xét ba vấn đề: hệ thống có thể sai ở đâu, sai thường xuyên đến mức nào và người dùng có tự nhận ra được không [1].
 
 1. **Những loại sai lầm hệ thống có thể mắc phải:** Bao gồm: (i) hiểu thiếu hoặc hiểu sai ràng buộc kỹ thuật trong câu tìm kiếm; (ii) phân loại nhầm câu tìm kiếm hợp lệ thành ngoài phạm vi hoặc ngược lại; (iii) gợi ý sản phẩm tương tự hoặc nổi bật chưa khớp thị hiếu hiện tại; (iv) gợi ý mua kèm thưa thớt hoặc kém liên quan khi dữ liệu giao dịch còn ít; và (v) dịch vụ học máy phản hồi chậm vượt thời gian chờ tối đa `1.200 ms` hoặc tạm ngừng.
-2. **Tần suất sai sót kỳ vọng theo từng tính năng:** Sai sót xuất hiện thường xuyên hơn ở các tính năng phụ thuộc ngữ nghĩa tự nhiên (*Tìm kiếm thông minh* với tiếng lóng, viết tắt mới) và dữ liệu hành vi thưa (*Thường mua kèm* với `5` dòng mẫu khởi tạo, *Gợi ý cho bạn* với người dùng mới), trong khi *Sản phẩm tương tự* (dựa trên thông số kỹ thuật cố định của `405` sản phẩm) và *Sản phẩm nổi bật* (dựa trên cây quyết định kết hợp quy tắc xếp hạng) có độ ổn định cao hơn.
+2. **Tần suất sai sót kỳ vọng theo từng tính năng:** *Tìm kiếm thông minh* dễ gặp sai sót khi người dùng nhập tiếng lóng hoặc cách viết tắt mới. *Thường mua kèm* và *Gợi ý cho bạn* dễ thiếu kết quả khi dữ liệu giao dịch hoặc lịch sử xem còn ít. *Sản phẩm tương tự* dựa vào thông số kỹ thuật đã chuẩn hóa, còn *Sản phẩm nổi bật* dựa vào cây quyết định và quy tắc xếp hạng.
 3. **Phân biệt theo khả năng nhận biết và tự sửa của người dùng:**
    - **Lỗi người dùng nhận ra và tự sửa được:** Ví dụ tìm kiếm thông minh bỏ sót một ràng buộc giá hoặc loại công tắc khiến danh sách rộng hơn mong muốn — người dùng nhìn thấy các tiêu chí đã lọc hoặc kết quả trả về và có thể sửa lại từ khóa hoặc dùng bộ lọc danh mục, mức giá thủ công. Tương tự, nếu *Sản phẩm tương tự* hoặc *Gợi ý cho bạn* chưa đúng ý, người dùng có thể bỏ qua và chọn trực tiếp danh mục trên thanh điều hướng.
    - **Lỗi người dùng không thể nhận ra (hoặc trả giá cao):** Ví dụ bộ phân loại ý định nhận nhầm một câu tìm mua sản phẩm hợp lệ thành ngoài phạm vi. Nếu bước dò từ khóa cũng không tìm thấy sản phẩm, khách hàng có thể hiểu nhầm rằng cửa hàng không bán mặt hàng đó. Tương tự, khối *Thường mua kèm* có thể đề xuất phụ kiện không tương thích nếu thiếu kiểm tra chéo danh mục hoặc luật cứng.
@@ -53,7 +53,7 @@ Theo quy trình thiết kế [1], mỗi tương tác cần được ghi nhận �
 2. **Hành động của người dùng:** Nhấp xem sản phẩm, thêm vào giỏ hàng, đặt hàng, chấm điểm sao và viết nhận xét.
 3. **Kết quả:** Đơn hàng được giao thành công hay bị hủy (đơn hủy được lọc bỏ khi đồng bộ); người dùng có nhấp vào khối gợi ý hay bỏ qua, có giữ nguyên bộ lọc thông minh hay phải xóa để tìm lại (phương án mở rộng sẽ ghi nhận thêm lượt hiển thị, lượt nhấp và tỷ lệ chỉnh sửa truy vấn).
 
-Mối liên kết giữa 4 vai trò trải nghiệm thông minh và 3 khía cạnh sinh dữ liệu trên Gear Shop được minh họa tại **Hình 3.1**.
+Như thể hiện ở **Hình 3.1**, dữ liệu từ quá trình người dùng tìm kiếm, xem và mua sản phẩm có thể được đồng bộ để huấn luyện lại mô hình. Kết quả từ mô hình quay trở lại giao diện để phục vụ các lượt tương tác tiếp theo.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
@@ -97,10 +97,10 @@ Chất lượng của Hệ thống thông minh phụ thuộc trực tiếp vào 
 
 ### Dữ liệu khởi động (Bootstrap)
 
-Ở giai đoạn khởi động khi cửa hàng chưa có nhiều giao dịch thực tế, hệ thống sử dụng bộ dữ liệu khởi tạo được chuẩn hóa sẵn:
+Ở giai đoạn khởi động, thiết kế Gear Shop dự kiến danh mục 936 sản phẩm và tập dữ liệu huấn luyện tìm kiếm có 736 câu tiếng Việt được gán nhãn. Các tập mẫu của những mô hình gợi ý được mô tả theo bộ dữ liệu thử nghiệm ban đầu.
 
-- **Dữ liệu danh mục sản phẩm:** Gồm **405 sản phẩm** phân bổ trên **9 danh mục** (Chuột: `154`, Bàn phím: `100`, Tai nghe: `63`, Arm màn hình: `20`, Ghế: `20`, Lót chuột: `18`, Bàn: `10`, Phụ kiện công thái học: `10`, Soundcard: `10`) với đầy đủ thông số kỹ thuật chuẩn hóa theo từng nhóm thiết bị.
-- **Dữ liệu huấn luyện tìm kiếm:** Gồm **250 câu mẫu tiếng Việt** được khởi tạo sẵn, chia thành **150 mẫu tìm kiếm sản phẩm** (bao phủ các mẫu câu hỏi giá, thương hiệu, loại công tắc, bố cục phím, trọng lượng, chuẩn kết nối) và **100 mẫu ngoài phạm vi** (câu chào hỏi, hỏi thời tiết, chính sách ngoài sản phẩm).
+- **Dữ liệu danh mục sản phẩm:** Quy mô dự kiến là **936 sản phẩm thuộc 9 danh mục**. Thông số kỹ thuật được chuẩn hóa theo từng nhóm thiết bị để hỗ trợ lọc và so sánh sản phẩm.
+- **Dữ liệu huấn luyện tìm kiếm:** Tập dự kiến gồm **736 câu tiếng Việt**, mỗi câu được gán một trong hai nhãn. Nhãn *tìm kiếm sản phẩm* bao gồm các truy vấn theo giá, thương hiệu, loại công tắc, bố cục phím, trọng lượng hoặc chuẩn kết nối. Nhãn *ngoài phạm vi* bao gồm lời chào, câu hỏi về thời tiết hoặc các nội dung không thuộc tác vụ tìm kiếm sản phẩm.
 - **Dữ liệu khởi tạo cho 3 mô hình gợi ý còn lại:** Tập dữ liệu *Sản phẩm nổi bật* gồm **405 dòng** gắn nhãn nhị phân (`240` mẫu nhãn `0`, `165` mẫu nhãn `1`) theo quy tắc xếp hạng; tập *Thường mua kèm* gồm **`5` dòng sản phẩm thuộc `4` đơn hàng** (trong đó chỉ có `1` đơn hàng chứa `2` sản phẩm mua cùng nhau, giải thích vì sao tập luật hiện mới sinh `2` luật kết hợp); và tập *Gợi ý cá nhân hóa* gồm **22 lượt xem** khởi tạo từ **3 người dùng**.
 
 ### Dữ liệu thu thập trong quá trình sử dụng (Usage Data)
@@ -109,7 +109,7 @@ Dữ liệu sử dụng được thu thập theo hai hướng song song [1]:
 
 - **Thu thập gắn với tác vụ tự nhiên của người dùng:** Khi khách hàng duyệt web và mua sắm, hệ thống tự động ghi nhận lượt xem chi tiết sản phẩm, giỏ hàng và đơn hàng (với giá lưu tại thời điểm đặt), điểm đánh giá sao duy nhất cho mỗi cặp khách hàng–sản phẩm và nhận xét người mua (chỉ mở cho khách đã có đơn không hủy). Trong đó, chỉ dữ liệu lượt xem được đồng bộ vào tập huấn luyện mô hình cá nhân hóa; nhận xét văn bản không đưa vào luồng huấn luyện gợi ý.
 - **Tạo trải nghiệm chủ động thu thập dữ liệu:** Đối với khách hàng mới, trang khai báo sở thích cho phép chọn trực tiếp nhóm sản phẩm quan tâm và ngân sách — dữ liệu này được dùng trực tiếp ở nhánh tạo gợi ý khi thiếu lịch sử xem, tách biệt với tập huấn luyện cá nhân hóa từ lượt xem. Đối với quản trị viên phi kỹ thuật, giao diện *Dạy gợi ý* cung cấp 3 thẻ chức năng trực quan để bổ sung cặp mua kèm, điều chỉnh quy tắc hoặc ghim sản phẩm nổi bật và thêm câu mẫu tìm kiếm.
-- **Mở rộng thử nghiệm dung lượng mẫu:** Trong giai đoạn vận hành tiếp theo, hệ thống cần thử nghiệm tăng dần quy mô mẫu ở nhiều ngưỡng (ví dụ nâng tập mẫu câu tìm kiếm từ `250` lên `500` và `1.000` câu; tích lũy lịch sử xem từ nhiều người dùng để kích hoạt đủ `4` cụm hành vi thay vì `0` cụm như hiện tại) nhằm xác định điểm bão hòa chất lượng mô hình.
+- **Thử nghiệm theo quy mô dữ liệu:** Sau khi hoàn thiện tập 736 câu đã gán nhãn, nhóm dự kiến mở rộng lên khoảng 1.000 câu để đánh giá mức cải thiện của bộ phân loại. Với gợi ý cá nhân hóa, nhóm cần bổ sung lịch sử xem từ nhiều người dùng để đánh giá cấu hình 4 cụm hành vi.
 
 ### Đối chiếu 4 tiêu chuẩn dữ liệu tốt và Kiểm soát thành kiến (Bias)
 
@@ -124,7 +124,7 @@ Quy trình đồng bộ dữ liệu sạch từ cơ sở dữ liệu quan hệ r
 
 Tuy nhiên, đối chiếu thực tế cho thấy vẫn còn hai rủi ro thiên kiến cần xử lý ở giai đoạn mở rộng: (i) *Thiên kiến theo luật khởi tạo* ở cây quyết định vì nhãn hiện tại sinh theo quy tắc biên tập và dữ liệu giao dịch mới có `8` đơn vị sản phẩm đã giao. Trong mô hình hiện tại, cây quyết định chưa sử dụng số lượng bán để phân nhánh. Khi có thêm dữ liệu đơn giao thành công, nhóm sẽ đánh giá lại mức đóng góp của đặc trưng này; (ii) *Thiên kiến mất cân bằng danh mục* khi nhóm *Chuột* có `154` sản phẩm trong khi *Bàn*, *Soundcard* và *Phụ kiện công thái học* chỉ có `10` sản phẩm mỗi loại, cần áp dụng đánh trọng số cân bằng lớp hoặc đánh giá riêng theo từng danh mục.
 
-Quy trình dữ liệu từ khởi động đến huấn luyện được minh họa ở **Hình 3.2**.
+Trong quy trình ở **Hình 3.2**, lượt xem đi vào tập huấn luyện mô hình cá nhân hóa, còn sở thích khai báo đi theo nhánh riêng để tạo gợi ý khi khách chưa có lịch sử xem. Các con số trong hình thuộc bộ dữ liệu thử nghiệm ban đầu.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
@@ -208,10 +208,10 @@ Trong bối cảnh triển khai thực tế trên máy chủ cục bộ cấu h�
 | Bài toán | Thuật toán đã chọn | Phương án thay thế | Tài nguyên & Tốc độ trên CPU | Nhu cầu dữ liệu & Khả năng giải thích | Lý do lựa chọn cho Gear Shop |
 | :--- | :--- | :--- | :--- | :--- | :--- |
 | **1. Sản phẩm nổi bật** | Cây quyết định (`DecisionTree`, tiêu chí Entropy, sâu tối đa `3`) | Hồi quy Logistic hoặc XGBoost / Mạng xếp hạng | Nhẹ, suy luận nhanh trên CPU | Cần ít dữ liệu, giải thích trực quan qua cây 3 tầng và mức độ đóng góp đặc trưng | Dễ kiểm soát quá khớp, kết hợp mượt với quy tắc ngưỡng và danh sách ghim/ẩn của quản trị viên. |
-| **2. Sản phẩm tương tự** | `TF-IDF` + Chuẩn hóa `Min-Max` + `k-NN` (Cosine) | Sentence-BERT / Vector nhúng học sâu | Nhẹ, không cần GPU, tính khoảng cách nhanh trên `405` sản phẩm | Không cần dữ liệu nhãn; giải thích được qua từ khóa thông số và thuộc tính số | Phù hợp đặc thù phụ kiện máy tính giàu thông số rời rạc (`8000Hz`, `75%`, `60g`). |
+| **2. Sản phẩm tương tự** | `TF-IDF` + Chuẩn hóa `Min-Max` + `k-NN` (Cosine) | Sentence-BERT / Vector nhúng học sâu | Có thể chạy trên CPU với danh mục dự kiến 936 sản phẩm | Không cần dữ liệu nhãn; giải thích được qua từ khóa thông số và thuộc tính số | Phù hợp đặc thù phụ kiện máy tính giàu thông số rời rạc (`8000Hz`, `75%`, `60g`). |
 | **3. Thường mua kèm** | `FP-Growth` + đếm cặp đồng xuất hiện dự phòng | Lọc cộng tác (*Collaborative Filtering*) / Phân rã ma trận | Nhẹ, tính toán nhanh trên CPU | Hoạt động ngay với tập giao dịch nhỏ và cặp mẫu do quản trị viên dạy | Luật kết hợp `Support/Confidence/Lift` minh bạch, dễ kiểm duyệt tính tương thích phụ kiện. |
 | **4. Gợi ý cá nhân hóa** | `K-Means` (`K = 4`) + Độ tương đồng Cosine | Lọc cộng tác nơ-ron (*NCF*) / LightFM | Nhẹ, huấn luyện và suy luận nhanh trên CPU | Khi lịch sử xem chưa đủ, hệ thống tạo gợi ý từ sở thích đã khai báo nếu có | Mạng nơ-ron đòi hỏi dữ liệu lớn và GPU; K-Means + Cosine dễ mở rộng trọng số theo danh mục. |
-| **5. Tìm kiếm thông minh** | `TF-IDF` + `Multinomial Naive Bayes` + `Regex` | PhoBERT / Mô hình ngôn ngữ lớn (*LLM*) | Nhẹ, đáp ứng chặt thời gian chờ tối đa `1.200 ms` | Huấn luyện nhanh trên `250` mẫu câu; Regex trích xuất được các dạng thuộc tính đã có quy tắc | LLM/PhoBERT tốn RAM/GPU và độ trễ cao; Naive Bayes + Regex bóc tách ràng buộc rõ ràng và dễ thêm mẫu từ quản trị viên. |
+| **5. Tìm kiếm thông minh** | `TF-IDF` + `Multinomial Naive Bayes` + `Regex` | PhoBERT / Mô hình ngôn ngữ lớn (*LLM*) | Chạy trên CPU với thời gian chờ gọi dịch vụ tối đa `1.200 ms` | Tập huấn luyện dự kiến có 736 câu gán nhãn cho hai nhóm ý định. Regex trích xuất các dạng thuộc tính đã có quy tắc. | LLM/PhoBERT tốn RAM/GPU và độ trễ cao; Naive Bayes + Regex bóc tách ràng buộc rõ ràng và dễ thêm mẫu từ quản trị viên. |
 
 ### Xác định ngưỡng độ chính xác mục tiêu ("đủ thông minh")
 
@@ -292,7 +292,7 @@ Trong vận hành thực tế, Hệ thống thông minh có thể gặp 3 loại
 
 ### 4 cách giảm thiểu sai lầm và Vòng đời điều phối phục hồi
 
-Để đối phó với 4 nhóm nguyên nhân trên, Gear Shop áp dụng đồng bộ 4 biện pháp giảm thiểu sai lầm [1], được ánh xạ chi tiết tại **Bảng 3.4** và minh họa vòng đời chuyển trạng thái tại **Hình 3.3**.
+**Bảng 3.4** đối chiếu bốn nhóm nguyên nhân với các biện pháp giảm thiểu sai lầm [1]. Như thể hiện ở **Hình 3.3**, khi lời gọi học máy gặp sự cố, dịch vụ nghiệp vụ xử lý dự phòng theo từng tính năng. Việc kiểm tra trạng thái và huấn luyện lại nằm ở nhánh vận hành riêng.
 
 **Bảng 3.4.** Ánh xạ 4 nguyên nhân gây lỗi với 4 biện pháp giảm thiểu sai lầm trên Gear Shop
 

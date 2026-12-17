@@ -1,29 +1,34 @@
 flowchart LR
-    subgraph OFFLINE["Kiểm thử ngoại tuyến & Quality Gate"]
+    subgraph OFFLINE["Đánh giá ngoại tuyến"]
         direction TB
-        DATA["Dữ liệu lịch sử & Golden Dataset<br/>(CSV sạch + tập kiểm thử chuẩn)<br/>[Đề xuất mở rộng]"]
-        TRAIN["Huấn luyện ứng viên mới<br/>(training.py: 5 mô hình ML)<br/>[Đã cài đặt]"]
-        GATE{"Quality Gate<br/>Độ đo offline (F1, NDCG@K,<br/>holdout_label_agreement) >= ngưỡng?<br/>[Đã cài đặt 1 phần / Đề xuất]"}
-        KEEP["Giữ phiên bản cũ / Rollback<br/>ModelStore hiện tại<br/>[Đề xuất]"]
+        DATA["Dữ liệu huấn luyện"]
+        TRAIN["Huấn luyện mô hình ứng viên<br/>(Đã triển khai)"]
+        HOLDOUT["Ghi nhận độ khớp nhãn của cây quyết định<br/>(Đã triển khai)"]
+        TEST["Tập đánh giá chuẩn độc lập<br/>(Đề xuất)"]
+        GATE{"Đạt ngưỡng chất lượng?<br/>(Đề xuất)"}
     end
 
-    subgraph ONLINE["Phát hành có kiểm soát & A/B Testing [Phương án thiết kế đề xuất]"]
+    subgraph ONLINE["Phát hành có kiểm soát và thử nghiệm A/B (Đề xuất)"]
         direction TB
-        SPLIT["Bộ chia lưu lượng (Traffic Splitter)<br/>Hash theo user_id / session_id"]
-        CTRL["Nhóm đối chứng (Control)<br/>Baseline / Fallback Prisma<br/>hoặc model ổn định"]
-        TREAT["Nhóm thử nghiệm (Treatment)<br/>Ứng viên ML mới qua<br/>ModelStore & ML_TIMEOUT_MS=1200ms"]
-        TELE["Telemetry & Kiểm định thống kê<br/>(CTR, Add-to-Cart, Conversion,<br/>độ trễ p95/p99, tỷ lệ fallback)"]
-        PROMOTE{"Đạt tiêu chí &<br/>không suy giảm?"}
-        PROD["Phát hành toàn bộ (100%)<br/>& lưu manifest mới"]
+        SPLIT["Phân nhóm cố định theo người dùng hoặc phiên"]
+        CTRL["Đối chứng: phương án hiện hành"]
+        TREAT["Thử nghiệm: mô hình ứng viên"]
+        MEASURE["Đo chỉ số mua sắm, độ trễ đầu cuối<br/>và tỷ lệ dùng phương án dự phòng"]
+        DECIDE{"Đạt tiêu chí phát hành?"}
+        PROD["Phát hành cho toàn bộ người dùng"]
     end
 
-    DATA --> TRAIN --> GATE
+    KEEP["Duy trì phiên bản ổn định<br/>(Đề xuất)"]
+    DATA --> TRAIN
+    TRAIN --> HOLDOUT
+    TRAIN --> GATE
+    TEST --> GATE
     GATE -->|"Không đạt"| KEEP
-    GATE -->|"Đạt ngưỡng"| SPLIT
-    SPLIT -->|"50% / 90% lưu lượng"| CTRL
-    SPLIT -->|"50% / 10% lưu lượng"| TREAT
-    CTRL --> TELE
-    TREAT --> TELE
-    TELE --> PROMOTE
-    PROMOTE -->|"Đạt"| PROD
-    PROMOTE -->|"Suy giảm / Lỗi"| KEEP
+    GATE -->|"Đạt"| SPLIT
+    SPLIT --> CTRL
+    SPLIT --> TREAT
+    CTRL --> MEASURE
+    TREAT --> MEASURE
+    MEASURE --> DECIDE
+    DECIDE -->|"Đạt"| PROD
+    DECIDE -->|"Không đạt"| KEEP

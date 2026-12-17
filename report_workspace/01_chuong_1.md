@@ -66,7 +66,7 @@ Theo bài giảng môn Hệ thống thông minh [1], việc xây dựng một h�
 5. **Áp dụng Học máy:** Chuyển hóa ngữ cảnh thành bài toán dự đoán phù hợp (phân loại, ước tính xác suất, tìm kiếm sự phù hợp, khai phá mẫu kết hợp) trong phạm vi ràng buộc vận hành.
 6. **Bảo trì và cải thiện:** Giám sát hệ thống sau triển khai, phát hiện suy giảm trí thông minh và tái huấn luyện trên dữ liệu mới, song hành với các cân nhắc về tổ chức điều phối, đánh đổi (*Tradeoffs*) và đạo đức (*Ethics*).
 
-**Áp dụng vào đề tài Gear Shop:** Toàn bộ cấu trúc báo cáo được tổ chức bám sát quy trình 6 bước này — Bước 1 được phân tích tại Mục 1.2; Bước 2 cùng phân tích thiết kế phần mềm nền tảng nằm ở Chương 2; Bước 3, 4, 5, 6 cùng thiết kế trải nghiệm thông minh, tổ chức vận hành và khắc phục lỗi được triển khai chi tiết tại Chương 3; còn kiểm thử đánh giá, phân tích đánh đổi và đạo đức được trình bày ở Chương 4. Mối liên kết tổng thể được minh họa ở **Hình 1.1**.
+**Áp dụng vào đề tài Gear Shop:** Toàn bộ cấu trúc báo cáo được tổ chức bám sát quy trình 6 bước này — Bước 1 được phân tích tại Mục 1.2; Bước 2 cùng phân tích thiết kế phần mềm nền tảng nằm ở Chương 2; Bước 3, 4, 5, 6 cùng thiết kế trải nghiệm thông minh, tổ chức vận hành và khắc phục lỗi được triển khai chi tiết tại Chương 3; còn kiểm thử đánh giá, phân tích đánh đổi và đạo đức được trình bày ở Chương 4. Như thể hiện ở **Hình 1.1**, bước bảo trì nối trở lại bước thu thập dữ liệu, tạo vòng lặp cập nhật mô hình khi có dữ liệu mới.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
@@ -94,7 +94,7 @@ Bên cạnh đó, để hệ thống có thể thích nghi liên tục trong mô
 - **Bộ đánh giá (*Critic*):** Đối chiếu kết quả thực tế với chuẩn hiệu quả mong muốn và cung cấp tín hiệu phản hồi cho thành phần học tập.
 - **Bộ sinh bài toán (*Problem generator*):** Đề xuất các hành động mang tính khám phá nhằm thu thập thêm dữ liệu và trải nghiệm mới thay vì chỉ lặp lại lối mòn cũ.
 
-**Áp dụng vào đề tài Gear Shop:** Hệ thống gợi ý và tìm kiếm của Gear Shop được mô hình hóa như một **Tác tử học tập** hoạt động trong môi trường bán lẻ trực tuyến có tính quan sát một phần (không biết hết ý định ẩn của khách), động (tồn kho và xu hướng thay đổi liên tục) và đa tác nhân (nhiều khách hàng và quản trị viên tương tác đồng thời). Đặc tả PEAS và ánh xạ 4 thành phần Learning Agent được trình bày ở **Bảng 1.2** và **Hình 1.2**.
+**Áp dụng vào đề tài Gear Shop:** Hệ thống gợi ý và tìm kiếm của Gear Shop được mô hình hóa như một **Tác tử học tập** hoạt động trong môi trường bán lẻ trực tuyến có tính quan sát một phần (không biết hết ý định ẩn của khách), động (tồn kho và xu hướng thay đổi liên tục) và đa tác nhân (nhiều khách hàng và quản trị viên tương tác đồng thời). **Bảng 1.2** đặc tả PEAS cho Gear Shop. **Hình 1.2** cho thấy luồng thực thi tiếp nhận truy vấn và trả kết quả, đồng thời nhận cập nhật mô hình từ luồng học tập.
 
 **Bảng 1.2.** Đặc tả PEAS và ánh xạ 4 thành phần Learning Agent của hệ thống Gear Shop
 
