@@ -1,0 +1,34 @@
+%%{init: {"sequence": {"actorMargin": 20, "width": 95, "height": 46, "messageMargin": 23, "boxMargin": 6, "diagramMarginX": 10, "mirrorActors": false, "wrap": true}}}%%
+sequenceDiagram
+    actor Customer as Khách đăng nhập
+    participant Next as Next.js Proxy
+    participant Business as Express · recommendation.service.js
+    participant Client as ml.client.js
+    participant ML as FastAPI
+    participant DB as PostgreSQL · Prisma
+    Note over Customer,Next: Tích hợp hiển thị trên UI giỏ hàng là phương án đề xuất
+    Customer->>Next: Mở giỏ và yêu cầu gợi ý
+    Next->>Business: GET /api/cart/suggestions với Bearer từ cookie HttpOnly
+    Business->>DB: Đọc các sản phẩm trong giỏ
+    alt Có sản phẩm trong giỏ
+        Business->>Client: bundles(cartProductIds, limit)
+        Client->>ML: POST /recommend/bundles, timeout mặc định 1.200 ms
+        alt ML có ứng viên
+            ML-->>Client: product_id và score
+            Client-->>Business: Danh sách ứng viên
+            Business->>DB: Đọc tên, giá, ảnh, tồn kho của sản phẩm đang bán
+            DB-->>Business: Bản ghi sản phẩm hiện hành
+            Note over ML: Bộ gợi ý loại các ID có trong giỏ
+        else ML lỗi, timeout hoặc không có ứng viên
+            Client-->>Business: null hoặc danh sách rỗng
+        end
+        opt Danh sách còn lại rỗng
+            Business->>DB: Chọn ngẫu nhiên theo danh mục và loại món đã thêm
+            DB-->>Business: Danh sách dự phòng
+        end
+    else Giỏ rỗng
+        Business->>DB: Lấy sản phẩm nổi bật dự phòng từ Prisma
+        DB-->>Business: Danh sách sản phẩm
+    end
+    Business-->>Next: Danh sách thẻ sản phẩm và nguồn kết quả
+    Next-->>Customer: Hiển thị gợi ý nếu có

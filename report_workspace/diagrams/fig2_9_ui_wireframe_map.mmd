@@ -1,0 +1,39 @@
+%%{init: {"flowchart": {"nodeSpacing": 23, "rankSpacing": 25, "padding": 8}}}%%
+flowchart TD
+    subgraph Storefront["Storefront"]
+        Home["Trang chủ<br/>Hero, danh mục, nổi bật, tìm kiếm, gợi ý riêng"]
+        Catalog["Danh mục và tìm kiếm<br/>Bộ lọc, dòng diễn giải, lưới kết quả"]
+        Detail["Chi tiết<br/>Giá, thông số, tương tự, mua kèm, nhận xét"]
+        Cart["Giỏ hàng<br/>Danh sách món và tổng tiền"]
+        Checkout["Thanh toán<br/>Giao nhận, vận chuyển, COD"]
+        Orders["Đơn hàng<br/>Xem tiến độ và hủy khi đủ điều kiện"]
+        Preferences["Sở thích<br/>Danh mục, ngân sách và thuộc tính"]
+        Login["Đăng nhập"]
+
+        Home --> Catalog
+        Home --> Detail
+        Login -->|Chưa hoàn tất khai báo| Preferences
+        Preferences --> Catalog
+        Catalog --> Detail
+        Detail --> Cart
+        Cart --> Checkout
+        Cart -.-> CartRec["Phương án đề xuất<br/>Khối gợi ý theo giỏ"]
+        Checkout --> Orders
+        Checkout -->|Cần phiên| Login
+        Login -->|Có phiên| Checkout
+    end
+
+    subgraph AdminML["Quản trị ML"]
+        Admin["AdminGate và AdminShell"]
+        Auto["Tự động học<br/>Trạng thái, chu kỳ, cập nhật, tiến độ"]
+        Teach["Dạy gợi ý<br/>Mua kèm, Nổi bật, Tìm kiếm"]
+        Dashboard["Phương án đề xuất<br/>Giám sát độ trễ, fallback và lượt hiển thị"]
+
+        Admin --> Auto
+        Admin --> Teach
+        Auto -.-> Dashboard
+    end
+
+    Login -->|Tài khoản quản trị| Admin
+    classDef proposed fill:#fff7ed,stroke:#9a3412,stroke-dasharray:5 4
+    class Dashboard,CartRec proposed

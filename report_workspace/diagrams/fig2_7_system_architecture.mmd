@@ -1,0 +1,15 @@
+flowchart TB
+    Browser["Trình duyệt<br/>Storefront và Admin"]
+    Next["Frontend · Next.js App Router<br/>Local :3000 hoặc :3001<br/>Cookie HttpOnly và proxy"]
+    Express["Business Service · Express + Prisma<br/>Local theo cấu hình :5001<br/>Phân quyền, danh mục, đơn hàng, fallback"]
+    ML["ML Service · FastAPI<br/>127.0.0.1:8000 trong môi trường local<br/>Suy luận, AutoLearn và ModelStore"]
+    DB[("PostgreSQL")]
+    Files[("CSV, curation và tệp mô hình")]
+
+    Browser <-->|HTTP và phiên| Next
+    Next <-->|Business API công khai hoặc Bearer JWT| Express
+    Express -->|HTTP nội bộ, timeout suy luận 1.200 ms mặc định| ML
+    ML -->|ID và điểm số hoặc phân tích truy vấn| Express
+    Express <-->|Đọc và ghi nghiệp vụ| DB
+    ML -->|SELECT theo cấu hình triển khai| DB
+    ML <-->|Đồng bộ, huấn luyện và nạp lại| Files

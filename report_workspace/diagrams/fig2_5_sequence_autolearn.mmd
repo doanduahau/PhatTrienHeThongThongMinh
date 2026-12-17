@@ -1,0 +1,43 @@
+%%{init: {"sequence": {"actorMargin": 20, "width": 95, "height": 46, "messageMargin": 23, "boxMargin": 6, "diagramMarginX": 10, "mirrorActors": false, "wrap": true}}}%%
+sequenceDiagram
+    participant Admin as Admin ML
+    participant API as API Admin
+    participant Scheduler as AutoLearn
+    participant Trainer
+    participant CSV as Dữ liệu CSV
+    participant Store as ModelStore
+
+    alt Cập nhật thủ công
+        Admin->>API: Yêu cầu từ Admin ML
+        API->>Trainer: start(None)
+        Trainer-->>Admin: Trạng thái qua API
+    else Tự động học
+        Scheduler->>CSV: Tính dấu vân tay nếu bật, rảnh và tới hạn
+        CSV-->>Scheduler: Dấu vân tay
+        opt Chưa có dấu vân tay hoặc dữ liệu đổi
+            Scheduler->>Trainer: start(None)
+            Trainer-->>Scheduler: Job đã khởi chạy
+            Scheduler->>Scheduler: Ghi thời điểm và dấu vân tay
+        end
+    end
+
+    opt Job đã khởi chạy
+        par Luồng nền
+            Trainer->>CSV: Đồng bộ một lần
+            CSV-->>Trainer: CSV mới hoặc thử dùng CSV sẵn có
+            loop Từng mô hình trong 5 đích
+                Trainer->>Trainer: Huấn luyện, lưu artifact và manifest
+                opt Huấn luyện và lưu thành công
+                    Trainer->>Store: reload(key)
+                    Store-->>Trainer: Trạng thái nạp
+                end
+                Trainer->>Trainer: Ghi kết quả theo mô hình
+            end
+        and Trang Admin ML đang theo dõi
+            loop Mỗi 2,5 giây khi đang chạy
+                Admin->>API: Yêu cầu trạng thái
+                API->>Trainer: Đọc trạng thái
+                Trainer-->>Admin: Tiến độ qua API
+            end
+        end
+    end

@@ -1,0 +1,26 @@
+%%{init: {"flowchart": {"nodeSpacing": 23, "rankSpacing": 25, "padding": 8}}}%%
+flowchart LR
+    subgraph Inputs["Nguồn"]
+        direction TB
+        DB[("PostgreSQL")]
+        Curation[("ml_curation.json")]
+    end
+    subgraph Prepare["Dữ liệu"]
+        direction TB
+        Sync["Đồng bộ<br/>sync_db_to_csv"]
+        CSV[("Tập CSV")]
+        Sync --> CSV
+    end
+    subgraph Build["Huấn luyện"]
+        direction TB
+        Trainer["Trainer<br/>Từng mô hình"]
+        Files[("Artifact và manifest<br/>Thay từng tệp")]
+        Trainer --> Files
+    end
+    subgraph Serve["Suy luận"]
+        direction TB
+        Store["ModelStore<br/>Nạp lại từng mô hình"]
+        Runtime["FastAPI<br/>Phân tích hoặc xếp hạng"]
+        Store --> Runtime
+    end
+    Inputs --> Prepare --> Build --> Serve

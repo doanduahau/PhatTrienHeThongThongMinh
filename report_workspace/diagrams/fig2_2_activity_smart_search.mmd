@@ -1,0 +1,22 @@
+%%{init: {"flowchart": {"nodeSpacing": 23, "rankSpacing": 25, "padding": 8}}}%%
+flowchart TD
+    Query["GET /api/products/search/smart"] --> Preferences{"Có sở thích đã cấu trúc?"}
+    Preferences -- Có --> Direct["Lọc trực tiếp theo sở thích<br/>và yêu cầu còn tồn kho"]
+    Preferences -- Không --> Parse["ML phân tích câu<br/>TF-IDF + MultinomialNB + Regex"]
+    Parse --> Response{"Kết quả phân tích"}
+    Response -- Lỗi hoặc timeout --> Backup["Dùng bộ lọc tên hoặc hãng"]
+    Response -- Cho phép truy vấn --> Where["Dựng bộ lọc Prisma<br/>Biên giá bao gồm giá trị ngưỡng"]
+    Response -- Ngoài phạm vi --> Tokens{"Thử khớp token theo tên/hãng<br/>Có sản phẩm đang bán khớp?"}
+    Tokens -- Có --> Catalog["Trả kết quả với source = catalog"]
+    Tokens -- Không --> Rejected["Giữ phân tích của ML<br/>và trả danh sách rỗng"]
+    Backup --> Broad
+    Where --> Broad{"Chỉ lọc rộng và có từ hai token?"}
+    Broad -- Có --> Narrow{"Thêm điều kiện token<br/>Có kết quả?"}
+    Narrow -- Có --> Narrowed["Trả kết quả đã thu hẹp"]
+    Narrow -- Không --> DB
+    Broad -- Không --> DB
+    Direct --> DB["Truy vấn bộ lọc gốc, chỉ lấy hàng đang bán<br/>Trả phân trang và cờ tồn kho"]
+    DB --> Display["Hiển thị danh sách hoặc trạng thái rỗng"]
+    Catalog --> Display
+    Rejected --> Display
+    Narrowed --> Display
