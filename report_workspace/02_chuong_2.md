@@ -40,7 +40,7 @@ Khoảng 1.200 ms là giới hạn chờ mặc định cho một lời gọi suy
 | FR-02 | Sở thích | Khách đăng nhập chọn danh mục, ngân sách và thuộc tính được hỗ trợ trong `/so-thich`. Business Service kiểm tra và lưu tiêu chí, phục vụ truy vấn sản phẩm phù hợp và gợi ý khi thiếu lịch sử. |
 | FR-03 | Danh mục và thông số | Khách tra cứu theo danh mục, thương hiệu và thuộc tính. Dữ liệu mẫu tổ chức theo chín danh mục. Admin quản lý định nghĩa `CategorySpec` theo danh mục, trong khi sản phẩm có `specs` JSONB và các bảng chi tiết theo loại phục vụ thông số có cấu trúc. |
 | FR-04 | Giỏ hàng | Khách có thể điều chỉnh số lượng hoặc bỏ sản phẩm trước khi checkout. API gợi ý theo giỏ dùng mã sản phẩm trong giỏ và loại các sản phẩm khách đã chọn. Giỏ vãng lai lưu trong `localStorage`. Sau đăng nhập, ứng dụng gửi các dòng giỏ cục bộ lên API giỏ và tải lại dữ liệu máy chủ. |
-| FR-05 | Đặt hàng và thanh toán | Khách đăng nhập chọn phương thức giao hàng. Storefront dùng COD, còn Business API hỗ trợ cả COD và chuyển khoản. Giao dịch kiểm tra giỏ, vận chuyển, mặt hàng và tồn kho. Tổng tiền bằng tổng đơn giá nhân số lượng cộng phí vận chuyển. Hệ thống lưu giá lúc đặt và dọn giỏ khi tạo đơn thành công. Trạng thái giao hàng và trạng thái thanh toán được theo dõi riêng. |
+| FR-05 | Đặt hàng và thanh toán | Khách đăng nhập chọn phương thức giao hàng. Storefront dùng COD, còn Business API hỗ trợ cả COD và chuyển khoản. Giao dịch kiểm tra giỏ, vận chuyển, mặt hàng và tồn kho. Tổng tiền bằng tổng đơn giá nhân số lượng cộng phí vận chuyển. Hệ thống lưu giá lúc đặt và dọn giỏ khi tạo đơn thành công. Trạng thái giao hàng và trạng thái thanh toán được theo dõi riêng. [Phương án thiết kế đề xuất] Bổ sung thanh toán trực tuyến qua MoMo Merchant và chuyển khoản bằng VietQR. |
 | FR-06 | Vòng đời đơn | Luồng chính là `pending → confirmed → shipping → delivered`. Chuyển sang `cancelled` chịu quy tắc theo trạng thái và vai trò. Khách chỉ hủy đơn của mình ở trạng thái `pending`. Admin có thể hủy đơn đang `pending` hoặc `confirmed`. Thao tác hủy thành công hoàn lại tồn kho trong giao dịch. |
 | FR-07 | Chấm sao và nhận xét | Cả chấm sao và viết nhận xét đều yêu cầu khách có đơn chứa sản phẩm đã `delivered`. Gửi nhận xét cần điểm nguyên từ 1 đến 5 và nội dung chữ. Chấm sao riêng chỉ cần điểm. Chấm sao và nhận xét có khóa duy nhất theo cặp khách–sản phẩm. Cập nhật điểm tổng hợp dùng khóa dòng sản phẩm. |
 | FR-08 | Ghi nhận lượt xem | Endpoint lượt xem yêu cầu đăng nhập. Hệ thống gom số lần xem theo cặp người dùng–sản phẩm và duy trì lịch sử trong cửa sổ 30 ngày, tối đa 100 sản phẩm mỗi người. |
@@ -55,7 +55,7 @@ Khoảng 1.200 ms là giới hạn chờ mặc định cho một lời gọi suy
 - **NFR-02 · Xác thực và phân quyền [Đã cài đặt].** Mật khẩu được băm bằng bcrypt với cấu hình mặc định 10 vòng bcrypt. Next.js giữ JWT trong cookie `HttpOnly` và chuyển tiếp Bearer token từ phía máy chủ. Express xác minh JWT, đọc lại vai trò và cờ khóa từ PostgreSQL, rồi kiểm tra quyền trên endpoint quản trị. Các route quản trị FastAPI kiểm tra header `X-Internal-Token` khi cấu hình token nội bộ. Thiết kế triển khai yêu cầu cấp vai trò chỉ đọc cho ML. Các truy vấn nguồn dùng `commit=False`. Quyền `SELECT` thực tế cần xác nhận tại cơ sở dữ liệu triển khai.
 - **NFR-03 · Toàn vẹn [Đã cài đặt].** Checkout và hủy đơn cập nhật dữ liệu liên quan trong giao dịch. Trừ kho có điều kiện theo số lượng còn lại. Giá trong dòng đơn được chụp tại thời điểm đặt. Rating lấy khóa dòng sản phẩm trước khi ghi phiếu và tính lại số phiếu, điểm tổng hợp.
 - **NFR-04 · Khả năng sử dụng [Đã cài đặt].** Admin ML có điều khiển theo tác vụ cửa hàng, trạng thái cập nhật và thông báo lưu hoặc lỗi. Trang tìm kiếm trình bày cách hiểu truy vấn và cho phép khách quay lại bộ lọc danh mục. Giá và tồn kho có cùng nguồn nghiệp vụ trên Storefront.
-- **NFR-05 · Quan sát và hạn chế lạm dụng [Phương án thiết kế đề xuất].** Thu thập thời gian xử lý p95/p99 theo endpoint, tỷ lệ fallback và tín hiệu drift. Giới hạn tần suất ghi lượt xem và theo dõi các chuỗi tương tác bất thường trước khi dùng để huấn luyện. Đặt ngưỡng cảnh báo sau khi đo đường cơ sở.
+- **NFR-05 · Quan sát và hạn chế lạm dụng [Phương án thiết kế đề xuất].** Ghi nhận thời gian xử lý từng yêu cầu và tính p95/p99 theo endpoint. Để đánh giá trải nghiệm người dùng, đo riêng độ trễ đầu cuối từ lúc người dùng gửi truy vấn đến khi giao diện hiển thị kết quả. Theo dõi tỷ lệ dùng phương án dự phòng và dấu hiệu thay đổi trong phân bố dữ liệu. Giới hạn tần suất ghi lượt xem và theo dõi tương tác bất thường trước khi dùng dữ liệu để huấn luyện. Đặt ngưỡng cảnh báo sau khi có số liệu đường cơ sở.
 
 **Quản lý các ràng buộc vận hành**
 
@@ -106,7 +106,7 @@ Hình 2.1 nhóm các chức năng Gear Shop theo bốn mảng: mua sắm và đ�
 | Tác nhân | Khách đăng nhập. Admin quản lý trạng thái giao và đối soát thanh toán. |
 | Tiền điều kiện | Giỏ có mặt hàng. Khách cung cấp thông tin giao nhận và chọn phương thức vận chuyển đang hoạt động. |
 | Luồng chính | 1. Khách rà giỏ và dùng COD trên Storefront. Hợp đồng Business API cũng chấp nhận chuyển khoản. 2. Frontend gửi `POST /api/orders`. 3. Service kiểm tra dữ liệu và trừ kho có điều kiện trong giao dịch. 4. Hệ thống tạo đơn `pending`, lưu dòng đơn với giá lúc đặt và xóa dòng giỏ. 5. Khách theo dõi đơn. Khi có đơn chứa mặt hàng đã giao, khách có thể chấm sao qua `POST /api/products/:id/rating` hoặc gửi cả điểm và nội dung qua `POST /api/products/:id/reviews`. |
-| Luồng rẽ nhánh | Giỏ rỗng, vận chuyển ngừng hoạt động, sản phẩm ngừng bán hoặc thiếu hàng làm checkout thất bại và giao dịch rollback. Hủy hợp lệ hoàn kho. Cả chấm sao lẫn nhận xét bị từ chối khi khách chưa có đơn đã giao chứa sản phẩm. |
+| Luồng rẽ nhánh | Giỏ rỗng, vận chuyển ngừng hoạt động, sản phẩm ngừng bán hoặc thiếu hàng làm checkout thất bại và giao dịch rollback. Hủy hợp lệ hoàn kho. Cả chấm sao lẫn nhận xét bị từ chối khi khách chưa có đơn đã giao chứa sản phẩm. [Phương án thiết kế đề xuất] Nếu khách chọn MoMo Merchant hoặc VietQR, đơn giữ trạng thái chưa thanh toán cho đến khi hệ thống xác minh giao dịch MoMo hoặc quản trị viên đối soát khoản chuyển VietQR. |
 | Hậu điều kiện | Đơn và tồn kho nhất quán sau giao dịch thành công. Sau khi cập nhật đánh giá, số lượt và điểm tổng hợp phản ánh phiếu hiện tại. |
 
 **Bảng 2.3d. UC4 — Dạy gợi ý và kích hoạt Tự động học**
@@ -114,8 +114,8 @@ Hình 2.1 nhóm các chức năng Gear Shop theo bốn mảng: mua sắm và đ�
 | Thành phần | Đặc tả |
 | --- | --- |
 | Tác nhân | Quản trị viên và AutoLearnScheduler. |
-| Tiền điều kiện | Admin có phiên hợp lệ. ML Service khả dụng đối với thao tác điều khiển và lưu cấu hình nội bộ. |
-| Luồng chính | 1. Admin mở `/admin/ml/day-goi-y` để bổ sung hoặc xóa mẫu mua kèm, chỉnh quy tắc nổi bật hoặc khai báo câu tìm kiếm. 2. Admin mở `/admin/ml` để cấu hình lịch hoặc chọn Cập nhật gợi ý ngay. 3. Business Service chuyển lệnh đến FastAPI. 4. Trainer đồng bộ CSV và huấn luyện các mô hình trong job nền. 5. Mô hình được nạp lại theo từng đích huấn luyện thành công, giao diện theo dõi tiến độ qua polling. |
+| Tiền điều kiện | Quản trị viên có phiên hợp lệ. Việc chỉnh quy tắc nổi bật, lưu mẫu mua kèm và điều khiển huấn luyện cần ML Service khả dụng. |
+| Luồng chính | 1. Quản trị viên mở `/admin/ml/day-goi-y` để quản lý mẫu mua kèm, quy tắc nổi bật và câu tìm kiếm mẫu. 2. Business Service thêm hoặc xóa câu tìm kiếm mẫu trực tiếp trong PostgreSQL và chuyển các thay đổi về mua kèm, quy tắc nổi bật sang ML Service. 3. Trên `/admin/ml`, quản trị viên cấu hình lịch tự động học hoặc chọn “Cập nhật gợi ý ngay”. Business Service chuyển yêu cầu này đến FastAPI. 4. Khi công việc cập nhật bắt đầu, Trainer đồng bộ CSV, huấn luyện và nạp lại từng mô hình. Giao diện định kỳ truy vấn tiến độ. |
 | Luồng rẽ nhánh | Nếu ML ngoại tuyến, UI khóa thao tác tương ứng. Trainer từ chối job chồng lấn. Scheduler đợi nếu đang tắt, Trainer bận, chưa tới chu kỳ hoặc dấu vân tay đã biết giữ nguyên. Nếu chưa có dấu vân tay và các điều kiện còn lại đã đạt, Scheduler có thể chạy lần đầu. Khi đồng bộ lỗi, Trainer vẫn thử dùng CSV hiện có. Admin nhận trạng thái theo từng bước nếu huấn luyện hoặc nạp mô hình gặp lỗi. |
 | Hậu điều kiện | Mẫu tìm kiếm được ghi vào PostgreSQL qua Business Service. Mẫu mua kèm, luật nổi bật và cấu hình chu kỳ nằm trong cấu hình ML. Mô hình nạp thành công được phục vụ từ `ModelStore`. |
 
@@ -129,9 +129,18 @@ Với ràng buộc rộng và truy vấn có từ hai token, hệ thống có th
 
 **Luồng giỏ hàng, thanh toán và nguồn dữ liệu mua kèm**
 
-Hình 2.3 thể hiện checkout hiện hành và đánh dấu vị trí đề xuất tích hợp gợi ý theo giỏ bằng nét đứt. Người dùng nhập địa chỉ, số điện thoại, chọn vận chuyển và phương thức thanh toán. Khi Business Service nhận yêu cầu, tất cả thay đổi giỏ, tồn kho và dòng đơn diễn ra trong cùng giao dịch. Checkout trên Storefront gửi đơn COD. Business API có hỗ trợ phương thức chuyển khoản và endpoint thông tin tài khoản ngân hàng theo cấu hình. Admin quản lý trạng thái thanh toán qua nghiệp vụ đối soát. Tập huấn luyện mua kèm lấy các dòng đơn chưa hủy có sản phẩm đang bán khi đồng bộ dữ liệu, sau đó kết hợp mẫu được admin dạy.
+Hình 2.3 thể hiện checkout hiện hành và đánh dấu vị trí đề xuất tích hợp gợi ý theo giỏ bằng nét đứt. Người dùng nhập địa chỉ, số điện thoại và chọn phương thức vận chuyển. Storefront đặt đơn theo hình thức thanh toán khi nhận hàng (COD). Business API cũng chấp nhận đơn chuyển khoản và cung cấp thông tin tài khoản ngân hàng nếu đã cấu hình. Quản trị viên có thể cập nhật trạng thái thanh toán khi đối soát. Khi tạo đơn, Business Service dùng một giao dịch để trừ tồn kho, lưu đơn và các dòng đơn, rồi xóa các mặt hàng khỏi giỏ. Tập huấn luyện mua kèm lấy các dòng đơn chưa hủy có sản phẩm đang bán khi đồng bộ dữ liệu, sau đó kết hợp mẫu được admin dạy.
 
 **Hình 2.3. Hoạt động từ giỏ hàng đến đặt đơn** — [Sơ đồ Mermaid](diagrams/fig2_3_activity_checkout_order.mmd).
+
+**Thanh toán trực tuyến qua MoMo Merchant và VietQR [Phương án thiết kế đề xuất]**
+
+Khi khách chọn thanh toán trực tuyến, Business Service tạo đơn ở trạng thái chờ xác nhận (`pending`) và ghi nhận trạng thái chưa thanh toán (`unpaid`). Số tiền phải trả lấy từ tổng tiền đã lưu của đơn, gồm tiền hàng và phí vận chuyển. Hai phương thức có cách xác nhận giao dịch riêng.
+
+- **MoMo Merchant.** Business Service tạo yêu cầu thanh toán gắn với mã đơn và chuyển khách đến trang thanh toán MoMo. Sau khi khách thao tác, Business Service xác minh thông báo kết quả do MoMo gửi về máy chủ (IPN) và đối chiếu mã đơn, số tiền và kết quả giao dịch trước khi ghi nhận `paid`. Lần xử lý lại cùng một thông báo giữ nguyên kết quả đã ghi nhận. [Tài liệu liên kết thanh toán MoMo](https://developers.momo.vn/v3/vi/docs/payment/api/collection-link/) · [Tài liệu thông báo kết quả MoMo](https://developers.momo.vn/v3/vi/docs/payment/api/result-handling/notification/)
+- **VietQR.** Storefront hiển thị mã VietQR theo đơn, gồm thông tin tài khoản nhận, số tiền và nội dung chuyển khoản có mã đơn. Khách quét mã bằng ứng dụng ngân hàng và xác nhận chuyển khoản. Quản trị viên đối chiếu mã đơn và số tiền với khoản thực nhận trước khi cập nhật `paid`. [Dịch vụ chuyển nhanh bằng mã VietQR của NAPAS](https://napas.com.vn/dich-vu-chuyen-tien-nhanh-napas-247)
+
+Giao diện đơn hàng hiển thị trạng thái thanh toán riêng với tiến độ giao hàng. Khi đang chờ kết quả, khách có thể quay lại trang đơn hàng để theo dõi.
 
 **Tích hợp gợi ý và làm mới mô hình**
 
@@ -143,7 +152,7 @@ Hình 2.4 mô tả API gợi ý theo giỏ cho khách đăng nhập. Business Se
 
 Hình 2.5 trình bày hai cách khởi chạy công việc nền. Scheduler mặc định kiểm tra mỗi 60 giây. Khi đã bật tự học, Trainer rảnh và tới chu kỳ, Scheduler so dấu vân tay hiện tại với bản đã lưu. Dấu vân tay dùng cấu hình biên tập và thống kê PostgreSQL, gồm số sản phẩm đang bán, đơn chưa hủy, phiếu sao, bản ghi lượt xem, câu mẫu và thời điểm tạo mới nhất của sản phẩm và đơn. Sửa dữ liệu tại chỗ có thể giữ nguyên các thống kê này. Scheduler ghi thời điểm và dấu vân tay khi khởi chạy thành công. Kết quả huấn luyện và nạp mô hình được ghi riêng theo từng đích.
 
-Trainer đồng bộ CSV một lần vào đầu job, tiếp tục thử với CSV sẵn có nếu bước đồng bộ ném lỗi, rồi huấn luyện tuần tự. Một đích chỉ được ghi thành công khi huấn luyện và nạp lại đều thành công. Khi màn hình quản trị đang mở và nhận biết job đang chạy, giao diện truy vấn `GET /api/admin/ml/train/status` khoảng mỗi 2,5 giây.
+Trainer đồng bộ CSV một lần trước khi huấn luyện tuần tự các mô hình. Nếu đồng bộ thất bại, Trainer thử huấn luyện bằng dữ liệu CSV sẵn có. Hệ thống chỉ ghi nhận thành công sau khi mô hình đã được huấn luyện và nạp lại. Khi công việc đang chạy và màn hình quản trị đang theo dõi, giao diện gọi `GET /api/admin/ml/train/status` khoảng mỗi 2,5 giây.
 
 **Hình 2.4. Tuần tự xử lý API gợi ý theo giỏ và điểm tích hợp UI đề xuất** — [Sơ đồ Mermaid](diagrams/fig2_4_sequence_recommendation.mmd).
 
@@ -155,7 +164,7 @@ Trainer đồng bộ CSV một lần vào đầu job, tiếp tục thử với C
 
 PostgreSQL lưu dữ liệu chia thành ba nhóm. Nhóm giao dịch liên kết tài khoản, giỏ, đơn hàng và phương thức vận chuyển. Nhóm danh mục tập trung quanh `Product`, liên kết tới danh mục, thương hiệu và các bảng chi tiết. Nhóm tương tác ghi nhận chấm sao, nhận xét, lượt xem và tập câu tìm kiếm. Hình 2.6 thể hiện toàn bộ 19 model trong `schema.prisma`. Hình ưu tiên khóa và lực lượng quan hệ, còn Bảng 2.4 trình bày chỉ mục và ràng buộc chi tiết. `SearchSample` đứng độc lập vì nhãn ý định gắn với nội dung câu mẫu.
 
-Quan hệ `User–Cart` có lực lượng một–không hoặc một. Mỗi giỏ và mỗi đơn có thể chứa nhiều dòng, còn một sản phẩm có thể xuất hiện trong nhiều giỏ và nhiều đơn. Mỗi dòng thuộc về một giỏ hoặc một đơn cụ thể. Trên ERD, phía dòng đơn được biểu diễn theo khả năng của khóa ngoại trong schema. Trong nghiệp vụ, checkout chỉ tạo đơn khi giỏ có ít nhất một mặt hàng. Mỗi sản phẩm bắt buộc có một danh mục và một thương hiệu. Mỗi bảng chi tiết có `product_id` duy nhất, nên sản phẩm có thể có tối đa một bản ghi ở từng bảng chi tiết. Việc chọn đúng bảng chi tiết theo loại hàng thuộc về luồng ghi của ứng dụng.
+Mỗi người dùng có tối đa một giỏ hàng. Mỗi giỏ hàng thuộc về đúng một người dùng. Mỗi giỏ và mỗi đơn có thể chứa nhiều dòng, còn một sản phẩm có thể xuất hiện trong nhiều giỏ và nhiều đơn. Mỗi dòng thuộc về một giỏ hoặc một đơn cụ thể. Trên ERD, phía dòng đơn được biểu diễn theo khả năng của khóa ngoại trong schema. Trong nghiệp vụ, checkout chỉ tạo đơn khi giỏ có ít nhất một mặt hàng. Mỗi sản phẩm bắt buộc có một danh mục và một thương hiệu. Mỗi bảng chi tiết có `product_id` duy nhất, nên sản phẩm có thể có tối đa một bản ghi ở từng bảng chi tiết. Việc chọn đúng bảng chi tiết theo loại hàng thuộc về luồng ghi của ứng dụng.
 
 **Hình 2.6. ERD của 19 model PostgreSQL** — [Sơ đồ Mermaid](diagrams/fig2_6_erd_core.mmd).
 
@@ -241,7 +250,7 @@ PostgreSQL và cấu hình do admin dạy cung cấp đầu vào cho `sync_db_to
 
 | Yếu tố | Tín hiệu trong Gear Shop | Quyết định thiết kế |
 | --- | --- | --- |
-| 1. Trạng thái hệ thống tại một thời điểm | `/health`, `/ready`, trạng thái job, `isActive`, số lượng tồn. | Phân biệt tiến trình đang chạy với mô hình sẵn sàng. Kiểm tra tình trạng sản phẩm trước khi hiển thị hoặc trừ kho. Dự phòng khi suy luận gián đoạn. |
+| 1. Trạng thái hệ thống tại một thời điểm | `/health` cho biết ML Service có phản hồi. `/ready` kiểm tra sự hiện diện của các tệp mô hình. `ModelStore` ghi nhận trạng thái nạp (`loaded`) và lỗi (`error`) theo từng mô hình. Dữ liệu sản phẩm có cờ `isActive` và số lượng tồn kho. | Dựa vào trạng thái nạp để xác định mô hình nào có thể phục vụ và dùng phương án dự phòng nếu suy luận gián đoạn. Lọc sản phẩm ngừng bán, hiển thị tình trạng còn hàng và kiểm tra số lượng tồn khi đặt đơn. |
 | 2. Thuộc tính nội dung tương tác | Danh mục, thương hiệu, năm bảng chi tiết, `specs` JSONB và định nghĩa `CategorySpec`. | Chỉ áp dụng bộ lọc vào thuộc tính có ánh xạ trong nghiệp vụ. Hiển thị thông số giúp người mua tự đối chiếu. |
 | 3. Lịch sử tương tác | `product_views`, `order_items`, `ratings` và các trạng thái đơn liên quan. | Dùng lượt xem cho hồ sơ cá nhân, dòng đơn đủ điều kiện cho mua kèm và thống kê đánh giá cho xếp hạng nổi bật. Áp dụng cửa sổ giữ lượt xem. |
 | 4. Thuộc tính người dùng | Vai trò, cờ khóa, trạng thái phiên và sở thích nhận từ khai báo. | Kiểm tra quyền từ DB trước thao tác quản trị. Dùng sở thích cho gợi ý khi dữ liệu hành vi còn ít và chỉ ghi lịch sử với danh tính hợp lệ. |
@@ -264,7 +273,7 @@ Storefront dùng nền sáng, điểm nhấn xanh và các bề mặt tối có 
 | Sở thích `/so-thich` | Biểu mẫu cho danh mục quan tâm, ngân sách và thuộc tính phù hợp với lựa chọn. | Khách lưu thông tin để dùng cho gợi ý và tìm sản phẩm theo nhu cầu. |
 | Chi tiết `/san-pham/[id]` | Ảnh, giá, trạng thái hàng và thao tác mua ở vùng chính. Phần nội dung có thông số và nhận xét. Khối tương tự đặt bên cạnh trên màn hình rộng, khối mua kèm hoặc sản phẩm khác nằm về cuối trang khi có dữ liệu. | Khách đọc thông số, mở sản phẩm tương tự hoặc thêm vào giỏ. Nếu mua kèm rỗng, trang thử lấy gợi ý khác, bỏ sản phẩm đang xem và các ID đã có ở khối tương tự, rồi đổi tiêu đề khi có kết quả. Cả chấm sao và nhận xét cần đơn đã giao. |
 | Giỏ `/gio-hang` | Danh sách mặt hàng, điều chỉnh số lượng và tóm tắt tiền. | Đổi số lượng, bỏ món và tiếp tục thanh toán. Trạng thái giỏ rỗng cho phép trở lại danh mục. |
-| Thanh toán `/thanh-toan` | Khối địa chỉ, số điện thoại, phương thức vận chuyển, thanh toán COD và tóm tắt đơn. | Khách đăng nhập gửi đơn và được chuyển tới `/don-hang` khi thành công. Lỗi checkout hiển thị cạnh biểu mẫu. |
+| Thanh toán `/thanh-toan` | Khối địa chỉ, số điện thoại, phương thức vận chuyển, thanh toán COD và tóm tắt đơn. | Khách đăng nhập gửi đơn và được chuyển tới `/don-hang` khi thành công. Lỗi đặt hàng hiển thị cạnh biểu mẫu. [Phương án thiết kế đề xuất] Thêm lựa chọn MoMo Merchant và VietQR. Tùy lựa chọn, giao diện mở trang thanh toán MoMo hoặc hiển thị mã VietQR và số tiền của đơn. |
 
 Ví dụ bố cục khi có kết quả: với “chuột không dây dưới một triệu”, dòng diễn giải trình bày các điều kiện nhận được rồi đến lưới sản phẩm. Khi không khớp, vùng kết quả có số lượng bằng 0, thông báo rỗng và liên kết đặt lại bộ lọc. Tìm văn bản ở trang sản phẩm có thể thử tìm thông minh khi tìm thường trả rỗng và không giới hạn danh mục. Khách đối chiếu giá và thuộc tính trên thẻ hoặc trang chi tiết trước khi ra quyết định. Khi tìm kiếm ngoài phạm vi và fallback không khớp danh mục, API có thể trả danh sách rỗng. Giao diện đang dùng trạng thái rỗng chung và dòng diễn giải khi có nội dung. [Phương án thiết kế đề xuất] Tách thông báo ngoài phạm vi thành một trạng thái riêng và trình bày ràng buộc như các nút có thể bỏ từng mục để khách sửa nhanh.
 
