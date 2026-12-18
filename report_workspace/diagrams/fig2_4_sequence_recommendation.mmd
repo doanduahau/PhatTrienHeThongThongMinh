@@ -2,25 +2,25 @@
 sequenceDiagram
     actor Customer as Khách đăng nhập
     participant Next as Next.js Proxy
-    participant Business as Express · recommendation.service.js
-    participant Client as ml.client.js
+    participant Business as Business Service
+    participant Client as Kết nối dịch vụ ML
     participant ML as FastAPI
     participant DB as PostgreSQL · Prisma
     Note over Customer,Next: Tích hợp hiển thị trên UI giỏ hàng là phương án đề xuất
     Customer->>Next: Mở giỏ và yêu cầu gợi ý
-    Next->>Business: GET /api/cart/suggestions với Bearer từ cookie HttpOnly
+    Next->>Business: Yêu cầu gợi ý theo giỏ đã xác thực
     Business->>DB: Đọc các sản phẩm trong giỏ
     alt Có sản phẩm trong giỏ
-        Business->>Client: bundles(cartProductIds, limit)
-        Client->>ML: POST /recommend/bundles, timeout mặc định 1.200 ms
+        Business->>Client: Yêu cầu gợi ý từ danh sách trong giỏ
+        Client->>ML: Tìm sản phẩm mua kèm, chờ tối đa 1.200 ms theo mặc định
         alt ML có ứng viên
-            ML-->>Client: product_id và score
+            ML-->>Client: Mã sản phẩm và điểm xếp hạng
             Client-->>Business: Danh sách ứng viên
             Business->>DB: Đọc tên, giá, ảnh, tồn kho của sản phẩm đang bán
             DB-->>Business: Bản ghi sản phẩm hiện hành
             Note over ML: Bộ gợi ý loại các ID có trong giỏ
         else ML lỗi, timeout hoặc không có ứng viên
-            Client-->>Business: null hoặc danh sách rỗng
+            Client-->>Business: Không có ứng viên
         end
         opt Danh sách còn lại rỗng
             Business->>DB: Chọn ngẫu nhiên theo danh mục và loại món đã thêm

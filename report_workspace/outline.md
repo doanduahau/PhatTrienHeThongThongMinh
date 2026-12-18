@@ -50,7 +50,7 @@
 *(Mục tiêu Barem: 1.0 điểm Tìm hiểu lý thuyết — cô đọng, đúng trọng tâm; kết mỗi phần lý thuyết phải chỉ rõ áp dụng vào phần nào của đề tài.)*
 
 - **1.1. Đặt vấn đề và lý do chọn đề tài (~2 trang)**
-  - **Bối cảnh & bài toán thực tế:** Người mua phụ kiện máy tính & góc setup (*Gear Shop*) phải đối mặt với hàng trăm sản phẩm (`405` sản phẩm thuộc `9` danh mục chuyên biệt: chuột, bàn phím, tai nghe, soundcard, ghế, bàn, arm màn hình, lót chuột, phụ kiện công thái học) có thông số kỹ thuật đa dạng (`DPI/polling rate`, `switch`, `layout`, `rapid trigger`, `hotswap`, `tải trọng`, `kết nối`). Tìm kiếm từ khóa truyền thống không hiểu truy vấn tự nhiên tiếng Việt (ví dụ: *"chuột không dây nhẹ dưới 1 triệu"*), còn danh sách tĩnh không đáp ứng nhu cầu cá nhân hóa hay gợi ý mua kèm theo giỏ hàng.
+  - **Bối cảnh & bài toán thực tế:** Người mua phụ kiện máy tính & góc setup (*Gear Shop*) phải đối mặt với hàng trăm sản phẩm (`936` sản phẩm thuộc `9` danh mục chuyên biệt: chuột, bàn phím, tai nghe, soundcard, ghế, bàn, arm màn hình, lót chuột, phụ kiện công thái học) có thông số kỹ thuật đa dạng (`DPI/polling rate`, `switch`, `layout`, `rapid trigger`, `hotswap`, `tải trọng`, `kết nối`). Tìm kiếm từ khóa truyền thống không hiểu truy vấn tự nhiên tiếng Việt (ví dụ: *"chuột không dây nhẹ dưới 1 triệu"*), còn danh sách tĩnh không đáp ứng nhu cầu cá nhân hóa hay gợi ý mua kèm theo giỏ hàng.
   - **Mục tiêu, phạm vi và đối tượng đề tài:** Xây dựng hệ thống thương mại điện tử thông minh 3 service (**Next.js 16 + Express/Prisma + FastAPI/scikit-learn** dùng chung PostgreSQL) phục vụ 2 nhóm người dùng: Khách hàng mua sắm/tìm kiếm/nhận gợi ý và Quản trị viên phi kỹ thuật vận hành cửa hàng và "Dạy gợi ý" (`/admin/ml`, `/admin/ml/day-goi-y`). Tách bạch ranh giới giữa phần đã cài đặt trong mã nguồn và phần kiến trúc giám sát/đánh giá đề xuất mở rộng.
 
 - **1.2. Đánh giá mức độ phù hợp với Hệ thống thông minh (~1.5 trang)**
@@ -165,7 +165,7 @@
 
 - **3.2. Chiến lược thu thập và chuẩn hóa dữ liệu (~2.5 trang)**
   - **Dữ liệu khởi động (`Bootstrap` — C3 Part 1, Slides 23–24) [Đã cài đặt]:**
-    - Kết hợp nguồn dữ liệu danh mục sản phẩm tự biên tập chuẩn hóa (`405` sản phẩm trong `data/products/*.csv` thuộc `9` danh mục), `250` câu mẫu tiếng Việt trong `SearchSample` (`150` `tim_kiem_san_pham`, `100` `ngoai_pham_vi` seed bởi `seed-search.js`), tập mẫu khởi tạo cho `DecisionTree_SanPhamNoiBat.csv` (`405` dòng gắn nhãn theo luật `featured_rules`), `FPGrowth_ThuongMuaKem.csv` (`5` dòng) và `CosineKMeans_GoiYChoBan.csv` (`22` lượt xem).
+    - Dữ liệu khởi tạo của đề tài gồm `936` sản phẩm thuộc `9` danh mục và `736` câu tiếng Việt đã gán nhãn. Khi trình bày đợt kiểm thử ở Chương 4, dùng kết quả trên các tập mẫu của đợt đó.
   - **Dữ liệu thu thập trong quá trình sử dụng (C3 Part 1, Slides 25):**
     - *Gắn với tác vụ tự nhiên:* Ghi nhận thụ động `POST /api/products/:id/view` (`ProductView`), hành vi đặt hàng (`Order`/`OrderItem` chưa hủy), đánh giá sao (`Rating`) và nhận xét người mua (`Review`).
     - *Tạo trải nghiệm chủ động thu thập dữ liệu:* Màn hình `/so-thich` cho khách hàng mới khai báo nhu cầu và giao diện `/admin/ml/day-goi-y` cho quản trị viên bổ sung `bundle_samples`, `featured_rules`, `SearchSample`.

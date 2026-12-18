@@ -3,18 +3,18 @@ flowchart LR
     subgraph Inputs["Nguồn"]
         direction TB
         DB[("PostgreSQL")]
-        Curation[("ml_curation.json")]
+        Curation[("Cấu hình và dữ liệu mẫu")]
     end
     subgraph Prepare["Dữ liệu"]
         direction TB
-        Sync["Đồng bộ<br/>sync_db_to_csv"]
+        Sync["Đồng bộ dữ liệu"]
         CSV[("Tập CSV")]
         Sync --> CSV
     end
     subgraph Build["Huấn luyện"]
         direction TB
         Trainer["Trainer<br/>Từng mô hình"]
-        Files[("Artifact và manifest<br/>Thay từng tệp")]
+        Files[("Mô hình và thông tin phiên bản")]
         Trainer --> Files
     end
     subgraph Serve["Suy luận"]

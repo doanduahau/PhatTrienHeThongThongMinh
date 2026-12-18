@@ -9,13 +9,13 @@ sequenceDiagram
 
     alt Cập nhật thủ công
         Admin->>API: Yêu cầu từ Admin ML
-        API->>Trainer: start(None)
+        API->>Trainer: Khởi chạy cập nhật
         Trainer-->>Admin: Trạng thái qua API
     else Tự động học
         Scheduler->>CSV: Tính dấu vân tay nếu bật, rảnh và tới hạn
         CSV-->>Scheduler: Dấu vân tay
         opt Chưa có dấu vân tay hoặc dữ liệu đổi
-            Scheduler->>Trainer: start(None)
+            Scheduler->>Trainer: Khởi chạy cập nhật
             Trainer-->>Scheduler: Job đã khởi chạy
             Scheduler->>Scheduler: Ghi thời điểm và dấu vân tay
         end
@@ -26,9 +26,9 @@ sequenceDiagram
             Trainer->>CSV: Đồng bộ một lần
             CSV-->>Trainer: CSV mới hoặc thử dùng CSV sẵn có
             loop Từng mô hình trong 5 đích
-                Trainer->>Trainer: Huấn luyện, lưu artifact và manifest
+                Trainer->>Trainer: Huấn luyện và lưu mô hình cùng thông tin phiên bản
                 opt Huấn luyện và lưu thành công
-                    Trainer->>Store: reload(key)
+                    Trainer->>Store: Nạp lại mô hình
                     Store-->>Trainer: Trạng thái nạp
                 end
                 Trainer->>Trainer: Ghi kết quả theo mô hình

@@ -27,22 +27,22 @@ Từ thực tiễn trên, việc tích hợp các cơ chế thông minh vào n�
 - **Lớp dịch vụ học máy:** Đảm nhận **5 tính năng thông minh cốt lõi** gồm xếp hạng *Sản phẩm nổi bật*, gợi ý *Sản phẩm tương tự*, gợi ý *Thường mua kèm*, *Gợi ý cá nhân hóa ("Gợi ý cho bạn")* và *Tìm kiếm thông minh tiếng Việt*, đi kèm cơ chế đồng bộ dữ liệu sạch và tự động học lại định kỳ.
 
 **Đối tượng phục vụ của hệ thống** gồm hai nhóm chính:
-1. **Khách hàng (Khách vãng lai và Khách hàng đăng nhập):** Tìm kiếm sản phẩm bằng tiếng Việt tự nhiên, so sánh sản phẩm tương tự theo thông số kỹ thuật, nhận gợi ý mua kèm theo sản phẩm hoặc giỏ hàng, khai báo sở thích ban đầu để nhận gợi ý cá nhân hóa và thực hiện đặt hàng, đánh giá.
+1. **Khách hàng (khách vãng lai và khách đã đăng nhập):** Tìm kiếm bằng tiếng Việt tự nhiên, so sánh thông số sản phẩm tương tự và xem gợi ý mua kèm trên trang chi tiết. Khách đã đăng nhập có thể khai báo sở thích để nhận gợi ý cá nhân hóa, đặt hàng và đánh giá.
 2. **Quản trị viên phi kỹ thuật:** Quản lý danh mục, thông số kỹ thuật, sản phẩm, đơn hàng, bình luận và trực tiếp giám sát, bật/tắt chế độ tự động học hoặc bổ sung dữ liệu "Dạy gợi ý" qua giao diện trực quan mà không cần kiến thức chuyên sâu về học máy.
 
 **Ranh giới phạm vi giữa hiện trạng và phần thiết kế mở rộng:** Nhằm đảm bảo tính minh bạch, báo cáo tách bạch rõ hai phần:
-- *Phần đã triển khai trong hệ thống hiện tại:* Toàn bộ kiến trúc 3 dịch vụ, cơ sở dữ liệu nghiệp vụ, 5 mô hình học máy đã huấn luyện, cơ chế dự phòng an toàn, giao diện cửa hàng, trang quản trị gợi ý phi kỹ thuật và bộ kiểm thử tự động đã kiểm chứng.
-- *Phần phương án thiết kế mở rộng đề xuất:* Các thành phần vận hành nâng cao ở quy mô sản xuất gồm thử nghiệm trực tuyến A/B Testing, hệ thống đo lường từ xa tập trung theo dõi độ trễ và cảnh báo suy giảm mô hình, quy trình đánh giá ngoại tuyến có ngưỡng chặn chất lượng tự động và cơ chế phòng chống hành vi giả mạo lượt xem.
+- *Phần đã triển khai:* Kiến trúc ba dịch vụ, cơ sở dữ liệu nghiệp vụ, năm mô hình đã huấn luyện, cơ chế dự phòng, giao diện cửa hàng và công cụ quản trị gợi ý. Giao diện hiện có khối mua kèm trên trang chi tiết sản phẩm. Dịch vụ nghiệp vụ đã có API gợi ý theo giỏ hàng.
+- *Phần thiết kế mở rộng:* Khối gợi ý trên giao diện giỏ hàng, thử nghiệm A/B, đo lường từ xa và cảnh báo suy giảm, ngưỡng kiểm soát chất lượng trước khi phát hành mô hình và biện pháp hạn chế giả mạo lượt xem.
 
 ---
 
 ## 1.2. Đánh giá mức độ phù hợp với Hệ thống thông minh
 
-Theo bài giảng môn Hệ thống thông minh [1] về *Xây dựng và Triển khai Hệ thống thông minh*, bước đầu tiên trước khi thiết kế mô hình là trả lời câu hỏi cốt lõi: **"Thông minh có phải là cách tiếp cận phù hợp cho bài toán này không?"**. Nếu một bài toán có thể giải quyết trọn vẹn bằng vài quy tắc điều kiện cố định, việc áp dụng học máy chỉ làm tăng độ phức tạp và chi phí bảo trì. Ngược lại, bài toán tư vấn và tìm kiếm phụ kiện máy tính trên Gear Shop thỏa mãn đồng thời cả **4 dạng bài toán tổng quát**.
+Trước khi thiết kế mô hình, cần xác định bài toán có phù hợp với cách tiếp cận hệ thống thông minh hay không [1]. Nếu một bài toán có thể giải quyết trọn vẹn bằng vài quy tắc điều kiện cố định, việc áp dụng học máy chỉ làm tăng độ phức tạp và chi phí bảo trì. Ngược lại, bài toán tư vấn và tìm kiếm phụ kiện máy tính trên Gear Shop thỏa mãn đồng thời cả **4 dạng bài toán tổng quát**.
 
-**Bảng 1.1.** Ánh xạ 4 dạng bài toán của Hệ thống thông minh vào website Gear Shop
+**Bảng 1.1.** Ánh xạ bốn dạng bài toán của hệ thống thông minh [1] vào Gear Shop
 
-| Dạng bài toán [1] | Đặc trưng lý thuyết | Biểu hiện thực tế trên Gear Shop | Lý do cần Hệ thống thông minh thay cho luật tĩnh |
+| Dạng bài toán | Đặc trưng lý thuyết | Biểu hiện thực tế trên Gear Shop | Lý do cần Hệ thống thông minh thay cho luật tĩnh |
 | :--- | :--- | :--- | :--- |
 | **1. Vấn đề lớn** | Có rất nhiều biến số và điều kiện kết hợp; đầu ra mang lại giá trị rõ rệt giúp người dùng sẵn sàng hỗ trợ cải thiện qua tương tác. | Nhiều nhóm sản phẩm phụ kiện máy tính với hàng chục thông số kỹ thuật đặc thù từng loại thiết bị, kết hợp dữ liệu hành vi xem, đơn hàng và đánh giá của khách hàng. | Không thể thiết lập thủ công bảng so sánh tương đồng hay luật gợi ý cho hàng trăm cặp sản phẩm và tổ hợp thông số đa chiều; hệ thống cần tự học biểu diễn đặc trưng từ dữ liệu sản phẩm và tương tác người dùng. |
 | **2. Vấn đề mở** | Không có một công thức cố định; bài toán liên tục mở rộng theo thời gian và không có hồi kết. | Cửa hàng liên tục thêm sản phẩm mới, bổ sung thuộc tính kỹ thuật mới theo xu hướng phần cứng (như phím kích hoạt nhanh, chuột tần số phản hồi cao) và mở rộng bộ mẫu câu tìm kiếm. | Luật cố định sẽ nhanh chóng lạc hậu khi xuất hiện dòng sản phẩm hoặc từ vựng mới; mô hình học máy có thể tái huấn luyện định kỳ trên dữ liệu mới cập nhật. |
@@ -57,7 +57,7 @@ Qua đối chiếu ở Bảng 1.1, có thể khẳng định **cách tiếp cậ
 
 ### Quy trình xây dựng và triển khai Hệ thống thông minh
 
-Theo bài giảng môn Hệ thống thông minh [1], việc xây dựng một hệ thống thông minh không dừng lại ở khâu huấn luyện mô hình mà là một **quy trình khép kín gồm 6 bước** gắn liền với vòng đời vận hành thực tế:
+Quy trình xây dựng và vận hành hệ thống thông minh gồm sáu bước, từ tìm hiểu bài toán đến bảo trì và cải thiện [1].
 
 1. **Tìm hiểu bài toán:** Kiểm chứng mức độ phù hợp với Hệ thống thông minh theo 4 dạng vấn đề và xác định các thuộc tính ngữ cảnh cần thiết.
 2. **Xác định mục tiêu:** Xây dựng mục tiêu ở cả mức trừu tượng và cụ thể thỏa mãn 3 tiêu chí (*truyền đạt rõ kết quả mong muốn*, *có thể đạt được*, *đo lường được*).
@@ -71,7 +71,7 @@ Theo bài giảng môn Hệ thống thông minh [1], việc xây dựng một h�
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
 flowchart LR
-    S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán theo khung C3<br/>trên 405 sản phẩm thuộc 9 danh mục"]
+    S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán theo khung C3<br/>trên 936 sản phẩm thuộc 9 danh mục"]
     S2["2. Xác định mục tiêu<br/>Chọn đúng phụ kiện, tăng chuyển đổi,<br/>phản hồi nhanh và có dự phòng"]
     S3["3. Thu thập dữ liệu<br/>Thông số sản phẩm, lượt xem,<br/>đơn hàng, đánh giá và mẫu truy vấn"]
     S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra,<br/>support, confidence và lift.<br/>Đo lường từ xa (đề xuất)."]
@@ -86,9 +86,9 @@ flowchart LR
 
 ### Khái niệm AI (Acting Rationally) và Tác tử thông minh (PEAS, Learning Agent)
 
-Theo Russell và Norvig (2010, Chương 1.1 và Chương 2), trong bốn hướng tiếp cận trí tuệ nhân tạo, hướng **Hành động hợp lý (*Acting Rationally*)** định nghĩa một **tác tử hợp lý (*Rational Agent*)** là thực thể tiếp nhận tri giác từ môi trường thông qua các **cảm biến (*Sensors*)** và thực thi hành động qua **bộ tác động (*Actuators*)** sao cho tối đa hóa thước đo hiệu quả kỳ vọng dựa trên tri thức hiện có. Để thiết kế tác tử, môi trường tác vụ được đặc tả theo khung **PEAS** (*Performance measure*, *Environment*, *Actuators*, *Sensors*).
+Hướng tiếp cận **hành động hợp lý (*Acting Rationally*)** xem hệ thống AI như một tác tử tiếp nhận thông tin qua **cảm biến (*Sensors*)** và tác động lên môi trường qua **bộ tác động (*Actuators*)**. Tác tử chọn hành động nhằm tối đa hóa kết quả kỳ vọng theo thước đo hiệu quả, dựa trên những gì nó đã quan sát và biết. Khung **PEAS** đặc tả nhiệm vụ qua bốn yếu tố gồm thước đo hiệu quả, môi trường, bộ tác động và cảm biến [2].
 
-Bên cạnh đó, để hệ thống có thể thích nghi liên tục trong môi trường luôn biến động, Russell và Norvig (2010, Chương 2.4) đề xuất mô hình **Tác tử học tập (*Learning Agent*)** gồm 4 thành phần phối hợp:
+Mô hình **tác tử học tập (*Learning Agent*)** gồm bốn thành phần phối hợp để cải thiện hành vi dựa trên phản hồi [2].
 - **Thành phần thực thi (*Performance element*):** Lựa chọn hành động đầu ra dựa trên tín hiệu hiện tại và tri thức đã học.
 - **Thành phần học tập (*Learning element*):** Tiếp nhận phản hồi để cập nhật, cải thiện mô hình tri thức theo thời gian.
 - **Bộ đánh giá (*Critic*):** Đối chiếu kết quả thực tế với chuẩn hiệu quả mong muốn và cung cấp tín hiệu phản hồi cho thành phần học tập.
@@ -144,37 +144,21 @@ flowchart LR
 
 ### Các thuật toán học máy áp dụng
 
-Trong phạm vi Chương 1, báo cáo giới thiệu ngắn gọn bản chất toán học – thuật toán của 5 kỹ thuật học máy được lựa chọn và chỉ rõ bài toán tương ứng trên Gear Shop *(việc so sánh với các thuật toán thay thế, thiết kế đặc trưng và siêu tham số chi tiết sẽ được trình bày ở Chương 3)*:
+Gear Shop dùng năm nhóm kỹ thuật cho năm tính năng. Đầu vào, đầu ra và lý do lựa chọn từng phương pháp được trình bày chi tiết ở Chương 3.
 
-- **Cây quyết định (*Decision Tree* — tiêu chí Entropy):** Theo Russell và Norvig (2010, Chương 18.3), cây quyết định học một tập luật phân nhánh dạng cây bằng cách chọn thuộc tính phân chia làm giảm tối đa độ hỗn loạn (*Entropy*) tại mỗi nút:
+- **Sản phẩm nổi bật – Cây quyết định.** Mô hình học từ nhãn nổi bật được tạo theo quy tắc xếp hạng và điều chỉnh của quản trị viên. Mỗi nút chọn cách chia làm giảm mức độ lẫn lộn giữa hai lớp [2]. Kết quả phân loại giúp xếp hạng sản phẩm trên trang chủ và trang danh mục. Với $p_c$ là tỷ lệ mẫu thuộc lớp $c$, entropy của tập $S$ là
 
-$$H(S) = -\sum_{c} p_c \log_2 p_c$$
+  $$H(S) = -\sum_{c} p_c \log_2 p_c$$
 
-  Mô hình có ưu điểm dễ diễn giải, suy luận rất nhanh và dễ kiểm soát hiện tượng quá khớp bằng cách giới hạn độ sâu cây và số mẫu tối thiểu ở nút lá.
-  *Áp dụng vào đề tài:* Dùng để phân loại và ước tính xác suất sản phẩm thuộc lớp nổi bật (theo nhãn sinh từ quy tắc và điều chỉnh của quản trị viên) dựa trên các chỉ số đánh giá và sức bán, phục vụ tính năng **Sản phẩm nổi bật** trên trang chủ và trang danh mục.
+- **Sản phẩm tương tự – TF-IDF, Cosine và k-NN.** Gear Shop dùng TF-IDF để biểu diễn thông số dạng văn bản [2], rồi kết hợp với thuộc tính số đã chuẩn hóa như giá và trọng lượng. Thuật toán k-NN chọn $k$ sản phẩm gần nhất với sản phẩm đang xem. Độ tương đồng giữa hai vectơ sản phẩm $\mathbf{u}$ và $\mathbf{v}$ được tính bằng Cosine.
 
-- **TF-IDF, Độ tương đồng Cosine và $k$-láng giềng gần nhất (*k-NN*):** Theo Russell và Norvig (2010, Chương 18.8.1 và Chương 22.2–22.3), `TF-IDF` biến đổi mô tả thuộc tính thành vector trọng số nhằm làm nổi bật các thông số đặc trưng. Độ tương đồng giữa hai vector sản phẩm $\mathbf{u}, \mathbf{v}$ được đo bằng Cosine Similarity:
+  $$\text{cosine}(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}$$
 
-$$\text{cosine}(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}$$
+- **Thường mua kèm – FP-Growth.** Gear Shop tìm các nhóm sản phẩm hay xuất hiện cùng nhau trong đơn hàng và mẫu do quản trị viên bổ sung [4]. Với luật $A \rightarrow B$, độ hỗ trợ cho biết $A$ và $B$ xuất hiện cùng nhau thường xuyên đến đâu, độ tin cậy cho biết xác suất gặp $B$ trong các đơn có $A$, còn độ nâng so sánh xác suất đó với mức phổ biến của $B$. Kết quả phục vụ khối mua kèm trên trang chi tiết và API gợi ý theo giỏ hàng. Khối hiển thị tại giỏ hàng thuộc phương án mở rộng.
 
-  Thuật toán `k-NN` tìm $k$ sản phẩm có khoảng cách cosine nhỏ nhất với sản phẩm đang xem mà không cần giả định phân phối dữ liệu phức tạp.
-  *Áp dụng vào đề tài:* Kết hợp vector hóa thông số kỹ thuật dạng văn bản với các thuộc tính số đã chuẩn hóa (như giá bán, trọng lượng, tần số phản hồi, tải trọng) để xây dựng tính năng **Sản phẩm tương tự** trên trang chi tiết sản phẩm.
+- **Gợi ý cho bạn – Cosine và K-Means.** Gear Shop xếp hạng sản phẩm theo độ tương đồng với hồ sơ xem của khách hàng. Khi có đủ hồ sơ, K-Means nhóm những khách hàng có hồ sơ xem gần nhau để bổ sung tín hiệu xếp hạng [3].
 
-- **Khai phá luật kết hợp FP-Growth (*Frequent Pattern Growth*):** Được đề xuất bởi Han và cộng sự (2000), FP-Growth nén dữ liệu giao dịch vào cấu trúc cây tiền tố để tìm các tập sản phẩm thường xuất hiện cùng nhau mà không phải sinh tập ứng viên tốn kém như Apriori. Các luật kết hợp dạng $A \rightarrow B$ được đánh giá qua ba chỉ số: độ hỗ trợ (*Support*), độ tin cậy (*Confidence*) và độ nâng (*Lift*):
-
-$$\text{Support}(A \cup B) = P(A \cap B), \quad \text{Confidence}(A \rightarrow B) = \frac{P(A \cap B)}{P(A)}, \quad \text{Lift}(A \rightarrow B) = \frac{\text{Confidence}(A \rightarrow B)}{P(B)}$$
-
-  *Áp dụng vào đề tài:* Khai phá thói quen mua cùng nhau từ lịch sử đơn hàng và các bộ mẫu do quản trị viên bổ sung để phục vụ tính năng **Thường mua kèm** tại trang chi tiết sản phẩm và trang giỏ hàng.
-
-- **Phân cụm K-Means kết hợp Cosine Similarity:** K-Means là thuật toán học không giám sát (Russell & Norvig, 2010, Chương 20) phân hoạch tập đối tượng thành $K$ cụm sao cho tổng bình phương khoảng cách nội cụm tới các tâm cụm là nhỏ nhất. Khi kết hợp với độ tương đồng Cosine giữa hồ sơ sở thích người dùng và đặc trưng sản phẩm, hệ thống vừa phản ánh sở thích cá nhân vừa tận dụng xu hướng của nhóm khách hàng tương đồng.
-  *Áp dụng vào đề tài:* Phân nhóm hành vi từ lịch sử xem sản phẩm của khách hàng kết hợp tính độ tương đồng để đề xuất danh sách **Gợi ý cá nhân hóa ("Gợi ý cho bạn")**.
-
-- **Phân loại văn bản Multinomial Naive Bayes kết hợp Biểu thức chính quy (*Regex*):** Theo Russell và Norvig (2010, Chương 13.5, Chương 20.2 và Chương 22), Naive Bayes áp dụng định lý Bayes với giả định độc lập có điều kiện giữa các từ khóa để ước tính xác suất lớp ý định $y$ của câu truy vấn $\mathbf{x}$:
-
-$$\hat{y} = \arg\max_{y} P(y) \prod_{i} P(x_i \mid y)$$
-
-  Biến thể `Multinomial Naive Bayes` kết hợp biểu diễn `TF-IDF` hoạt động hiệu quả trên câu truy vấn ngắn với tập mẫu vừa phải. Song hành với đó, các luật biểu thức chính quy (*Regex*) giúp trích xuất chính xác các điều kiện cụ thể về giá bán và thông số kỹ thuật.
-  *Áp dụng vào đề tài:* Phân loại ý định người dùng (tìm kiếm sản phẩm hay câu hỏi ngoài phạm vi) và bóc tách các ràng buộc kỹ thuật trong câu tiếng Việt tự nhiên cho tính năng **Tìm kiếm thông minh**.
+- **Tìm kiếm thông minh – Multinomial Naive Bayes và Regex.** Gear Shop biểu diễn truy vấn bằng TF-IDF và dùng Multinomial Naive Bayes để phân biệt câu tìm sản phẩm với câu ngoài phạm vi [2]. Biểu thức chính quy (Regex) tách các điều kiện như khoảng giá và thông số kỹ thuật từ những cách diễn đạt đã có quy tắc.
 
 ### Công nghệ và nền tảng phát triển
 
