@@ -18,8 +18,10 @@ Báo cáo Word giữa kỳ trình bày bài toán và thiết kế của phiên 
 
 ## Quy ước biên tập
 
-Dùng trích dẫn đánh số. Ưu tiên sơ đồ và ví dụ cụ thể khi chúng giúp người đọc hiểu thiết kế. Khi xuất Word, nhúng hình thay cho mã Mermaid, dùng chú thích cho hình và bảng, cập nhật mục lục. Dùng số chương hiện tại để điều hướng. Phần mô tả kết quả thực nghiệm cần nêu rõ tập thử nghiệm và cách đo. Các khuyến nghị như số trang, số tầng tiêu đề hay số lượng sơ đồ chỉ áp dụng khi có yêu cầu riêng được xác nhận.
-
-Trong các chương, bảng và sơ đồ của bản nộp, quy mô danh mục và tập câu truy vấn chỉ ghi **936 sản phẩm** và **736 câu tiếng Việt đã gán nhãn**. Kết quả thử nghiệm sơ bộ được ghi theo phạm vi kiểm chứng của đợt thử nghiệm. Số lượng bản ghi đang có trong kho mã nguồn chỉ dùng để đối chiếu nội bộ.
+- **Phạm vi thiết kế.** Đưa các chức năng nhóm dự định hoàn thiện vào yêu cầu, ca sử dụng và giao diện. Tập trung ghi tiến độ ở mục phạm vi và mục kiểm thử. MoMo là một ví dụ về chức năng có trong thiết kế và đang chờ tích hợp. Nếu chưa rõ một chức năng có thuộc phạm vi sản phẩm hay không, xác nhận với người phụ trách đề tài trước khi thêm hoặc lược bỏ.
+- **Quy mô dữ liệu.** Trong các chương, bảng và sơ đồ của bản nộp, quy mô danh mục và tập câu truy vấn chỉ ghi **936 sản phẩm** và **736 câu tiếng Việt đã gán nhãn**. Số lượng bản ghi đang có trong kho mã nguồn chỉ dùng để đối chiếu nội bộ.
+- **Giải thích kỹ thuật.** Với mỗi tính năng thông minh, nêu dữ liệu đầu vào, cách xử lý, lý do lựa chọn, đầu ra và giới hạn hoặc phương án dự phòng. Ưu tiên ví dụ cụ thể và giải thích vai trò của từng kỹ thuật. Chọn độ dài phần lý thuyết và so sánh theo mức cần thiết để hiểu thiết kế.
+- **Kiểm thử và barem.** Căn cứ vào ảnh bảng điểm và các yêu cầu giảng viên trực tiếp thông báo. Dùng slide Chương 3 để tham khảo phương pháp. Ghi riêng kế hoạch đánh giá và kết quả sơ bộ đã đo, với cách đo và phạm vi kiểm chứng. Chỉ áp dụng số trang, số tầng tiêu đề hoặc số lượng sơ đồ nếu có yêu cầu được xác nhận.
+- **Trích dẫn và bản Word.** Trình bày thẳng nhận định rồi đặt số nguồn tương ứng, như `[1]` cho bài giảng và `[2]` cho giáo trình. Bản nộp là báo cáo Word về phân tích và thiết kế. Dùng sơ đồ, bảng và lời giải thích để trình bày kỹ thuật. Giữ mã nguồn, lệnh chạy và đường dẫn tệp phục vụ đối chiếu nội bộ. Khi xuất Word, nhúng hình từ sơ đồ Mermaid, đánh số và đặt chú thích cho hình, bảng, rồi cập nhật mục lục.
 
 Nguồn đối chiếu nội bộ gồm [ghi chú về bản nguyên mẫu](project_scope_note.md) và các [sơ đồ thiết kế](diagrams/).

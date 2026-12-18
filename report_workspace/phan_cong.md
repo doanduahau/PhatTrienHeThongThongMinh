@@ -69,7 +69,7 @@
 
 ## 3. Phạm vi khi biên tập song song
 
-Bảng phân công này là kế hoạch nội bộ của nhóm. Khi biên tập, ưu tiên [khung báo cáo hiện tại](outline.md) và các tiêu chí đọc được từ [ảnh bảng điểm](course_rubric_and_c3.md). Mô tả các chức năng thuộc thiết kế của sản phẩm hoàn chỉnh ngay trong đặc tả. Dùng bản nguyên mẫu để kiểm tra tiến độ và số liệu thực nghiệm.
+Bảng phân công này là kế hoạch nội bộ của nhóm. Khi biên tập, áp dụng [quy ước biên tập chung](outline.md#quy-ước-biên-tập), gồm phạm vi thiết kế, hai số liệu dữ liệu được dùng trong bản nộp, trích dẫn và cách ghi kết quả kiểm thử. Đối chiếu barem với [ghi chú từ ảnh bảng điểm](course_rubric_and_c3.md).
 
 ## 4. Quy chuẩn văn phong báo cáo (áp dụng chung cho cả nhóm)
 
