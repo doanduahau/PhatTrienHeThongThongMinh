@@ -6,24 +6,36 @@ Chương này trình bày kết quả thử nghiệm sơ bộ của Gear Shop v�
 
 ### Đánh giá ngoại tuyến và dùng thử
 
-Mỗi vòng đánh giá so sánh mô hình ứng viên với phương án đang dùng dựa trên mức độ phù hợp với tác vụ, ảnh hưởng của các lỗi và khả năng đáp ứng tiêu chí phát hành [1].
+Nhóm dự kiến so sánh ứng viên với phương án đang dùng trên cùng bộ tác vụ và dữ liệu. Với mỗi tính năng, nhóm có thể đo thêm phương án dự phòng để biết chất lượng thay đổi thế nào khi dịch vụ học máy không sẵn sàng [1].
 
-Hình 4.1 trình bày kế hoạch đánh giá tìm kiếm và gợi ý. Kết quả từ tập đánh giá và phản hồi khi dùng thử giúp nhóm chọn quy tắc, dữ liệu hoặc cách hiển thị cần điều chỉnh.
+Hình 4.1 trình bày cách nhóm dùng các ca phát triển và phản hồi dùng thử để điều chỉnh ứng viên. Khi chốt ứng viên, nhóm dùng tập đánh giá cuối đã giữ riêng để so sánh với phương án đang dùng.
 
-- **Đánh giá ngoại tuyến.** Dùng tập đánh giá độc lập với dữ liệu huấn luyện [2]. Đo Macro-F1 cho phân loại ý định, kiểm tra riêng bộ lọc có khớp với các ràng buộc đã gán nhãn và dùng Precision@K để kiểm tra mức phù hợp của danh sách gợi ý.
-- **Đánh giá khi dùng thử.** Cho người dùng thực hiện một số tác vụ tìm kiếm và mua kèm. Quan sát xem họ có tìm được sản phẩm phù hợp, có phải sửa truy vấn hoặc bỏ qua gợi ý và mất bao lâu để nhận kết quả.
+- **Đánh giá ngoại tuyến.** Tách tập đánh giá cuối khỏi dữ liệu huấn luyện và các ca dùng để điều chỉnh [2]. Với tìm kiếm, người đánh giá gán nhãn ý định và ràng buộc kỳ vọng. Nhóm đo Macro-F1 cho phân loại ý định và tỷ lệ truy vấn trích đúng toàn bộ ràng buộc. Với gợi ý, người đánh giá xác định sản phẩm phù hợp theo tác vụ, chẳng hạn tương đồng về thông số hoặc tương thích khi mua kèm. Nhóm dùng Precision@K và chốt K theo số vị trí cần đánh giá của từng khối trước khi so sánh hai phương án.
+- **Đánh giá khi dùng thử.** Cho người dùng thực hiện một số tác vụ tìm kiếm và mua kèm. Ghi nhận tỷ lệ hoàn thành tác vụ, số lần sửa truy vấn hoặc bỏ qua gợi ý và thời gian nhận kết quả. Bảng 3.3 nêu cách đo chỉ số tương tác và độ trễ.
+- **Quyết định sử dụng.** Trước khi mở tập đánh giá cuối, nhóm sẽ xác định mức chất lượng tối thiểu và các lỗi cần chặn, chẳng hạn hiển thị phụ kiện đã xác định là không tương thích. Nhóm sẽ đọc kết quả và đề xuất dùng ứng viên khi đạt các tiêu chí đã chốt. Nếu cần sửa tiếp, nhóm giữ phương án đang dùng và quay lại các ca phát triển. Nếu kết quả đánh giá cuối được dùng để chọn nội dung sửa, vòng xác nhận tiếp theo cần một tập đánh giá độc lập mới.
 
 ```mermaid
-flowchart LR
-    DATA["Tập đánh giá độc lập"] --> CHECK["Đo ý định, kiểm tra bộ lọc<br/>và mức phù hợp của gợi ý"]
-    TASK["Tác vụ dùng thử"] --> TRY["Quan sát thao tác<br/>và ghi nhận phản hồi"]
-    CHECK --> REVIEW["Rà soát lỗi và chọn điểm cần sửa"]
-    TRY --> REVIEW
-    REVIEW --> UPDATE["Điều chỉnh quy tắc, dữ liệu<br/>hoặc cách hiển thị"]
-    UPDATE -. Kiểm tra lại .-> CHECK
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}, "flowchart": {"wrappingWidth": 240, "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart TB
+    DEV["Ca phát triển<br/>và tác vụ dùng thử"]
+    REVIEW["Rà lỗi và tác động"]
+    UPDATE["Điều chỉnh ứng viên"]
+    FINAL["Tập đánh giá cuối giữ riêng<br/>và tiêu chí đã chốt"]
+    COMPARE["So sánh hai phương án"]
+    ACCEPT{"Đạt tiêu chí?"}
+    USE["Đề xuất sử dụng ứng viên"]
+    KEEP["Giữ phương án đang dùng"]
+
+    DEV --> REVIEW --> UPDATE
+    UPDATE -.->|"Thử lại"| DEV
+    REVIEW -->|"Khi đã chốt ứng viên"| COMPARE
+    FINAL --> COMPARE
+    COMPARE --> ACCEPT
+    ACCEPT -->|"Có"| USE
+    ACCEPT -->|"Chưa"| KEEP
 ```
 
-*Hình 4.1. Kế hoạch đánh giá tìm kiếm và gợi ý.*
+*Hình 4.1. Kế hoạch đánh giá tìm kiếm và gợi ý. Vòng điều chỉnh dùng các ca phát triển. Tập đánh giá cuối được giữ riêng để xác nhận trước khi quyết định sử dụng.*
 
 ### Ba đặc tính cần đánh giá
 
@@ -35,11 +47,11 @@ Kế hoạch đánh giá xem xét khả năng xử lý tình huống mới, hậ
 
 ### Kiểm thử luồng đặt hàng và thanh toán (kế hoạch)
 
-Kiểm tra từ giao diện đến dịch vụ nghiệp vụ với ba phương thức trong thiết kế. Với COD, đối chiếu tổng tiền, tồn kho và trạng thái khi tạo đơn và khi xác nhận đã thu tiền. Với MoMo, kiểm tra trạng thái đơn khi nhận kết quả thành công, thất bại hoặc thông báo lặp [9], [10]. Với VietQR, kiểm tra thông tin người nhận và số tiền trên mã theo đơn, sau đó xác nhận chỉ ghi nhận đã thanh toán khi khoản thực nhận khớp với đơn [11]. Các ca MoMo và VietQR được thực hiện sau khi tích hợp.
+Kiểm tra từ giao diện đến dịch vụ nghiệp vụ với ba phương thức trong thiết kế. Với COD, đối chiếu tổng tiền, tồn kho và trạng thái khi tạo đơn và khi xác nhận đã thu tiền. Với MoMo, kiểm tra thông báo kết quả hợp lệ, thông báo lặp và thông báo có chữ ký, mã đơn hoặc số tiền sai. Đơn chỉ được ghi nhận thanh toán một lần khi kết quả thành công đã được xác thực và đối chiếu [9], [10]. Với VietQR, kiểm tra người nhận và số tiền trên mã theo đơn [11]. Khi đối soát, quản trị viên chỉ ghi nhận đã thanh toán khi xác định được đúng mã đơn và số tiền thực nhận khớp. Cần thử cả trường hợp số tiền đúng nhưng mã đơn sai. Các ca MoMo và VietQR được thực hiện sau khi tích hợp.
 
 ### Kết quả thử nghiệm sơ bộ
 
-Bảng 4.1 tổng hợp kết quả đợt kiểm thử dịch vụ học máy và dịch vụ nghiệp vụ ngày 16/12/2026, cùng số liệu từ các tập mẫu của đợt thử nghiệm và hồ sơ huấn luyện. Quy mô bộ dữ liệu khởi tạo của đề tài được trình bày ở mục 3.2.
+Bảng 4.1 tổng hợp kết quả đợt kiểm thử dịch vụ học máy và dịch vụ nghiệp vụ ngày 16/12/2026, cùng thống kê từ dữ liệu mẫu và hồ sơ huấn luyện của đợt ngày 14/12/2026. Quy mô bộ dữ liệu khởi tạo của đề tài được trình bày ở mục 3.2.
 
 **Bảng 4.1. Kết quả kiểm thử và thống kê mô hình trong thử nghiệm sơ bộ**
 
@@ -47,7 +59,7 @@ Bảng 4.1 tổng hợp kết quả đợt kiểm thử dịch vụ học máy v
 | :--- | :--- | :--- |
 | Kiểm thử dịch vụ học máy | Bộ kiểm thử tự động | 53 ca đạt trong 32,56 giây, kèm 2 cảnh báo. Bao phủ kiểm tra trạng thái dịch vụ, API gợi ý, tìm kiếm, xếp hạng, quản trị huấn luyện, đồng bộ dữ liệu và xử lý sở thích. |
 | Kiểm thử dịch vụ nghiệp vụ | Bộ kiểm thử tự động | 37 ca đạt, 2 ca bỏ qua, 0 ca thất bại trong 13,28 giây. Hai ca bỏ qua kiểm tra chính sách lưu giữ lượt xem trong môi trường tích hợp có PostgreSQL. |
-| Gợi ý nổi bật | Tập mẫu gán nhãn và hồ sơ huấn luyện | Cây dùng để đánh giá khớp 100% với nhãn mẫu trên 81 mẫu giữ lại của đợt thử nghiệm. Cây dùng để phục vụ có độ sâu 3 và 4 nút lá. |
+| Gợi ý nổi bật | Tập mẫu gán nhãn và hồ sơ huấn luyện | Cây dùng để đánh giá khớp 100% với nhãn tạo theo quy tắc trên 81 mẫu giữ lại. Tập giữ lại tương ứng 20% số mẫu của đợt huấn luyện và được chia theo tỷ lệ nhãn. Cây dùng để phục vụ có độ sâu 3 và 4 nút lá. |
 | Sản phẩm tương tự | Hồ sơ huấn luyện | Mô hình dùng k-NN theo danh mục và có mô hình toàn cục dự phòng. |
 | Thường mua kèm | Dữ liệu giao dịch mẫu và hồ sơ huấn luyện | 5 dòng sản phẩm thuộc 4 đơn hàng tạo ra 2 luật kết hợp. |
 | Cá nhân hóa | Lượt xem và hồ sơ huấn luyện | 22 bản ghi tương tác xem của 3 người dùng. Chưa đủ 4 hồ sơ người dùng để tạo cụm K-Means toàn cục theo cấu hình hiện tại. |
@@ -68,7 +80,7 @@ Chất lượng dự đoán cần được cân đối với chi phí tính toá
 | Chất lượng mô hình và chi phí tính toán | TF-IDF, k-NN, Naive Bayes, cây quyết định, FP-Growth và K-Means có thể chạy trên CPU. Cần đo thời gian xử lý và chất lượng kết quả khi số lượng sản phẩm và lưu lượng truy cập tăng. |
 | Mô hình và giới hạn bộ nhớ | Dịch vụ học máy nạp mô hình vào bộ nhớ để xử lý yêu cầu. Năm mô hình đã lưu chiếm khoảng 11,1 MB trên đĩa. Cần đo mức sử dụng RAM khi phục vụ đồng thời và khi huấn luyện lại để đánh giá giới hạn 8 GB. |
 | Tần suất cập nhật mô hình | Khoảng cách mặc định giữa các lần kích hoạt huấn luyện tự động là 12 giờ, có thể chỉnh từ 1 đến 168 giờ. Bộ lập lịch kiểm tra điều kiện mỗi 60 giây và so sánh dấu vân tay dữ liệu sau khi đủ thời gian chờ. Cách này giảm số lần huấn luyện khi đầu vào giữ nguyên, với đánh đổi là mô hình có thể tiếp nhận thay đổi muộn hơn. |
-| Giá trị và chi phí của dữ liệu ngữ cảnh | Hệ thống giữ lịch sử xem trong 30 ngày, tối đa 100 sản phẩm mỗi người dùng. Giới hạn này giảm lượng dữ liệu cần lưu và xử lý, đồng thời có thể bỏ qua các sở thích dài hạn ít xuất hiện trong lịch sử gần đây. |
+| Giá trị và chi phí của dữ liệu ngữ cảnh | Hệ thống giữ lịch sử xem trong 30 ngày, tối đa 100 sản phẩm mỗi người dùng. Lượt xem gần đây giúp tạo hồ sơ sở thích cả khi khách chưa có đơn hàng. Giới hạn này giảm lượng dữ liệu cần lưu và xử lý, đồng thời có thể bỏ qua các sở thích dài hạn ít xuất hiện trong lịch sử gần đây. |
 | Độ trễ đầu cuối | Business Service đặt thời gian chờ mặc định 1.200 ms cho lời gọi ML và có thể truy vấn trực tiếp cơ sở dữ liệu khi cần trả kết quả dự phòng. Độ trễ đầu cuối còn phụ thuộc vào truy vấn cơ sở dữ liệu và các bước xử lý tiếp theo. Cần đo p95/p99 khi tải bình thường và trong lúc huấn luyện lại. |
 | Các sai lầm có ảnh hưởng lớn | Business Service lấy lại dữ liệu sản phẩm từ cơ sở dữ liệu, lọc sản phẩm đã ngừng bán và gắn cờ tình trạng còn hàng. Luồng tìm kiếm có phương án dự phòng theo từ khóa. Với mua kèm, confidence và lift phản ánh mức độ đồng xuất hiện trong giao dịch. Để xác minh tương thích, cần quy tắc dựa trên thông số kỹ thuật. |
 

@@ -44,6 +44,9 @@ erDiagram
         int id PK
         int user_id FK
         string shipping_method_id FK
+        decimal total_amount
+        decimal shipping_fee "Bổ sung trong thiết kế"
+        string status
         string payment_method
         string payment_status
     }
@@ -51,6 +54,8 @@ erDiagram
         int id PK
         int order_id FK
         int product_id FK
+        int quantity
+        decimal price "Giá tại lúc đặt"
     }
     CATEGORY {
         int id PK

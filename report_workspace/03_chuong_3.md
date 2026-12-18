@@ -6,7 +6,7 @@ Chương 3 trình bày cách Gear Shop thu thập dữ liệu, xây dựng mô h
 
 ## 3.1. Thiết kế trải nghiệm thông minh
 
-Trải nghiệm thông minh đưa kết quả dự đoán vào các thao tác cụ thể của người dùng [1]. Gear Shop áp dụng bốn vai trò này vào quá trình tìm kiếm, nhận gợi ý và mua sản phẩm.
+Trải nghiệm thông minh có bốn vai trò gồm thể hiện kết quả dự đoán, hỗ trợ mục tiêu hệ thống, giảm tác động của sai sót và tạo dữ liệu cải thiện hệ thống [1]. Gear Shop áp dụng bốn vai trò này vào quá trình tìm kiếm, nhận gợi ý và mua sản phẩm.
 
 ### Thể hiện trí thông minh cho người dùng
 
@@ -41,7 +41,7 @@ Bảng 3.1 mô tả cách giao diện giúp người dùng kiểm tra kết qu�
 | **Có kết quả từ mô hình** | Dịch vụ học máy trả về danh sách gợi ý hợp lệ, hoặc xác nhận truy vấn tìm kiếm hợp lệ kèm ràng buộc kỹ thuật | Hiển thị đầy đủ danh sách sản phẩm khớp; khối *Tìm kiếm thông minh* hiển thị ngữ cảnh và ràng buộc đã trích xuất; khối *Gợi ý* hiển thị bình thường | Cho phép người dùng tinh chỉnh thêm bộ lọc danh mục, giá hoặc nhấn thêm giỏ hàng trực tiếp. |
 | **Thiếu lịch sử cá nhân hoặc chưa có luật** | Khách hàng chưa có lịch sử xem hoặc hệ thống chưa có luật mua kèm phù hợp | *Gợi ý cho bạn* dùng sở thích đã khai báo khi có dữ liệu. Trang chi tiết có thể hiển thị khối gợi ý thay thế. Khối gợi ý trong thiết kế trang giỏ dùng danh sách dự phòng từ dịch vụ nghiệp vụ. | Khách hàng có thể cập nhật sở thích trên trang khai báo. |
 | **Truy vấn được xác định ngoài phạm vi** | Phân tích ý định chưa xác nhận đây là truy vấn tìm sản phẩm | Hệ thống thử tìm theo tên sản phẩm hoặc hãng và thông báo nếu không có kết quả phù hợp. | Khách hàng có thể nhập lại từ khóa hoặc dùng bộ lọc danh mục. |
-| **Dịch vụ học máy lỗi hoặc quá thời gian chờ** | Dịch vụ nghiệp vụ xử lý theo từng tính năng khi mất kết nối hoặc hết thời gian chờ mặc định 1.200 ms | Các khối *Nổi bật*, *Tương tự* và *Gợi ý cho bạn* có thể hiển thị kết quả dự phòng. Trang chi tiết có thể dùng khối gợi ý thay thế. | Quản trị viên kiểm tra trạng thái dịch vụ trên trang quản trị. |
+| **Dịch vụ học máy lỗi hoặc quá thời gian chờ** | Dịch vụ nghiệp vụ xử lý theo từng tính năng khi mất kết nối hoặc hết thời gian chờ mặc định 1.200 ms | Tìm kiếm chuyển sang dò theo từ khóa. Các khối gợi ý có thể dùng danh sách dự phòng hoặc hiển thị khối thay thế ở trang chi tiết. | Khách có thể sửa từ khóa hoặc lọc thủ công. Quản trị viên kiểm tra trạng thái dịch vụ. |
 
 ### Tạo dữ liệu để phát triển hệ thống
 
@@ -49,43 +49,24 @@ Dữ liệu tương tác dùng để cải thiện hệ thống cần phản án
 
 1. **Ngữ cảnh tương tác:** Trang chi tiết sản phẩm đang xem (mã sản phẩm, danh mục), câu truy vấn tiếng Việt người dùng nhập, trạng thái giỏ hàng hiện tại và hồ sơ sở thích người dùng.
 2. **Hành động của người dùng:** Nhấp xem sản phẩm, thêm vào giỏ hàng, đặt hàng, chấm điểm sao và viết nhận xét.
-3. **Kết quả:** Đơn hàng được giao thành công hay bị hủy (đơn hủy được lọc bỏ khi đồng bộ); người dùng có nhấp vào khối gợi ý hay bỏ qua, có giữ nguyên bộ lọc thông minh hay phải xóa để tìm lại (phương án mở rộng sẽ ghi nhận thêm lượt hiển thị, lượt nhấp và tỷ lệ chỉnh sửa truy vấn).
+3. **Kết quả:** Nguyên mẫu lưu trạng thái đơn hàng và loại đơn hủy khi đồng bộ dữ liệu mua kèm. Trong đợt dùng thử, nhóm dự kiến ghi nhận lượt hiển thị và lượt nhấp gợi ý, cùng các lần khách phải sửa truy vấn hoặc đặt lại bộ lọc.
 
-Như thể hiện ở **Hình 3.1**, dữ liệu từ quá trình người dùng tìm kiếm, xem và mua sản phẩm có thể được đồng bộ để huấn luyện lại mô hình. Kết quả từ mô hình quay trở lại giao diện để phục vụ các lượt tương tác tiếp theo.
+**Hình 3.1** minh họa hai cách dùng dữ liệu tương tác. Lượt xem, đơn hàng và điểm sao đã lưu được đồng bộ theo bài toán để huấn luyện lại. Kết quả mô hình quay trở lại giao diện để phục vụ lượt tương tác tiếp theo. Các tín hiệu dự kiến thu trong đợt dùng thử phục vụ đánh giá ở mục 3.4. Nét đứt biểu thị phần dự kiến.
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart TB
-    U["Người dùng Gear Shop<br/>Khách hàng và quản trị viên"]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    EXP["<b>Bốn vai trò của trải nghiệm thông minh</b><br/>1. Hiển thị kết quả và điều kiện đã hiểu<br/>2. Hỗ trợ tìm đúng sản phẩm và mua kèm<br/>3. Cho phép sửa truy vấn hoặc dùng dự phòng<br/>4. Ghi nhận dữ liệu để cải thiện hệ thống"]
+    DATA["<b>Ba khía cạnh của dữ liệu tương tác</b><br/>Ngữ cảnh: sản phẩm, truy vấn, giỏ hàng, sở thích<br/>Hành động: xem, thêm giỏ, đặt hàng, đánh giá<br/>Kết quả: trạng thái đơn, phản hồi dùng thử"]
+    TRAIN["<b>Huấn luyện lại</b><br/>Lượt xem, đơn hàng và điểm sao đã lưu<br/>Kết quả mô hình trở lại giao diện"]
+    EVAL["<b>Đánh giá khi dùng thử</b><br/>Lượt hiển thị, lượt nhấp và lần sửa truy vấn"]
 
-    subgraph EXP["Bốn vai trò của trải nghiệm thông minh"]
-        direction LR
-        R1["1. Thể hiện trí thông minh<br/>Hiển thị kết quả và các<br/>ràng buộc đã hiểu. Chọn nguồn<br/>gợi ý theo dữ liệu sẵn có."]
-        R2["2. Đạt mục tiêu hệ thống<br/>Lọc theo thuộc tính,<br/>hỗ trợ thêm vào giỏ và<br/>mời khai báo sở thích."]
-        R3["3. Giảm thiểu sai sót<br/>Cho phép chỉnh truy vấn,<br/>xử lý khi thiếu lịch sử<br/>hoặc dùng phương án dự phòng."]
-        R4["4. Tạo dữ liệu phát triển<br/>Ghi nhận tương tác tự nhiên<br/>và phản hồi chủ động<br/>của người dùng."]
-
-        R1 --> R2 --> R3 --> R4
-    end
-
-    subgraph DATA["Ba khía cạnh của dữ liệu tương tác"]
-        direction LR
-        D1["1. Ngữ cảnh tương tác<br/>Sản phẩm đang xem,<br/>truy vấn tìm kiếm và<br/>trạng thái giỏ hàng"]
-        D2["2. Hành động người dùng<br/>Xem, thêm vào giỏ, đặt hàng,<br/>đánh giá và khai báo sở thích"]
-        D3["3. Kết quả<br/>Đơn hoàn tất hay đã hủy.<br/>Thao tác sửa truy vấn<br/>và chọn gợi ý khi dùng thử."]
-
-        D1 --> D2 --> D3
-    end
-
-    ML["Dịch vụ học máy<br/>Năm mô hình và<br/>các mẫu do quản trị viên bổ sung"]
-
-    U -->|"Tìm kiếm, xem và mua hàng"| R1
-    R4 --> D1
-    D3 -->|"Đồng bộ dữ liệu đã thu thập<br/>và tái huấn luyện"| ML
-    ML -->|"Kết quả mô hình hoặc<br/>báo thiếu lịch sử xem"| R1
+    EXP --> DATA
+    DATA -->|Đã lưu| TRAIN
+    DATA -.->|Dự kiến| EVAL
 ```
 
-*Hình 3.1. Mô hình kết nối 4 vai trò trải nghiệm thông minh và 3 khía cạnh sinh dữ liệu trên Gear Shop.*
+*Hình 3.1. Vai trò của trải nghiệm thông minh và cách Gear Shop dùng dữ liệu tương tác.*
 
 ---
 
@@ -95,7 +76,7 @@ Thiết kế dữ liệu của Gear Shop kết hợp dữ liệu khởi động 
 
 ### Dữ liệu khởi động (Bootstrap)
 
-Dữ liệu ban đầu của Gear Shop gồm **936 sản phẩm thuộc 9 danh mục** và **736 câu tiếng Việt đã gán nhãn** cho bài toán phân loại ý định. Bảng 4.1 ghi riêng các kết quả thu được trên những tập mẫu dùng trong đợt thử nghiệm sơ bộ.
+Bộ dữ liệu khởi động của đề tài gồm **936 sản phẩm thuộc 9 danh mục** và **736 câu tiếng Việt đã gán nhãn** cho bài toán phân loại ý định. Bảng 4.1 trình bày riêng kết quả trên các tập mẫu đã dùng trong thử nghiệm nguyên mẫu.
 
 - **Dữ liệu danh mục sản phẩm.** Thông số kỹ thuật được chuẩn hóa theo từng nhóm thiết bị để hỗ trợ lọc và so sánh sản phẩm.
 - **Dữ liệu truy vấn tìm kiếm.** Mỗi câu thuộc một trong hai nhãn. Nhãn *tìm kiếm sản phẩm* bao gồm các truy vấn theo giá, thương hiệu, loại công tắc, bố cục phím, trọng lượng hoặc chuẩn kết nối. Nhãn *ngoài phạm vi* bao gồm lời chào, câu hỏi về thời tiết hoặc các nội dung ngoài tác vụ tìm kiếm sản phẩm.
@@ -117,55 +98,34 @@ Gear Shop đối chiếu dữ liệu huấn luyện với bốn tiêu chuẩn v�
 3. **Phản ánh tương tác thực tế:** Khi đồng bộ dữ liệu mua kèm, hệ thống giữ sản phẩm đang kinh doanh trong các đơn chưa hủy. Số lượng bán dùng trong dữ liệu nổi bật chỉ được tính từ đơn đã giao.
 4. **Ít thành kiến chủ quan (*Bias control*):** Hệ thống đã cài đặt các cơ chế giảm thiên kiến quan trọng:
    - *Giảm ảnh hưởng của lượt xem lặp:* Khi đồng bộ, trọng số huấn luyện bị giới hạn ở mức tương đương **3 lượt xem** cho mỗi cặp khách hàng–sản phẩm. Hồ sơ giữ tối đa **100 sản phẩm trong 30 ngày gần nhất**.
-   - *Chống lệch lớp khi dữ liệu nhãn thật còn ít:* Với tập *Sản phẩm nổi bật*, nếu dữ liệu đồng bộ từ cơ sở dữ liệu chưa có đủ cả 2 nhãn `0` và `1`, hệ thống giữ lại bộ dữ liệu 2 nhãn hợp lệ thay vì huấn luyện trên tập một lớp gây suy biến cây quyết định.
+   - *Kiểm tra hai lớp nhãn:* Với *Sản phẩm nổi bật*, nếu dữ liệu từ cơ sở dữ liệu chỉ tạo được một lớp nhãn, hệ thống lấy lại tập mẫu đã lưu và tính lại nhãn theo quy tắc biên tập hiện hành. Bước huấn luyện báo lỗi nếu tập sau khi gán nhãn vẫn thiếu một trong hai lớp.
 
 Khi có thêm đơn đã giao, nhóm cần đánh giá lại mức đóng góp của số lượng bán vào xếp hạng nổi bật. Với sản phẩm tương tự, báo cáo kết quả và số mẫu riêng theo từng danh mục để phát hiện chênh lệch chất lượng.
 
-Trong quy trình ở **Hình 3.2**, lượt xem đi vào tập huấn luyện mô hình cá nhân hóa, còn sở thích khai báo đi theo nhánh riêng để tạo gợi ý khi khách chưa có lịch sử xem.
+Trong **Hình 3.2**, lượt xem đi vào tập huấn luyện cá nhân hóa, còn sở thích khai báo được dùng trực tiếp khi khách chưa có lịch sử xem. Nét đứt biểu thị dữ liệu và hoạt động đánh giá dự kiến. Việc dùng các tín hiệu này để huấn luyện sẽ cần xác định cách gán nhãn và mô hình sử dụng chúng.
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart LR
-    subgraph BOOT["1. Dữ liệu khởi động"]
-        B1["Bộ dữ liệu ban đầu<br/>936 sản phẩm thuộc 9 danh mục.<br/>736 câu tiếng Việt đã gán nhãn."]
-    end
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 270}}}%%
+flowchart TB
+    BOOT["Dữ liệu khởi động của đề tài<br/>936 sản phẩm thuộc 9 danh mục<br/>736 câu tiếng Việt đã gán nhãn"]
+    USAGE["Dữ liệu sử dụng<br/>Lượt xem, đơn hàng và điểm sao"]
+    ADMIN["Mẫu biên tập<br/>Cặp mua kèm, quy tắc nổi bật<br/>và câu mẫu tìm kiếm"]
+    CLEAN["Đồng bộ theo mô hình<br/>Giữ sản phẩm đang bán, loại đơn hủy khi lấy dữ liệu mua kèm<br/>Giới hạn trọng số lượt xem, kiểm tra hai lớp nhãn nổi bật"]
+    TRAIN["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
+    PREF["Sở thích khai báo<br/>Danh mục, ngân sách, thuộc tính"]
+    SUGGEST["Gợi ý theo sở thích<br/>Khi thiếu lịch sử xem"]
+    TRIAL["Dùng thử dự kiến<br/>Hiển thị, nhấp, thêm giỏ, sửa truy vấn"]
+    METRICS["Tính chỉ số dùng thử<br/>và rà soát lỗi"]
 
-    subgraph USAGE["2. Dữ liệu trong quá trình sử dụng"]
-        direction TB
-        U1["Tương tác tự nhiên<br/>Lượt xem, đơn hàng và đánh giá"]
-        U2["Mẫu do quản trị viên bổ sung<br/>Cặp mua kèm, quy tắc xếp hạng<br/>và mẫu câu tìm kiếm"]
-        U3["Sở thích khách hàng khai báo<br/>Danh mục quan tâm và ngân sách"]
-        U4["Quan sát khi dùng thử<br/>Lượt hiển thị, lượt nhấp<br/>và thêm vào giỏ"]
-    end
-
-    subgraph SYNC["3. Đồng bộ và làm sạch"]
-        direction TB
-        S1["Lọc dữ liệu hợp lệ<br/>Giữ sản phẩm đang bán.<br/>Loại bỏ đơn đã hủy<br/>trong dữ liệu mua kèm."]
-        S2["Tách dữ liệu theo mô hình<br/>Cá nhân hóa dùng lượt xem.<br/>Các mô hình khác dùng dữ liệu<br/>sản phẩm, đơn hàng, đánh giá<br/>hoặc mẫu biên tập tương ứng."]
-        S3["Kho dữ liệu chuẩn hóa<br/>Giữ bộ dữ liệu có đủ hai lớp<br/>cho mô hình xếp hạng nổi bật."]
-
-        S1 --> S2 --> S3
-    end
-
-    subgraph TRAIN["4. Huấn luyện và kiểm soát"]
-        direction TB
-        T1["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
-        T2["Kiểm tra thiên kiến<br/>Đánh giá lại vai trò của số lượng bán<br/>và theo dõi lỗi ở danh mục có ít mẫu."]
-
-        T1 -.-> T2
-    end
-
-    PREF["Tạo gợi ý theo sở thích<br/>Dùng thông tin khai báo khi<br/>khách chưa có lịch sử xem."]
-
-    B1 --> S1
-    U1 --> S1
-    U2 --> S1
-    U3 --> PREF
-    U4 -.-> S1
-    S3 --> T1
+    BOOT --> CLEAN
+    USAGE --> CLEAN
+    ADMIN --> CLEAN
+    CLEAN --> TRAIN
+    PREF --> SUGGEST
+    TRIAL -.-> METRICS
 ```
 
-*Hình 3.2. Quy trình thu thập dữ liệu khởi động, dữ liệu sử dụng, đồng bộ sạch và kiểm soát thành kiến.*
+*Hình 3.2. Luồng dữ liệu cho huấn luyện, gợi ý theo sở thích và đánh giá dự kiến.*
 
 ---
 
@@ -196,14 +156,14 @@ Gear Shop xử lý năm bài toán tìm kiếm và gợi ý trên CPU. Đầu v�
    - *Đầu vào và thuật toán:* Bài toán dùng câu tiếng Việt đã gán nhãn ý định. TF-IDF biểu diễn từ đơn và cụm hai từ để Multinomial Naive Bayes, với hệ số làm mượt 1,0, phân loại ý định *tìm kiếm sản phẩm* hoặc *ngoài phạm vi*. Regex nhận diện các ràng buộc như danh mục, giá và chuẩn kết nối.
    - *Đầu ra:* Nhãn ý định và các ràng buộc đã nhận diện. Khi quy tắc nhận ra thuộc tính sản phẩm, hệ thống ưu tiên tín hiệu đó để lọc danh mục. Bộ phân loại hỗ trợ xác định ý định khi có mô hình đã nạp.
 
-Trong lần kiểm tra bộ phân tích với câu “chuột không dây dưới một triệu”, Regex nhận diện danh mục chuột và kết nối không dây. Hai điều kiện này đủ để hệ thống chọn nhánh tìm sản phẩm. Mức giá viết bằng chữ chưa được trích xuất. Khi nhập “chuột không dây dưới 1 triệu”, Regex nhận thêm giới hạn 1.000.000 đồng để dịch vụ nghiệp vụ lọc theo cả ba điều kiện.
+Theo quy tắc hiện tại của bộ phân tích, câu “chuột không dây dưới một triệu” cung cấp hai điều kiện nhận diện được gồm danh mục chuột và kết nối không dây. Cụm giá viết bằng chữ chưa khớp mẫu trích xuất số tiền. Với câu “chuột không dây dưới 1 triệu”, quy tắc nhận thêm giới hạn 1.000.000 đồng. Ví dụ minh họa bước trích xuất ràng buộc.
 
 ### Kỹ thuật hỗ trợ và phương án dự phòng
 
 - **Xếp hạng sản phẩm nổi bật.** Quản trị viên có thể điều chỉnh ngưỡng và ghim hoặc ẩn sản phẩm. Khi mô hình thiếu kết quả, dịch vụ nghiệp vụ có thể xếp theo điểm sao.
 - **Gợi ý sản phẩm tương tự.** Khi mô hình thiếu kết quả, dịch vụ nghiệp vụ lấy sản phẩm đang bán cùng danh mục hoặc cùng hãng và ưu tiên điểm sao cao.
 - **Gợi ý mua kèm.** Hệ thống giữ các luật có độ hỗ trợ từ 1%, độ tin cậy từ 10% và độ nâng từ 1,0. Cách đếm cặp đồng xuất hiện là phương án dự phòng trong bước khai phá tập phổ biến. Khi tra cứu thiếu luật phù hợp, dịch vụ nghiệp vụ có danh sách dự phòng cho giỏ hàng, còn trang chi tiết có thể hiển thị khối gợi ý thay thế.
-- **Cá nhân hóa.** Điểm xếp hạng có thể cộng 0,35 cho sản phẩm cùng danh mục quan tâm và 0,05 theo độ phổ biến trong cụm khi có dữ liệu phân cụm. Khi chưa có lịch sử xem, hệ thống ưu tiên sở thích đã khai báo. Phương án tiếp theo là gợi ý theo điểm sao.
+- **Cá nhân hóa.** Hệ thống cộng tối đa 0,35 vào điểm Cosine, theo tỷ lệ giữa trọng số danh mục của sản phẩm và trọng số danh mục cao nhất trong hồ sơ xem. Sản phẩm thuộc danh sách phổ biến của cụm khách hàng được cộng thêm 0,05 khi có thông tin cụm. Khi chưa có lịch sử xem, hệ thống ưu tiên sở thích đã khai báo, sau đó dùng gợi ý theo điểm sao.
 - **Tìm kiếm.** Dịch vụ nghiệp vụ có thể tìm theo từ khóa trong tên sản phẩm hoặc tên hãng khi dịch vụ học máy gián đoạn hoặc khi phân tích ý định không xác nhận truy vấn tìm sản phẩm.
 
 ### Lý do lựa chọn thuật toán
@@ -224,7 +184,7 @@ Gear Shop hướng tới cấu hình 4 vCPU, 8 GB RAM. Bảng 3.2 giải thích 
 
 Mức *“đủ thông minh”* được xác định theo mức độ ảnh hưởng của sai sót ở từng tính năng [1].
 
-Nhóm sẽ xác định ngưỡng chấp nhận sau lần đo đầu tiên trên tập đánh giá độc lập. Với tìm kiếm, cần xem riêng truy vấn hợp lệ bị bỏ sót và điều kiện giá hoặc thông số bị trích sai. Với gợi ý, cần kiểm tra mức độ phù hợp với ngữ cảnh và rà riêng trường hợp mua kèm không tương thích. Thời gian chờ mặc định 1.200 ms áp dụng cho lời gọi học máy. Độ trễ đến khi người dùng thấy kết quả được đo riêng.
+Nhóm dự kiến đo phương án đang phục vụ và phương án dự phòng để lập mốc so sánh, rồi dùng kết quả cùng mức độ ảnh hưởng của lỗi để chốt ngưỡng trước khi đánh giá mô hình ứng viên. Khi đánh giá ứng viên, dùng cùng tác vụ và cùng tập đánh giá độc lập với huấn luyện. Chỉ đề xuất đưa ứng viên vào phục vụ khi đạt ngưỡng chất lượng và độ trễ đã thống nhất, đồng thời không làm tăng các lỗi có ảnh hưởng lớn như bỏ sót truy vấn hợp lệ, lọc sai giá hoặc gợi ý phụ kiện không tương thích. Nếu ứng viên không đạt, tiếp tục dùng phương án đang phục vụ và rà soát các trường hợp lỗi. Đây là quy trình đánh giá dự kiến. Thời gian chờ mặc định 1.200 ms áp dụng cho lời gọi học máy. Độ trễ đến khi người dùng thấy kết quả được đo riêng.
 
 ---
 
@@ -235,7 +195,7 @@ Nhóm sẽ xác định ngưỡng chấp nhận sau lần đo đầu tiên trên
 ### Độ đo ngoại tuyến (Offline Metrics)
 
 - **Kết quả PoC.** Cây quyết định khớp với nhãn biên tập trên cả 81 mẫu giữ lại. Đây là phép đo mức độ tái hiện quy tắc gán nhãn. Độ hỗ trợ, độ tin cậy và độ nâng được dùng để xét từng luật mua kèm.
-- **Kế hoạch đánh giá.** Dùng tập đánh giá độc lập. Với tìm kiếm, đo Macro-F1, đọc ma trận nhầm lẫn và kiểm tra riêng các điều kiện đã trích xuất. Với gợi ý, dùng Precision@K để đo mức độ phù hợp của các vị trí đầu danh sách. Mục 4.1 trình bày cách đánh giá từng nhóm lỗi.
+- **Kế hoạch đánh giá.** Với tìm kiếm, đo Macro-F1 cho nhãn ý định, đọc ma trận nhầm lẫn và đối chiếu các ràng buộc trích xuất với ràng buộc đã gán nhãn. Với gợi ý, dự kiến dùng Precision@5 để tính tỷ lệ gợi ý phù hợp trong năm vị trí đầu, tính vị trí thiếu là chưa có gợi ý phù hợp. Nhãn của *Nổi bật* dựa trên đánh giá độc lập về mức độ phù hợp để giới thiệu. Nhãn của *Tương tự* dựa trên danh mục và thông số cần thay thế. Nhãn của *Mua kèm* xét tính tương thích và ích lợi với sản phẩm đang xem hoặc giỏ hiện tại. Nhãn của *Cá nhân hóa* dựa trên nhu cầu do người dùng xác nhận trong tác vụ. Mục 4.1 trình bày cách đánh giá từng nhóm lỗi.
 
 ### Độ đo khi dùng thử
 
@@ -248,6 +208,7 @@ Nhóm dự kiến quan sát người dùng tìm chuột theo ngân sách, xem s�
 | Tỷ lệ tìm được sản phẩm | Số tác vụ tìm được ít nhất một sản phẩm thỏa điều kiện, chia cho tổng số tác vụ tìm kiếm. |
 | Tỷ lệ nhấp gợi ý | Số lượt hiển thị khối gợi ý dẫn tới ít nhất một lượt nhấp, chia cho tổng số lượt hiển thị khối. |
 | Tỷ lệ thêm vào giỏ sau khi nhấp gợi ý | Số lượt nhấp dẫn đến việc thêm chính sản phẩm đó vào giỏ trong cùng phiên, chia cho tổng số lượt nhấp vào sản phẩm gợi ý. |
+| Tỷ lệ sửa truy vấn hoặc bộ lọc | Số tác vụ tìm kiếm phải đổi truy vấn hoặc đặt lại bộ lọc sau khi xem kết quả đầu tiên, chia cho tổng số tác vụ tìm kiếm. |
 | Độ trễ tìm kiếm | Thời gian từ khi gửi truy vấn đến khi giao diện hiển thị kết quả. |
 
 ---
@@ -272,11 +233,13 @@ Bốn mục tiêu điều phối của Gear Shop là duy trì các tính năng c
 
 Việc tích hợp Gear Shop vào môi trường sử dụng bao gồm năm nhóm công việc [1]. Các cơ chế đang vận hành và phần giám sát dự kiến được trình bày trong từng nhóm.
 
-1. **Theo dõi trạng thái mô hình:** Trang quản trị hiển thị trạng thái sẵn sàng và tiến độ huấn luyện để quản trị viên biết khi nào cần kiểm tra lại mô hình.
+1. **Theo dõi trạng thái dịch vụ và mô hình.** Trang quản trị hiển thị trạng thái kết nối và tiến độ huấn luyện. Phép kiểm tra sẵn sàng của dịch vụ học máy phát hiện tệp mô hình còn thiếu. Kết quả từng lần huấn luyện ghi lỗi nếu nạp mô hình mới thất bại.
 2. **Kiểm tra tương tác người dùng.** Hệ thống lưu lượt xem, đơn hàng, điểm sao và nhận xét. Đợt dùng thử dự kiến ghi thêm lượt hiển thị, nhấp và thêm giỏ theo Bảng 3.3.
 3. **Cân bằng trải nghiệm:** Khi thiếu lịch sử xem, hệ thống ưu tiên sở thích đã khai báo. Khi dịch vụ học máy quá thời gian chờ, cách xử lý phụ thuộc vào từng tính năng.
 4. **Điều chỉnh tri thức.** Qua giao diện quản trị, quản trị viên có thể ghim hoặc ẩn sản phẩm nổi bật, bổ sung cặp mua kèm và thêm câu tìm kiếm mẫu. Nhóm phát triển cập nhật quy tắc Regex khi cần hỗ trợ cách diễn đạt mới.
-5. **Tạo tri thức mới:** Khi bật chế độ tự động học, quản trị viên có thể chọn chu kỳ 6, 12 hoặc 24 giờ. Chu kỳ mặc định là 12 giờ. Khi đến kỳ và phát hiện thay đổi dữ liệu, hệ thống chuẩn hóa dữ liệu, huấn luyện lại và đưa mô hình mới vào phục vụ. Tín hiệu thêm giỏ và mua hàng thuộc phương án mở rộng của cá nhân hóa.
+5. **Tạo tri thức mới.** Khi bật tự động học, quản trị viên có thể chọn chu kỳ 6, 12 hoặc 24 giờ. Chu kỳ mặc định là 12 giờ. Khi đến kỳ, bộ lập lịch đối chiếu dấu vân tay từ một số thống kê dữ liệu và mẫu biên tập để quyết định có kích hoạt huấn luyện hay không. Quản trị viên cũng có thể chạy thủ công. Mô hình mới được đưa vào phục vụ sau khi huấn luyện và nạp thành công. Nếu nạp lỗi, mô hình cũ còn trong bộ nhớ có thể tiếp tục phục vụ. Khi tính năng không có mô hình dùng được, hệ thống xử lý theo phương án dự phòng tương ứng.
+
+Để theo dõi chất lượng, nhóm dự kiến rà Bảng 3.3 và tỷ lệ dùng phương án dự phòng theo từng tính năng sau mỗi đợt dùng thử. Khi một chỉ số suy giảm so với mốc so sánh, nhóm sẽ kiểm tra các truy vấn hoặc nhóm sản phẩm có nhiều lỗi, điều chỉnh dữ liệu hay quy tắc rồi đánh giá lại. Phát hiện suy giảm tự động và chặn phát hành theo tiêu chí chất lượng thuộc phương án mở rộng.
 
 ### Phân tích nguyên nhân lỗi và suy giảm trí thông minh
 
@@ -295,49 +258,49 @@ Sai sót khi vận hành có thể phát sinh từ hạ tầng, từ việc tự
 
 | Nguyên nhân gây lỗi [1] | Kịch bản cụ thể trên Gear Shop | Biện pháp giảm thiểu áp dụng | Cơ chế thực thi |
 | :--- | :--- | :--- | :--- |
-| **1. Hệ thống ngừng hoạt động** | Dịch vụ học máy tắt, sập mạng nội bộ, hoặc thời gian gọi dịch vụ vượt `1.200 ms`. | **Cân bằng trải nghiệm** + **Điều chỉnh thông số quản lý** | Dịch vụ nghiệp vụ ngắt kết nối tại ngưỡng chờ `1.200 ms` và xử lý theo tính năng: dùng danh sách dự phòng từ cơ sở dữ liệu hoặc trả danh sách rỗng để giao diện chuyển sang khối gợi ý thay thế ở trang chi tiết. |
-| **2. Mô hình ngừng hoạt động** | Một mô hình không sẵn sàng phục vụ. | **Điều chỉnh thông số quản lý** + **Cân bằng trải nghiệm** | Hệ thống kiểm tra tình trạng mô hình để quản trị viên theo dõi. Dịch vụ nghiệp vụ xử lý dự phòng tùy theo tính năng. Tự động khôi phục về phiên bản mô hình trước thuộc phương án mở rộng. |
+| **1. Hệ thống ngừng hoạt động** | Dịch vụ học máy tắt, mất kết nối hoặc quá thời gian chờ. | **Cân bằng trải nghiệm** + **Điều chỉnh thông số quản lý** | Dịch vụ nghiệp vụ hủy lời gọi khi hết thời gian chờ, mặc định là 1.200 ms. Tìm kiếm chuyển sang dò từ khóa. Gợi ý dùng danh sách dự phòng hoặc trả rỗng để giao diện xử lý. |
+| **2. Mô hình ngừng hoạt động** | Một mô hình bị thiếu hoặc không nạp được. | **Điều chỉnh thông số quản lý** + **Cân bằng trải nghiệm** | Kiểm tra tệp mô hình và kết quả nạp. Dùng mô hình cũ nếu còn trong bộ nhớ hoặc xử lý dự phòng theo tính năng khi cần. Quay về phiên bản trước theo tiêu chí chất lượng thuộc phương án mở rộng. |
 | **3. Lỗi về vấn đề thông minh** | Dữ liệu thưa (`5` dòng mua kèm, `3` người dùng cá nhân hóa), thiếu dữ liệu bán thật, câu tìm kiếm lạ. | **Đầu tư vào tri thức** + **Ghi đè lỗi** | Dùng sở thích đã khai báo khi thiếu lịch sử xem, dùng phương án đếm cặp đồng xuất hiện cho mua kèm, quản trị viên bổ sung cặp mua kèm và mẫu câu tại giao diện *Dạy gợi ý*; ở giai đoạn mở rộng sẽ bổ sung tín hiệu giỏ hàng/mua hàng và tăng mẫu huấn luyện. |
-| **4. Suy giảm trí thông minh (Drift)** | Xuất hiện công nghệ hoặc từ khóa mới (*Rapid Trigger*, *8KHz*) hoặc đổi mùa mua sắm. | **Đầu tư vào tri thức** + **Điều chỉnh thông số** + **Ghi đè lỗi** | Bộ lập lịch tự động học lại theo chu kỳ khi phát hiện dữ liệu thay đổi; quản trị viên cập nhật quy tắc và mẫu mới. |
+| **4. Suy giảm trí thông minh (Drift)** | Xuất hiện công nghệ hoặc từ khóa mới (*Rapid Trigger*, *8KHz*) hoặc đổi mùa mua sắm. | **Đầu tư vào tri thức** + **Điều chỉnh thông số** + **Ghi đè lỗi** | Nhóm dự kiến theo dõi chỉ số dùng thử để xác định nhóm lỗi cần xử lý. Quản trị viên có thể bổ sung mẫu và kích hoạt huấn luyện lại. Bộ lập lịch hiện dựa trên chu kỳ và dấu vân tay dữ liệu. |
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart TD
-    subgraph REQUEST["Xử lý yêu cầu và trả kết quả"]
-        REQ["Yêu cầu của khách hàng<br/>Tìm kiếm hoặc một trong<br/>bốn tính năng gợi ý"]
-        BUS["Dịch vụ nghiệp vụ<br/>Chờ dịch vụ học máy tối đa 1.200 ms"]
-        CALL["Gọi mô hình tương ứng<br/>Mỗi yêu cầu gọi theo một tính năng"]
-        SVC_ERR["Lỗi dịch vụ<br/>Quá thời gian chờ, lỗi mạng"]
-        MODEL_ERR["Lỗi mô hình<br/>Thiếu mô hình hoặc lỗi nạp"]
-        CHECK{"Đủ dữ liệu<br/>và phù hợp?"}
-        OK["Trả kết quả học máy<br/>Hiển thị kết quả phù hợp<br/>với tính năng đã gọi."]
-        CONTEXT["Xử lý theo ngữ cảnh<br/>Dùng sở thích, dò từ khóa,<br/>trả dự phòng hoặc trả rỗng."]
-        RECOVER["Xử lý theo tính năng<br/>Trả danh sách dự phòng hoặc<br/>trả rỗng để giao diện xử lý tiếp."]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 250}}}%%
+flowchart LR
+    subgraph REQUEST["Phục vụ yêu cầu"]
+        direction TB
+        REQ["Dịch vụ nghiệp vụ nhận yêu cầu"]
+        SKIP{"Giỏ trống hoặc thiếu lượt xem<br/>để cá nhân hóa?"}
+        CALL["Gọi dịch vụ học máy<br/>Chờ tối đa 1.200 ms theo mặc định"]
+        RESP{"Phản hồi có thể<br/>dùng cho tác vụ?"}
+        OK["Lọc danh mục hoặc hiển thị gợi ý"]
+        FALLBACK["Xử lý theo tính năng<br/>Dò từ khóa, dùng sở thích,<br/>trả danh sách dự phòng hoặc trả rỗng"]
 
-        REQ --> BUS --> CALL
-        CALL --> SVC_ERR --> RECOVER
-        CALL --> MODEL_ERR --> RECOVER
-        CALL -->|"Phản hồi hợp lệ"| CHECK
-        CHECK -->|"Có"| OK
-        CHECK -->|"Thiếu dữ liệu hoặc không phù hợp"| CONTEXT
+        REQ --> SKIP
+        SKIP -->|Có| FALLBACK
+        SKIP -->|Không| CALL
+        CALL -->|Có phản hồi| RESP
+        CALL -->|Lỗi dịch vụ, mô hình hoặc hết thời gian| FALLBACK
+        RESP -->|Có| OK
+        RESP -->|Không| FALLBACK
     end
 
-    subgraph OPS["Vận hành, giám sát và bảo trì"]
-        direction LR
-        TEL["Rà soát kết quả dùng thử<br/>và ghi nhận lỗi"]
-        SCHED["Bộ lập lịch hoặc quản trị viên<br/>Tự học lại khi đến kỳ và có<br/>thay đổi, hoặc chạy thủ công"]
-        UPDATE["Cập nhật mô hình<br/>Đồng bộ dữ liệu, huấn luyện<br/>và nạp mô hình mới"]
-        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện mô hình còn thiếu"]
-        ADMIN["Thông báo cho quản trị viên<br/>Hiển thị trạng thái để kiểm tra"]
+    subgraph OPS["Huấn luyện và khôi phục"]
+        direction TB
+        START["Chạy thủ công hoặc tự động<br/>khi đến kỳ và dấu vân tay thay đổi"]
+        TRAIN["Đồng bộ và huấn luyện"]
+        LOAD{"Huấn luyện và<br/>nạp thành công?"}
+        ACTIVE["Mô hình mới phục vụ"]
+        KEEP["Ghi lỗi<br/>Dùng mô hình cũ nếu còn trong bộ nhớ<br/>hoặc dùng dự phòng"]
+        STATUS["Hiển thị kết quả huấn luyện<br/>trên trang quản trị"]
 
-        TEL -.-> SCHED
-        SCHED --> UPDATE
-        READY --> ADMIN
+        START --> TRAIN --> LOAD
+        LOAD -->|Có| ACTIVE
+        LOAD -->|Không| KEEP
+        ACTIVE --> STATUS
+        KEEP --> STATUS
     end
 
-    OK -.-> TEL
-    CONTEXT -.-> TEL
-    RECOVER -.-> TEL
+    REQUEST ~~~ OPS
 ```
 
-*Hình 3.3. Vòng đời điều phối, phát hiện 4 nhóm sự cố và chuyển trạng thái phục hồi/dự phòng của Gear Shop.*
+*Hình 3.3. Xử lý yêu cầu, huấn luyện lại và phục hồi khi gặp lỗi.*

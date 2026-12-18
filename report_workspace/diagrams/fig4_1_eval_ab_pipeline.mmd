@@ -1,7 +1,18 @@
-flowchart LR
-    DATA["Tập đánh giá độc lập"] --> CHECK["Đo ý định, kiểm tra bộ lọc<br/>và mức phù hợp của gợi ý"]
-    TASK["Tác vụ dùng thử"] --> TRY["Quan sát thao tác<br/>và ghi nhận phản hồi"]
-    CHECK --> REVIEW["Rà soát lỗi và chọn điểm cần sửa"]
-    TRY --> REVIEW
-    REVIEW --> UPDATE["Điều chỉnh quy tắc, dữ liệu<br/>hoặc cách hiển thị"]
-    UPDATE -. Kiểm tra lại .-> CHECK
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}, "flowchart": {"wrappingWidth": 240, "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart TB
+    DEV["Ca phát triển<br/>và tác vụ dùng thử"]
+    REVIEW["Rà lỗi và tác động"]
+    UPDATE["Điều chỉnh ứng viên"]
+    FINAL["Tập đánh giá cuối giữ riêng<br/>và tiêu chí đã chốt"]
+    COMPARE["So sánh hai phương án"]
+    ACCEPT{"Đạt tiêu chí?"}
+    USE["Đề xuất sử dụng ứng viên"]
+    KEEP["Giữ phương án đang dùng"]
+
+    DEV --> REVIEW --> UPDATE
+    UPDATE -.->|"Thử lại"| DEV
+    REVIEW -->|"Khi đã chốt ứng viên"| COMPARE
+    FINAL --> COMPARE
+    COMPARE --> ACCEPT
+    ACCEPT -->|"Có"| USE
+    ACCEPT -->|"Chưa"| KEEP

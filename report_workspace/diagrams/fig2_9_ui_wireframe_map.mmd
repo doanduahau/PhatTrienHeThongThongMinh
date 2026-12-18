@@ -5,7 +5,7 @@ flowchart TD
         Catalog["Danh mục và tìm kiếm<br/>Bộ lọc, dòng diễn giải, lưới kết quả"]
         Detail["Chi tiết<br/>Giá, thông số, tương tự, mua kèm, nhận xét"]
         Cart["Giỏ hàng<br/>Danh sách món và tổng tiền"]
-        Checkout["Thanh toán<br/>Giao nhận, vận chuyển, COD, MoMo hoặc VietQR"]
+        Checkout["Thanh toán<br/>Giao nhận, vận chuyển, COD<br/>Thiết kế thêm MoMo và VietQR"]
         Orders["Đơn hàng<br/>Xem thanh toán, giao hàng và hủy đơn"]
         Preferences["Sở thích<br/>Danh mục, ngân sách và thuộc tính"]
         Login["Đăng nhập"]
@@ -13,11 +13,13 @@ flowchart TD
         Home --> Catalog
         Home --> Detail
         Login -->|Chưa hoàn tất khai báo| Preferences
-        Preferences --> Catalog
+        Preferences -->|Quay về trang đích| Home
+        Preferences -->|Đang đặt hàng| Checkout
+        Preferences -->|Xem sản phẩm theo sở thích| Catalog
         Catalog --> Detail
         Detail --> Cart
         Cart --> Checkout
-        Cart -.-> CartRec["Gợi ý mua kèm theo giỏ"]
+        Cart -. Thiết kế .-> CartRec["Gợi ý mua kèm theo giỏ"]
         Checkout --> Orders
         Checkout -->|Cần phiên| Login
         Login -->|Có phiên| Checkout
@@ -32,4 +34,4 @@ flowchart TD
         Admin --> Teach
     end
 
-    Login -->|Tài khoản quản trị| Admin
+    Login -->|Truy cập với vai trò quản trị| Admin

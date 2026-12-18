@@ -1,28 +1,17 @@
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart LR
-    ENV["Môi trường Gear Shop<br/>Khách hàng, sản phẩm,<br/>giỏ hàng, đơn hàng và truy vấn"]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}, "flowchart": {"wrappingWidth": 240, "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart TB
+    ENV["Môi trường Gear Shop<br/>Khách hàng và cửa hàng"]
+    SENS["Cảm biến<br/>Truy vấn và tín hiệu hành vi"]
+    PERF["Thành phần thực thi<br/>Gọi mô hình hoặc xử lý dự phòng"]
+    ACT["Bộ tác động<br/>Hiển thị kết quả và trạng thái"]
+    DATA["Dữ liệu huấn luyện"]
+    LEARN["Thành phần học tập<br/>Đồng bộ và huấn luyện lại<br/>khi đủ điều kiện"]
+    PROB["Bộ sinh bài toán<br/>Nhóm chọn tình huống thử"]
+    CRITIC["Bộ đánh giá<br/>Nhóm đối chiếu kết quả<br/>và rà soát mẫu bổ sung"]
 
-    subgraph EXEC["Luồng thực thi"]
-        direction TB
-        SENS["Cảm biến<br/>Truy vấn, lượt xem, giỏ hàng,<br/>đơn hàng, đánh giá và sở thích"]
-        PERF["Thành phần thực thi<br/>Dự đoán bằng 5 mô hình.<br/>Dùng sở thích khi thiếu lịch sử<br/>và xử lý dự phòng theo tính năng."]
-        ACT["Bộ tác động<br/>Hiển thị gợi ý, kết quả tìm kiếm,<br/>bộ lọc đã hiểu và thông báo"]
-
-        SENS --> PERF --> ACT
-    end
-
-    subgraph LEARNING["Luồng học tập và cải thiện"]
-        direction TB
-        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn hàng và kết quả dùng thử."]
-        LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
-        PROB["Bộ sinh bài toán<br/>Chọn tình huống mới<br/>để bổ sung mẫu"]
-
-        CRITIC -->|"Phản hồi chất lượng"| LEARN
-        LEARN -->|"Mục tiêu khám phá"| PROB
-    end
-
-    ENV -->|"Tín hiệu đầu vào"| SENS
-    SENS --> CRITIC
-    LEARN -->|"Cập nhật tri thức"| PERF
-    PROB -->|"Bổ sung tình huống"| PERF
-    ACT -->|"Tác động lên trải nghiệm"| ENV
+    ENV --> SENS --> PERF --> ACT --> ENV
+    SENS -->|"Tín hiệu được lưu"| DATA
+    DATA --> LEARN -->|"Cập nhật mô hình"| PERF
+    PROB -.->|"Tác vụ dùng thử"| SENS
+    ACT -.->|"Kết quả quan sát"| CRITIC
+    CRITIC -.->|"Mẫu đã duyệt"| DATA

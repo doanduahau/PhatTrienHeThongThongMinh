@@ -1,29 +1,10 @@
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart TB
-    U["Người dùng Gear Shop<br/>Khách hàng và quản trị viên"]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 320}}}%%
+flowchart LR
+    EXP["<b>Bốn vai trò của trải nghiệm thông minh</b><br/>1. Hiển thị kết quả và điều kiện đã hiểu<br/>2. Hỗ trợ tìm đúng sản phẩm và mua kèm<br/>3. Cho phép sửa truy vấn hoặc dùng dự phòng<br/>4. Ghi nhận dữ liệu để cải thiện hệ thống"]
+    DATA["<b>Ba khía cạnh của dữ liệu tương tác</b><br/>Ngữ cảnh: sản phẩm, truy vấn, giỏ hàng, sở thích<br/>Hành động: xem, thêm giỏ, đặt hàng, đánh giá<br/>Kết quả: trạng thái đơn, phản hồi dùng thử"]
+    TRAIN["<b>Huấn luyện lại</b><br/>Lượt xem, đơn hàng và điểm sao đã lưu<br/>Kết quả mô hình trở lại giao diện"]
+    EVAL["<b>Đánh giá khi dùng thử</b><br/>Lượt hiển thị, lượt nhấp và lần sửa truy vấn"]
 
-    subgraph EXP["Bốn vai trò của trải nghiệm thông minh"]
-        direction LR
-        R1["1. Thể hiện trí thông minh<br/>Hiển thị kết quả và các<br/>ràng buộc đã hiểu. Chọn nguồn<br/>gợi ý theo dữ liệu sẵn có."]
-        R2["2. Đạt mục tiêu hệ thống<br/>Lọc theo thuộc tính,<br/>hỗ trợ thêm vào giỏ và<br/>mời khai báo sở thích."]
-        R3["3. Giảm thiểu sai sót<br/>Cho phép chỉnh truy vấn,<br/>xử lý khi thiếu lịch sử<br/>hoặc dùng phương án dự phòng."]
-        R4["4. Tạo dữ liệu phát triển<br/>Ghi nhận tương tác tự nhiên<br/>và phản hồi chủ động<br/>của người dùng."]
-
-        R1 --> R2 --> R3 --> R4
-    end
-
-    subgraph DATA["Ba khía cạnh của dữ liệu tương tác"]
-        direction LR
-        D1["1. Ngữ cảnh tương tác<br/>Sản phẩm đang xem,<br/>truy vấn tìm kiếm và<br/>trạng thái giỏ hàng"]
-        D2["2. Hành động người dùng<br/>Xem, thêm vào giỏ, đặt hàng,<br/>đánh giá và khai báo sở thích"]
-        D3["3. Kết quả<br/>Đơn hoàn tất hay đã hủy.<br/>Thao tác sửa truy vấn<br/>và chọn gợi ý khi dùng thử."]
-
-        D1 --> D2 --> D3
-    end
-
-    ML["Dịch vụ học máy<br/>Năm mô hình và<br/>các mẫu do quản trị viên bổ sung"]
-
-    U -->|"Tìm kiếm, xem và mua hàng"| R1
-    R4 --> D1
-    D3 -->|"Đồng bộ dữ liệu đã thu thập<br/>và tái huấn luyện"| ML
-    ML -->|"Kết quả mô hình hoặc<br/>báo thiếu lịch sử xem"| R1
+    EXP --> DATA
+    DATA -->|Đã lưu| TRAIN
+    DATA -.->|Dự kiến| EVAL

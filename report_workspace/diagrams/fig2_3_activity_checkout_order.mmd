@@ -1,19 +1,24 @@
-%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 19, "padding": 6}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 15, "wrappingWidth": 235, "padding": 7}}}%%
 flowchart TD
     Cart["Kiểm tra giỏ"] --> Auth{"Đã đăng nhập?"}
     Auth -- Chưa --> Login["Đăng nhập và đồng bộ giỏ"]
-    Login --> Auth
-    Auth -- Rồi --> Submit["Chọn vận chuyển và phương thức thanh toán"]
-    Auth -. Đã đăng nhập .-> Suggest["Gợi ý mua kèm theo giỏ"]
-    Submit --> Validate{"Giỏ, hàng và vận chuyển hợp lệ?<br/>Trừ kho có điều kiện thành công?"}
-    Validate -- Không --> Reject["Hủy giao dịch và thông báo lỗi"]
-    Validate -- Có --> Order["Tính tiền hàng và phí giao<br/>Lưu đơn pending và giá từng dòng<br/>Xóa mặt hàng khỏi giỏ"]
-    Order --> Payment{"Phương thức thanh toán?"}
-    Payment -- MoMo --> Pay["Mở MoMo và đối chiếu kết quả"]
-    Payment -- VietQR --> Transfer["Hiển thị mã và đối soát chuyển khoản"]
-    Transfer --> Cancel
-    Payment -- COD --> Cancel
-    Pay --> Cancel{"Hủy hợp lệ theo vai trò và trạng thái?"}
-    Cancel -- Có --> Restore["Cập nhật trạng thái và hoàn kho"]
-    Cancel -- Không --> Follow["Theo dõi xác nhận và giao hàng"]
-    Order -. Đồng bộ dữ liệu .-> Train["Dùng dòng đơn đủ điều kiện<br/>để học gợi ý mua kèm"]
+    Login --> Submit
+    Auth -- Rồi --> Submit["Nhập thông tin giao nhận<br/>Chọn vận chuyển và thanh toán"]
+    Submit --> Validate{"Giỏ, hàng và vận chuyển hợp lệ<br/>và trừ kho thành công?"}
+    Validate -- Không --> Reject["Hoàn tác, giữ giỏ và báo lỗi"]
+    Validate -- Có --> Order["Lưu đơn chờ xác nhận, chưa thanh toán<br/>Giữ giá từng dòng và tổng tiền<br/>Xóa các mặt hàng khỏi giỏ"]
+    Order --> Method{"Phương thức?"}
+    Method -- MoMo --> Pay["Mở MoMo và đối chiếu thông báo"]
+    Method -- VietQR --> Transfer["Hiển thị mã và đối soát chuyển khoản"]
+    Pay --> Result{"Thanh toán được xác nhận?"}
+    Transfer --> Result
+    Result -- Chưa hoặc lỗi --> Unpaid["Giữ trạng thái chưa thanh toán"]
+    Result -- Có --> Paid["Ghi nhận đã thanh toán"]
+    Unpaid -. Khi có xác nhận hợp lệ .-> Paid
+    Method -- COD --> Follow
+    Paid --> Follow["Xác nhận đơn, đang giao, đã giao<br/>Với COD, xác nhận khi đã thu tiền"]
+    Request["Khách hoặc quản trị viên yêu cầu hủy đơn"] --> Cancel{"Đúng quyền và trạng thái?"}
+    Cancel -- Không --> Deny["Báo lý do, giữ trạng thái đơn"]
+    Cancel -- Có --> Collected{"Đã thu tiền qua MoMo hoặc VietQR?"}
+    Collected -- Chưa --> Restore["Hủy đơn và hoàn kho"]
+    Collected -- Rồi --> Reconcile["Đối soát trước khi xử lý hủy<br/>Chính sách hoàn tiền sẽ chốt khi tích hợp"]

@@ -1,37 +1,37 @@
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart TD
-    subgraph REQUEST["Xử lý yêu cầu và trả kết quả"]
-        REQ["Yêu cầu của khách hàng<br/>Tìm kiếm hoặc một trong<br/>bốn tính năng gợi ý"]
-        BUS["Dịch vụ nghiệp vụ<br/>Chờ dịch vụ học máy tối đa 1.200 ms"]
-        CALL["Gọi mô hình tương ứng<br/>Mỗi yêu cầu gọi theo một tính năng"]
-        SVC_ERR["Lỗi dịch vụ<br/>Quá thời gian chờ, lỗi mạng"]
-        MODEL_ERR["Lỗi mô hình<br/>Thiếu mô hình hoặc lỗi nạp"]
-        CHECK{"Đủ dữ liệu<br/>và phù hợp?"}
-        OK["Trả kết quả học máy<br/>Hiển thị kết quả phù hợp<br/>với tính năng đã gọi."]
-        CONTEXT["Xử lý theo ngữ cảnh<br/>Dùng sở thích, dò từ khóa,<br/>trả dự phòng hoặc trả rỗng."]
-        RECOVER["Xử lý theo tính năng<br/>Trả danh sách dự phòng hoặc<br/>trả rỗng để giao diện xử lý tiếp."]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 250}}}%%
+flowchart LR
+    subgraph REQUEST["Phục vụ yêu cầu"]
+        direction TB
+        REQ["Dịch vụ nghiệp vụ nhận yêu cầu"]
+        SKIP{"Giỏ trống hoặc thiếu lượt xem<br/>để cá nhân hóa?"}
+        CALL["Gọi dịch vụ học máy<br/>Chờ tối đa 1.200 ms theo mặc định"]
+        RESP{"Phản hồi có thể<br/>dùng cho tác vụ?"}
+        OK["Lọc danh mục hoặc hiển thị gợi ý"]
+        FALLBACK["Xử lý theo tính năng<br/>Dò từ khóa, dùng sở thích,<br/>trả danh sách dự phòng hoặc trả rỗng"]
 
-        REQ --> BUS --> CALL
-        CALL --> SVC_ERR --> RECOVER
-        CALL --> MODEL_ERR --> RECOVER
-        CALL -->|"Phản hồi hợp lệ"| CHECK
-        CHECK -->|"Có"| OK
-        CHECK -->|"Thiếu dữ liệu hoặc không phù hợp"| CONTEXT
+        REQ --> SKIP
+        SKIP -->|Có| FALLBACK
+        SKIP -->|Không| CALL
+        CALL -->|Có phản hồi| RESP
+        CALL -->|Lỗi dịch vụ, mô hình hoặc hết thời gian| FALLBACK
+        RESP -->|Có| OK
+        RESP -->|Không| FALLBACK
     end
 
-    subgraph OPS["Vận hành, giám sát và bảo trì"]
-        direction LR
-        TEL["Rà soát kết quả dùng thử<br/>và ghi nhận lỗi"]
-        SCHED["Bộ lập lịch hoặc quản trị viên<br/>Tự học lại khi đến kỳ và có<br/>thay đổi, hoặc chạy thủ công"]
-        UPDATE["Cập nhật mô hình<br/>Đồng bộ dữ liệu, huấn luyện<br/>và nạp mô hình mới"]
-        READY["Kiểm tra trạng thái sẵn sàng<br/>Phát hiện mô hình còn thiếu"]
-        ADMIN["Thông báo cho quản trị viên<br/>Hiển thị trạng thái để kiểm tra"]
+    subgraph OPS["Huấn luyện và khôi phục"]
+        direction TB
+        START["Chạy thủ công hoặc tự động<br/>khi đến kỳ và dấu vân tay thay đổi"]
+        TRAIN["Đồng bộ và huấn luyện"]
+        LOAD{"Huấn luyện và<br/>nạp thành công?"}
+        ACTIVE["Mô hình mới phục vụ"]
+        KEEP["Ghi lỗi<br/>Dùng mô hình cũ nếu còn trong bộ nhớ<br/>hoặc dùng dự phòng"]
+        STATUS["Hiển thị kết quả huấn luyện<br/>trên trang quản trị"]
 
-        TEL -.-> SCHED
-        SCHED --> UPDATE
-        READY --> ADMIN
+        START --> TRAIN --> LOAD
+        LOAD -->|Có| ACTIVE
+        LOAD -->|Không| KEEP
+        ACTIVE --> STATUS
+        KEEP --> STATUS
     end
 
-    OK -.-> TEL
-    CONTEXT -.-> TEL
-    RECOVER -.-> TEL
+    REQUEST ~~~ OPS

@@ -1,39 +1,18 @@
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart LR
-    subgraph BOOT["1. Dữ liệu khởi động"]
-        B1["Bộ dữ liệu ban đầu<br/>936 sản phẩm thuộc 9 danh mục.<br/>736 câu tiếng Việt đã gán nhãn."]
-    end
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "18px"}, "flowchart": {"wrappingWidth": 270}}}%%
+flowchart TB
+    BOOT["Dữ liệu khởi động của đề tài<br/>936 sản phẩm thuộc 9 danh mục<br/>736 câu tiếng Việt đã gán nhãn"]
+    USAGE["Dữ liệu sử dụng<br/>Lượt xem, đơn hàng và điểm sao"]
+    ADMIN["Mẫu biên tập<br/>Cặp mua kèm, quy tắc nổi bật<br/>và câu mẫu tìm kiếm"]
+    CLEAN["Đồng bộ theo mô hình<br/>Giữ sản phẩm đang bán, loại đơn hủy khi lấy dữ liệu mua kèm<br/>Giới hạn trọng số lượt xem, kiểm tra hai lớp nhãn nổi bật"]
+    TRAIN["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
+    PREF["Sở thích khai báo<br/>Danh mục, ngân sách, thuộc tính"]
+    SUGGEST["Gợi ý theo sở thích<br/>Khi thiếu lịch sử xem"]
+    TRIAL["Dùng thử dự kiến<br/>Hiển thị, nhấp, thêm giỏ, sửa truy vấn"]
+    METRICS["Tính chỉ số dùng thử<br/>và rà soát lỗi"]
 
-    subgraph USAGE["2. Dữ liệu trong quá trình sử dụng"]
-        direction TB
-        U1["Tương tác tự nhiên<br/>Lượt xem, đơn hàng và đánh giá"]
-        U2["Mẫu do quản trị viên bổ sung<br/>Cặp mua kèm, quy tắc xếp hạng<br/>và mẫu câu tìm kiếm"]
-        U3["Sở thích khách hàng khai báo<br/>Danh mục quan tâm và ngân sách"]
-        U4["Quan sát khi dùng thử<br/>Lượt hiển thị, lượt nhấp<br/>và thêm vào giỏ"]
-    end
-
-    subgraph SYNC["3. Đồng bộ và làm sạch"]
-        direction TB
-        S1["Lọc dữ liệu hợp lệ<br/>Giữ sản phẩm đang bán.<br/>Loại bỏ đơn đã hủy<br/>trong dữ liệu mua kèm."]
-        S2["Tách dữ liệu theo mô hình<br/>Cá nhân hóa dùng lượt xem.<br/>Các mô hình khác dùng dữ liệu<br/>sản phẩm, đơn hàng, đánh giá<br/>hoặc mẫu biên tập tương ứng."]
-        S3["Kho dữ liệu chuẩn hóa<br/>Giữ bộ dữ liệu có đủ hai lớp<br/>cho mô hình xếp hạng nổi bật."]
-
-        S1 --> S2 --> S3
-    end
-
-    subgraph TRAIN["4. Huấn luyện và kiểm soát"]
-        direction TB
-        T1["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
-        T2["Kiểm tra thiên kiến<br/>Đánh giá lại vai trò của số lượng bán<br/>và theo dõi lỗi ở danh mục có ít mẫu."]
-
-        T1 -.-> T2
-    end
-
-    PREF["Tạo gợi ý theo sở thích<br/>Dùng thông tin khai báo khi<br/>khách chưa có lịch sử xem."]
-
-    B1 --> S1
-    U1 --> S1
-    U2 --> S1
-    U3 --> PREF
-    U4 -.-> S1
-    S3 --> T1
+    BOOT --> CLEAN
+    USAGE --> CLEAN
+    ADMIN --> CLEAN
+    CLEAN --> TRAIN
+    PREF --> SUGGEST
+    TRIAL -.-> METRICS

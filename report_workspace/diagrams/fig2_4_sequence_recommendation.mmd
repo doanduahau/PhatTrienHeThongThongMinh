@@ -1,34 +1,34 @@
-%%{init: {"sequence": {"actorMargin": 20, "width": 95, "height": 46, "messageMargin": 23, "boxMargin": 6, "diagramMarginX": 10, "mirrorActors": false, "wrap": true}}}%%
+%%{init: {"sequence": {"actorMargin": 20, "width": 95, "height": 40, "messageMargin": 18, "boxMargin": 6, "diagramMarginX": 10, "mirrorActors": false, "wrap": true}}}%%
 sequenceDiagram
     actor Customer as Khách đăng nhập
-    participant Next as Next.js Proxy
+    participant Next as Giao diện và proxy Next.js
     participant Business as Business Service
     participant Client as Kết nối dịch vụ ML
     participant ML as FastAPI
-    participant DB as PostgreSQL · Prisma
-    Note over Customer,Next: Khối gợi ý hiển thị trên trang giỏ
+    participant DB as PostgreSQL qua Prisma
+    Note over Customer,Next: Khối gợi ý trên trang giỏ thuộc thiết kế
+    Note over Next,Business: API gợi ý theo giỏ đã có ở mốc giữa kỳ
     Customer->>Next: Mở giỏ và yêu cầu gợi ý
     Next->>Business: Yêu cầu gợi ý theo giỏ đã xác thực
     Business->>DB: Đọc các sản phẩm trong giỏ
     alt Có sản phẩm trong giỏ
         Business->>Client: Yêu cầu gợi ý từ danh sách trong giỏ
-        Client->>ML: Tìm sản phẩm mua kèm, chờ tối đa 1.200 ms theo mặc định
+        Client->>ML: Tìm mua kèm, mặc định chờ 1.200 ms
         alt ML có ứng viên
-            ML-->>Client: Mã sản phẩm và điểm xếp hạng
+            ML-->>Client: Mã ứng viên và điểm, đã loại ID trong giỏ
             Client-->>Business: Danh sách ứng viên
-            Business->>DB: Đọc tên, giá, ảnh, tồn kho của sản phẩm đang bán
+            Business->>DB: Đọc dữ liệu sản phẩm đang bán
             DB-->>Business: Bản ghi sản phẩm hiện hành
-            Note over ML: Bộ gợi ý loại các ID có trong giỏ
         else ML lỗi, timeout hoặc không có ứng viên
             Client-->>Business: Không có ứng viên
         end
         opt Danh sách còn lại rỗng
-            Business->>DB: Chọn ngẫu nhiên theo danh mục và loại món đã thêm
+            Business->>DB: Chọn theo danh mục, loại món trong giỏ
             DB-->>Business: Danh sách dự phòng
         end
     else Giỏ rỗng
         Business->>DB: Lấy sản phẩm nổi bật dự phòng từ Prisma
         DB-->>Business: Danh sách sản phẩm
     end
-    Business-->>Next: Danh sách thẻ sản phẩm và nguồn kết quả
+    Business-->>Next: Sản phẩm và nguồn kết quả
     Next-->>Customer: Hiển thị gợi ý nếu có

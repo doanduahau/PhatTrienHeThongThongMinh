@@ -10,13 +10,13 @@ Chương 1 trình bày bài toán tìm kiếm và gợi ý phụ kiện máy tí
 
 Thị trường phụ kiện máy tính và trang thiết bị góc làm việc, chơi game (*gaming gear & workspace setup*) có đặc thù khác biệt rõ rệt so với hàng tiêu dùng phổ thông: sản phẩm mang hàm lượng thông số kỹ thuật cao, phân nhánh sâu theo từng nhu cầu sử dụng và đòi hỏi tính tương thích chặt chẽ giữa các thiết bị.
 
-Mỗi nhóm sản phẩm sở hữu một tập thuộc tính kỹ thuật riêng biệt như độ nhạy, tần số phản hồi, trọng lượng và dáng cầm đối với chuột; kích thước bàn phím, loại công tắc, khả năng thay nóng công tắc hay tính năng kích hoạt nhanh đối với bàn phím; kiểu kết nối, micro và chống ồn chủ động đối với tai nghe; hay tải trọng và kích thước đối với bàn, ghế và arm màn hình. Trong bối cảnh đó, một website thương mại điện tử truyền thống bộc lộ ba hạn chế lớn:
+Mỗi nhóm sản phẩm sở hữu một tập thuộc tính kỹ thuật riêng biệt như độ nhạy, tần số phản hồi, trọng lượng và dáng cầm đối với chuột; kích thước bàn phím, loại công tắc, khả năng thay nóng công tắc hay tính năng kích hoạt nhanh đối với bàn phím; kiểu kết nối, micro và chống ồn chủ động đối với tai nghe; hay tải trọng và kích thước đối với bàn, ghế và arm màn hình. Trong bối cảnh đó, một trang bán hàng chỉ dùng bộ lọc từ khóa và danh sách tĩnh gặp ba hạn chế:
 
 - **Tìm kiếm từ khóa cứng kém hiệu quả với tiếng Việt tự nhiên:** Khách hàng thường diễn đạt nhu cầu theo ngữ nghĩa kết hợp nhiều ràng buộc, chẳng hạn *"chuột không dây nhẹ dưới 1 triệu"* hoặc *"bàn phím cơ kích thước 75% có thay nóng công tắc"*. Bộ lọc từ khóa theo tên sản phẩm không hiểu ý định tìm kiếm, không tách được khoảng giá hay thuộc tính kỹ thuật, đồng thời cũng không phân biệt được câu tìm mua sản phẩm với các câu hỏi ngoài phạm vi cửa hàng.
 - **Thiếu cá nhân hóa và gợi ý theo ngữ cảnh:** Các danh sách sắp xếp tĩnh theo giá hoặc ngày đăng không phản ánh được sở thích thay đổi theo lịch sử xem của từng khách hàng, cũng không tự động tìm ra các sản phẩm thay thế có thông số tương đồng khi sản phẩm đang xem hết hàng hoặc vượt ngân sách.
 - **Bỏ lỡ cơ hội bán chéo theo giỏ hàng:** Khách hàng mua bàn phím cơ, chuột chơi game hay ghế công thái học thường cần mua kèm lót chuột, kê tay, arm màn hình hoặc tai nghe phù hợp. Việc thiết lập thủ công từng cặp sản phẩm mua kèm không thể mở rộng khi danh mục và hành vi mua sắm tăng lên.
 
-Từ thực tiễn trên, việc tích hợp các cơ chế thông minh vào nền tảng thương mại điện tử phụ kiện máy tính là yêu cầu cần thiết nhằm rút ngắn thời gian chọn đúng thiết bị, nâng cao trải nghiệm mua sắm và hỗ trợ đội ngũ quản trị vận hành cửa hàng hiệu quả hơn.
+Từ thực tiễn trên, việc tích hợp các cơ chế thông minh vào nền tảng thương mại điện tử phụ kiện máy tính hướng đến việc rút ngắn thời gian chọn đúng thiết bị, nâng cao trải nghiệm mua sắm và hỗ trợ đội ngũ quản trị vận hành cửa hàng hiệu quả hơn.
 
 ### Mục tiêu, phạm vi và đối tượng đề tài
 
@@ -51,7 +51,7 @@ Trước khi thiết kế mô hình, cần xác định bài toán có phù hợ
 | **3. Bài toán thay đổi theo thời gian** | Đáp án đúng hôm nay có thể sai vào ngày mai; đòi hỏi phát hiện thay đổi và thích ứng đủ nhanh. | Sở thích khách hàng dịch chuyển theo các sản phẩm vừa xem gần đây, giỏ hàng thay đổi tức thời trong phiên và thói quen mua kèm biến động theo mùa, đợt ra mắt thiết bị mới. | Danh sách nổi bật hay gói sản phẩm tĩnh không theo kịp biến động thị hiếu; hệ thống cần cơ chế tự động phát hiện dữ liệu thay đổi và cập nhật lại tri thức gợi ý. |
 | **4. Vấn đề khó nội tại** | Khó mô tả bằng quy tắc tường minh (tương tự hiểu ngôn ngữ tự nhiên, nhận diện ngữ cảnh phức tạp). | Hiểu ý định trong câu tìm kiếm tiếng Việt tự nhiên (phân biệt nhu cầu mua hàng với câu hỏi ngoài phạm vi), trích xuất ràng buộc kỹ thuật từ câu viết tự do và cân bằng nhiều tiêu chí khi xếp hạng sản phẩm nổi bật. | Biểu thức điều kiện đơn giản dễ hiểu sai ngữ cảnh hoặc bỏ sót cách diễn đạt đa dạng của người dùng; kết hợp phân loại xác suất với luật trích xuất và các mô hình học máy hướng tới khả năng xử lý linh hoạt và phù hợp hơn với cách diễn đạt đa dạng của người dùng. |
 
-Qua đối chiếu ở Bảng 1.1, có thể khẳng định **cách tiếp cận Hệ thống thông minh là phù hợp** với Gear Shop. Đồng thời, với đặc trưng dữ liệu bảng, văn bản ngắn và hành vi mua sắm ở quy mô cửa hàng vừa và nhỏ, nhóm thuật toán học máy cổ điển nhẹ kết hợp cơ chế dự phòng nghiệp vụ là lựa chọn cân bằng hợp lý giữa chất lượng gợi ý, tốc độ phản hồi và chi phí phần cứng (không cần máy chủ GPU đắt tiền).
+Bảng 1.1 cho thấy Gear Shop có thể hưởng lợi từ cách tiếp cận hệ thống thông minh. Với dữ liệu bảng, truy vấn ngắn và hành vi mua sắm ở quy mô cửa hàng, nhóm chọn các thuật toán có thể chạy trên CPU và kết hợp phương án dự phòng theo từng tính năng. Chương 4 trình bày cách kiểm tra chất lượng gợi ý và độ trễ trên cấu hình mục tiêu.
 
 ---
 
@@ -71,17 +71,17 @@ Quy trình xây dựng và vận hành hệ thống thông minh gồm sáu bư�
 Mục 1.2 đánh giá bài toán. Chương 2 xác định mục tiêu và yêu cầu, Chương 3 trình bày thiết kế dữ liệu, mô hình và cách vận hành, còn Chương 4 báo cáo kết quả kiểm thử. Như thể hiện ở **Hình 1.1**, bước bảo trì nối trở lại bước thu thập dữ liệu để mô hình có thể được cập nhật khi dữ liệu thay đổi.
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart LR
-    S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán theo khung C3<br/>trên 936 sản phẩm thuộc 9 danh mục"]
-    S2["2. Xác định mục tiêu<br/>Chọn đúng phụ kiện, tăng chuyển đổi,<br/>phản hồi nhanh và có dự phòng"]
-    S3["3. Thu thập dữ liệu<br/>Thông số sản phẩm, lượt xem,<br/>đơn hàng, đánh giá và mẫu truy vấn"]
-    S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra,<br/>mức phù hợp của gợi ý<br/>và kết quả dùng thử."]
-    S5["5. Áp dụng học máy<br/>Nổi bật, Tương tự, Mua kèm,<br/>Cá nhân hóa và Tìm kiếm thông minh"]
-    S6["6. Bảo trì và cải thiện<br/>Học lại khi dữ liệu thay đổi.<br/>Kiểm tra chất lượng sau cập nhật."]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}, "flowchart": {"wrappingWidth": 240, "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart TB
+    S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán"]
+    S2["2. Xác định mục tiêu<br/>Kết quả phù hợp, độ trễ thấp<br/>và có phương án dự phòng"]
+    S3["3. Thu thập dữ liệu<br/>Thông số, lượt xem, đơn hàng,<br/>đánh giá và mẫu truy vấn"]
+    S4["4. Xác định độ đo<br/>Mức phù hợp của kết quả<br/>và phản hồi khi dùng thử"]
+    S5["5. Áp dụng học máy<br/>Bốn tính năng gợi ý<br/>và tìm kiếm thông minh"]
+    S6["6. Bảo trì và cải thiện<br/>Cập nhật và kiểm tra chất lượng"]
 
     S1 --> S2 --> S3 --> S4 --> S5 --> S6
-    S6 -.->|"Phản hồi và tái huấn luyện"| S3
+    S6 -.->|"Bổ sung dữ liệu"| S3
 ```
 
 *Hình 1.1. Ánh xạ quy trình sáu bước xây dựng hệ thống thông minh [1] vào thiết kế Gear Shop với quy mô danh mục 936 sản phẩm.*
@@ -96,9 +96,9 @@ Mô hình **tác tử học tập (*Learning Agent*)** gồm bốn thành phần
 - **Bộ đánh giá (*Critic*):** Đối chiếu kết quả thực tế với chuẩn hiệu quả mong muốn và cung cấp tín hiệu phản hồi cho thành phần học tập.
 - **Bộ sinh bài toán (*Problem generator*):** Đề xuất các hành động mang tính khám phá nhằm thu thập thêm dữ liệu và trải nghiệm mới thay vì chỉ lặp lại lối mòn cũ.
 
-**Bảng 1.2** dùng PEAS để đặc tả nhiệm vụ tìm kiếm và gợi ý của Gear Shop. Hệ thống quan sát được truy vấn và hành vi mua sắm, còn ý định của khách phải được suy ra từ các tín hiệu đó. **Hình 1.2** mô hình hóa luồng phục vụ kết quả và luồng cập nhật mô hình. Bộ đánh giá và bộ sinh bài toán trong hình biểu diễn vai trò của hoạt động dùng thử và bổ sung mẫu trong thiết kế.
+**Bảng 1.2** dùng PEAS để đặc tả nhiệm vụ tìm kiếm và gợi ý của Gear Shop. Hệ thống quan sát được truy vấn và hành vi mua sắm, còn ý định của khách phải được suy ra từ các tín hiệu đó. **Hình 1.2** mô hình hóa luồng phục vụ kết quả và luồng cập nhật mô hình. Các mũi tên nét đứt trong Hình 1.2 biểu diễn hoạt động dùng thử do nhóm thực hiện. Nhóm chọn tình huống để thử, đối chiếu kết quả với kỳ vọng và có thể bổ sung mẫu sau khi rà soát. Mẫu đã duyệt trở thành dữ liệu cho lần huấn luyện sau.
 
-**Bảng 1.2.** Đặc tả PEAS và ánh xạ 4 thành phần Learning Agent của hệ thống Gear Shop
+**Bảng 1.2.** Đặc tả PEAS và ánh xạ bốn thành phần của tác tử học tập của hệ thống Gear Shop
 
 | Khung lý thuyết | Thành phần | Ánh xạ vào hệ thống Gear Shop |
 | :--- | :--- | :--- |
@@ -112,37 +112,26 @@ Mô hình **tác tử học tập (*Learning Agent*)** gồm bốn thành phần
 | | **Problem generator** | Trong thiết kế, nhóm có thể chủ động chọn các biến thể truy vấn chưa được kiểm thử, chẳng hạn cách viết tắt của thông số, để quan sát kết quả và xác định mẫu cần bổ sung. Các tình huống này do nhóm chọn trong quá trình dùng thử. |
 
 ```mermaid
-%%{init: {"themeVariables": {"fontSize": "20px"}}}%%
-flowchart LR
-    ENV["Môi trường Gear Shop<br/>Khách hàng, sản phẩm,<br/>giỏ hàng, đơn hàng và truy vấn"]
+%%{init: {"theme": "default", "themeVariables": {"fontSize": "16px"}, "flowchart": {"wrappingWidth": 240, "nodeSpacing": 24, "rankSpacing": 32}}}%%
+flowchart TB
+    ENV["Môi trường Gear Shop<br/>Khách hàng và cửa hàng"]
+    SENS["Cảm biến<br/>Truy vấn và tín hiệu hành vi"]
+    PERF["Thành phần thực thi<br/>Gọi mô hình hoặc xử lý dự phòng"]
+    ACT["Bộ tác động<br/>Hiển thị kết quả và trạng thái"]
+    DATA["Dữ liệu huấn luyện"]
+    LEARN["Thành phần học tập<br/>Đồng bộ và huấn luyện lại<br/>khi đủ điều kiện"]
+    PROB["Bộ sinh bài toán<br/>Nhóm chọn tình huống thử"]
+    CRITIC["Bộ đánh giá<br/>Nhóm đối chiếu kết quả<br/>và rà soát mẫu bổ sung"]
 
-    subgraph EXEC["Luồng thực thi"]
-        direction TB
-        SENS["Cảm biến<br/>Truy vấn, lượt xem, giỏ hàng,<br/>đơn hàng, đánh giá và sở thích"]
-        PERF["Thành phần thực thi<br/>Dự đoán bằng 5 mô hình.<br/>Dùng sở thích khi thiếu lịch sử<br/>và xử lý dự phòng theo tính năng."]
-        ACT["Bộ tác động<br/>Hiển thị gợi ý, kết quả tìm kiếm,<br/>bộ lọc đã hiểu và thông báo"]
-
-        SENS --> PERF --> ACT
-    end
-
-    subgraph LEARNING["Luồng học tập và cải thiện"]
-        direction TB
-        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn hàng và kết quả dùng thử."]
-        LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
-        PROB["Bộ sinh bài toán<br/>Chọn tình huống mới<br/>để bổ sung mẫu"]
-
-        CRITIC -->|"Phản hồi chất lượng"| LEARN
-        LEARN -->|"Mục tiêu khám phá"| PROB
-    end
-
-    ENV -->|"Tín hiệu đầu vào"| SENS
-    SENS --> CRITIC
-    LEARN -->|"Cập nhật tri thức"| PERF
-    PROB -->|"Bổ sung tình huống"| PERF
-    ACT -->|"Tác động lên trải nghiệm"| ENV
+    ENV --> SENS --> PERF --> ACT --> ENV
+    SENS -->|"Tín hiệu được lưu"| DATA
+    DATA --> LEARN -->|"Cập nhật mô hình"| PERF
+    PROB -.->|"Tác vụ dùng thử"| SENS
+    ACT -.->|"Kết quả quan sát"| CRITIC
+    CRITIC -.->|"Mẫu đã duyệt"| DATA
 ```
 
-*Hình 1.2. Ánh xạ mô hình tác tử học tập vào thiết kế tìm kiếm và gợi ý của Gear Shop.*
+*Hình 1.2. Ánh xạ mô hình tác tử học tập vào Gear Shop. Nét đứt chỉ hoạt động dùng thử và rà soát mẫu do nhóm thực hiện.*
 
 ### Các thuật toán học máy áp dụng
 
@@ -152,13 +141,13 @@ Gear Shop dùng năm nhóm kỹ thuật cho năm tính năng. Đầu vào, đầ
 
   $$H(S) = -\sum_{c} p_c \log_2 p_c$$
 
-- **Sản phẩm tương tự – TF-IDF, Cosine và k-NN.** Gear Shop dùng TF-IDF để biểu diễn thông số dạng văn bản [2], rồi kết hợp với thuộc tính số đã chuẩn hóa như giá và trọng lượng. Thuật toán k-NN chọn $k$ sản phẩm gần nhất với sản phẩm đang xem. Độ tương đồng giữa hai vectơ sản phẩm $\mathbf{u}$ và $\mathbf{v}$ được tính bằng Cosine.
+- **Sản phẩm tương tự – TF-IDF, Cosine và k-NN.** Gear Shop dùng TF-IDF để biểu diễn thông số dạng văn bản [2], rồi kết hợp với thuộc tính số đã chuẩn hóa như giá và trọng lượng. Thuật toán k-NN chọn $k$ sản phẩm gần nhất với sản phẩm đang xem. Độ tương đồng giữa hai vectơ sản phẩm $\mathbf{u}$ và $\mathbf{v}$ được tính bằng Cosine [13].
 
   $$\text{cosine}(\mathbf{u}, \mathbf{v}) = \frac{\mathbf{u} \cdot \mathbf{v}}{\|\mathbf{u}\|\,\|\mathbf{v}\|}$$
 
-- **Thường mua kèm – FP-Growth.** Gear Shop tìm các nhóm sản phẩm hay xuất hiện cùng nhau trong đơn hàng và mẫu do quản trị viên bổ sung [4]. Với luật $A \rightarrow B$, độ hỗ trợ cho biết $A$ và $B$ xuất hiện cùng nhau thường xuyên đến đâu, độ tin cậy cho biết xác suất gặp $B$ trong các đơn có $A$, còn độ nâng so sánh xác suất đó với mức phổ biến của $B$. Kết quả phục vụ khối mua kèm trên trang chi tiết và API gợi ý theo giỏ hàng. Khối hiển thị tại giỏ hàng thuộc phương án mở rộng.
+- **Thường mua kèm – FP-Growth.** Gear Shop dùng FP-Growth qua thư viện mlxtend để tìm các nhóm sản phẩm hay xuất hiện cùng nhau trong đơn hàng và mẫu do quản trị viên bổ sung [4], [5]. Với luật $A \rightarrow B$, độ hỗ trợ cho biết $A$ và $B$ xuất hiện cùng nhau thường xuyên đến đâu, độ tin cậy cho biết xác suất gặp $B$ trong các đơn có $A$, còn độ nâng so sánh xác suất đó với mức phổ biến của $B$. Kết quả phục vụ khối mua kèm trên trang chi tiết và API gợi ý theo giỏ hàng. Khối hiển thị tại giỏ hàng thuộc phạm vi thiết kế và đang chờ tích hợp với API hiện có.
 
-- **Gợi ý cho bạn – Cosine và K-Means.** Gear Shop xếp hạng sản phẩm theo độ tương đồng với hồ sơ xem của khách hàng. Khi có đủ hồ sơ, K-Means nhóm những khách hàng có hồ sơ xem gần nhau để bổ sung tín hiệu xếp hạng [3].
+- **Gợi ý cho bạn – Cosine và K-Means.** Gear Shop xếp hạng sản phẩm theo độ tương đồng với hồ sơ xem của khách hàng. Khi có đủ hồ sơ, K-Means nhóm những khách hàng có hồ sơ xem gần nhau để bổ sung tín hiệu xếp hạng [3], [14].
 
 - **Tìm kiếm thông minh – Multinomial Naive Bayes và Regex.** Gear Shop biểu diễn truy vấn bằng TF-IDF và dùng Multinomial Naive Bayes để phân biệt câu tìm sản phẩm với câu ngoài phạm vi [2]. Biểu thức chính quy (Regex) tách các điều kiện như khoảng giá và thông số kỹ thuật từ những cách diễn đạt đã có quy tắc.
 

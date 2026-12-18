@@ -1,47 +1,37 @@
-%%{init: {"flowchart": {"nodeSpacing": 23, "rankSpacing": 25, "padding": 8}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 20, "rankSpacing": 25, "padding": 8}}}%%
 flowchart LR
     Guest["Khách vãng lai"]
-    Buyer["Khách hàng đăng nhập"]
+    Buyer["Khách đã đăng nhập"]
     Admin["Quản trị viên"]
-    ML["ML Service / AutoLearnScheduler"]
+    MoMo["Cổng MoMo"]
 
-    subgraph Shop["Gear Shop"]
+    subgraph Shop["Ranh giới Gear Shop"]
         direction TB
-        subgraph Explore["Khám phá và tìm kiếm thông minh"]
-            Catalog["Duyệt, lọc và tìm sản phẩm"]
-            PublicRec["Xem sản phẩm nổi bật, tương tự và mua kèm"]
-        end
-        subgraph Orders["Mua sắm và đơn hàng"]
-            Cart["Chỉnh giỏ và đồng bộ khi đăng nhập"]
-            Checkout["Đặt, thanh toán, theo dõi và hủy đơn theo trạng thái"]
-        end
-        subgraph Interaction["Tương tác và sở thích"]
-            Preferences["Khai báo sở thích và xem gợi ý riêng"]
-            Feedback["Ghi lượt xem; chấm sao và nhận xét sau giao hàng"]
-        end
-        subgraph Management["Quản trị và dạy gợi ý"]
-            Operation["Quản lý danh mục, đơn và người dùng"]
-            Curation["Dạy mẫu, chỉnh luật và cập nhật gợi ý"]
-        end
+        Account["Đăng ký, đăng nhập và khôi phục tài khoản"]
+        Profile["Cập nhật hồ sơ và mật khẩu"]
+        Catalog["Duyệt, lọc và tìm sản phẩm"]
+        PublicRec["Xem sản phẩm nổi bật, tương tự và mua kèm"]
+        Cart["Chỉnh giỏ và đồng bộ khi đăng nhập"]
+        CartRec["Xem gợi ý theo giỏ"]
+        Checkout["Đặt, thanh toán, theo dõi và hủy đơn"]
+        Preferences["Khai báo sở thích và xem gợi ý riêng"]
+        Feedback["Chấm sao và nhận xét sau giao hàng"]
+        Operation["Quản lý cửa hàng và đối soát đơn"]
+        Curation["Dạy mẫu, chỉnh luật và cập nhật mô hình"]
     end
 
-    Guest --> Catalog
-    Guest --> PublicRec
-    Buyer --> Catalog
-    Buyer --> PublicRec
-    Guest --> Cart
-    Buyer --> Cart
-    Buyer --> Checkout
-    Buyer --> Preferences
-    Buyer --> Feedback
-    Admin --> Operation
-    Admin --> Curation
-    ML -. Phân tích truy vấn .-> Catalog
-    ML -. Xếp hạng .-> PublicRec
-    ML -. Xếp hạng .-> CartApi["API gợi ý theo giỏ · Đã cài đặt"]
-    Cart -.-> CartUI["Khối gợi ý trên trang giỏ"]
-    CartUI -. Yêu cầu có phiên .-> CartApi
-    ML -. Cá nhân hóa .-> Preferences
-    ML -. Huấn luyện định kỳ .-> Curation
-    classDef proposed fill:#fff7ed,stroke:#9a3412,stroke-dasharray:5 4
-    class CartUI proposed
+    Guest --- Account
+    Guest --- Catalog
+    Guest --- PublicRec
+    Guest --- Cart
+    Buyer --- Profile
+    Buyer --- Catalog
+    Buyer --- PublicRec
+    Buyer --- Cart
+    Buyer --- CartRec
+    Buyer --- Checkout
+    Buyer --- Preferences
+    Buyer --- Feedback
+    Admin --- Operation
+    Admin --- Curation
+    Checkout --- MoMo

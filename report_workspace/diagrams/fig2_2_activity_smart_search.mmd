@@ -1,22 +1,24 @@
-%%{init: {"flowchart": {"nodeSpacing": 23, "rankSpacing": 25, "padding": 8}}}%%
+%%{init: {"flowchart": {"nodeSpacing": 18, "rankSpacing": 22, "padding": 8}}}%%
 flowchart TD
-    Query["Nhập truy vấn tìm kiếm"] --> Preferences{"Có sở thích đã cấu trúc?"}
-    Preferences -- Có --> Direct["Lọc trực tiếp theo sở thích<br/>và yêu cầu còn tồn kho"]
-    Preferences -- Không --> Parse["ML phân tích câu<br/>TF-IDF + MultinomialNB + Regex"]
+    Start["Chọn cách tìm sản phẩm"]
+    Start --> Query
+    Start --> Preferences
+    Query["Nhập câu tiếng Việt hoặc từ khóa"] --> Parse["Phân tích bằng TF-IDF, Naive Bayes và Regex"]
+    Preferences["Gửi bộ lọc sở thích đã khai báo"] --> Direct["Lọc trực tiếp theo sở thích<br/>và chỉ lấy sản phẩm còn hàng"]
     Parse --> Response{"Kết quả phân tích"}
-    Response -- Lỗi hoặc timeout --> Backup["Dùng bộ lọc tên hoặc hãng"]
-    Response -- Cho phép truy vấn --> Where["Dựng bộ lọc Prisma<br/>Biên giá bao gồm giá trị ngưỡng"]
-    Response -- Ngoài phạm vi --> Tokens{"Thử khớp token theo tên/hãng<br/>Có sản phẩm đang bán khớp?"}
-    Tokens -- Có --> Catalog["Trả sản phẩm khớp tên hoặc hãng"]
-    Tokens -- Không --> Rejected["Giữ phân tích của ML<br/>và trả danh sách rỗng"]
+    Response -- Lỗi hoặc hết thời gian chờ --> Backup["Chuẩn bị lọc theo cụm gốc<br/>trong tên hoặc hãng"]
+    Response -- Có thể truy vấn --> Where["Dựng bộ lọc Prisma<br/>Biên giá bao gồm ngưỡng"]
+    Response -- Ngoài phạm vi --> Tokens{"Khớp theo từng từ<br/>trong tên hoặc hãng?"}
+    Tokens -- Có --> Catalog["Trả sản phẩm khớp"]
+    Tokens -- Không --> Rejected["Giữ phân tích<br/>và trả danh sách rỗng"]
     Backup --> Broad
-    Where --> Broad{"Chỉ lọc rộng và có từ hai token?"}
-    Broad -- Có --> Narrow{"Thêm điều kiện token<br/>Có kết quả?"}
+    Where --> Broad{"Không có thuộc tính cụ thể<br/>và có ít nhất hai từ?"}
+    Broad -- Có --> Narrow{"Thêm điều kiện khớp từng từ<br/>Có kết quả?"}
     Narrow -- Có --> Narrowed["Trả kết quả đã thu hẹp"]
     Narrow -- Không --> DB
     Broad -- Không --> DB
-    Direct --> DB["Truy vấn bộ lọc gốc, chỉ lấy hàng đang bán<br/>Trả phân trang và cờ tồn kho"]
-    DB --> Display["Hiển thị danh sách hoặc trạng thái rỗng"]
+    Direct --> DB["Truy vấn sản phẩm đang bán<br/>theo bộ lọc ban đầu"]
+    DB --> Display["Hiển thị kết quả hoặc báo rỗng<br/>Kèm điều kiện nhận diện nếu có"]
     Catalog --> Display
     Rejected --> Display
     Narrowed --> Display

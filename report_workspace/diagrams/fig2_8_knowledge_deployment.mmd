@@ -23,4 +23,7 @@ flowchart LR
         Runtime["FastAPI<br/>Phân tích hoặc xếp hạng"]
         Store --> Runtime
     end
-    Inputs --> Prepare --> Build --> Serve
+    DB --> Sync
+    Curation --> Sync
+    CSV --> Trainer
+    Files --> Store

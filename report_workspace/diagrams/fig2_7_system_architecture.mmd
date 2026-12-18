@@ -5,13 +5,13 @@ flowchart TB
     ML["Dịch vụ học máy · FastAPI<br/>Tìm kiếm, gợi ý và huấn luyện"]
     DB[("PostgreSQL")]
     Files[("Tập huấn luyện và mô hình")]
-    MoMo["Cổng thanh toán MoMo"]
+    MoMo["Cổng MoMo trong thiết kế"]
 
     Browser <-->|HTTP và phiên| Next
     Next <-->|Tìm kiếm, gợi ý và giao dịch| Express
-    Express -->|HTTP nội bộ, timeout suy luận 1.200 ms mặc định| ML
+    Express -->|HTTP nội bộ, mặc định chờ suy luận 1.200 ms| ML
     ML -->|Điều kiện tìm kiếm hoặc điểm gợi ý| Express
     Express <-->|Đọc và ghi nghiệp vụ| DB
-    ML -->|Chỉ đọc dữ liệu nguồn| DB
+    ML -->|Tài khoản chỉ đọc theo cấu hình triển khai| DB
     ML <-->|Đồng bộ, huấn luyện và nạp lại| Files
     Express <-->|Yêu cầu và kết quả thanh toán| MoMo
