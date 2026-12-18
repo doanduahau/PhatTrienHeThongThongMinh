@@ -1,15 +1,17 @@
 flowchart TB
     Browser["Trình duyệt<br/>Storefront và Admin"]
-    Next["Frontend · Next.js App Router<br/>Local :3000 hoặc :3001<br/>Cookie HttpOnly và proxy"]
-    Express["Business Service · Express + Prisma<br/>Local theo cấu hình :5001<br/>Phân quyền, danh mục, đơn hàng, fallback"]
-    ML["ML Service · FastAPI<br/>127.0.0.1:8000 trong môi trường local<br/>Suy luận, AutoLearn và ModelStore"]
+    Next["Giao diện · Next.js<br/>Cửa hàng và quản trị"]
+    Express["Dịch vụ nghiệp vụ · Express và Prisma<br/>Danh mục, đơn hàng, thanh toán"]
+    ML["Dịch vụ học máy · FastAPI<br/>Tìm kiếm, gợi ý và huấn luyện"]
     DB[("PostgreSQL")]
-    Files[("CSV, curation và tệp mô hình")]
+    Files[("Tập huấn luyện và mô hình")]
+    MoMo["Cổng thanh toán MoMo"]
 
     Browser <-->|HTTP và phiên| Next
-    Next <-->|Business API công khai hoặc Bearer JWT| Express
+    Next <-->|Tìm kiếm, gợi ý và giao dịch| Express
     Express -->|HTTP nội bộ, timeout suy luận 1.200 ms mặc định| ML
-    ML -->|ID và điểm số hoặc phân tích truy vấn| Express
+    ML -->|Điều kiện tìm kiếm hoặc điểm gợi ý| Express
     Express <-->|Đọc và ghi nghiệp vụ| DB
-    ML -->|SELECT theo cấu hình triển khai| DB
+    ML -->|Chỉ đọc dữ liệu nguồn| DB
     ML <-->|Đồng bộ, huấn luyện và nạp lại| Files
+    Express <-->|Yêu cầu và kết quả thanh toán| MoMo

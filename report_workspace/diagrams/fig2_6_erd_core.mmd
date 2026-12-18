@@ -11,17 +11,17 @@ erDiagram
 
     CATEGORY ||..o{ CATEGORY_SPEC : "định nghĩa"
     CATEGORY ||..o{ PRODUCT : "phân loại"
-    BRAND ||..o{ PRODUCT : " "
+    BRAND ||..o{ PRODUCT : "gắn thương hiệu"
     MOUSE |o..|| PRODUCT : "chi tiết của"
     KEYBOARD |o..|| PRODUCT : "chi tiết của"
     HEADPHONE |o..|| PRODUCT : "chi tiết của"
     SETUP |o..|| PRODUCT : "chi tiết của"
     MOUSEPAD |o..|| PRODUCT : "chi tiết của"
 
-    USER ||..o{ RATING : " "
+    USER ||..o{ RATING : "chấm sao"
     PRODUCT ||..o{ RATING : "nhận điểm"
     USER ||..o{ REVIEW : "viết"
-    PRODUCT ||..o{ REVIEW : " "
+    PRODUCT ||..o{ REVIEW : "nhận nhận xét"
     USER ||..o{ PRODUCT_VIEW : "xem"
     PRODUCT ||..o{ PRODUCT_VIEW : "được xem"
 

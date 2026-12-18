@@ -6,7 +6,7 @@ sequenceDiagram
     participant Client as Kết nối dịch vụ ML
     participant ML as FastAPI
     participant DB as PostgreSQL · Prisma
-    Note over Customer,Next: Tích hợp hiển thị trên UI giỏ hàng là phương án đề xuất
+    Note over Customer,Next: Khối gợi ý hiển thị trên trang giỏ
     Customer->>Next: Mở giỏ và yêu cầu gợi ý
     Next->>Business: Yêu cầu gợi ý theo giỏ đã xác thực
     Business->>DB: Đọc các sản phẩm trong giỏ

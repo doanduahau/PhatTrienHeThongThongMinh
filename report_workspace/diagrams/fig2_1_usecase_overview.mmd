@@ -13,7 +13,7 @@ flowchart LR
         end
         subgraph Orders["Mua sắm và đơn hàng"]
             Cart["Chỉnh giỏ và đồng bộ khi đăng nhập"]
-            Checkout["Đặt, theo dõi và hủy đơn theo trạng thái"]
+            Checkout["Đặt, thanh toán, theo dõi và hủy đơn theo trạng thái"]
         end
         subgraph Interaction["Tương tác và sở thích"]
             Preferences["Khai báo sở thích và xem gợi ý riêng"]
@@ -39,10 +39,9 @@ flowchart LR
     ML -. Phân tích truy vấn .-> Catalog
     ML -. Xếp hạng .-> PublicRec
     ML -. Xếp hạng .-> CartApi["API gợi ý theo giỏ · Đã cài đặt"]
-    Cart -.-> CartUI["Khối gợi ý trên trang giỏ · Đề xuất"]
+    Cart -.-> CartUI["Khối gợi ý trên trang giỏ"]
     CartUI -. Yêu cầu có phiên .-> CartApi
     ML -. Cá nhân hóa .-> Preferences
     ML -. Huấn luyện định kỳ .-> Curation
-    Curation -.-> Proposal["Phương án đề xuất<br/>Telemetry và thử nghiệm A/B"]
     classDef proposed fill:#fff7ed,stroke:#9a3412,stroke-dasharray:5 4
-    class Proposal,CartUI proposed
+    class CartUI proposed

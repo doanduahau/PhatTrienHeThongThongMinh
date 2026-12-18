@@ -4,53 +4,26 @@ Chương này trình bày kết quả thử nghiệm sơ bộ của Gear Shop v�
 
 ## 4.1. Kế hoạch kiểm thử và đánh giá hệ thống
 
-### Đánh giá ngoại tuyến và trực tuyến
+### Đánh giá ngoại tuyến và dùng thử
 
 Mỗi vòng đánh giá so sánh mô hình ứng viên với phương án đang dùng dựa trên mức độ phù hợp với tác vụ, ảnh hưởng của các lỗi và khả năng đáp ứng tiêu chí phát hành [1].
 
-Quy trình đánh giá mô hình ứng viên của Gear Shop được trình bày trong Hình 4.1. Sơ đồ thể hiện cách kết quả đánh giá ngoại tuyến quyết định mô hình có được đưa vào thử nghiệm trên lưu lượng thực tế hay không.
+Hình 4.1 trình bày kế hoạch đánh giá tìm kiếm và gợi ý. Kết quả từ tập đánh giá và phản hồi khi dùng thử giúp nhóm chọn quy tắc, dữ liệu hoặc cách hiển thị cần điều chỉnh.
 
-- **Đánh giá ngoại tuyến.** Trong quá trình huấn luyện cây quyết định, hệ thống ghi nhận độ khớp với nhãn mẫu trên tập giữ lại (Bảng 4.1). Bộ kiểm thử tự động kiểm tra hành vi của các chức năng. Nhóm đề xuất xây dựng tập đánh giá chuẩn độc lập với dữ liệu dùng để huấn luyện và tinh chỉnh mô hình [2]. Với tìm kiếm, dùng Macro-F1 và ma trận nhầm lẫn để đánh giá phân loại ý định, đồng thời kiểm tra riêng độ chính xác khi trích xuất ràng buộc kỹ thuật và mức độ phù hợp của kết quả. Với gợi ý, dùng Precision@K, Recall@K và NDCG@K khi có nhãn về mức độ liên quan. Mô hình ứng viên được so sánh với phương án hiện hành trên cùng tập đánh giá và cần đạt ngưỡng của từng tính năng trước khi thử nghiệm trực tuyến.
-- **Đánh giá trực tuyến (đề xuất).** Mô hình ứng viên đạt ngưỡng ngoại tuyến sẽ được đưa vào thử nghiệm A/B. Người dùng hoặc phiên truy cập được phân ngẫu nhiên vào nhóm đối chứng dùng phương án hiện hành hoặc nhóm dùng mô hình ứng viên. Phân nhóm được giữ cố định trong suốt thử nghiệm. Trước khi chạy, nhóm xác định chỉ số chính cho từng tính năng, chẳng hạn tỷ lệ nhấp vào sản phẩm gợi ý. Các chỉ số theo dõi thêm gồm tỷ lệ thêm vào giỏ, tỷ lệ đặt hàng, độ trễ đầu cuối ở các phân vị p95 và p99, cùng tỷ lệ dùng phương án dự phòng. Sau khi đạt quy mô mẫu đã định, nhóm đối chiếu kết quả với tiêu chí phát hành để quyết định triển khai mô hình ứng viên hay duy trì phiên bản đang phục vụ.
+- **Đánh giá ngoại tuyến.** Dùng tập đánh giá độc lập với dữ liệu huấn luyện [2]. Đo Macro-F1 cho phân loại ý định, kiểm tra riêng bộ lọc có khớp với các ràng buộc đã gán nhãn và dùng Precision@K để kiểm tra mức phù hợp của danh sách gợi ý.
+- **Đánh giá khi dùng thử.** Cho người dùng thực hiện một số tác vụ tìm kiếm và mua kèm. Quan sát xem họ có tìm được sản phẩm phù hợp, có phải sửa truy vấn hoặc bỏ qua gợi ý và mất bao lâu để nhận kết quả.
 
 ```mermaid
 flowchart LR
-    subgraph OFFLINE["Đánh giá ngoại tuyến"]
-        direction TB
-        DATA["Dữ liệu huấn luyện"]
-        TRAIN["Huấn luyện mô hình ứng viên<br/>(Đã triển khai)"]
-        HOLDOUT["Ghi nhận độ khớp nhãn của cây quyết định<br/>(Đã triển khai)"]
-        TEST["Tập đánh giá chuẩn độc lập<br/>(Đề xuất)"]
-        GATE{"Đạt ngưỡng chất lượng?<br/>(Đề xuất)"}
-    end
-
-    subgraph ONLINE["Phát hành có kiểm soát và thử nghiệm A/B (Đề xuất)"]
-        direction TB
-        SPLIT["Phân nhóm cố định theo người dùng hoặc phiên"]
-        CTRL["Đối chứng: phương án hiện hành"]
-        TREAT["Thử nghiệm: mô hình ứng viên"]
-        MEASURE["Đo chỉ số mua sắm, độ trễ đầu cuối<br/>và tỷ lệ dùng phương án dự phòng"]
-        DECIDE{"Đạt tiêu chí phát hành?"}
-        PROD["Phát hành cho toàn bộ người dùng"]
-    end
-
-    KEEP["Duy trì phiên bản ổn định<br/>(Đề xuất)"]
-    DATA --> TRAIN
-    TRAIN --> HOLDOUT
-    TRAIN --> GATE
-    TEST --> GATE
-    GATE -->|"Không đạt"| KEEP
-    GATE -->|"Đạt"| SPLIT
-    SPLIT --> CTRL
-    SPLIT --> TREAT
-    CTRL --> MEASURE
-    TREAT --> MEASURE
-    MEASURE --> DECIDE
-    DECIDE -->|"Đạt"| PROD
-    DECIDE -->|"Không đạt"| KEEP
+    DATA["Tập đánh giá độc lập"] --> CHECK["Đo ý định, kiểm tra bộ lọc<br/>và mức phù hợp của gợi ý"]
+    TASK["Tác vụ dùng thử"] --> TRY["Quan sát thao tác<br/>và ghi nhận phản hồi"]
+    CHECK --> REVIEW["Rà soát lỗi và chọn điểm cần sửa"]
+    TRY --> REVIEW
+    REVIEW --> UPDATE["Điều chỉnh quy tắc, dữ liệu<br/>hoặc cách hiển thị"]
+    UPDATE -. Kiểm tra lại .-> CHECK
 ```
 
-*Hình 4.1. Quy trình đề xuất để đánh giá mô hình trước khi phát hành, dựa trên bước huấn luyện và ghi nhận độ khớp nhãn đã triển khai.*
+*Hình 4.1. Kế hoạch đánh giá tìm kiếm và gợi ý.*
 
 ### Ba đặc tính cần đánh giá
 
@@ -59,6 +32,10 @@ Kế hoạch đánh giá xem xét khả năng xử lý tình huống mới, hậ
 - **Khả năng khái quát hóa.** Với tìm kiếm, chuẩn bị một tập truy vấn có nhãn, gồm câu thiếu dấu, biến thể chính tả và cách diễn đạt chưa có trong dữ liệu huấn luyện. Đo Macro-F1 và kiểm tra độ chính xác khi trích xuất thông số. Với sản phẩm tương tự, chọn trước một nhóm sản phẩm truy vấn để đối chiếu gợi ý với nhãn do người đánh giá cung cấp. Giữ nhóm này độc lập với các mẫu dùng để điều chỉnh mô hình. Kiểm tra riêng khả năng xử lý thuộc tính kỹ thuật mới được thêm vào danh mục.
 - **Loại lỗi và mức độ ảnh hưởng.** Khi chọn ý định tìm sản phẩm làm lớp dương, dương tính giả (FP) là phân loại nhầm câu ngoài phạm vi thành truy vấn mua hàng. Âm tính giả (FN) là bỏ sót một truy vấn mua hàng hợp lệ. FN có thể khiến người dùng bỏ qua sản phẩm phù hợp, vì vậy cần theo dõi riêng trong ma trận nhầm lẫn. Khi mô hình trả về ý định ngoài phạm vi, Business Service thử tìm theo từ khóa trong tên sản phẩm hoặc tên hãng từ chính truy vấn ban đầu. Với gợi ý nổi bật và mua kèm, cần đánh giá riêng các kết quả kém phù hợp, đặc biệt là trường hợp phụ kiện không tương thích.
 - **Phân bố lỗi giữa các nhóm.** Khi đánh giá gợi ý sản phẩm tương tự, cần báo cáo điểm và số mẫu dùng để tính theo từng danh mục. Với cá nhân hóa, cần đo riêng chất lượng gợi ý cho nhóm có lịch sử xem và nhóm chưa có lịch sử để đánh giá hiệu quả của gợi ý theo sở thích khai báo.
+
+### Kiểm thử luồng đặt hàng và thanh toán (kế hoạch)
+
+Kiểm tra từ giao diện đến dịch vụ nghiệp vụ với ba phương thức trong thiết kế. Với COD, đối chiếu tổng tiền, tồn kho và trạng thái khi tạo đơn và khi xác nhận đã thu tiền. Với MoMo, kiểm tra trạng thái đơn khi nhận kết quả thành công, thất bại hoặc thông báo lặp [9], [10]. Với VietQR, kiểm tra thông tin người nhận và số tiền trên mã theo đơn, sau đó xác nhận chỉ ghi nhận đã thanh toán khi khoản thực nhận khớp với đơn [11]. Các ca MoMo và VietQR được thực hiện sau khi tích hợp.
 
 ### Kết quả thử nghiệm sơ bộ
 
@@ -78,7 +55,7 @@ Bảng 4.1 tổng hợp kết quả đợt kiểm thử dịch vụ học máy v
 
 Một ca kiểm thử tìm kiếm kiểm tra cách dịch vụ nghiệp vụ kết hợp các điều kiện đã trích xuất. Khi đầu vào đã gồm danh mục bàn phím, bố cục TKL, hỗ trợ thay nóng công tắc và kích hoạt nhanh, truy vấn phải áp dụng đồng thời cả bốn điều kiện. Ca này kiểm tra bước lọc danh mục. Khả năng trích đúng các điều kiện từ câu người dùng nhập cần được đánh giá riêng.
 
-Mức 100% của cây quyết định là độ khớp với nhãn của bộ dữ liệu mẫu. Để đánh giá mức độ nổi bật của sản phẩm trong thực tế, cần đối chiếu với dữ liệu mua hàng hoặc nhãn đánh giá độc lập. Số liệu về mua kèm và cá nhân hóa hiện mô tả quy mô dữ liệu đầu vào và kết quả huấn luyện sơ bộ. Chất lượng gợi ý cần được đo riêng trên tập đánh giá có nhãn.
+Bảng 4.1 phản ánh phạm vi của các ca kiểm thử ở hai dịch vụ và kết quả huấn luyện trên dữ liệu mẫu. Kiểm thử xuyên suốt từ giao diện và kiểm thử thanh toán ở mục trên thuộc kế hoạch sau giữa kỳ. Mức 100% của cây quyết định là độ khớp với nhãn của bộ dữ liệu mẫu. Để đánh giá mức độ nổi bật của sản phẩm trong thực tế, cần đối chiếu với dữ liệu mua hàng hoặc nhãn đánh giá độc lập. Số liệu về mua kèm và cá nhân hóa hiện mô tả quy mô dữ liệu đầu vào và kết quả huấn luyện sơ bộ. Chất lượng gợi ý cần được đo riêng trên tập đánh giá có nhãn.
 
 ## 4.2. Phân tích các đánh đổi
 
@@ -111,10 +88,10 @@ Dữ liệu bị thao túng và sai sót trong thiết kế đều có thể khi
 - **Giới hạn ảnh hưởng của lượt xem lặp lại.** Khi đồng bộ dữ liệu ML, trọng số lượt xem của một người dùng trên cùng một sản phẩm được giới hạn ở 3. Chính sách lưu giữ giới hạn lịch sử ở 30 ngày và tối đa 100 sản phẩm mỗi người dùng.
 - **Kiểm soát truy cập.** Các thao tác quản trị mô hình yêu cầu đăng nhập và quyền quản trị. Dịch vụ học máy kiểm tra mã xác thực nội bộ cho yêu cầu quản trị khi bật cấu hình tương ứng. Phiên đăng nhập được lưu trong cookie HttpOnly để hạn chế truy cập từ mã chạy trong trình duyệt. Thiết kế triển khai giới hạn tài khoản cơ sở dữ liệu của dịch vụ học máy ở quyền đọc dữ liệu cần cho huấn luyện.
 
-### Biện pháp đề xuất
+### Biện pháp trong thiết kế
 
 - **Phát hiện dữ liệu bất thường trước khi huấn luyện.** Theo dõi biến động lượt xem, rà soát các truy vấn trùng hoặc sai nhãn và giới hạn tần suất ghi nhận tương tác trên các tuyến phù hợp.
 - **Kiểm tra tương thích trước khi hiển thị gợi ý mua kèm.** Đối chiếu các thuộc tính bắt buộc như tải trọng, chuẩn lắp hoặc kích thước. Khi thiếu thông số, hiển thị trạng thái chưa xác minh để người dùng có căn cứ kiểm tra trước khi mua.
-- **Giảm dữ liệu cá nhân thu thập trong thử nghiệm A/B.** Chỉ ghi các trường cần cho việc đo lường, dùng mã phiên hoặc mã định danh giả thay cho mã người dùng trực tiếp, giới hạn quyền truy cập và xác định thời hạn lưu nhật ký.
+- **Bảo vệ dữ liệu khi đánh giá.** Chỉ ghi các trường cần để phân tích tác vụ. Khi cần liên kết thao tác trong một lần dùng thử, dùng mã phiên và giới hạn quyền truy cập kết quả.
 
 Trước khi mở rộng triển khai, nhóm cần kiểm thử xuyên suốt từ giao diện đến hai dịch vụ backend, đánh giá chất lượng tìm kiếm và gợi ý trên dữ liệu độc lập, đo độ trễ đầu cuối trên cấu hình mục tiêu và kiểm tra các lỗi ảnh hưởng trực tiếp đến quyết định mua hàng.

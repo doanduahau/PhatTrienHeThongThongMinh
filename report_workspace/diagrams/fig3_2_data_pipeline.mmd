@@ -9,7 +9,7 @@ flowchart LR
         U1["Tương tác tự nhiên<br/>Lượt xem, đơn hàng và đánh giá"]
         U2["Mẫu do quản trị viên bổ sung<br/>Cặp mua kèm, quy tắc xếp hạng<br/>và mẫu câu tìm kiếm"]
         U3["Sở thích khách hàng khai báo<br/>Danh mục quan tâm và ngân sách"]
-        U4["Dữ liệu bổ sung (đề xuất)<br/>Lượt hiển thị, lượt nhấp,<br/>thêm vào giỏ và mua hàng"]
+        U4["Quan sát khi dùng thử<br/>Lượt hiển thị, lượt nhấp<br/>và thêm vào giỏ"]
     end
 
     subgraph SYNC["3. Đồng bộ và làm sạch"]
@@ -24,7 +24,7 @@ flowchart LR
     subgraph TRAIN["4. Huấn luyện và kiểm soát"]
         direction TB
         T1["Huấn luyện trên CPU<br/>Lưu mô hình và thông tin phiên bản"]
-        T2["Kiểm soát thiên kiến (đề xuất)<br/>Đánh giá lại vai trò của số lượng bán<br/>và theo dõi lỗi ở danh mục có ít mẫu."]
+        T2["Kiểm tra thiên kiến<br/>Đánh giá lại vai trò của số lượng bán<br/>và theo dõi lỗi ở danh mục có ít mẫu."]
 
         T1 -.-> T2
     end

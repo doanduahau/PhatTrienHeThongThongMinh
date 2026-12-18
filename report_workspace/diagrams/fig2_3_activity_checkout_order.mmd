@@ -3,15 +3,17 @@ flowchart TD
     Cart["Kiểm tra giỏ"] --> Auth{"Đã đăng nhập?"}
     Auth -- Chưa --> Login["Đăng nhập và đồng bộ giỏ"]
     Login --> Auth
-    Auth -- Rồi --> Submit["Chọn vận chuyển và đặt đơn COD"]
-    Auth -. Đã đăng nhập .-> Suggest["API gợi ý theo giỏ đã có<br/>Khối hiển thị đề xuất"]
-    API["Business API cũng nhận chuyển khoản"] -.-> Submit
+    Auth -- Rồi --> Submit["Chọn vận chuyển và phương thức thanh toán"]
+    Auth -. Đã đăng nhập .-> Suggest["Gợi ý mua kèm theo giỏ"]
     Submit --> Validate{"Giỏ, hàng và vận chuyển hợp lệ?<br/>Trừ kho có điều kiện thành công?"}
     Validate -- Không --> Reject["Hủy giao dịch và thông báo lỗi"]
     Validate -- Có --> Order["Tính tiền hàng và phí giao<br/>Lưu đơn pending và giá từng dòng<br/>Xóa mặt hàng khỏi giỏ"]
-    Order --> Cancel{"Hủy hợp lệ theo vai trò và trạng thái?"}
+    Order --> Payment{"Phương thức thanh toán?"}
+    Payment -- MoMo --> Pay["Mở MoMo và đối chiếu kết quả"]
+    Payment -- VietQR --> Transfer["Hiển thị mã và đối soát chuyển khoản"]
+    Transfer --> Cancel
+    Payment -- COD --> Cancel
+    Pay --> Cancel{"Hủy hợp lệ theo vai trò và trạng thái?"}
     Cancel -- Có --> Restore["Cập nhật trạng thái và hoàn kho"]
     Cancel -- Không --> Follow["Theo dõi xác nhận và giao hàng"]
-    Order -. Đồng bộ CSV theo lịch hoặc khi yêu cầu .-> Train["Lấy dòng đơn chưa hủy<br/>có mặt hàng đang bán cho FP-Growth"]
-    classDef proposed fill:#fff7ed,stroke:#9a3412,stroke-dasharray:5 4
-    class Suggest proposed
+    Order -. Đồng bộ dữ liệu .-> Train["Dùng dòng đơn đủ điều kiện<br/>để học gợi ý mua kèm"]

@@ -13,9 +13,9 @@ flowchart LR
 
     subgraph LEARNING["Luồng học tập và cải thiện"]
         direction TB
-        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn chưa hủy. Đo chất lượng<br/>qua phép đo từ xa (đề xuất)."]
+        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn hàng và kết quả dùng thử."]
         LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
-        PROB["Bộ sinh bài toán<br/>Đề xuất gợi ý khám phá<br/>và thử nghiệm A/B (đề xuất)"]
+        PROB["Bộ sinh bài toán<br/>Chọn tình huống mới<br/>để bổ sung mẫu"]
 
         CRITIC -->|"Phản hồi chất lượng"| LEARN
         LEARN -->|"Mục tiêu khám phá"| PROB
@@ -24,5 +24,5 @@ flowchart LR
     ENV -->|"Tín hiệu đầu vào"| SENS
     SENS --> CRITIC
     LEARN -->|"Cập nhật tri thức"| PERF
-    PROB -->|"Đề xuất thử nghiệm"| PERF
+    PROB -->|"Bổ sung tình huống"| PERF
     ACT -->|"Tác động lên trải nghiệm"| ENV

@@ -1,22 +1,20 @@
 # BAREM CHẤM ĐIỂM VÀ KHUNG KIẾN THỨC CHƯƠNG 3 MÔN HỆ THỐNG THÔNG MINH
 
-Tài liệu này tổng hợp chuẩn xác Barem chấm điểm giữa kỳ, toàn bộ nội dung bài giảng Chương 3 (*Phần 1: 31 slides*, *Phần 2: 24 slides*) và quy ước trích dẫn từ giáo trình `Chon_AI_book.pdf` (Russell & Norvig, 2010).
+## 1. Barem giữa kỳ và cách sử dụng
+
+| Nhóm điểm nhìn thấy trong ảnh của giảng viên | Điểm |
+| --- | ---: |
+| Tìm hiểu lý thuyết | 1 |
+| Phân tích thiết kế | 6 |
+| Thiết kế cho sự thông minh | 2 |
+| Trình bày | 1 |
+| Khuyến khích | Một số dòng có 0,5 |
+
+Ảnh cho biết tên các nhóm điểm. Ảnh không nêu điều kiện nhận điểm khuyến khích, số trang, số sơ đồ hay tiêu chí chi tiết để đạt điểm tối đa. Những yêu cầu khác do giảng viên trực tiếp thông báo vẫn áp dụng. Các mục sau tóm tắt nội dung slide để nhóm lựa chọn cách áp dụng vào Gear Shop.
 
 ---
 
-## 1. Barem chấm điểm giữa kỳ
-
-| Tiêu chí chấm điểm | Trọng số | Yêu cầu để đạt điểm tối đa | Lưu ý kiểm tra khi viết báo cáo |
-| :--- | :---: | :--- | :--- |
-| Tìm hiểu lý thuyết | 1.0 đ | Cô đọng, đúng trọng tâm, gắn trực tiếp lý thuyết vào đề tài đang làm; không sao chép lan man | Kết mỗi phần lý thuyết (quy trình C3, AI/PEAS/Learning Agent, thuật toán) phải chỉ rõ **áp dụng vào phần nào của đề tài** |
-| Phân tích thiết kế | 6.0 đ | Đầy đủ yêu cầu, Use Case + đặc tả, sơ đồ luồng nghiệp vụ, thiết kế CSDL, kiến trúc, môi trường triển khai và UI/UX | Là phần trọng tâm (60% điểm); tách bạch rõ **đã cài đặt trong mã nguồn** và **phương án thiết kế đề xuất** |
-| Thiết kế cho sự thông minh | 2.0 đ | Bám sát toàn bộ khung Chương 3: Trải nghiệm thông minh, dữ liệu, mô hình, độ đo, tổ chức vận hành và khắc phục lỗi | Phải phủ đủ 5 phần của Slide Chương 3 (Quy trình, Triển khai, Tổ chức, Tradeoffs, Đạo đức) gắn với ngữ cảnh website phụ kiện |
-| Trình bày | 1.0 đ | Định dạng `.docx` chuyên nghiệp, mục lục tự động, hình/bảng đánh số rõ ràng, độ phân giải cao, dễ đọc không cần thuyết trình | Tuân thủ đánh số tối đa 2 cấp (`1.1.`, `2.3.`); ưu tiên bảng biểu, sơ đồ rõ nét và giải thích ngắn gọn |
-| Khuyến khích | +0.5 đ | Có thử nghiệm sơ bộ (Proof of Concept/Baseline), UI thể hiện trạng thái dự đoán đúng/sai, và bảng ánh xạ rõ ràng ở Phụ lục | Báo cáo kết quả PoC/test thực tế từ repo; minh họa UI trạng thái dự đoán; lập bảng ánh xạ Chương 3 đầy đủ ở Phụ lục |
-
----
-
-## 2. Khung kiến thức bắt buộc từ Slide Chương 3
+## 2. Nội dung tham khảo từ slide Chương 3
 
 *(Đối chiếu trực tiếp từ `C3 - Xay dung va Trien khai HT thong minh - 1.pdf` [31 slides] và `C3 - Xay dung va Trien khai HT thong minh - 2.pdf` [24 slides].)*
 

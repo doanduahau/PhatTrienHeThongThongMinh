@@ -1,34 +1,7 @@
 flowchart LR
-    subgraph OFFLINE["Đánh giá ngoại tuyến"]
-        direction TB
-        DATA["Dữ liệu huấn luyện"]
-        TRAIN["Huấn luyện mô hình ứng viên<br/>(Đã triển khai)"]
-        HOLDOUT["Ghi nhận độ khớp nhãn của cây quyết định<br/>(Đã triển khai)"]
-        TEST["Tập đánh giá chuẩn độc lập<br/>(Đề xuất)"]
-        GATE{"Đạt ngưỡng chất lượng?<br/>(Đề xuất)"}
-    end
-
-    subgraph ONLINE["Phát hành có kiểm soát và thử nghiệm A/B (Đề xuất)"]
-        direction TB
-        SPLIT["Phân nhóm cố định theo người dùng hoặc phiên"]
-        CTRL["Đối chứng: phương án hiện hành"]
-        TREAT["Thử nghiệm: mô hình ứng viên"]
-        MEASURE["Đo chỉ số mua sắm, độ trễ đầu cuối<br/>và tỷ lệ dùng phương án dự phòng"]
-        DECIDE{"Đạt tiêu chí phát hành?"}
-        PROD["Phát hành cho toàn bộ người dùng"]
-    end
-
-    KEEP["Duy trì phiên bản ổn định<br/>(Đề xuất)"]
-    DATA --> TRAIN
-    TRAIN --> HOLDOUT
-    TRAIN --> GATE
-    TEST --> GATE
-    GATE -->|"Không đạt"| KEEP
-    GATE -->|"Đạt"| SPLIT
-    SPLIT --> CTRL
-    SPLIT --> TREAT
-    CTRL --> MEASURE
-    TREAT --> MEASURE
-    MEASURE --> DECIDE
-    DECIDE -->|"Đạt"| PROD
-    DECIDE -->|"Không đạt"| KEEP
+    DATA["Tập đánh giá độc lập"] --> CHECK["Đo ý định, kiểm tra bộ lọc<br/>và mức phù hợp của gợi ý"]
+    TASK["Tác vụ dùng thử"] --> TRY["Quan sát thao tác<br/>và ghi nhận phản hồi"]
+    CHECK --> REVIEW["Rà soát lỗi và chọn điểm cần sửa"]
+    TRY --> REVIEW
+    REVIEW --> UPDATE["Điều chỉnh quy tắc, dữ liệu<br/>hoặc cách hiển thị"]
+    UPDATE -. Kiểm tra lại .-> CHECK

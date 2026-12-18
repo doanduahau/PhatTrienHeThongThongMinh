@@ -5,8 +5,8 @@ flowchart TD
         Catalog["Danh mục và tìm kiếm<br/>Bộ lọc, dòng diễn giải, lưới kết quả"]
         Detail["Chi tiết<br/>Giá, thông số, tương tự, mua kèm, nhận xét"]
         Cart["Giỏ hàng<br/>Danh sách món và tổng tiền"]
-        Checkout["Thanh toán<br/>Giao nhận, vận chuyển, COD"]
-        Orders["Đơn hàng<br/>Xem tiến độ và hủy khi đủ điều kiện"]
+        Checkout["Thanh toán<br/>Giao nhận, vận chuyển, COD, MoMo hoặc VietQR"]
+        Orders["Đơn hàng<br/>Xem thanh toán, giao hàng và hủy đơn"]
         Preferences["Sở thích<br/>Danh mục, ngân sách và thuộc tính"]
         Login["Đăng nhập"]
 
@@ -17,7 +17,7 @@ flowchart TD
         Catalog --> Detail
         Detail --> Cart
         Cart --> Checkout
-        Cart -.-> CartRec["Phương án đề xuất<br/>Khối gợi ý theo giỏ"]
+        Cart -.-> CartRec["Gợi ý mua kèm theo giỏ"]
         Checkout --> Orders
         Checkout -->|Cần phiên| Login
         Login -->|Có phiên| Checkout
@@ -27,13 +27,9 @@ flowchart TD
         Admin["Khu vực quản trị ML"]
         Auto["Tự động học<br/>Trạng thái, chu kỳ, cập nhật, tiến độ"]
         Teach["Dạy gợi ý<br/>Mua kèm, Nổi bật, Tìm kiếm"]
-        Dashboard["Phương án đề xuất<br/>Giám sát độ trễ, fallback và lượt hiển thị"]
 
         Admin --> Auto
         Admin --> Teach
-        Auto -.-> Dashboard
     end
 
     Login -->|Tài khoản quản trị| Admin
-    classDef proposed fill:#fff7ed,stroke:#9a3412,stroke-dasharray:5 4
-    class Dashboard,CartRec proposed

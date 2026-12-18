@@ -1,6 +1,6 @@
 # CHƯƠNG 1: TỔNG QUAN ĐỀ TÀI VÀ CƠ SỞ LÝ THUYẾT
 
-Chương 1 trình bày bối cảnh thực tiễn, lý do hình thành đề tài **Hệ thống Khuyến nghị Sản phẩm Website Phụ kiện Máy tính (Gear Shop)**, đánh giá mức độ phù hợp của bài toán với cách tiếp cận Hệ thống thông minh theo khung lý thuyết môn học, đồng thời hệ thống hóa các cơ sở lý thuyết nền tảng (quy trình xây dựng, tác tử thông minh, thuật toán học máy và nền tảng công nghệ) gắn trực tiếp với từng tính năng của đề tài.
+Chương 1 trình bày bài toán tìm kiếm và gợi ý phụ kiện máy tính trên **Gear Shop**, phạm vi sản phẩm và cơ sở lý thuyết cho các lựa chọn thiết kế.
 
 ---
 
@@ -20,19 +20,21 @@ Từ thực tiễn trên, việc tích hợp các cơ chế thông minh vào n�
 
 ### Mục tiêu, phạm vi và đối tượng đề tài
 
-Đề tài hướng tới phân tích, thiết kế và xây dựng **Gear Shop** — nền tảng thương mại điện tử thông minh chuyên phụ kiện máy tính và góc setup theo mô hình tách biệt rõ **ba lớp chức năng** dùng chung cơ sở dữ liệu quan hệ:
+Đề tài phân tích và thiết kế **Gear Shop**, cửa hàng trực tuyến chuyên phụ kiện máy tính và thiết bị góc làm việc. Hệ thống gồm ba lớp chức năng.
 
 - **Lớp giao diện người dùng:** Cung cấp trang cửa hàng trực tuyến cho khách hàng và trang quản trị theo ngôn ngữ nghiệp vụ dễ hiểu cho nhân viên vận hành.
-- **Lớp dịch vụ nghiệp vụ:** Đóng vai trò trung tâm quản lý dữ liệu cửa hàng (tài khoản, danh mục, thông số kỹ thuật, sản phẩm, giỏ hàng, đơn hàng, đánh giá, lượt xem) và điều phối gọi sang lớp học máy kèm cơ chế dự phòng bắt buộc nhằm duy trì khả năng hiển thị sản phẩm trên giao diện ngay cả khi dịch vụ học máy phản hồi chậm hoặc tạm ngừng.
-- **Lớp dịch vụ học máy:** Đảm nhận **5 tính năng thông minh cốt lõi** gồm xếp hạng *Sản phẩm nổi bật*, gợi ý *Sản phẩm tương tự*, gợi ý *Thường mua kèm*, *Gợi ý cá nhân hóa ("Gợi ý cho bạn")* và *Tìm kiếm thông minh tiếng Việt*, đi kèm cơ chế đồng bộ dữ liệu sạch và tự động học lại định kỳ.
+- **Lớp dịch vụ nghiệp vụ:** Quản lý dữ liệu cửa hàng, giỏ hàng, đơn hàng và thanh toán. Lớp này gọi dịch vụ học máy khi cần và xử lý dự phòng theo từng tính năng.
+- **Lớp dịch vụ học máy:** Phục vụ *Sản phẩm nổi bật*, *Sản phẩm tương tự*, *Thường mua kèm*, *Gợi ý cho bạn* và *Tìm kiếm thông minh tiếng Việt*. Dữ liệu được chuẩn hóa trước khi huấn luyện và mô hình có thể được cập nhật khi dữ liệu thay đổi.
 
 **Đối tượng phục vụ của hệ thống** gồm hai nhóm chính:
 1. **Khách hàng (khách vãng lai và khách đã đăng nhập):** Tìm kiếm bằng tiếng Việt tự nhiên, so sánh thông số sản phẩm tương tự và xem gợi ý mua kèm trên trang chi tiết. Khách đã đăng nhập có thể khai báo sở thích để nhận gợi ý cá nhân hóa, đặt hàng và đánh giá.
 2. **Quản trị viên phi kỹ thuật:** Quản lý danh mục, thông số kỹ thuật, sản phẩm, đơn hàng, bình luận và trực tiếp giám sát, bật/tắt chế độ tự động học hoặc bổ sung dữ liệu "Dạy gợi ý" qua giao diện trực quan mà không cần kiến thức chuyên sâu về học máy.
 
-**Ranh giới phạm vi giữa hiện trạng và phần thiết kế mở rộng:** Nhằm đảm bảo tính minh bạch, báo cáo tách bạch rõ hai phần:
-- *Phần đã triển khai:* Kiến trúc ba dịch vụ, cơ sở dữ liệu nghiệp vụ, năm mô hình đã huấn luyện, cơ chế dự phòng, giao diện cửa hàng và công cụ quản trị gợi ý. Giao diện hiện có khối mua kèm trên trang chi tiết sản phẩm. Dịch vụ nghiệp vụ đã có API gợi ý theo giỏ hàng.
-- *Phần thiết kế mở rộng:* Khối gợi ý trên giao diện giỏ hàng, thử nghiệm A/B, đo lường từ xa và cảnh báo suy giảm, ngưỡng kiểm soát chất lượng trước khi phát hành mô hình và biện pháp hạn chế giả mạo lượt xem.
+**Phạm vi sản phẩm.** Khách có thể tìm kiếm, nhận gợi ý theo sở thích, so sánh sản phẩm tương tự và xem gợi ý mua kèm theo sản phẩm hoặc theo giỏ hàng. Phạm vi mua hàng gồm chọn vận chuyển, thanh toán khi nhận hàng (COD), MoMo hoặc chuyển khoản qua VietQR, theo dõi đơn và đánh giá sản phẩm đã mua. Quản trị viên quản lý danh mục, tồn kho, đơn hàng, thanh toán và dữ liệu phục vụ gợi ý. Chương 2 trình bày yêu cầu và luồng nghiệp vụ của các chức năng này.
+
+**Quy mô dữ liệu thiết kế.** Danh mục gồm **936 sản phẩm thuộc 9 danh mục**. Tập dữ liệu tìm kiếm gồm **736 câu tiếng Việt** được gán nhãn *tìm kiếm sản phẩm* hoặc *ngoài phạm vi*. Chương 3 trình bày cách sử dụng các dữ liệu này.
+
+**Tiến độ giữa kỳ.** Nguyên mẫu đã có giao diện cửa hàng, dịch vụ nghiệp vụ và dịch vụ học máy. Luồng đặt hàng trên giao diện hiện hỗ trợ thanh toán khi nhận hàng. Dịch vụ nghiệp vụ đã có gợi ý theo giỏ hàng. Các hạng mục đang hoàn thiện gồm thanh toán trực tuyến và khối gợi ý trên trang giỏ.
 
 ---
 
@@ -66,7 +68,7 @@ Quy trình xây dựng và vận hành hệ thống thông minh gồm sáu bư�
 5. **Áp dụng Học máy:** Chuyển hóa ngữ cảnh thành bài toán dự đoán phù hợp (phân loại, ước tính xác suất, tìm kiếm sự phù hợp, khai phá mẫu kết hợp) trong phạm vi ràng buộc vận hành.
 6. **Bảo trì và cải thiện:** Giám sát hệ thống sau triển khai, phát hiện suy giảm trí thông minh và tái huấn luyện trên dữ liệu mới, song hành với các cân nhắc về tổ chức điều phối, đánh đổi (*Tradeoffs*) và đạo đức (*Ethics*).
 
-**Áp dụng vào đề tài Gear Shop:** Toàn bộ cấu trúc báo cáo được tổ chức bám sát quy trình 6 bước này — Bước 1 được phân tích tại Mục 1.2; Bước 2 cùng phân tích thiết kế phần mềm nền tảng nằm ở Chương 2; Bước 3, 4, 5, 6 cùng thiết kế trải nghiệm thông minh, tổ chức vận hành và khắc phục lỗi được triển khai chi tiết tại Chương 3; còn kiểm thử đánh giá, phân tích đánh đổi và đạo đức được trình bày ở Chương 4. Như thể hiện ở **Hình 1.1**, bước bảo trì nối trở lại bước thu thập dữ liệu, tạo vòng lặp cập nhật mô hình khi có dữ liệu mới.
+Mục 1.2 đánh giá bài toán. Chương 2 xác định mục tiêu và yêu cầu, Chương 3 trình bày thiết kế dữ liệu, mô hình và cách vận hành, còn Chương 4 báo cáo kết quả kiểm thử. Như thể hiện ở **Hình 1.1**, bước bảo trì nối trở lại bước thu thập dữ liệu để mô hình có thể được cập nhật khi dữ liệu thay đổi.
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
@@ -74,15 +76,15 @@ flowchart LR
     S1["1. Tìm hiểu bài toán<br/>Bốn dạng bài toán theo khung C3<br/>trên 936 sản phẩm thuộc 9 danh mục"]
     S2["2. Xác định mục tiêu<br/>Chọn đúng phụ kiện, tăng chuyển đổi,<br/>phản hồi nhanh và có dự phòng"]
     S3["3. Thu thập dữ liệu<br/>Thông số sản phẩm, lượt xem,<br/>đơn hàng, đánh giá và mẫu truy vấn"]
-    S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra,<br/>support, confidence và lift.<br/>Đo lường từ xa (đề xuất)."]
+    S4["4. Xác định độ đo<br/>Độ khớp trên tập kiểm tra,<br/>mức phù hợp của gợi ý<br/>và kết quả dùng thử."]
     S5["5. Áp dụng học máy<br/>Nổi bật, Tương tự, Mua kèm,<br/>Cá nhân hóa và Tìm kiếm thông minh"]
-    S6["6. Bảo trì và cải thiện<br/>Học lại khi dữ liệu thay đổi.<br/>Giám sát suy giảm và thử nghiệm A/B<br/>(đề xuất)."]
+    S6["6. Bảo trì và cải thiện<br/>Học lại khi dữ liệu thay đổi.<br/>Kiểm tra chất lượng sau cập nhật."]
 
     S1 --> S2 --> S3 --> S4 --> S5 --> S6
     S6 -.->|"Phản hồi và tái huấn luyện"| S3
 ```
 
-*Hình 1.1. Ánh xạ quy trình 6 bước xây dựng Hệ thống thông minh [1] vào hệ thống Gear Shop.*
+*Hình 1.1. Ánh xạ quy trình sáu bước xây dựng hệ thống thông minh [1] vào thiết kế Gear Shop với quy mô danh mục 936 sản phẩm.*
 
 ### Khái niệm AI (Acting Rationally) và Tác tử thông minh (PEAS, Learning Agent)
 
@@ -94,20 +96,20 @@ Mô hình **tác tử học tập (*Learning Agent*)** gồm bốn thành phần
 - **Bộ đánh giá (*Critic*):** Đối chiếu kết quả thực tế với chuẩn hiệu quả mong muốn và cung cấp tín hiệu phản hồi cho thành phần học tập.
 - **Bộ sinh bài toán (*Problem generator*):** Đề xuất các hành động mang tính khám phá nhằm thu thập thêm dữ liệu và trải nghiệm mới thay vì chỉ lặp lại lối mòn cũ.
 
-**Áp dụng vào đề tài Gear Shop:** Hệ thống gợi ý và tìm kiếm của Gear Shop được mô hình hóa như một **Tác tử học tập** hoạt động trong môi trường bán lẻ trực tuyến có tính quan sát một phần (không biết hết ý định ẩn của khách), động (tồn kho và xu hướng thay đổi liên tục) và đa tác nhân (nhiều khách hàng và quản trị viên tương tác đồng thời). **Bảng 1.2** đặc tả PEAS cho Gear Shop. **Hình 1.2** cho thấy luồng thực thi tiếp nhận truy vấn và trả kết quả, đồng thời nhận cập nhật mô hình từ luồng học tập.
+**Bảng 1.2** dùng PEAS để đặc tả nhiệm vụ tìm kiếm và gợi ý của Gear Shop. Hệ thống quan sát được truy vấn và hành vi mua sắm, còn ý định của khách phải được suy ra từ các tín hiệu đó. **Hình 1.2** mô hình hóa luồng phục vụ kết quả và luồng cập nhật mô hình. Bộ đánh giá và bộ sinh bài toán trong hình biểu diễn vai trò của hoạt động dùng thử và bổ sung mẫu trong thiết kế.
 
 **Bảng 1.2.** Đặc tả PEAS và ánh xạ 4 thành phần Learning Agent của hệ thống Gear Shop
 
 | Khung lý thuyết | Thành phần | Ánh xạ vào hệ thống Gear Shop |
 | :--- | :--- | :--- |
-| **Đặc tả PEAS** | **Performance measure** *(Thước đo hiệu quả)* | Mức độ phù hợp của sản phẩm gợi ý và kết quả tìm kiếm, tỷ lệ nhấp và thêm vào giỏ hàng, tốc độ phản hồi nhanh ổn định, tỷ lệ phải dùng dự phòng thấp và sự hài lòng thể hiện qua điểm đánh giá. |
+| **Đặc tả PEAS** | **Performance measure** *(Thước đo hiệu quả)* | Mức phù hợp của kết quả tìm kiếm và gợi ý, thời gian phản hồi và mức độ tiếp tục phục vụ khi cần dự phòng. Tỷ lệ nhấp và thêm vào giỏ là chỉ số đề xuất khi có dữ liệu tương tác theo từng khối gợi ý. |
 | | **Environment** *(Môi trường)* | Website cửa hàng trực tuyến Gear Shop với danh mục sản phẩm đa dạng, kho hàng thực tế, khách hàng truy cập, giỏ hàng, đơn hàng và quản trị viên vận hành. |
 | | **Actuators** *(Bộ tác động)* | Hiển thị danh sách *Sản phẩm nổi bật*, *Sản phẩm tương tự*, *Thường mua kèm*, *Gợi ý cho bạn*, kết quả *Tìm kiếm thông minh* kèm các tiêu chí đã hiểu và thông báo trạng thái cho người dùng. |
 | | **Sensors** *(Cảm biến)* | Câu truy vấn tiếng Việt người dùng nhập, lịch sử xem sản phẩm, sản phẩm trong giỏ hàng, đơn hàng đã đặt, điểm đánh giá, nhận xét, sở thích khách hàng khai báo và dữ liệu quản trị viên bổ sung. |
-| **4 thành phần Learning Agent** | **Performance element** | Bộ dự đoán gồm 5 mô hình học máy đang phục vụ trực tuyến, sử dụng sở thích ban đầu khi khách hàng chưa có lịch sử xem và kết hợp cơ chế dự phòng truy vấn trực tiếp cơ sở dữ liệu khi dịch vụ học máy gặp sự cố. |
-| | **Learning element** | Quy trình đồng bộ dữ liệu sạch từ cơ sở dữ liệu và lịch tự động tái huấn luyện, cập nhật nóng cả 5 mô hình khi phát hiện dữ liệu thay đổi. |
-| | **Critic** | Tín hiệu phản hồi gián tiếp từ khách hàng (điểm đánh giá, đơn hàng chưa hủy) kết hợp kiểm tra độ khớp khi huấn luyện và hệ thống đo lường chất lượng từng gợi ý qua phép đo từ xa (phần thiết kế đề xuất). |
-| | **Problem generator** | Chủ động đề xuất các phương án gợi ý mang tính khám phá và thử nghiệm A/B để thu thập thêm phản hồi mới từ người dùng (phần thiết kế đề xuất). |
+| **4 thành phần Learning Agent** | **Performance element** | Xếp hạng sản phẩm hoặc phân tích truy vấn theo tính năng được gọi. Khi thiếu lịch sử xem, gợi ý cá nhân hóa có thể dùng sở thích khai báo. Khi học máy gặp lỗi, hệ thống xử lý dự phòng theo từng tính năng. |
+| | **Learning element** | Đồng bộ và chuẩn hóa dữ liệu. Khi đến kỳ và phát hiện dữ liệu thay đổi, chế độ tự động học có thể huấn luyện lại và đưa mô hình mới vào phục vụ. |
+| | **Critic** | Vai trò đánh giá được minh họa bằng việc đối chiếu kết quả với kỳ vọng khi dùng thử. Điểm sao và đơn hàng cung cấp tín hiệu gián tiếp, còn việc đánh giá từng gợi ý dựa trên lượt hiển thị và lượt nhấp thuộc thiết kế mở rộng. |
+| | **Problem generator** | Trong thiết kế, nhóm có thể chủ động chọn các biến thể truy vấn chưa được kiểm thử, chẳng hạn cách viết tắt của thông số, để quan sát kết quả và xác định mẫu cần bổ sung. Các tình huống này do nhóm chọn trong quá trình dùng thử. |
 
 ```mermaid
 %%{init: {"themeVariables": {"fontSize": "20px"}}}%%
@@ -125,9 +127,9 @@ flowchart LR
 
     subgraph LEARNING["Luồng học tập và cải thiện"]
         direction TB
-        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn chưa hủy. Đo chất lượng<br/>qua phép đo từ xa (đề xuất)."]
+        CRITIC["Bộ đánh giá<br/>Tín hiệu gián tiếp: điểm sao,<br/>đơn hàng và kết quả dùng thử."]
         LEARN["Thành phần học tập<br/>Đồng bộ dữ liệu đã làm sạch<br/>và tự động huấn luyện lại 5 mô hình"]
-        PROB["Bộ sinh bài toán<br/>Đề xuất gợi ý khám phá<br/>và thử nghiệm A/B (đề xuất)"]
+        PROB["Bộ sinh bài toán<br/>Chọn tình huống mới<br/>để bổ sung mẫu"]
 
         CRITIC -->|"Phản hồi chất lượng"| LEARN
         LEARN -->|"Mục tiêu khám phá"| PROB
@@ -136,11 +138,11 @@ flowchart LR
     ENV -->|"Tín hiệu đầu vào"| SENS
     SENS --> CRITIC
     LEARN -->|"Cập nhật tri thức"| PERF
-    PROB -->|"Đề xuất thử nghiệm"| PERF
+    PROB -->|"Bổ sung tình huống"| PERF
     ACT -->|"Tác động lên trải nghiệm"| ENV
 ```
 
-*Hình 1.2. Mô hình Tác tử học tập (Learning Agent) và vòng phản hồi dữ liệu của Gear Shop.*
+*Hình 1.2. Ánh xạ mô hình tác tử học tập vào thiết kế tìm kiếm và gợi ý của Gear Shop.*
 
 ### Các thuật toán học máy áp dụng
 
