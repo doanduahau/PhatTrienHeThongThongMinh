@@ -3,8 +3,8 @@
 import Image from "next/image";
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
-import type { Order } from "@/lib/types";
-import { dateTime, money, ORDER_STATUS_LABELS, resolveImage } from "@/lib/format";
+import type { Order, VietQrPayment } from "@/lib/types";
+import { dateTime, money, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS, resolveImage } from "@/lib/format";
 import { useStore } from "@/components/store";
 import { Container, EmptyState } from "@/components/ui";
 import { AccountSidebar } from "@/components/account-sidebar";
@@ -19,17 +19,50 @@ const STATUS_STYLES: Record<string, string> = {
 
 function OrderCard({
   order,
+  focused,
   onCancel,
 }: {
   order: Order;
+  focused: boolean;
   onCancel: (id: number) => Promise<void>;
 }) {
   const [busy, setBusy] = useState(false);
+  const [showQr, setShowQr] = useState(focused);
+  const [qr, setQr] = useState<VietQrPayment | null>(null);
+  const [paymentError, setPaymentError] = useState<string | null>(null);
   const statusLabel = ORDER_STATUS_LABELS[order.status] ?? order.status;
+  const paid = order.paymentStatus === "paid";
+  const canPay = !paid && order.status !== "cancelled";
+  const isOnline = order.paymentMethod === "momo" || order.paymentMethod === "vietqr";
+  const needQr = showQr && canPay && order.paymentMethod === "vietqr" && !qr;
+
+  useEffect(() => {
+    if (!needQr) return;
+    let current = true;
+    api.vietQr(order.id).then((result) => {
+      if (current) setQr(result);
+    }).catch((error: unknown) => {
+      if (current) setPaymentError(error instanceof Error ? error.message : "Không tải được mã VietQR.");
+    });
+    return () => { current = false; };
+  }, [needQr, order.id]);
+
+  const payWithMomo = async () => {
+    setBusy(true);
+    setPaymentError(null);
+    try {
+      const { payUrl } = await api.startMomo(order.id);
+      window.location.assign(payUrl);
+    } catch (error) {
+      setPaymentError(error instanceof Error ? error.message : "Không mở được MoMo.");
+      setBusy(false);
+    }
+  };
+
   return (
     <article className="rounded-card border border-line bg-bg p-4 sm:p-5">
       <div className="flex flex-wrap items-center gap-x-3 gap-y-1.5">
-        <h2 className="font-semibold">Đơn #{order.id}</h2>
+        <h2 className="font-semibold">Đơn {order.code ?? `#${order.id}`}</h2>
         <span
           className={`rounded-full px-2.5 py-0.5 text-xs font-medium ${STATUS_STYLES[order.status] ?? "bg-subtle"}`}
         >
@@ -39,6 +72,14 @@ function OrderCard({
           {dateTime(order.createdAt)}
         </span>
       </div>
+      {order.paymentMethod ? (
+        <p className="mt-2 text-sm text-muted">
+          {PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod} · {paid ? "Đã thanh toán" : "Chưa thanh toán"}
+        </p>
+      ) : null}
+      {isOnline && paid && order.status === "cancelled" ? (
+        <p className="mt-2 text-sm text-danger">Đơn đã hủy có khoản thanh toán. Vui lòng liên hệ cửa hàng để đối soát.</p>
+      ) : null}
       <ul className="mt-4 space-y-2.5">
         {order.items.map((item) => {
           const image = resolveImage(item.product?.imageUrl);
@@ -68,7 +109,21 @@ function OrderCard({
           <p className="break-words">{order.shippingAddress}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:justify-end">
-          {order.status === "pending" ? (
+          {canPay && order.paymentMethod === "momo" ? (
+            <button type="button" disabled={busy} onClick={() => void payWithMomo()}
+              className="h-9 rounded-btn bg-accent px-3 text-xs font-medium text-accent-text disabled:opacity-50">
+              {busy ? "Đang mở MoMo..." : "Thanh toán bằng MoMo"}
+            </button>
+          ) : null}
+          {canPay && order.paymentMethod === "vietqr" ? (
+            <button type="button" aria-expanded={showQr} onClick={() => {
+              setShowQr(!showQr);
+              setPaymentError(null);
+            }} className="h-9 rounded-btn bg-accent px-3 text-xs font-medium text-accent-text">
+              {showQr ? "Ẩn mã VietQR" : "Hiện mã VietQR"}
+            </button>
+          ) : null}
+          {order.status === "pending" && !(paid && isOnline) ? (
             <button
               type="button"
               disabled={busy}
@@ -88,11 +143,30 @@ function OrderCard({
           <span className="font-semibold tabular-nums">Tổng {money(order.totalAmount)}</span>
         </div>
       </div>
+      {paymentError ? <p role="alert" className="mt-3 text-sm text-danger">{paymentError}</p> : null}
+      {showQr && canPay && order.paymentMethod === "vietqr" ? (
+        <section aria-label="Thông tin chuyển khoản VietQR" className="mt-3 rounded-card border border-line p-3 sm:p-4">
+          {qr ? (
+            <div className="flex flex-wrap items-start gap-4">
+              <Image src={qr.qrUrl} alt="Mã VietQR thanh toán theo đơn" width={160} height={160}
+                unoptimized referrerPolicy="no-referrer" />
+              <div className="space-y-2 text-sm">
+                <p>Ngân hàng <strong>{qr.bankName}</strong></p>
+                <p>Chủ tài khoản <strong>{qr.holder}</strong></p>
+                <p>Số tài khoản <strong className="select-all tabular-nums">{qr.account}</strong></p>
+                <p>Số tiền <strong className="tabular-nums">{money(qr.amount)}</strong></p>
+                <p>Nội dung chuyển khoản <strong className="select-all">{qr.transferContent}</strong></p>
+                <p className="text-muted">Giữ nguyên số tiền và nội dung để cửa hàng đối soát.</p>
+              </div>
+            </div>
+          ) : !paymentError ? <p className="text-sm text-muted">Đang tải mã VietQR...</p> : null}
+        </section>
+      ) : null}
     </article>
   );
 }
 
-export default function OrdersPage() {
+export default function OrdersPage({ focusedOrderId }: { focusedOrderId: number | null }) {
   const { user, ready, toast } = useStore();
   const [orders, setOrders] = useState<Order[]>([]);
   const [message, setMessage] = useState<string | null>(null);
@@ -101,14 +175,17 @@ export default function OrdersPage() {
   const load = useCallback(async () => {
     try {
       const data = await api.orders({ limit: 20 });
-      setOrders(data.items);
+      const focusedOrder = focusedOrderId
+        ? data.items.find(order => order.id === focusedOrderId) ?? await api.order(focusedOrderId).catch(() => null)
+        : null;
+      setOrders(focusedOrder ? [focusedOrder, ...data.items.filter(order => order.id !== focusedOrderId)] : data.items);
       setMessage(null);
     } catch (err) {
       setMessage(err instanceof Error ? err.message : "Không tải được đơn hàng.");
     } finally {
       setLoading(false);
     }
-  }, []);
+  }, [focusedOrderId]);
 
   useEffect(() => {
     if (!ready) return;
@@ -133,9 +210,14 @@ export default function OrdersPage() {
       <AccountSidebar />
 
       <section aria-labelledby="orders-heading" className="min-w-0">
-        <h1 id="orders-heading" className="mb-4 text-xl font-semibold sm:text-2xl">
-          Lịch sử đơn hàng
-        </h1>
+        <div className="mb-4 flex flex-wrap items-center justify-between gap-2">
+          <h1 id="orders-heading" className="text-xl font-semibold sm:text-2xl">Lịch sử đơn hàng</h1>
+          {user && orders.length > 0 ? (
+            <button type="button" onClick={() => void load()} className="rounded-btn border border-line px-3 py-1.5 text-sm">
+              Cập nhật trạng thái
+            </button>
+          ) : null}
+        </div>
         {!ready || loading ? (
           <p className="text-muted">Đang tải...</p>
         ) : !user ? (
@@ -159,7 +241,7 @@ export default function OrdersPage() {
         ) : (
           <div className="space-y-4">
             {orders.map((order) => (
-              <OrderCard key={order.id} order={order} onCancel={cancel} />
+              <OrderCard key={`${order.id}-${order.id === focusedOrderId}`} order={order} focused={order.id === focusedOrderId} onCancel={cancel} />
             ))}
           </div>
         )}

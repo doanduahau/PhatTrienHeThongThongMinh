@@ -15,6 +15,13 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
   cancelled: "Đã huỷ",
 };
 
+export const PAYMENT_METHOD_LABELS: Record<string, string> = {
+  cod: "Thanh toán khi nhận hàng (COD)",
+  momo: "Ví MoMo",
+  vietqr: "Chuyển khoản VietQR",
+  bank_transfer: "Chuyển khoản ngân hàng",
+};
+
 /** Trả về URL ảnh hợp lệ từ business service; null nếu thiếu hoặc sai định dạng. */
 export const resolveImage = (url: string | null | undefined): string | null => {
   if (!url) return null;

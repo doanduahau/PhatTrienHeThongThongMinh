@@ -21,10 +21,6 @@ export const forYouQuerySchema = recommendationLimitSchema.extend({
     .transform((value) => value ? [...new Set(value.split(","))] : []),
 });
 
-export const cartSuggestionQuerySchema = z.object({
-  limit: limitField(6),
-});
-
 export const featuredQuerySchema = z.object({
   categoryId: z.coerce
     .number()

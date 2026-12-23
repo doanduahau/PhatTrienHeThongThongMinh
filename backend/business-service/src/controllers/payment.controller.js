@@ -1,5 +1,7 @@
 import * as paymentService from "../services/payment.service.js";
-import { sendSuccess, sendAppError } from "../utils/response.js";
+import { sendSuccess, sendAppError, sendError } from "../utils/response.js";
+import { orderIdParamSchema } from "../validators/order.validator.js";
+import { momoNotificationSchema } from "../validators/payment.validator.js";
 
 export const getPaymentInfo = async (_req, res) => {
   try {
@@ -7,5 +9,40 @@ export const getPaymentInfo = async (_req, res) => {
     return sendSuccess(res, data, "Lấy thông tin thanh toán thành công!");
   } catch (error) {
     return sendAppError(res, error, "Lấy thông tin thanh toán thất bại!");
+  }
+};
+
+export const getVietQr = async (req, res) => {
+  const params = orderIdParamSchema.safeParse(req.params);
+  if (!params.success) return sendError(res, "Mã đơn không hợp lệ.", "400", null, 400);
+  try {
+    const data = await paymentService.getVietQr(req.user.id, params.data.id);
+    res.set("Cache-Control", "private, no-store");
+    return sendSuccess(res, data, "Lấy mã VietQR thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Không lấy được mã VietQR.");
+  }
+};
+
+export const startMomo = async (req, res) => {
+  const params = orderIdParamSchema.safeParse(req.params);
+  if (!params.success) return sendError(res, "Mã đơn không hợp lệ.", "400", null, 400);
+  try {
+    const data = await paymentService.startMomo(req.user.id, params.data.id);
+    res.set("Cache-Control", "private, no-store");
+    return sendSuccess(res, data, "Đã mở phiên thanh toán MoMo!");
+  } catch (error) {
+    return sendAppError(res, error, "Không mở được phiên thanh toán MoMo.");
+  }
+};
+
+export const momoNotification = async (req, res) => {
+  const notification = momoNotificationSchema.safeParse(req.body);
+  if (!notification.success) return sendError(res, "Thông báo MoMo không hợp lệ.", "400", null, 400);
+  try {
+    await paymentService.acceptMomoNotification(notification.data);
+    return res.status(204).end();
+  } catch (error) {
+    return sendAppError(res, error, "Không xử lý được thông báo MoMo.");
   }
 };

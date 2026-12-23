@@ -6,7 +6,6 @@ import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import { validateInput } from "../validators/validate.js";
 import { productIdParamSchema } from "../validators/product.validator.js";
 import {
-  cartSuggestionQuerySchema,
   featuredQuerySchema,
   forYouQuerySchema,
   recommendationLimitSchema,
@@ -66,18 +65,6 @@ export const getProductBundles = async (req, res) => {
     return sendSuccess(res, data, "Lấy sản phẩm thường mua kèm thành công!");
   } catch (error) {
     return sendAppError(res, error, "Lấy sản phẩm thường mua kèm thất bại!");
-  }
-};
-
-export const getCartSuggestions = async (req, res) => {
-  const query = validateOrReject(res, cartSuggestionQuerySchema, req.query);
-  if (!query) return;
-
-  try {
-    const data = await recommendationService.getCartSuggestions(req.user.id, query.limit);
-    return sendSuccess(res, data, "Lấy gợi ý mua kèm thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Lấy gợi ý mua kèm thất bại!");
   }
 };
 

@@ -99,3 +99,103 @@ product_id,name,category,brand,price,color,connectivity,switch,layout,polling_ra
 325,MelGeek Mojo68 Plastic,Bàn phím,MelGeek,4690000.0,Trong suốt Plastic,tri_mode,Gateron Pro White,65%,1000.0,False,True,True
 326,DareU EK75 Pro,Bàn phím,DareU,990000.0,Trắng Xanh,tri_mode,DareU Dream Switch,75%,1000.0,False,True,True
 327,CNC Xinmeng M71,Bàn phím,Xinmeng,1490000.0,Bạc Gradient,tri_mode,Outemu White Peach,65%,1000.0,False,True,True
+641,Wooting 60HE+ [Demo 228],Bàn phím,Wooting,4990000.0,Đen,wired,Lekker L60,60%,1000.0,True,True,True
+642,Wooting 80HE [Demo 229],Bàn phím,Wooting,5890000.0,Trắng,wired,Lekker L60 V2,TKL,8000.0,True,True,True
+643,Wooting Two HE [Demo 230],Bàn phím,Wooting,5490000.0,Đen,wired,Lekker L60,Fullsize,1000.0,True,True,True
+644,DrunkDeer A75 [Demo 231],Bàn phím,DrunkDeer,2650000.0,Trắng,wired,RAESHA Magnetic Switch,75%,1000.0,True,False,True
+645,DrunkDeer A75 Pro Aluminum [Demo 232],Bàn phím,DrunkDeer,3290000.0,Bạc,wired,RAESHA Magnetic Switch V2,75%,1000.0,True,False,True
+646,DrunkDeer G65 [Demo 233],Bàn phím,DrunkDeer,2290000.0,Đen,wired,RAESHA Magnetic Switch,65%,1000.0,True,False,True
+647,DrunkDeer G60 Compact [Demo 234],Bàn phím,DrunkDeer,1990000.0,Xám đen,wired,RAESHA Magnetic Switch,60%,1000.0,True,False,True
+648,ATK68 L Version [Demo 235],Bàn phím,ATK,1850000.0,Đen,wired,Gateron Magnetic Jade,65%,1000.0,True,True,False
+649,ATK75 Pro [Demo 236],Bàn phím,ATK,2450000.0,Trắng,wired,Gateron Magnetic White,75%,8000.0,True,True,False
+650,ATK RS7 Pro CNC Nhôm [Demo 237],Bàn phím,ATK,3590000.0,Bạc,wired,Gateron Magnetic Jade Pro,75%,8000.0,True,True,False
+651,Razer Huntsman V3 Pro Fullsize [Demo 238],Bàn phím,Razer,5690000.0,Đen,wired,Razer Gen-2 Analog Optical,Fullsize,1000.0,True,False,False
+652,Razer Huntsman V3 Pro TKL [Demo 239],Bàn phím,Razer,4990000.0,Đen,wired,Razer Gen-2 Analog Optical,TKL,1000.0,True,False,False
+653,Razer Huntsman V3 Pro Mini [Demo 240],Bàn phím,Razer,4290000.0,Đen,wired,Razer Gen-2 Analog Optical,60%,1000.0,True,False,False
+654,Razer BlackWidow V4 [Demo 241],Bàn phím,Razer,4190000.0,Đen,wired,Razer Orange Tactile,75%,8000.0,False,True,False
+655,Razer BlackWidow V4 Pro [Demo 242],Bàn phím,Razer,5490000.0,Đen,wired,Razer Green Clicky,Fullsize,8000.0,False,False,False
+656,Razer DeathStalker V2 Pro Low-Profile [Demo 243],Bàn phím,Razer,4790000.0,Đen,tri_mode,Razer Low-Profile Optical Red,Fullsize,1000.0,False,False,False
+657,Razer DeathStalker V2 Pro [Demo 244],Bàn phím,Razer,4490000.0,Trắng,tri_mode,Razer Low-Profile Optical Red,TKL,1000.0,False,False,False
+658,Razer Huntsman Mini Linear [Demo 245],Bàn phím,Razer,2790000.0,Trắng Mercury,wired,Razer Linear Optical Red,60%,1000.0,False,False,False
+659,Razer BlackWidow V3 Tenkeyless [Demo 246],Bàn phím,Razer,2390000.0,Đen,wired,Razer Yellow Linear,TKL,1000.0,False,False,False
+660,Razer Ornata V3 X [Demo 247],Bàn phím,Razer,1090000.0,Đen,wired,Razer Membrane Switch,Fullsize,1000.0,False,False,False
+661,SteelSeries Apex Pro Fullsize [Demo 248],Bàn phím,SteelSeries,5290000.0,Đen,wired,OmniPoint 2.0 HyperMagnetic,Fullsize,1000.0,True,False,True
+662,SteelSeries Apex Pro 2023 [Demo 249],Bàn phím,SteelSeries,4690000.0,Đen,wired,OmniPoint 2.0 HyperMagnetic,TKL,1000.0,True,False,True
+663,SteelSeries Apex Pro TKL Wireless [Demo 250],Bàn phím,SteelSeries,5990000.0,Đen,tri_mode,OmniPoint 2.0 HyperMagnetic,TKL,1000.0,True,False,True
+664,SteelSeries Apex Pro Mini [Demo 251],Bàn phím,SteelSeries,4990000.0,Đen,tri_mode,OmniPoint 2.0 HyperMagnetic,60%,1000.0,True,False,True
+665,SteelSeries Apex 7 Red Switch [Demo 252],Bàn phím,SteelSeries,2990000.0,Xám đen,wired,SteelSeries QX2 Red,TKL,1000.0,False,False,True
+666,SteelSeries Apex 9 Mini Optical [Demo 253],Bàn phím,SteelSeries,2890000.0,Đen,wired,SteelSeries OptiPoint Optical,60%,1000.0,False,True,True
+667,SteelSeries Apex 9 Optical [Demo 254],Bàn phím,SteelSeries,3190000.0,Đen,wired,SteelSeries OptiPoint Optical,TKL,1000.0,False,True,True
+668,SteelSeries Apex 3 RGB [Demo 255],Bàn phím,SteelSeries,1190000.0,Đen,wired,SteelSeries Whisper-Quiet,TKL,1000.0,False,False,True
+669,Corsair K70 RGB PRO [Demo 256],Bàn phím,Corsair,3690000.0,Đen,wired,Cherry MX Red,Fullsize,8000.0,False,False,False
+670,Corsair K70 MAX RGB Magnetic [Demo 257],Bàn phím,Corsair,5490000.0,Xám Titan,wired,Corsair MGX Magnetic,Fullsize,8000.0,True,False,False
+671,Corsair K65 PLUS [Demo 258],Bàn phím,Corsair,3790000.0,Đen Bạc,tri_mode,Corsair Red Linear,75%,1000.0,False,True,True
+672,Corsair K65 RGB MINI [Demo 259],Bàn phím,Corsair,2190000.0,Đen,wired,Cherry MX Speed Silver,60%,8000.0,False,False,False
+673,Corsair K70 CORE RGB [Demo 260],Bàn phím,Corsair,2190000.0,Đen,wired,Corsair Red Linear,Fullsize,1000.0,False,False,False
+674,Logitech G Pro X [Demo 261],Bàn phím,Logitech,4290000.0,Trắng,tri_mode,GX Brown Tactile,TKL,1000.0,False,False,False
+675,Logitech G Pro X [Demo 262],Bàn phím,Logitech,4290000.0,Hồng Magenta,tri_mode,GX Red Linear,TKL,1000.0,False,False,False
+676,Logitech G915 [Demo 263],Bàn phím,Logitech,4890000.0,Đen Carbon,tri_mode,GL Linear Low Profile,Fullsize,1000.0,False,False,False
+677,Logitech G915 [Demo 264],Bàn phím,Logitech,4490000.0,Trắng,tri_mode,GL Tactile Low Profile,TKL,1000.0,False,False,False
+678,Logitech MX Mechanical [Demo 265],Bàn phím,Logitech,3490000.0,Xám Than,tri_mode,Tactile Quiet Switch,Fullsize,1000.0,False,False,True
+679,Logitech MX Mechanical Mini [Demo 266],Bàn phím,Logitech,3090000.0,Xám Nhạt,tri_mode,Tactile Quiet Switch,75%,1000.0,False,False,True
+680,Logitech G512 Lightsync [Demo 267],Bàn phím,Logitech,1790000.0,Đen,wired,GX Blue Clicky,Fullsize,1000.0,False,False,False
+681,Keychron Q1 Pro [Demo 268],Bàn phím,Keychron,4390000.0,Carbon Black,tri_mode,Keychron K Pro Red,75%,1000.0,False,True,True
+682,Keychron Q1 HE [Demo 269],Bàn phím,Keychron,5190000.0,Shell White,tri_mode,Gateron 2.0 Magnetic White,75%,1000.0,True,True,True
+683,Keychron Q3 Max [Demo 270],Bàn phím,Keychron,4690000.0,Space Grey,tri_mode,Gateron Jupiter Brown,TKL,1000.0,False,True,True
+684,Keychron Q5 Pro 96% [Demo 271],Bàn phím,Keychron,4590000.0,Carbon Black,tri_mode,Keychron K Pro Brown,Fullsize,1000.0,False,True,True
+685,Keychron V1 Max Gasket [Demo 272],Bàn phím,Keychron,2190000.0,Đen khói,tri_mode,Gateron Jupiter Red,75%,1000.0,False,True,True
+686,Keychron V5 Max 96% [Demo 273],Bàn phím,Keychron,2390000.0,Trắng đen,tri_mode,Gateron Jupiter Banana,Fullsize,1000.0,False,True,True
+687,Keychron K2 Pro QMK/VIA [Demo 274],Bàn phím,Keychron,1990000.0,Xám đậm,wireless,Keychron K Pro Red,75%,1000.0,False,True,True
+688,Keychron K3 Pro Low-Profile [Demo 275],Bàn phím,Keychron,2150000.0,Đen xám,wireless,Gateron Low Profile Red,75%,1000.0,False,True,True
+689,Keychron K6 Pro [Demo 276],Bàn phím,Keychron,1890000.0,Xám đen,wireless,Keychron K Pro Brown,65%,1000.0,False,True,True
+690,Keychron K8 Pro [Demo 277],Bàn phím,Keychron,2090000.0,Đen,wireless,Keychron K Pro Blue,TKL,1000.0,False,True,True
+691,Keychron Lemokey L3 [Demo 278],Bàn phím,Keychron,4890000.0,Bạc,tri_mode,Gateron Jupiter Red,TKL,1000.0,False,True,True
+692,Keychron K4 Pro 96% [Demo 279],Bàn phím,Keychron,2190000.0,Xám đen,wireless,Keychron K Pro Red,Fullsize,1000.0,False,True,True
+693,Keychron K7 Pro Siêu Nhẹ [Demo 280],Bàn phím,Keychron,1990000.0,Đen xám,wireless,Gateron Low Profile Banana,65%,1000.0,False,True,True
+694,Keychron V3 Max [Demo 281],Bàn phím,Keychron,2290000.0,Đen,tri_mode,Gateron Jupiter Red,TKL,1000.0,False,True,True
+695,Keychron V6 Max 100% [Demo 282],Bàn phím,Keychron,2490000.0,Carbon Black,tri_mode,Gateron Jupiter Brown,Fullsize,1000.0,False,True,True
+696,Akko 5075B Plus Dracula Castle [Demo 283],Bàn phím,Akko,1890000.0,Đen Đỏ,tri_mode,Akko V3 Cream Yellow Pro,75%,1000.0,False,True,True
+697,Akko 5075B Plus [Demo 284],Bàn phím,Akko,1890000.0,Trắng Xanh,tri_mode,Akko V3 Cream Blue Pro,75%,1000.0,False,True,True
+698,Akko MOD007B HE PC Tokyo R2 [Demo 285],Bàn phím,Akko,3490000.0,Hồng Trắng,tri_mode,Akko Cream Yellow Magnetic,75%,8000.0,True,True,True
+699,Akko MOD007B HE Santorini [Demo 286],Bàn phím,Akko,3490000.0,Xanh Trắng,tri_mode,Akko Cream Yellow Magnetic,75%,8000.0,True,True,True
+700,Akko 3084B Plus [Demo 287],Bàn phím,Akko,1690000.0,Đen Hồng,tri_mode,Akko CS Jelly Pink,75%,1000.0,False,True,True
+701,Akko 3068B Plus Prunus Lannesiana [Demo 288],Bàn phím,Akko,1590000.0,Hồng Trắng,tri_mode,Akko CS Jelly Purple,65%,1000.0,False,True,True
+702,Akko 3098B Plus Ocean Star [Demo 289],Bàn phím,Akko,1790000.0,Xanh Navy,tri_mode,Akko V3 Piano Pro,Fullsize,1000.0,False,True,True
+703,Akko 3108RF [Demo 290],Bàn phím,Akko,1290000.0,Đen,wireless,Akko V3 Cream Yellow,Fullsize,1000.0,False,False,False
+704,MonsGeek M1 V3 QMK [Demo 291],Bàn phím,MonsGeek,2390000.0,Đen,wired,Akko V3 Cream Yellow Pro,75%,1000.0,False,True,True
+705,MonsGeek M1W SP Side-Printed [Demo 292],Bàn phím,MonsGeek,2690000.0,Tím Gradient,tri_mode,Akko V3 Piano Pro,75%,1000.0,False,True,True
+706,MonsGeek M1W HE [Demo 293],Bàn phím,MonsGeek,3190000.0,Bạc,tri_mode,Akko Cream Yellow Magnetic,75%,8000.0,True,True,True
+707,MonsGeek M3 [Demo 294],Bàn phím,MonsGeek,2490000.0,Trắng,wired,Akko V3 Cream Blue Pro,TKL,1000.0,False,True,True
+708,MonsGeek M5 108 phím [Demo 295],Bàn phím,MonsGeek,2890000.0,Đen,wired,Akko V3 Cream Yellow Pro,Fullsize,1000.0,False,True,True
+709,MonsGeek MG75 V2 [Demo 296],Bàn phím,MonsGeek,990000.0,Đen Cam,wired,Akko V3 Cream Yellow Pro,75%,1000.0,False,True,False
+710,MonsGeek MG108 [Demo 297],Bàn phím,MonsGeek,1090000.0,Trắng,wired,Akko V3 Cream Blue Pro,Fullsize,1000.0,False,True,False
+711,Aula F75 Glacier Cyan [Demo 298],Bàn phím,Aula,1150000.0,Xanh Trắng,tri_mode,Leobog Reaper Switch,75%,1000.0,False,True,True
+712,Aula F75 Sea Salt [Demo 299],Bàn phím,Aula,1150000.0,Xanh Dương,tri_mode,Leobog Graywood V3,75%,1000.0,False,True,True
+713,Aula F75 HE [Demo 300],Bàn phím,Aula,1750000.0,Đen Xám,wired,TTC King Magnetic Switch,75%,8000.0,True,True,False
+714,Aula F87 Pro [Demo 301],Bàn phím,Aula,990000.0,Trắng Tím,tri_mode,Leobog Graywood V3,TKL,1000.0,False,True,True
+715,Aula F99 Pro Gasket [Demo 302],Bàn phím,Aula,1390000.0,Xanh Matcha,tri_mode,Leobog Reaper Switch,Fullsize,1000.0,False,True,True
+716,Aula Hero 68 HE [Demo 303],Bàn phím,Aula,1450000.0,Đen,wired,Outemu Magnetic Switch,65%,8000.0,True,True,False
+717,FL-Esports OG87 [Demo 304],Bàn phím,FL-Esports,2190000.0,Retro Grey,tri_mode,Kailh Box Marshmallow,TKL,1000.0,False,True,True
+718,FL-Esports OG104 [Demo 305],Bàn phím,FL-Esports,2390000.0,Retro White,tri_mode,TTC Ice Silver,Fullsize,1000.0,False,True,True
+719,FL-Esports FL750 Polar Night [Demo 306],Bàn phím,FL-Esports,1990000.0,Đen Xanh,tri_mode,FSA White Switch,75%,1000.0,False,True,True
+720,FL-Esports CMK87 Metal Heart [Demo 307],Bàn phím,FL-Esports,2790000.0,Xám Đỏ,tri_mode,Kailh Box Ice Mint,TKL,1000.0,False,True,True
+721,FL-Esports CMK99 Sammar [Demo 308],Bàn phím,FL-Esports,2990000.0,Vàng Xanh,tri_mode,TTC Golden Pink,Fullsize,1000.0,False,True,True
+722,Royal Kludge RK61 Plus [Demo 309],Bàn phím,Royal Kludge,890000.0,Trắng,tri_mode,RK Skycyan Linear,60%,1000.0,False,True,True
+723,Royal Kludge RK84 V2 [Demo 310],Bàn phím,Royal Kludge,1050000.0,Đen,tri_mode,RK Brown Tactile,75%,1000.0,False,True,True
+724,Royal Kludge RK98 [Demo 311],Bàn phím,Royal Kludge,1250000.0,Xanh Trắng,tri_mode,RK Linear Red,Fullsize,1000.0,False,True,True
+725,RK M75 OLED Screen [Demo 312],Bàn phím,Royal Kludge,1490000.0,Tím Bạc,tri_mode,Fast Silver Switch,75%,1000.0,False,True,True
+726,NuPhy Air75 V2 QMK/VIA [Demo 313],Bàn phím,NuPhy,2990000.0,Lunar Gray,tri_mode,Gateron Low Profile Cowberry,75%,1000.0,False,True,True
+727,NuPhy Air60 V2 Siêu Nhẹ [Demo 314],Bàn phím,NuPhy,2790000.0,Ionic White,tri_mode,Gateron Low Profile Moss,60%,1000.0,False,True,True
+728,NuPhy Air96 V2 Numpad [Demo 315],Bàn phím,NuPhy,3290000.0,Basalt Black,tri_mode,Gateron Low Profile Wisteria,Fullsize,1000.0,False,True,True
+729,NuPhy Field75 HE Magnetic [Demo 316],Bàn phím,NuPhy,4290000.0,Electro,wired,Gateron Magnetic Jade,75%,8000.0,True,True,True
+730,Custom NuPhy Gem80 [Demo 317],Bàn phím,NuPhy,3890000.0,Obsidian Black,tri_mode,NuPhy Lemon Tactile,TKL,1000.0,False,True,True
+731,Leopold FC750R PD [Demo 318],Bàn phím,Leopold,3150000.0,White Grey,wired,Cherry MX Red,TKL,1000.0,False,False,False
+732,Leopold FC750R PD Silent Red [Demo 319],Bàn phím,Leopold,3250000.0,Blue Navy,wired,Cherry MX Silent Red,TKL,1000.0,False,False,False
+733,Leopold FC900R PD Sweden [Demo 320],Bàn phím,Leopold,3350000.0,Vàng Xanh,wired,Cherry MX Brown,Fullsize,1000.0,False,False,False
+734,Bluetooth Filco Majestouch Convertible 2 [Demo 321],Bàn phím,Filco,4150000.0,Đen,wireless,Cherry MX Blue,Fullsize,1000.0,False,False,False
+735,Filco Majestouch 2 Ninja [Demo 322],Bàn phím,Filco,3450000.0,Đen,wired,Cherry MX Brown,TKL,1000.0,False,False,False
+736,Varmilo Minilo Eucalyptus [Demo 323],Bàn phím,Varmilo,2890000.0,Xanh Mint,tri_mode,Varmilo Daisy L2,75%,1000.0,False,True,True
+737,MelGeek Made68 HE [Demo 324],Bàn phím,MelGeek,3990000.0,Đen Cyber,wired,TTC King Magnetic Switch,65%,8000.0,True,True,True
+738,MelGeek Mojo68 Plastic [Demo 325],Bàn phím,MelGeek,4690000.0,Trong suốt Plastic,tri_mode,Gateron Pro White,65%,1000.0,False,True,True
+739,DareU EK75 Pro [Demo 326],Bàn phím,DareU,990000.0,Trắng Xanh,tri_mode,DareU Dream Switch,75%,1000.0,False,True,True
+740,CNC Xinmeng M71 [Demo 327],Bàn phím,Xinmeng,1490000.0,Bạc Gradient,tri_mode,Outemu White Peach,65%,1000.0,False,True,True

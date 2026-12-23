@@ -3,22 +3,33 @@
 import { useRouter } from "next/navigation";
 import { useEffect, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
-import type { ShippingMethod } from "@/lib/types";
+import type { CheckoutPaymentMethod, ShippingMethod } from "@/lib/types";
 import { useStore } from "@/components/store";
 import { Button, ButtonLink, Container, EmptyState } from "@/components/ui";
-import { money } from "@/lib/format";
+import { money, PAYMENT_METHOD_LABELS } from "@/lib/format";
+
+const paymentOptions: { method: CheckoutPaymentMethod; description: string }[] = [
+  { method: "cod", description: "Thanh toán cho đơn vị vận chuyển khi nhận hàng." },
+  { method: "momo", description: "Mở trang MoMo để hoàn tất thanh toán." },
+  { method: "vietqr", description: "Quét mã theo đơn bằng ứng dụng ngân hàng." },
+];
 
 export default function CheckoutClient() {
   const router = useRouter();
   const { user, lines, subtotal, refreshCart, toast } = useStore();
   const [methods, setMethods] = useState<ShippingMethod[]>([]);
   const [methodId, setMethodId] = useState<string | null>(null);
+  const [paymentMethod, setPaymentMethod] = useState<CheckoutPaymentMethod>("cod");
+  const [availablePayments, setAvailablePayments] = useState<CheckoutPaymentMethod[]>(["cod"]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
 
   useEffect(() => {
     let cancelled = false;
     queueMicrotask(async () => {
+      void api.paymentInfo().then(({ methods }) => {
+        if (!cancelled) setAvailablePayments(methods.filter(method => method !== "bank_transfer"));
+      }).catch(() => {});
       try {
         const all = await api.shippingMethods();
         if (cancelled) return;
@@ -48,10 +59,20 @@ export default function CheckoutClient() {
         shippingMethodId: data.get("shippingMethodId")?.toString() ?? "",
         shippingAddress: data.get("shippingAddress")?.toString().trim() ?? "",
         shippingPhone: data.get("shippingPhone")?.toString().trim() ?? "",
+        paymentMethod,
       });
-      toast(`Đã đặt đơn #${order.id}.`);
-      await refreshCart();
-      router.push("/don-hang");
+      toast(`Đã đặt đơn ${order.code ?? `#${order.id}`}.`);
+      if (paymentMethod === "momo") {
+        try {
+          const { payUrl } = await api.startMomo(order.id);
+          window.location.assign(payUrl);
+          return;
+        } catch {
+          toast("Đã tạo đơn. Bạn có thể mở lại MoMo từ trang đơn hàng.");
+        }
+      }
+      void refreshCart();
+      router.push(paymentMethod === "cod" ? "/don-hang" : `/don-hang?order=${order.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đặt hàng thất bại.");
       setBusy(false);
@@ -175,21 +196,24 @@ export default function CheckoutClient() {
                     </div>
                   </div>
 
-                  <div className="space-y-2">
-                    <p className="text-sm font-medium">Phương thức thanh toán</p>
-                    <div className="flex items-start gap-3 rounded-card border border-accent bg-accent-soft/60 p-3.5 text-sm">
-                      <span
-                        aria-hidden="true"
-                        className="mt-0.5 flex size-4 shrink-0 items-center justify-center rounded-full border-4 border-accent bg-bg"
-                      />
-                      <div className="min-w-0">
-                        <p className="font-medium text-ink">Thanh toán khi nhận hàng (COD)</p>
-                        <p className="text-xs text-muted">
-                          Kiểm tra ngoại quan hàng trước khi thanh toán cho đơn vị vận chuyển.
-                        </p>
-                      </div>
-                    </div>
-                  </div>
+                  <fieldset className="space-y-2" disabled={busy}>
+                    <legend className="text-sm font-medium">Phương thức thanh toán</legend>
+                    {paymentOptions.map(({ method, description }) => {
+                      const available = availablePayments.includes(method);
+                      return (
+                        <label key={method} className={`flex items-start gap-3 rounded-card border p-3.5 text-sm ${
+                          paymentMethod === method ? "border-accent bg-accent-soft/60" : "border-line"
+                        } ${available ? "cursor-pointer" : "opacity-60"}`}>
+                          <input type="radio" name="paymentMethod" value={method} checked={paymentMethod === method}
+                            disabled={!available} onChange={() => setPaymentMethod(method)} className="mt-0.5 size-4 shrink-0 accent-accent" />
+                          <span>
+                            <span className="block font-medium text-ink">{PAYMENT_METHOD_LABELS[method]}</span>
+                            <span className="text-xs text-muted">{available ? description : "Hiện chưa khả dụng."}</span>
+                          </span>
+                        </label>
+                      );
+                    })}
+                  </fieldset>
 
                   <Button
                     type="submit"
@@ -239,7 +263,7 @@ export default function CheckoutClient() {
                 <span className="tabular-nums">{money(subtotal + (loggedIn ? fee : 0))}</span>
               </p>
               <ul className="mt-4 space-y-1.5 border-t border-line pt-4 text-xs text-muted">
-                <li>Thanh toán khi nhận hàng</li>
+                <li>{PAYMENT_METHOD_LABELS[paymentMethod]}</li>
                 <li>Kiểm tra hàng trước khi nhận</li>
                 <li>Hỗ trợ đổi trả 7 ngày</li>
               </ul>

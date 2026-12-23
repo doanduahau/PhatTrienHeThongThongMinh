@@ -39,7 +39,7 @@ Biến môi trường (`.env.local`, xem `.env.example`):
 | `/san-pham` | Tất cả sản phẩm + bộ lọc (hãng, sort, tìm thường / tìm hiểu câu `smart=1`) | Server, searchParams |
 | `/danh-muc/[slug]` | Listing một danh mục hoặc trang nhóm (`gaming-gear`, `office-gear`) | Server, searchParams |
 | `/san-pham/[id]` | Chi tiết + thông số + sản phẩm tương tự & thường mua kèm (ML, tự động fallback) | Server |
-| `/gio-hang` | Giỏ khách (`localStorage`) / giỏ server + gợi ý mua kèm | Client |
+| `/gio-hang` | Giỏ khách (`localStorage`) / giỏ server | Client |
 | `/thanh-toan` | Chọn phí vận chuyển, địa chỉ/SĐT, đặt đơn | Client |
 | `/dang-nhap` | Đăng nhập / đăng ký, đồng bộ giỏ khách sau đăng nhập | Client |
 | `/don-hang` | Lịch sử đơn hàng, huỷ đơn `pending` | Client |

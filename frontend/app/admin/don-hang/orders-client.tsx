@@ -3,7 +3,7 @@
 import { useCallback, useEffect, useState } from "react";
 import { api } from "@/lib/api";
 import type { AdminOrder, Pagination } from "@/lib/types";
-import { dateTime, money, ORDER_STATUS_LABELS } from "@/lib/format";
+import { dateTime, money, ORDER_STATUS_LABELS, PAYMENT_METHOD_LABELS } from "@/lib/format";
 import { useStore } from "@/components/store";
 import { Button } from "@/components/ui";
 import {
@@ -59,6 +59,9 @@ export default function AdminOrdersClient() {
   const [error, setError] = useState<string | null>(null);
   const [busyId, setBusyId] = useState<number | null>(null);
   const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(null);
+  const isVietQr = detailOrder?.paymentMethod === "vietqr";
+  const isMomo = detailOrder?.paymentMethod === "momo";
+  const isOnline = isMomo || isVietQr;
 
   const load = useCallback(async (filters: Filters, nextPage: number) => {
     setLoading(true);
@@ -319,6 +322,9 @@ export default function AdminOrdersClient() {
                     {ORDER_STATUS_LABELS[detailOrder.status] ?? detailOrder.status}
                   </Pill>
                 </div>
+                {detailOrder.paymentMethod ? (
+                  <p className="text-sm text-muted">{PAYMENT_METHOD_LABELS[detailOrder.paymentMethod] ?? detailOrder.paymentMethod}</p>
+                ) : null}
                 <div className="flex items-center gap-2">
                   <span className="text-muted">Thanh toán:</span>
                   <Pill tone={detailOrder.paymentStatus === "paid" ? "ok" : "bad"}>
@@ -333,6 +339,12 @@ export default function AdminOrdersClient() {
                 </span>
               </div>
             </div>
+            {detailOrder.paymentReference ? (
+              <p className="text-sm text-muted">Mã giao dịch <strong className="text-ink">{detailOrder.paymentReference}</strong></p>
+            ) : null}
+            {isOnline && detailOrder.status === "cancelled" && detailOrder.paymentStatus === "paid" ? (
+              <p className="text-sm text-danger">Đơn đã hủy có khoản thanh toán. Cần đối soát để xử lý hoàn tiền.</p>
+            ) : null}
 
             {/* Danh sách sản phẩm */}
             <div>
@@ -360,7 +372,10 @@ export default function AdminOrdersClient() {
                 Thao tác đơn hàng
               </p>
               <div className="flex flex-col gap-2 sm:flex-row sm:flex-wrap sm:items-center">
-                {NEXT_STATUS[detailOrder.status]?.map((next) => (
+                {NEXT_STATUS[detailOrder.status]?.filter(next => !isOnline ||
+                  (next.value !== "cancelled" || detailOrder.paymentStatus !== "paid") &&
+                  (next.value !== "shipping" || detailOrder.paymentStatus === "paid"),
+                ).map((next) => (
                   <button
                     key={next.value}
                     type="button"
@@ -382,7 +397,7 @@ export default function AdminOrdersClient() {
                   </button>
                 ))}
 
-                {detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" ? (
+                {detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" && !isOnline ? (
                   <button
                     type="button"
                     disabled={busyId === detailOrder.id}
@@ -399,10 +414,41 @@ export default function AdminOrdersClient() {
                   </button>
                 ) : null}
 
-                {(!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || detailOrder.status === "cancelled")) ? (
+                {!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || (!isVietQr && detailOrder.status === "cancelled")) ? (
                   <span className="text-xs text-muted">Đơn hàng đã hoàn tất hoặc đã huỷ, không còn thao tác khả dụng.</span>
                 ) : null}
               </div>
+              {isMomo && detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" ? (
+                <p className="mt-2 text-sm text-muted">Đang chờ thông báo thanh toán từ MoMo.</p>
+              ) : null}
+              {isVietQr && detailOrder.paymentStatus !== "paid" ? (
+                <form key={detailOrder.id} className="mt-4 space-y-3" onSubmit={(event) => {
+                  event.preventDefault();
+                  const data = new FormData(event.currentTarget);
+                  void patch(detailOrder, () => api.admin.setOrderPayment(detailOrder.id, "paid", {
+                    transferContent: String(data.get("transferContent") ?? ""),
+                    amount: Number(data.get("amount")),
+                    reference: String(data.get("reference") ?? ""),
+                  }), `Đã đối soát thanh toán ${detailOrder.code}.`);
+                }}>
+                  <p className="text-sm text-muted">Đối chiếu sao kê ngân hàng. Nội dung dự kiến <strong className="text-ink">{detailOrder.code.replaceAll("-", "").toUpperCase()}</strong>.</p>
+                  <div className="grid gap-2 sm:grid-cols-3">
+                    <label className="space-y-1 text-xs font-medium">
+                      Nội dung đã nhận
+                      <TextInput name="transferContent" required maxLength={100} />
+                    </label>
+                    <label className="space-y-1 text-xs font-medium">
+                      Số tiền đã nhận (đ)
+                      <TextInput name="amount" type="number" required min={1} step={1} />
+                    </label>
+                    <label className="space-y-1 text-xs font-medium">
+                      Mã giao dịch ngân hàng
+                      <TextInput name="reference" required maxLength={100} />
+                    </label>
+                  </div>
+                  <Button type="submit" disabled={busyId === detailOrder.id}>Xác nhận đối soát VietQR</Button>
+                </form>
+              ) : null}
             </div>
           </div>
         </Modal>

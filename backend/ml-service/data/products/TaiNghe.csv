@@ -62,3 +62,66 @@ product_id,name,category,brand,price,color,connectivity,headphone_type,has_mic,h
 215,Audio-Technica ATH-M20x,Tai nghe,Audio-Technica,1390000.0,Đen,wired_3.5mm,over_ear,False,False
 216,Beyerdynamic DT 770 Pro 80 Ohm,Tai nghe,Beyerdynamic,3990000.0,Xám Đen,wired_3.5mm,over_ear,False,False
 217,Beyerdynamic DT 990 Pro 250 Ohm,Tai nghe,Beyerdynamic,4190000.0,Xám Đen,wired_3.5mm,over_ear,False,False
+568,HyperX Cloud II [Demo 155],Tai nghe,HyperX,1890000.0,Đỏ Đen,wired_3.5mm,over_ear,True,False
+569,HyperX Cloud II [Demo 156],Tai nghe,HyperX,1890000.0,Xám Đen,wired_3.5mm,over_ear,True,False
+570,HyperX Cloud II [Demo 157],Tai nghe,HyperX,2990000.0,Đỏ Đen,wireless_2.4g,over_ear,True,False
+571,HyperX Cloud III [Demo 158],Tai nghe,HyperX,2090000.0,Đen,wired_3.5mm,over_ear,True,False
+572,HyperX Cloud III [Demo 159],Tai nghe,HyperX,2090000.0,Đỏ Đen,wired_3.5mm,over_ear,True,False
+573,HyperX Cloud III Wireless [Demo 160],Tai nghe,HyperX,3490000.0,Đen,wireless_2.4g,over_ear,True,False
+574,HyperX Cloud Alpha [Demo 161],Tai nghe,HyperX,2190000.0,Đen,wired_3.5mm,over_ear,True,False
+575,HyperX Cloud Alpha [Demo 162],Tai nghe,HyperX,4490000.0,Đỏ Đen,wireless_2.4g,over_ear,True,False
+576,HyperX Cloud Stinger 2 Core [Demo 163],Tai nghe,HyperX,790000.0,Đen,wired_3.5mm,over_ear,True,False
+577,HyperX Cloud Stinger 2 [Demo 164],Tai nghe,HyperX,1790000.0,Đen,wireless_2.4g,over_ear,True,False
+578,Logitech G Pro X Gaming Headset [Demo 165],Tai nghe,Logitech,2490000.0,Đen,wired_3.5mm,over_ear,True,False
+579,Logitech G Pro X 2 [Demo 166],Tai nghe,Logitech,5490000.0,Đen,wireless_2.4g,over_ear,True,False
+580,Logitech G Pro X 2 [Demo 167],Tai nghe,Logitech,5490000.0,Trắng,wireless_2.4g,over_ear,True,False
+581,Logitech G Pro X 2 [Demo 168],Tai nghe,Logitech,5490000.0,Hồng Magenta,wireless_2.4g,over_ear,True,False
+582,Logitech G435 [Demo 169],Tai nghe,Logitech,1290000.0,Đen Neon,wireless_2.4g,over_ear,True,False
+583,Logitech G435 [Demo 170],Tai nghe,Logitech,1290000.0,Trắng Xanh,wireless_2.4g,over_ear,True,False
+584,Logitech G435 [Demo 171],Tai nghe,Logitech,1290000.0,Xanh Hồng,wireless_2.4g,over_ear,True,False
+585,Logitech G733 RGB [Demo 172],Tai nghe,Logitech,2790000.0,Đen,wireless_2.4g,over_ear,True,False
+586,Logitech G733 RGB [Demo 173],Tai nghe,Logitech,2790000.0,Trắng,wireless_2.4g,over_ear,True,False
+587,Logitech G335 Gaming Headset [Demo 174],Tai nghe,Logitech,1090000.0,Đen,wired_3.5mm,over_ear,True,False
+588,Logitech G535 [Demo 175],Tai nghe,Logitech,2090000.0,Đen,wireless_2.4g,over_ear,True,False
+589,Razer BlackShark V2 X [Demo 176],Tai nghe,Razer,1190000.0,Đen,wired_3.5mm,over_ear,True,False
+590,Razer BlackShark V2 X [Demo 177],Tai nghe,Razer,1290000.0,Trắng,wired_3.5mm,over_ear,True,False
+591,Razer BlackShark V2 Pro 2023 [Demo 178],Tai nghe,Razer,4490000.0,Đen,wireless_2.4g,over_ear,True,False
+592,Razer BlackShark V2 Pro 2023 [Demo 179],Tai nghe,Razer,4490000.0,Trắng,wireless_2.4g,over_ear,True,False
+593,Razer Barracuda X 2022 [Demo 180],Tai nghe,Razer,2190000.0,Đen,wireless_2.4g,over_ear,True,False
+594,Razer Barracuda X 2022 [Demo 181],Tai nghe,Razer,2290000.0,Trắng,wireless_2.4g,over_ear,True,False
+595,Razer Barracuda Pro [Demo 182],Tai nghe,Razer,5990000.0,Đen,wireless_2.4g,over_ear,True,True
+596,Razer Kraken V3 X USB [Demo 183],Tai nghe,Razer,1290000.0,Đen,wired_3.5mm,over_ear,True,False
+597,Razer Kraken Kitty V2 RGB [Demo 184],Tai nghe,Razer,2490000.0,Hồng Quartz,wired_3.5mm,over_ear,True,False
+598,SteelSeries Arctis Nova 1 [Demo 185],Tai nghe,SteelSeries,1590000.0,Đen,wired_3.5mm,over_ear,True,False
+599,SteelSeries Arctis Nova 1 [Demo 186],Tai nghe,SteelSeries,1590000.0,Trắng,wired_3.5mm,over_ear,True,False
+600,SteelSeries Arctis Nova 3 RGB [Demo 187],Tai nghe,SteelSeries,2490000.0,Đen,wired_3.5mm,over_ear,True,False
+601,SteelSeries Arctis Nova 7 [Demo 188],Tai nghe,SteelSeries,4590000.0,Đen,wireless_2.4g,over_ear,True,False
+602,SteelSeries Arctis Nova 7P [Demo 189],Tai nghe,SteelSeries,4690000.0,Trắng,wireless_2.4g,over_ear,True,False
+603,SteelSeries Arctis Nova Pro [Demo 190],Tai nghe,SteelSeries,8990000.0,Đen,wireless_2.4g,over_ear,True,True
+604,Corsair HS55 Stereo [Demo 191],Tai nghe,Corsair,1190000.0,Đen,wired_3.5mm,over_ear,True,False
+605,Corsair HS80 RGB [Demo 192],Tai nghe,Corsair,3490000.0,Đen Than,wireless_2.4g,over_ear,True,False
+606,Corsair Void RGB Elite [Demo 193],Tai nghe,Corsair,2390000.0,Đen Than,wireless_2.4g,over_ear,True,False
+607,Corsair Virtuoso RGB XT [Demo 194],Tai nghe,Corsair,5990000.0,Bạc Xám,wireless_2.4g,over_ear,True,False
+608,Asus ROG Delta S RGB [Demo 195],Tai nghe,ASUS,4290000.0,Đen,wired_3.5mm,over_ear,True,False
+609,Asus ROG Delta S [Demo 196],Tai nghe,ASUS,4790000.0,Đen,wireless_2.4g,over_ear,True,False
+610,Asus TUF Gaming H3 [Demo 197],Tai nghe,ASUS,890000.0,Xám,wired_3.5mm,over_ear,True,False
+611,EPOS Sennheiser GSP 300 [Demo 198],Tai nghe,EPOS Sennheiser,1790000.0,Đen Xanh,wired_3.5mm,over_ear,True,False
+612,EPOS Sennheiser H6PRO Closed Acoustic [Demo 199],Tai nghe,EPOS Sennheiser,4290000.0,Xanh Đen,wired_3.5mm,over_ear,True,False
+613,EPOS Sennheiser H6PRO Open Acoustic [Demo 200],Tai nghe,EPOS Sennheiser,4290000.0,Trắng,wired_3.5mm,over_ear,True,False
+614,Sony INZONE H3 Gaming Headset [Demo 201],Tai nghe,Sony,1790000.0,Trắng Đen,wired_3.5mm,over_ear,True,False
+615,Sony INZONE H5 Gaming Headset [Demo 202],Tai nghe,Sony,3490000.0,Trắng,wireless_2.4g,over_ear,True,False
+616,Sony INZONE H9 Noise Canceling [Demo 203],Tai nghe,Sony,5990000.0,Trắng,wireless_2.4g,over_ear,True,True
+617,Sony INZONE Buds True Gaming [Demo 204],Tai nghe,Sony,4490000.0,Trắng,wireless_2.4g,in_ear,True,True
+618,Sony WH-1000XM5 Wireless Noise Cancelling [Demo 205],Tai nghe,Sony,7990000.0,Đen,bluetooth,over_ear,True,True
+619,Moondrop Chu II Type-C [Demo 206],Tai nghe,Moondrop,550000.0,Đen Bạc,wired_3.5mm,in_ear,True,False
+620,Moondrop Aria 2 High-Performance IEM [Demo 207],Tai nghe,Moondrop,1990000.0,Bạc,wired_3.5mm,in_ear,False,False
+621,Tangzu Wan'er S.G Gaming IEM [Demo 208],Tai nghe,Tangzu,450000.0,Trắng Trong,wired_3.5mm,in_ear,True,False
+622,7Hz Zero 2 IEM [Demo 209],Tai nghe,7Hz,550000.0,Cam Bạc,wired_3.5mm,in_ear,True,False
+623,KZ Castor Harman Target IEM [Demo 210],Tai nghe,KZ,390000.0,Bạc Đen,wired_3.5mm,in_ear,True,False
+624,Truthear x Crinacle Zero:RED [Demo 211],Tai nghe,Truthear,1390000.0,Đỏ Trong,wired_3.5mm,in_ear,False,False
+625,Truthear Hexa Hybrid 1DD+3BA [Demo 212],Tai nghe,Truthear,1990000.0,Đen Nhám,wired_3.5mm,in_ear,False,False
+626,Shure SE215 Special Edition [Demo 213],Tai nghe,Shure,2690000.0,Xanh Trong,wired_3.5mm,in_ear,False,False
+627,Audio-Technica ATH-M50x [Demo 214],Tai nghe,Audio-Technica,3790000.0,Đen,wired_3.5mm,over_ear,False,False
+628,Audio-Technica ATH-M20x [Demo 215],Tai nghe,Audio-Technica,1390000.0,Đen,wired_3.5mm,over_ear,False,False
+629,Beyerdynamic DT 770 Pro 80 Ohm [Demo 216],Tai nghe,Beyerdynamic,3990000.0,Xám Đen,wired_3.5mm,over_ear,False,False
+630,Beyerdynamic DT 990 Pro 250 Ohm [Demo 217],Tai nghe,Beyerdynamic,4190000.0,Xám Đen,wired_3.5mm,over_ear,False,False

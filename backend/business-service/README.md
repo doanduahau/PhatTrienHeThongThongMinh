@@ -207,7 +207,6 @@ Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
 | PUT | `/api/cart/items/:productId` | `{ quantity }` — 0 là xoá |
 | DELETE | `/api/cart/items/:productId` | Xoá 1 dòng |
 | DELETE | `/api/cart` | Xoá toàn bộ giỏ |
-| GET | `/api/cart/suggestions` | `?limit` — gợi ý mua kèm (FP-Growth), giỏ rỗng trả featured |
 
 ### Đơn hàng
 

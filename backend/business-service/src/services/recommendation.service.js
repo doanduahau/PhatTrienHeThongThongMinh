@@ -114,58 +114,6 @@ export const getProductBundles = async (productId, limit = 4) => {
   return { source: "ml", model: response?.model ?? null, items };
 };
 
-/** Gợi ý mua kèm theo giỏ hàng (FP-Growth). */
-export const getCartSuggestions = async (userId, limit = 6) => {
-  const cart = await prisma.cart.findUnique({
-    where: { userId },
-    include: { items: true },
-  });
-  const cartProductIds = cart?.items.map((item) => item.productId) ?? [];
-
-  if (cartProductIds.length === 0) {
-    return { source: "fallback", reason: "empty_cart", model: null, items: await fallbackFeatured(undefined, limit) };
-  }
-
-  const response = await mlClient.bundles(cartProductIds, limit);
-  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
-
-  if (items.length === 0) {
-    const cartProducts = await prisma.product.findMany({
-      where: { id: { in: cartProductIds } },
-      select: { categoryId: true },
-    });
-    const categoryIds = [...new Set(cartProducts.map((row) => row.categoryId))];
-
-    const candidates = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        id: { notIn: cartProductIds },
-        ...(categoryIds.length ? { categoryId: { in: categoryIds } } : {}),
-      },
-      select: { id: true },
-    });
-    for (let i = candidates.length - 1; i > 0; i -= 1) {
-      const j = Math.floor(Math.random() * (i + 1));
-      [candidates[i], candidates[j]] = [candidates[j], candidates[i]];
-    }
-    const pickedIds = candidates.slice(0, limit).map((c) => c.id);
-    const fallbackRows = pickedIds.length
-      ? await prisma.product.findMany({
-          where: { id: { in: pickedIds } },
-          include: productInclude,
-        })
-      : [];
-    const byId = new Map(fallbackRows.map((row) => [row.id, row]));
-    items = pickedIds
-      .map((id) => byId.get(id))
-      .filter(Boolean)
-      .map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
-    return { source: "fallback", reason: "no_rules", model: null, items };
-  }
-
-  return { source: "ml", model: response.model ?? null, items };
-};
-
 /** Gợi ý cá nhân hóa (Cosine + K-Means). Cold-start -> featured. */
 export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
   const { preferences } = await getPreferences(userId);
