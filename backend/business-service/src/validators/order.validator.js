@@ -80,4 +80,9 @@ export const updatePaymentStatusSchema = z.object({
   paymentStatus: z.enum(Object.values(PAYMENT_STATUS), {
     errorMap: () => ({ message: `paymentStatus chỉ nhận: ${Object.values(PAYMENT_STATUS).join(", ")}` }),
   }),
+  reconciliation: z.object({
+    transferContent: z.string().trim().min(1).max(100).transform(value => value.toUpperCase()),
+    amount: z.number().int().positive().safe(),
+    reference: z.string().trim().min(1).max(100).regex(/^[a-z0-9-]+$/i).transform(value => value.toUpperCase()),
+  }).optional(),
 });

@@ -17,3 +17,21 @@ product_id,name,category,brand,price,color,pad_type,mouse_control,speed,size
 403,Pulsar Superglide,Lót chuột,Pulsar,1390000.0,White,speed,low,fast,XL
 404,Xraypad Aqua Control Plus,Lót chuột,Xraypad,550000.0,Black,control,high,slow,XL
 405,Xraypad Equate Plus,Lót chuột,Xraypad,550000.0,Grey,control,high,slow,XL
+801,Logitech G640 [Demo 388],Lót chuột,Logitech,690000.0,Black,control,high,medium,L
+802,Logitech G840 [Demo 389],Lót chuột,Logitech,990000.0,Black,control,high,medium,XL
+803,Razer Gigantus V2 [Demo 390],Lót chuột,Razer,390000.0,Black,control,medium,medium,M
+804,Razer Strider [Demo 391],Lót chuột,Razer,890000.0,Black,hybrid,medium,fast,L
+805,SteelSeries QcK Heavy [Demo 392],Lót chuột,SteelSeries,590000.0,Black,control,high,slow,L
+806,SteelSeries QcK Prism RGB [Demo 393],Lót chuột,SteelSeries,1190000.0,Black,control,medium,medium,XL
+807,Zowie G-SR-SE [Demo 394],Lót chuột,Zowie,890000.0,Đỏ,control,high,slow,L
+808,Zowie GTF-X Speed [Demo 395],Lót chuột,Zowie,790000.0,Black,speed,low,fast,L
+809,Artisan Hien Soft [Demo 396],Lót chuột,Artisan,1290000.0,Black,speed,medium,fast,XL
+810,Artisan Zero Soft [Demo 397],Lót chuột,Artisan,1290000.0,Black,control,high,slow,XL
+811,LGG Saturn Pro [Demo 398],Lót chuột,LGG,1490000.0,Black,control,high,slow,XL
+812,LGG Venus Pro [Demo 399],Lót chuột,LGG,1490000.0,White,speed,low,fast,XL
+813,VXE Sirius Wireless Charging Pad [Demo 400],Lót chuột,VXE,690000.0,Black,hybrid,medium,medium,L
+814,HyperX Fury S Pro [Demo 401],Lót chuột,HyperX,490000.0,Black,control,medium,medium,XL
+815,Corsair MM350 Pro [Demo 402],Lót chuột,Corsair,590000.0,Black,control,medium,medium,XL
+816,Pulsar Superglide [Demo 403],Lót chuột,Pulsar,1390000.0,White,speed,low,fast,XL
+817,Xraypad Aqua Control Plus [Demo 404],Lót chuột,Xraypad,550000.0,Black,control,high,slow,XL
+818,Xraypad Equate Plus [Demo 405],Lót chuột,Xraypad,550000.0,Grey,control,high,slow,XL

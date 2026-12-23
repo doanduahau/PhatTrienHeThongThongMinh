@@ -6,6 +6,7 @@ import type {
   AdminReviewList,
   Brand,
   Cart,
+  CheckoutPaymentMethod,
   Category,
   CategorySpec,
   CategorySpecInput,
@@ -38,6 +39,8 @@ import type {
   StatsOverview,
   TopProduct,
   User,
+  VietQrPayment,
+  VietQrReconciliation,
 } from "./types";
 
 // Cổng 5001 vì macOS chạy ControlCenter/AirPlay Receiver trên 5000; .env.example vẫn là 3000.
@@ -256,11 +259,16 @@ export const api = {
 
   orders: (params: QueryParams = {}) =>
     authRequest<OrderList>(`orders${buildQuery(params)}`),
+  order: (id: number) => authRequest<Order>(`orders/${id}`),
+  paymentInfo: () => request<{ methods: (CheckoutPaymentMethod | "bank_transfer")[] }>("/api/payment-info", { cache: "no-store" }),
   checkout: (payload: {
     shippingMethodId: string;
     shippingAddress: string;
     shippingPhone: string;
+    paymentMethod: CheckoutPaymentMethod;
   }) => authRequest<Order>("orders", { method: "POST", body: payload }),
+  startMomo: (id: number) => authRequest<{ payUrl: string }>(`orders/${id}/payment/momo`, { method: "POST" }),
+  vietQr: (id: number) => authRequest<VietQrPayment>(`orders/${id}/payment/vietqr`),
   cancelOrder: (id: number) =>
     authRequest<Order>(`orders/${id}/cancel`, { method: "PATCH" }),
 
@@ -276,10 +284,10 @@ export const api = {
         method: "PATCH",
         body: { status },
       }),
-    setOrderPayment: (id: number, paymentStatus: string) =>
+    setOrderPayment: (id: number, paymentStatus: string, reconciliation?: VietQrReconciliation) =>
       authRequest<AdminOrder>(`admin/orders/${id}/payment`, {
         method: "PATCH",
-        body: { paymentStatus },
+        body: { paymentStatus, reconciliation },
       }),
 
     customers: (params: QueryParams = {}) =>

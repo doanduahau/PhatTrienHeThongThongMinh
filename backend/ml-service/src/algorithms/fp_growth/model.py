@@ -26,7 +26,7 @@ class FPGrowthRecommender:
         self.item_support: dict[str, float] = {}
 
     def fit_from_db(self) -> "FPGrowthRecommender":
-        """Nạp dữ liệu đơn hàng và giỏ hàng trực tiếp từ PostgreSQL Supabase để khai phá luật mua kèm."""
+        """Nạp dữ liệu đơn hàng trực tiếp từ PostgreSQL Supabase để khai phá luật mua kèm."""
         from src.db.repository import fetch_order_transactions
 
         transactions = fetch_order_transactions()

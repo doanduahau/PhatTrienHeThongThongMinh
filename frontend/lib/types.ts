@@ -205,12 +205,27 @@ export type OrderItem = {
   product?: Product;
 };
 
+export type CheckoutPaymentMethod = "cod" | "momo" | "vietqr";
+
+export type VietQrPayment = {
+  qrUrl: string;
+  bankName: string;
+  account: string;
+  holder: string;
+  amount: number;
+  transferContent: string;
+};
+
+export type VietQrReconciliation = { transferContent: string; amount: number; reference: string };
+
 export type Order = {
   id: number;
   code?: string;
   status: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
   createdAt: string;
   totalAmount: number;
+  paymentMethod?: string;
+  paymentStatus?: string;
   shippingAddress: string;
   shippingPhone?: string;
   shippingMethod?: { name: string };
@@ -229,6 +244,7 @@ export type AdminOrder = {
   status: Order["status"];
   paymentMethod?: string;
   paymentStatus?: string;
+  paymentReference?: string | null;
   totalAmount: number;
   shippingAddress: string;
   shippingPhone?: string;

@@ -37,4 +37,11 @@ export const env = {
   bankName: process.env.BANK_NAME || "",
   bankAccount: process.env.BANK_ACCOUNT || "",
   bankHolder: process.env.BANK_HOLDER || "",
+  vietQrBankId: (process.env.VIETQR_BANK_ID || "").trim(),
+  vietQrTemplate: (process.env.VIETQR_TEMPLATE || "qr_only").trim(),
+  momoPartnerCode: (process.env.MOMO_PARTNER_CODE || "").trim(),
+  momoAccessKey: (process.env.MOMO_ACCESS_KEY || "").trim(),
+  momoSecretKey: (process.env.MOMO_SECRET_KEY || "").trim(),
+  momoIpnUrl: (process.env.MOMO_IPN_URL || "").trim(),
+  momoEnvironment: process.env.MOMO_ENV || "sandbox",
 };

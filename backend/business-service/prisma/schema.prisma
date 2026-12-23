@@ -118,6 +118,8 @@ model Order {
   status           String   @default("pending") @db.VarChar(50)
   paymentMethod    String   @default("cod") @map("payment_method") @db.VarChar(20)
   paymentStatus    String   @default("unpaid") @map("payment_status") @db.VarChar(20)
+  paymentReference String?  @map("payment_reference") @db.VarChar(100)
+  momoRequestId    String?  @unique @map("momo_request_id") @db.Uuid
   shippingAddress  String   @map("shipping_address") @db.Text
   shippingPhone    String   @map("shipping_phone") @db.VarChar(20)
   createdAt        DateTime @default(now()) @map("created_at")
@@ -128,6 +130,7 @@ model Order {
 
   @@index([userId])
   @@index([status])
+  @@unique([paymentMethod, paymentReference])
   @@map("orders")
 }
 

@@ -311,7 +311,6 @@ Các endpoint storefront gợi ý & tìm kiếm thông minh:
 | GET | `/api/products/search/smart?q&page&limit` | — | Tìm kiếm thông minh (ML parse thuộc tính + Prisma) |
 | GET | `/api/products/:id/similar?limit` | — | Sản phẩm tương tự |
 | GET | `/api/products/:id/bundles?limit` | — | Sản phẩm thường mua kèm theo sản phẩm |
-| GET | `/api/cart/suggestions?limit` | Đăng nhập | Gợi ý mua kèm theo giỏ hàng |
 | GET | `/api/recommendations/featured?categoryId&limit` | — | Sản phẩm nổi bật |
 | GET | `/api/recommendations/for-you?limit&slug` | Đăng nhập | Gợi ý cá nhân hóa (hỗ trợ lọc theo nhiều `slug` danh mục) |
 | GET | `/api/recommendations/ml-status` | Admin | Health + URL của ML |
