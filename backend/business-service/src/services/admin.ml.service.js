@@ -73,6 +73,20 @@ export const getAutoLearn = async () =>
 export const updateAutoLearn = async (body) =>
   (await handleResponse(await mlClient.updateAutoLearn(body))).json();
 
+export const getBundleGroups = async () => {
+  const { groups } = await (await handleResponse(await mlClient.bundleGroups())).json();
+  const ids = [...new Set(groups.flat().map(Number))].filter(Number.isSafeInteger);
+  const products = await prisma.product.findMany({
+    where: { id: { in: ids }, isActive: true },
+    select: { id: true, name: true, imageUrl: true },
+  });
+  const byId = new Map(products.map((product) => [String(product.id), product]));
+  return groups.flatMap((group) => {
+    const items = group.map((id) => byId.get(id));
+    return items.every(Boolean) ? [items] : [];
+  });
+};
+
 export const getCuration = async () => {
   const [mlRes, searchSamples] = await Promise.all([
     mlClient.curation().then(handleResponse).then((res) => res.json()),
@@ -91,6 +105,9 @@ export const updateFeaturedRules = async (body) =>
 
 export const addBundleSample = async (body) =>
   (await handleResponse(await mlClient.addBundleSample(body))).json();
+
+export const updateBundleSample = async (id, body) =>
+  (await handleResponse(await mlClient.updateBundleSample(id, body))).json();
 
 export const deleteBundleSample = async (id) =>
   (await handleResponse(await mlClient.deleteBundleSample(id))).json();

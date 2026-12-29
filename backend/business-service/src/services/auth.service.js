@@ -165,25 +165,28 @@ export const forgotPassword = async (email) => {
   await sendMailSafe({
     to: user.email,
     subject: "Đặt lại mật khẩu - Gear Shop",
-    text: `Mã đặt lại mật khẩu: ${token}\nHoặc mở link: ${env.appUrl}/reset-password?token=${token}\nMã hết hạn sau ${RESET_TOKEN_TTL_MINUTES} phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
+    text: `Mở liên kết để đặt lại mật khẩu: ${new URL(`/quen-mat-khau?token=${encodeURIComponent(token)}`, env.appUrl).href}\nLiên kết hết hạn sau ${RESET_TOKEN_TTL_MINUTES} phút. Nếu bạn không yêu cầu, hãy bỏ qua email này.`,
   });
   return { sent: true };
 };
 
 export const resetPassword = async (token, newPassword) => {
+  const resetTokenHash = hashToken(token);
   const user = await prisma.user.findFirst({
-    where: { resetTokenHash: hashToken(token), resetTokenExpires: { gt: new Date() } },
+    where: { resetTokenHash, resetTokenExpires: { gt: new Date() } },
+    select: { id: true },
   });
   if (!user) throw badRequest("Token không hợp lệ hoặc đã hết hạn!");
 
-  await prisma.user.update({
-    where: { id: user.id },
+  const result = await prisma.user.updateMany({
+    where: { id: user.id, resetTokenHash, resetTokenExpires: { gt: new Date() } },
     data: {
       password: await hashPassword(newPassword),
       resetTokenHash: null,
       resetTokenExpires: null,
     },
   });
+  if (!result.count) throw badRequest("Token không hợp lệ hoặc đã hết hạn!");
   return { reset: true };
 };
 

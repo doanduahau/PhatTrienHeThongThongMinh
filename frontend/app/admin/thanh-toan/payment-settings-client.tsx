@@ -46,54 +46,54 @@ export default function PaymentSettingsClient() {
           <fieldset disabled={busy} className="min-w-0 disabled:opacity-70">
             <legend className="sr-only">Phương thức thanh toán</legend>
             <div className="grid gap-4 sm:gap-5 xl:grid-cols-[minmax(0,2fr)_minmax(0,1fr)]">
-            <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-bg p-4 sm:p-5 xl:col-span-2">
-              <h2 className="text-sm font-semibold">Thanh toán khi nhận hàng (COD)</h2>
-              <Pill tone="ok">Luôn bật</Pill>
-            </div>
-
-            <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="vietqr-settings">
-              <h2 id="vietqr-settings" className="text-sm font-semibold">VietQR</h2>
-              <div className="grid gap-4 sm:grid-cols-3">
-                <label className="block min-w-0 space-y-1 text-sm font-medium">
-                  <span>Tên chủ tài khoản</span>
-                  <TextInput value={settings.vietQrRecipient.holder} maxLength={100}
-                    onChange={(event) => setSettings({
-                      ...settings, vietQrRecipient: { ...settings.vietQrRecipient, holder: event.target.value },
-                    })} />
-                </label>
-                <label className="block min-w-0 space-y-1 text-sm font-medium">
-                  <span>Ngân hàng</span>
-                  <Select value={settings.vietQrRecipient.bankCode}
-                    onChange={(event) => setSettings({
-                      ...settings, vietQrRecipient: { ...settings.vietQrRecipient, bankCode: event.target.value },
-                    })}>
-                    <option value="">Chọn ngân hàng</option>
-                    {settings.banks.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
-                  </Select>
-                </label>
-                <label className="block min-w-0 space-y-1 text-sm font-medium">
-                  <span>Số tài khoản</span>
-                  <TextInput value={settings.vietQrRecipient.account} inputMode="numeric" pattern="[0-9]*" maxLength={19}
-                    onChange={(event) => setSettings({
-                      ...settings, vietQrRecipient: { ...settings.vietQrRecipient, account: event.target.value },
-                    })} />
-                </label>
+              <div className="flex flex-wrap items-center justify-between gap-3 rounded-card border border-line bg-bg p-4 sm:p-5 xl:col-span-2">
+                <h2 className="text-sm font-semibold">Thanh toán khi nhận hàng (COD)</h2>
+                <Pill tone="ok">Luôn bật</Pill>
               </div>
-            </section>
 
-            <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="momo-settings">
-              <h2 id="momo-settings" className="text-sm font-semibold">MoMo</h2>
-              <label className="block max-w-sm space-y-1 text-sm font-medium">
-                <span>Số điện thoại nhận tiền</span>
-                <TextInput type="tel" value={settings.momoPhone} pattern="0[35789][0-9]{8}" maxLength={10}
-                  onChange={(event) => setSettings({ ...settings, momoPhone: event.target.value })} />
-              </label>
-            </section>
+              <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="vietqr-settings">
+                <h2 id="vietqr-settings" className="text-sm font-semibold">VietQR</h2>
+                <div className="grid gap-4 sm:grid-cols-3">
+                  <label className="block min-w-0 space-y-1 text-sm font-medium">
+                    <span>Tên chủ tài khoản</span>
+                    <TextInput value={settings.vietQrRecipient.holder} maxLength={100}
+                      onChange={(event) => setSettings({
+                        ...settings, vietQrRecipient: { ...settings.vietQrRecipient, holder: event.target.value },
+                      })} />
+                  </label>
+                  <label className="block min-w-0 space-y-1 text-sm font-medium">
+                    <span>Ngân hàng</span>
+                    <Select value={settings.vietQrRecipient.bankCode}
+                      onChange={(event) => setSettings({
+                        ...settings, vietQrRecipient: { ...settings.vietQrRecipient, bankCode: event.target.value },
+                      })}>
+                      <option value="">Chọn ngân hàng</option>
+                      {settings.banks.map(({ code, name }) => <option key={code} value={code}>{name}</option>)}
+                    </Select>
+                  </label>
+                  <label className="block min-w-0 space-y-1 text-sm font-medium">
+                    <span>Số tài khoản</span>
+                    <TextInput value={settings.vietQrRecipient.account} inputMode="numeric" pattern="[0-9]*" maxLength={19}
+                      onChange={(event) => setSettings({
+                        ...settings, vietQrRecipient: { ...settings.vietQrRecipient, account: event.target.value },
+                      })} />
+                  </label>
+                </div>
+              </section>
 
-            <div className="flex flex-wrap items-center gap-3 xl:col-span-2">
-              <Button type="submit" disabled={busy}>{busy ? "Đang lưu…" : "Lưu cấu hình"}</Button>
-              <span role="status" className="text-sm text-muted">{saved ? "Đã lưu cấu hình." : ""}</span>
-            </div>
+              <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="momo-settings">
+                <h2 id="momo-settings" className="text-sm font-semibold">MoMo</h2>
+                <label className="block max-w-sm space-y-1 text-sm font-medium">
+                  <span>Số điện thoại nhận tiền</span>
+                  <TextInput type="tel" value={settings.momoPhone} pattern="0[35789][0-9]{8}" maxLength={10}
+                    onChange={(event) => setSettings({ ...settings, momoPhone: event.target.value })} />
+                </label>
+              </section>
+
+              <div className="flex flex-wrap items-center gap-3 xl:col-span-2">
+                <Button type="submit" disabled={busy}>{busy ? "Đang lưu…" : "Lưu cấu hình"}</Button>
+                <span role="status" className="text-sm text-muted">{saved ? "Đã lưu cấu hình." : ""}</span>
+              </div>
             </div>
           </fieldset>
         </form>

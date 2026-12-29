@@ -4,6 +4,7 @@ import { env } from "../config/env.js";
 import { vietQrBanks } from "../config/vietqr-banks.js";
 import { AppError, badRequest, forbidden, notFound } from "../utils/AppError.js";
 import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "../utils/constants.js";
+import { sendOrderEmail } from "./order-email.service.js";
 
 const MOMO_HOSTS = { sandbox: "test-payment.momo.vn", production: "payment.momo.vn" };
 const MOMO_REQUEST_FIELDS = ["accessKey", "amount", "extraData", "ipnUrl", "orderId", "orderInfo", "partnerCode", "redirectUrl", "requestId", "requestType"];
@@ -225,5 +226,7 @@ export const acceptMomoNotification = async (data) => {
     if (current?.paymentStatus !== PAYMENT_STATUS.PAID || current.paymentReference !== paymentReference) {
       throw badRequest("Mã giao dịch MoMo khác với giao dịch đã ghi nhận.");
     }
+    return;
   }
+  void sendOrderEmail(order, "paid");
 };

@@ -233,7 +233,7 @@ export default function OrdersPage({ focusedOrderId }: { focusedOrderId: number 
           <EmptyState
             title="Đăng nhập để xem đơn hàng"
             text="Đơn hàng của bạn sẽ được lưu và theo dõi trong tài khoản Gear Shop."
-            href="/dang-nhap?next=/don-hang"
+            href={`/dang-nhap?next=${encodeURIComponent(focusedOrderId ? `/don-hang?order=${focusedOrderId}` : "/don-hang")}`}
             cta="Đăng nhập"
           />
         ) : message ? (

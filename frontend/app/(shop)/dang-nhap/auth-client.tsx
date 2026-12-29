@@ -1,5 +1,6 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
 import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
@@ -8,7 +9,7 @@ import { Button, Container } from "@/components/ui";
 
 /** Chỉ nhận đường dẫn nội bộ để tránh chuyển hướng ra ngoài. */
 const safeNext = (requested: string | null) =>
-  requested && /^\/[a-z0-9\-/]*(\?.*)?$/i.test(requested) ? requested : "/don-hang";
+  requested && /^\/(?!\/)[a-z0-9\-/]*(\?.*)?$/i.test(requested) ? requested : "/don-hang";
 
 function AuthForms() {
   const router = useRouter();
@@ -117,6 +118,9 @@ function AuthForms() {
                 <label htmlFor="password" className={label}>Mật khẩu</label>
                 <input id="password" name="password" type="password" autoComplete="current-password" required className={field} />
               </div>
+              <Link href="/quen-mat-khau" className="inline-block text-sm font-medium text-accent hover:underline">
+                Quên mật khẩu?
+              </Link>
               <Button type="submit" size="lg" disabled={busy} className="w-full">
                 {busy ? "Đang đăng nhập..." : "Đăng nhập"}
               </Button>

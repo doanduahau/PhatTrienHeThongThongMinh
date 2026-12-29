@@ -91,8 +91,16 @@ def test_admin_status_auto_learn_and_curation_crud(monkeypatch, tmp_path: Path):
     bs_data = bs.json()
     assert bs_data["main_product_id"] == "1"
     assert bs_data["companion_product_ids"] == ["2", "3"]
+    url = f"/admin/curation/bundle-samples/{bs_data['id']}"
+    changed = client.put(url, json={"main_product_id": 3, "companion_product_ids": [4, 3]}, headers=headers)
+    assert changed.status_code == 200
+    assert changed.json() == {**bs_data, "main_product_id": "3", "companion_product_ids": ["4"]}
+    assert store.get_curation()["bundle_samples"] == [changed.json()]
+    assert client.put(url, json={"main_product_id": 3, "companion_product_ids": [3]}, headers=headers).status_code == 400
+    assert store.get_curation()["bundle_samples"] == [changed.json()]
     assert client.delete(f"/admin/curation/bundle-samples/{bs_data['id']}", headers=headers).status_code == 200
     assert client.delete(f"/admin/curation/bundle-samples/{bs_data['id']}", headers=headers).status_code == 404
+    assert client.put(url, json={"main_product_id": 3, "companion_product_ids": [4]}, headers=headers).status_code == 404
 
     # Search samples belong to business-service; obsolete keyword-tag routes stay unavailable.
     assert client.post(

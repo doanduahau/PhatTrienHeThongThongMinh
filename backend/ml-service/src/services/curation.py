@@ -206,6 +206,8 @@ class CurationStore:
         self,
         main_product_id: str | int,
         companion_product_ids: list[str | int],
+        *,
+        sample_id: str | None = None,
     ) -> dict[str, Any]:
         main_id = str(main_product_id).strip()
         if not main_id:
@@ -228,7 +230,16 @@ class CurationStore:
         }
         with self._lock:
             data = self._read_locked()
-            data["bundle_samples"].append(item)
+            samples = data["bundle_samples"]
+            if sample_id is None:
+                samples.append(item)
+            else:
+                index = next((i for i, sample in enumerate(samples) if sample["id"] == sample_id), None)
+                if index is None:
+                    raise KeyError(sample_id)
+                item["id"] = sample_id
+                item["created_at"] = samples[index]["created_at"]
+                samples[index] = item
             self._write_locked(data)
         return copy.deepcopy(item)
 
