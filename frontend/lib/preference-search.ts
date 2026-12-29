@@ -1,17 +1,17 @@
-import type { PreferenceOptions, ShoppingPreferences } from "./types";
+import type { CategoryPreference, PreferenceOptions } from "./types";
 
 export function preferenceReturnPath(requested: string | null) {
   return requested && /^\/[a-z0-9\-/]*(\?.*)?$/i.test(requested) && !requested.startsWith("/so-thich")
     ? requested : "/";
 }
 
-export function hasPreferenceChoices(preferences: ShoppingPreferences) {
+export function hasPreferenceChoices(preferences: CategoryPreference) {
   return Boolean(preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined
     || Object.keys(preferences.attributes ?? {}).length);
 }
 
 /** Keep exact selections alongside the readable query; no language inference is needed. */
-export function preferenceSearchParams(preferences: ShoppingPreferences, options: PreferenceOptions | null) {
+export function preferenceSearchParams(preferences: CategoryPreference, options: PreferenceOptions | null) {
   const category = options?.categories.find((item) => item.slug === preferences.categorySlug);
   if (!category) return null;
   const parts = [category.name.toLowerCase()];

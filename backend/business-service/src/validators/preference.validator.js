@@ -17,3 +17,13 @@ export const preferenceSchema = z.object({
     }
   }
 });
+
+export const savedPreferenceSchema = z.union([
+  preferenceSchema,
+  z.object({
+    categories: z.array(preferenceSchema.refine((value) => Boolean(value.categorySlug)))
+      .min(1)
+      .refine((items) => new Set(items.map((item) => item.categorySlug)).size === items.length,
+        "Danh mục sở thích không được trùng nhau!"),
+  }).strict(),
+]);

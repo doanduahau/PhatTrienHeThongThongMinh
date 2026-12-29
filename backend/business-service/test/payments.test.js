@@ -6,6 +6,7 @@ import request from "supertest";
 import app from "../src/app.js";
 import { env } from "../src/config/env.js";
 import { prisma } from "../src/clients/prisma.client.js";
+import { validatePaymentAtCheckout } from "../src/services/payment.service.js";
 
 after(async () => prisma.$disconnect());
 
@@ -38,6 +39,124 @@ function mockUsers(t) {
 }
 
 const bearer = (id) => `Bearer ${jwt.sign({ id }, env.jwtSecret)}`;
+
+test("checkout advertises configured methods and rejects legacy bank transfers", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  let stored = {
+    momoPhone: "0912345678", vietQrEnabled: true,
+    vietQrRecipient: { bankId: "970436", bankName: "Vietcombank", account: "000111", holder: "GEAR SHOP", template: "qr_only" },
+  };
+  stub(t, prisma.paymentSettings, "findUnique", async () => stored);
+
+  const enabled = await request(app).get("/api/payment-info").expect(200);
+  assert.deepEqual(enabled.body.data, { methods: ["cod", "momo_transfer", "vietqr"] });
+
+  stored = { ...stored, momoPhone: null, vietQrEnabled: false };
+  const disabled = await request(app).get("/api/payment-info").expect(200);
+  assert.deepEqual(disabled.body.data, { methods: ["cod"] });
+
+  await request(app).post("/api/orders")
+    .set("Authorization", bearer(1))
+    .send({ shippingMethodId: "VC-0001", shippingAddress: "Test street", shippingPhone: "0901234567", paymentMethod: "bank_transfer" })
+    .expect(400);
+});
+
+test("only admins can change checkout settings and the public API exposes methods only", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  let stored = null;
+  stub(t, prisma.paymentSettings, "findUnique", async () => stored);
+  stub(t, prisma.paymentSettings, "upsert", async ({ create, update }) => { stored = stored ? { ...stored, ...update } : create; });
+
+  const path = "/api/admin/payment-settings";
+  await request(app).get(path).set("Authorization", bearer(1)).expect(403);
+  await request(app).put(path).set("Authorization", bearer(1)).expect(403);
+  const input = {
+    momoPhone: "0912345678",
+    vietQrRecipient: { bankCode: "VCB", account: "000123456", holder: "GEAR SHOP" },
+  };
+  await request(app).put(path).set("Authorization", bearer(3))
+    .send({ ...input, momoPhone: "1234" }).expect(400);
+  await request(app).put(path).set("Authorization", bearer(3))
+    .send({ ...input, vietQrRecipient: { ...input.vietQrRecipient, account: "" } }).expect(400);
+  await request(app).put(path).set("Authorization", bearer(3)).send(input).expect(200);
+  const settings = await request(app).get(path).set("Authorization", bearer(3)).expect(200);
+  assert.equal(settings.body.data.vietQrRecipient.account, input.vietQrRecipient.account);
+  assert.equal(settings.body.data.momoPhone, input.momoPhone);
+  assert.equal(stored.vietQrRecipient.bankId, "970436");
+  assert.ok(settings.body.data.banks.some(({ code }) => code === "VCB"));
+  assert.equal(settings.body.data.momoSecretKey, undefined);
+  const methods = await request(app).get("/api/payment-info").expect(200);
+  assert.deepEqual(methods.body.data, { methods: ["cod", "momo_transfer", "vietqr"] });
+  await request(app).put(path).set("Authorization", bearer(3))
+    .send({ momoPhone: "", vietQrRecipient: { bankCode: "", account: "", holder: "" } }).expect(200);
+  const disabled = await request(app).get("/api/payment-info").expect(200);
+  assert.deepEqual(disabled.body.data, { methods: ["cod"] });
+});
+
+test("existing VietQR orders keep their recipient when checkout is disabled or changes accounts", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  const original = { bankId: "970436", bankName: "Fixture Bank", account: "000111", holder: "GEAR SHOP", template: "qr_only" };
+  const stored = { momoEnabled: false, vietQrEnabled: true, vietQrRecipient: original };
+  stub(t, prisma.paymentSettings, "findUnique", async () => stored);
+  const paymentDetails = await validatePaymentAtCheckout("vietqr", order.totalAmount);
+  stored.vietQrEnabled = false;
+  stored.vietQrRecipient = { ...original, account: "000222" };
+  stub(t, prisma.order, "findFirst", async () => ({ ...order, paymentMethod: "vietqr", ...paymentDetails }));
+
+  await assert.rejects(validatePaymentAtCheckout("vietqr", order.totalAmount), /VietQR hiện chưa khả dụng/);
+  const qr = await request(app).get("/api/orders/12/payment/vietqr").set("Authorization", bearer(1)).expect(200);
+  assert.equal(qr.body.data.account, "000111");
+});
+
+test("phone-based MoMo stores the recipient and requires an admin to confirm the transfer", async (t) => {
+  mockUsers(t);
+  const phone = "0912345678";
+  stub(t, prisma.paymentSettings, "findUnique", async () => ({ momoPhone: phone }));
+  const details = await validatePaymentAtCheckout("momo_transfer", order.totalAmount);
+  assert.deepEqual(details, { momoPhone: phone });
+  const stored = { ...order, ...details, paymentMethod: "momo_transfer", paymentReference: null };
+  stub(t, prisma, "$transaction", async (callback) => callback({
+    order: {
+      findUnique: async () => ({ ...stored }),
+      updateMany: async ({ data }) => {
+        Object.assign(stored, data);
+        return { count: 1 };
+      },
+    },
+  }));
+  const endpoint = "/api/admin/orders/12/payment";
+  const reconciliation = { transferContent: "DH0012", amount: 125000, reference: "MOMO123456" };
+  await request(app).patch(endpoint).set("Authorization", bearer(1))
+    .send({ paymentStatus: "paid", reconciliation }).expect(403);
+  await request(app).patch(endpoint).set("Authorization", bearer(3))
+    .send({ paymentStatus: "paid" }).expect(400);
+  await request(app).patch(endpoint).set("Authorization", bearer(3))
+    .send({ paymentStatus: "paid", reconciliation }).expect(200);
+  assert.equal(stored.paymentStatus, "paid");
+  assert.equal(stored.paymentReference, reconciliation.reference);
+});
+
+test("admin order list filters both the rows and the count by payment", async (t) => {
+  mockUsers(t);
+  const matches = { paymentMethod: "vietqr", paymentStatus: "unpaid" };
+  stub(t, prisma, "$transaction", (queries) => Promise.all(queries));
+  stub(t, prisma.order, "findMany", async ({ where }) => {
+    assert.deepEqual(where, matches);
+    return [];
+  });
+  stub(t, prisma.order, "count", async ({ where }) => {
+    assert.deepEqual(where, matches);
+    return 0;
+  });
+
+  const path = "/api/admin/orders?paymentMethod=vietqr&paymentStatus=unpaid";
+  await request(app).get(path).set("Authorization", bearer(1)).expect(403);
+  const response = await request(app).get(path).set("Authorization", bearer(3)).expect(200);
+  assert.equal(response.body.data.pagination.total, 0);
+});
 
 test("MoMo opens an owned order using the stored amount and the same request ID on retry", async (t) => {
   mockConfig(t);

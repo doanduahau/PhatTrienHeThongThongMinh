@@ -1,14 +1,38 @@
 import * as paymentService from "../services/payment.service.js";
 import { sendSuccess, sendAppError, sendError } from "../utils/response.js";
 import { orderIdParamSchema } from "../validators/order.validator.js";
-import { momoNotificationSchema } from "../validators/payment.validator.js";
+import { momoNotificationSchema, paymentSettingsSchema } from "../validators/payment.validator.js";
 
 export const getPaymentInfo = async (_req, res) => {
   try {
-    const data = paymentService.getPaymentInfo();
+    const data = await paymentService.getPaymentInfo();
     return sendSuccess(res, data, "Lấy thông tin thanh toán thành công!");
   } catch (error) {
     return sendAppError(res, error, "Lấy thông tin thanh toán thất bại!");
+  }
+};
+
+export const getPaymentSettings = async (_req, res) => {
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const data = await paymentService.getPaymentSettings();
+    return sendSuccess(res, data, "Lấy cấu hình thanh toán thành công!");
+  } catch (error) {
+    return sendAppError(res, error, "Không tải được cấu hình thanh toán.");
+  }
+};
+
+export const updatePaymentSettings = async (req, res) => {
+  const settings = paymentSettingsSchema.safeParse(req.body);
+  if (!settings.success) {
+    return sendError(res, settings.error.issues[0].message, "400", null, 400);
+  }
+  try {
+    res.set("Cache-Control", "private, no-store");
+    const data = await paymentService.savePaymentSettings(settings.data);
+    return sendSuccess(res, data, "Đã lưu cấu hình thanh toán.");
+  } catch (error) {
+    return sendAppError(res, error, "Không lưu được cấu hình thanh toán.");
   }
 };
 

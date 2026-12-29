@@ -2,7 +2,7 @@ import assert from "node:assert/strict";
 import { after, test } from "node:test";
 import { prisma } from "../src/clients/prisma.client.js";
 import { mlClient } from "../src/clients/ml.client.js";
-import { preferenceSchema } from "../src/validators/preference.validator.js";
+import { preferenceSchema, savedPreferenceSchema } from "../src/validators/preference.validator.js";
 import { rankPreferenceProducts, savePreferences, getPreferenceOptions } from "../src/services/preference.service.js";
 import { getForYou } from "../src/services/recommendation.service.js";
 
@@ -92,4 +92,28 @@ test("users with recent views keep the existing personalized ML path", async (t)
   const result = await getForYou(1);
   assert.equal(result.source, "ml");
   assert.equal(result.items[0].id, 7);
+});
+
+test("multiple saved categories keep separate budgets and share recommendation slots", async (t) => {
+  const mouse = { categorySlug: "chuot", budgetMax: 1000, attributes: { connectivity: "wireless" } };
+  const keyboard = { categorySlug: "ban-phim", budgetMin: 2000, attributes: { layout: "TKL" } };
+  const preferences = savedPreferenceSchema.parse({ categories: [mouse, keyboard] });
+  assert.equal(savedPreferenceSchema.safeParse({ categories: [mouse, mouse] }).success, false);
+  assert.equal(savedPreferenceSchema.safeParse({ categories: [{ ...keyboard, categorySlug: "chuot" }] }).success, false);
+
+  stub(t, prisma.category, "count", async () => 2);
+  stub(t, prisma.user, "update", async ({ data }) => data);
+  assert.deepEqual(await savePreferences(1, preferences), { completed: true, preferences });
+  stub(t, prisma.user, "findUnique", async () => ({ recommendationPreferences: preferences }));
+  stub(t, prisma.productView, "findFirst", async () => null);
+  const query = stub(t, prisma.product, "findMany", async ({ where }) => {
+    const slug = where.category.slug;
+    const offset = slug === "chuot" ? 0 : 10;
+    return [1, 2].map((id) => ({ id: offset + id, price: offset ? 2500 : 500, category: { slug } }));
+  });
+  const result = await getForYou(1, 3);
+  assert.equal(result.source, "preferences");
+  assert.deepEqual(result.items.map(({ id, rank }) => [id, rank]), [[1, 1], [11, 2], [2, 3]]);
+  assert.deepEqual(query.mock.calls.map(({ arguments: [input] }) => input.where.price), [{ lte: 1000 }, { gte: 2000 }]);
+  assert.deepEqual((await getForYou(1, 3, ["ban-phim"])).items.map(({ id }) => id), [11, 12]);
 });

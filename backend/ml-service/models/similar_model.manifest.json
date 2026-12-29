@@ -1,9 +1,9 @@
 {
-  "version": "20261214021425",
-  "trained_at": "2026-12-14T02:14:25.863664+00:00",
+  "version": "20261229204227",
+  "trained_at": "2026-12-29T20:42:27.790435+00:00",
   "source": "src.services.training.train_similar",
   "metrics": {
-    "products": 405,
+    "products": 946,
     "categories": 9,
     "files": 9,
     "data_source": "csv"

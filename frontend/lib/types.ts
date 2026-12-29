@@ -145,12 +145,14 @@ export type User = {
 
 export type Session = { user: User; token?: string };
 
-export type ShoppingPreferences = {
+export type CategoryPreference = {
   categorySlug?: string;
   budgetMin?: number;
   budgetMax?: number;
   attributes?: Record<string, string | boolean>;
 };
+
+export type ShoppingPreferences = CategoryPreference | { categories: CategoryPreference[] };
 
 export type PreferenceState = {
   completed: boolean;
@@ -205,7 +207,16 @@ export type OrderItem = {
   product?: Product;
 };
 
-export type CheckoutPaymentMethod = "cod" | "momo" | "vietqr";
+export type CheckoutPaymentMethod = "cod" | "momo_transfer" | "vietqr";
+
+export type PaymentSettingsInput = {
+  momoPhone: string;
+  vietQrRecipient: { bankCode: string; account: string; holder: string };
+};
+
+export type PaymentSettings = PaymentSettingsInput & {
+  banks: { code: string; name: string }[];
+};
 
 export type VietQrPayment = {
   qrUrl: string;
@@ -226,6 +237,7 @@ export type Order = {
   totalAmount: number;
   paymentMethod?: string;
   paymentStatus?: string;
+  momoPhone?: string | null;
   shippingAddress: string;
   shippingPhone?: string;
   shippingMethod?: { name: string };
@@ -244,6 +256,7 @@ export type AdminOrder = {
   status: Order["status"];
   paymentMethod?: string;
   paymentStatus?: string;
+  momoPhone?: string | null;
   paymentReference?: string | null;
   totalAmount: number;
   shippingAddress: string;

@@ -35,7 +35,11 @@ export const getPreferences = async (userId) => {
 };
 
 export const savePreferences = async (userId, preferences) => {
-  if (preferences.categorySlug) {
+  if (preferences.categories) {
+    const slugs = preferences.categories.map((item) => item.categorySlug);
+    const count = await prisma.category.count({ where: { slug: { in: slugs } } });
+    if (count !== slugs.length) throw badRequest("Danh mục không tồn tại!");
+  } else if (preferences.categorySlug) {
     const category = await prisma.category.findUnique({ where: { slug: preferences.categorySlug }, select: { id: true } });
     if (!category) throw badRequest("Danh mục không tồn tại!");
   }
@@ -80,6 +84,19 @@ export const rankPreferenceProducts = (products, preferences, limit) => {
 };
 
 export const getPreferenceRecommendations = async (preferences, limit, categorySlugs = []) => {
+  if (preferences.categories) {
+    const selected = preferences.categories.filter((item) => !categorySlugs.length || categorySlugs.includes(item.categorySlug));
+    if (!selected.length) return null;
+    const groups = await Promise.all(selected.map((item) => getPreferenceRecommendations(item, limit)));
+    const items = [];
+    for (let index = 0; index < limit && items.length < limit; index++) {
+      for (const { items: group } of groups) {
+        if (group[index]) items.push({ ...group[index], rank: items.length + 1 });
+        if (items.length === limit) break;
+      }
+    }
+    return { source: "preferences", model: null, items };
+  }
   if (preferences.categorySlug && categorySlugs.length && !categorySlugs.includes(preferences.categorySlug)) return null;
   const products = await prisma.product.findMany({
     where: { isActive: true, ...(preferences.categorySlug ? { category: { slug: preferences.categorySlug } } : categorySlugs.length ? { category: { slug: { in: categorySlugs } } } : {}),

@@ -26,7 +26,7 @@ Hệ thống gồm **3 service** độc lập dùng chung cơ sở dữ liệu *
   │ Business Service                 │ ─────────────────────► │ ML Service (FastAPI + scikit-learn)│
   │ (Express + Prisma ORM)           │                        │ http://localhost:8000 (chỉ nội bộ) │
   │ http://localhost:5001 (hoặc :3000)                        │ - Cosine, FP-Growth, Cosine+KMeans │
-  │ - Nghiệp vụ, kho, đơn hàng, auth │                        │ - LinearSVC+Regex, Decision Tree   │
+  │ - Nghiệp vụ, kho, đơn hàng, auth │                        │ - Naive Bayes, Regex, Decision Tree │
   │ - Thuộc tính DB, SearchSample   │                        │ - DB→CSV sync, trainer, AutoLearn  │
   │ - Hydrate giá/ảnh & fallback DB  │                        │ - Chỉ đọc PostgreSQL (read-only)   │
   └────────────────┬─────────────────┘                        └─────────────────┬──────────────────┘
@@ -36,7 +36,7 @@ Hệ thống gồm **3 service** độc lập dùng chung cơ sở dữ liệu *
 ```
 
 - **Business Service là nguồn sự thật nghiệp vụ**: mọi giá bán, tồn kho, đơn hàng, đánh giá, thuộc tính sản phẩm và `SearchSample` đều do Express + Prisma quản lý.
-- **ML Service là thành phần nâng cao (enhancement)**: chỉ trả `product_id` + điểm số (hoặc kết quả parse tìm kiếm). Nếu ML tắt hoặc timeout (`1200ms`), Business Service tự động fallback sang truy vấn Prisma để cửa hàng luôn hoạt động bình thường.
+- **ML Service là thành phần nâng cao (enhancement)**: trả `product_id` + điểm số hoặc kết quả phân tích tìm kiếm. Nếu ML tắt hoặc timeout (`1200ms`), cửa hàng dùng dữ liệu dự phòng từ danh mục sản phẩm. Riêng API mua kèm trả danh sách rỗng với `source: "fallback"` để trang chi tiết hiển thị gợi ý mua sắm.
 
 ---
 
@@ -101,15 +101,7 @@ Copy-Item .env.example .env      # cấu hình DATABASE_URL (khuyến nghị rol
 ```
 
 - Kiểm tra: `GET http://localhost:8000/health` và `GET http://localhost:8000/ready`
-- Nếu chưa có tệp `.joblib` trong `models/`, huấn luyện sẵn từ CSV trong `data/`:
-
-```powershell
-.\venv\Scripts\python.exe scripts\train_featured.py --source csv
-.\venv\Scripts\python.exe scripts\train_cosine.py --source csv
-.\venv\Scripts\python.exe scripts\train_fp_growth.py --source csv
-.\venv\Scripts\python.exe scripts\train_kmeans.py --source csv
-.\venv\Scripts\python.exe scripts\train_svm.py --source csv
-```
+- Nếu chưa có tệp `.joblib` trong `models/`, chạy các service rồi vào `/admin/ml` và chọn **Cập nhật gợi ý ngay** để huấn luyện từ CSV trong `data/`.
 
 ### 3. Frontend (`frontend`)
 
@@ -133,7 +125,7 @@ npm run dev                      # http://localhost:3000 (hoặc: npm run dev --
 | **Sản phẩm tương tự** | Cosine Similarity (`knn/`) | Thuộc tính sản phẩm đang bán từ PostgreSQL |
 | **Thường mua kèm** | FP-Growth (`fp_growth/`) | Đơn hàng chưa hủy + `bundle_samples` do admin dạy |
 | **Gợi ý cho bạn** | Cosine + K-Means (`cosine_kmeans/`) | Lịch sử xem sản phẩm (`product_views`) + thuộc tính sản phẩm từ PostgreSQL |
-| **Tìm kiếm thông minh** | LinearSVC + TF-IDF + Regex (`nb_regex/`) | `SearchSample` (intent) + Regex trích xuất thuộc tính → bộ lọc Prisma |
+| **Tìm kiếm thông minh** | Multinomial Naive Bayes + TF-IDF + Regex (`nb_regex/`) | `SearchSample` để học ý định; Regex trích xuất thuộc tính cho bộ lọc Prisma |
 
 ### Quy trình đồng bộ DB → CSV & Tự động học
 
@@ -141,10 +133,10 @@ npm run dev                      # http://localhost:3000 (hoặc: npm run dev --
    - PostgreSQL lưu thuộc tính sản phẩm và `SearchSample`.
    - `backend/ml-service/data/ml_curation.json` lưu cấu hình `auto_learn`, `featured_rules` (ngưỡng sao/lượt bán, ghim/ẩn sản phẩm) và `bundle_samples`.
 2. **Đồng bộ & Huấn luyện (`Single CSV Source of Truth`)**:
-   - `src/data_sync.py` (`sync_db_to_csv()`) đồng bộ dữ liệu sạch từ PostgreSQL và `ml_curation.json` ra 5 tệp CSV trong `data/`.
-   - `src/trainer.py` chạy nền tuần tự 5 script `scripts/train_*.py --source csv` và tự động reload model `.joblib` vào bộ nhớ sau khi mỗi model hoàn tất.
+   - `sync_db_to_csv()` trong `src/services/data_sync.py` đồng bộ PostgreSQL và `ml_curation.json` thành 5 nhóm dữ liệu CSV trong `data/`.
+   - `src/services/trainer.py` gọi lần lượt các hàm huấn luyện trong `src/services/training.py` ở luồng nền và tự động nạp từng model `.joblib` khi huấn luyện thành công.
 3. **Tự động học định kỳ (`AutoLearnScheduler`)**:
-   - Khởi chạy cùng FastAPI lifespan (`src/scheduler.py`), định kỳ kiểm tra `auto_learn.enabled`, `interval_hours` (6h / 12h / 24h) và `compute_data_fingerprint()`; chỉ kích hoạt train lại khi đủ chu kỳ và dữ liệu thực sự thay đổi.
+   - `src/services/scheduler.py` kiểm tra thay đổi nội dung dữ liệu khi đến kỳ. AutoLearn chỉ ghi nhận lần học mới sau khi cả 5 mô hình huấn luyện và nạp thành công.
 
 ### Giao diện quản trị phi kỹ thuật (Admin)
 

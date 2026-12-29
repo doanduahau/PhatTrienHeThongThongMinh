@@ -54,11 +54,11 @@ class AutoLearnScheduler:
 
     def check_once(self) -> bool:
         """Kiểm tra một lần: trả True nếu đã kích hoạt huấn luyện tự động."""
-        cfg = self._store.get_auto_learn()
-        if not cfg.get("enabled", True):
+        if self._trainer.status().get("running"):
             return False
 
-        if self._trainer.status().get("running"):
+        cfg = self._store.get_auto_learn()
+        if not cfg.get("enabled", True):
             return False
 
         now = self._now_fn()
@@ -71,28 +71,31 @@ class AutoLearnScheduler:
             if elapsed_seconds < interval_hours * 3600:
                 return False
 
-        fingerprint = self._fingerprint_fn()
-        last_fingerprint = self._store.get_last_fingerprint()
-
-        if last_fingerprint is not None and fingerprint == last_fingerprint:
-            self._store.record_auto_learn_check(checked_at=now_iso)
+        self._store.record_auto_learn_check(checked_at=now_iso)
+        try:
+            fingerprint = self._fingerprint_fn()
+        except Exception as exc:  # noqa: BLE001 - thử lại ở nhịp kiểm tra kế tiếp
+            logger.warning("Không xác định được thay đổi dữ liệu cho Auto-learn: %s", exc)
             return False
 
+        if fingerprint == self._store.get_last_fingerprint():
+            return False
+
+        def record_success() -> None:
+            self._store.record_auto_learn_check(
+                checked_at=now_iso,
+                trained_at=self._now_fn().isoformat(),
+                fingerprint=fingerprint,
+            )
+
         try:
-            self._trainer.start(None)
+            self._trainer.start(on_success=record_success)
         except TrainingAlreadyRunningError:
-            self._store.record_auto_learn_check(checked_at=now_iso)
             return False
         except Exception as exc:  # noqa: BLE001
             logger.warning("Auto-learn không thể khởi động huấn luyện: %s", exc)
-            self._store.record_auto_learn_check(checked_at=now_iso)
             return False
 
-        self._store.record_auto_learn_check(
-            checked_at=now_iso,
-            trained_at=now_iso,
-            fingerprint=fingerprint,
-        )
         logger.info("Auto-learn đã tự động kích hoạt huấn luyện toàn bộ model.")
         return True
 

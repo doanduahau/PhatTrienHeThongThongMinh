@@ -16,7 +16,7 @@ from src.services.data_sync import (
     FEATURED_CSV,
     FP_GROWTH_CSV,
     PRODUCTS_DIR,
-    SVM_CSV,
+    SEARCH_CSV,
     _sync_products_csv,
     sync_db_to_csv,
 )
@@ -129,7 +129,7 @@ def test_sync_db_to_csv_merges_curation_cleanly(monkeypatch, tmp_path: Path):
 
     pd.DataFrame(
         [{"text": "chuột không dây", "intent": "tim_kiem_san_pham"}]
-    ).to_csv(tmp_path / SVM_CSV, index=False)
+    ).to_csv(tmp_path / SEARCH_CSV, index=False)
 
     store.update_featured_rules(min_rating=4.5, min_sold_count=5, overrides={"2": True, "3": False})
     sample = store.add_bundle_sample("1", ["3"])
@@ -254,7 +254,7 @@ def test_sync_search_csv_reads_from_db_when_available(monkeypatch, tmp_path: Pat
 
     result = _sync_search_csv(tmp_path, use_db=True)
     assert result == {"synced": True, "source": "db", "rows": 2}
-    df = pd.read_csv(tmp_path / SVM_CSV)
+    df = pd.read_csv(tmp_path / SEARCH_CSV)
     assert list(df["text"]) == ["chuột gaming siêu nhẹ", "thời tiết hôm nay"]
 
 
@@ -465,8 +465,10 @@ def test_auto_learn_scheduler_check_once(tmp_path: Path):
         def status(self):
             return {"running": False}
 
-        def start(self, key=None):
+        def start(self, key=None, *, on_success=None):
             started_calls.append(key)
+            if on_success is not None:
+                on_success()
             return {"running": True}
 
     current_time = [datetime(2026, 12, 11, 10, 0, 0, tzinfo=timezone.utc)]

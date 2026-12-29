@@ -3,7 +3,7 @@ import { mlClient } from "../clients/ml.client.js";
 import { getPreferenceConfig } from "./preference.service.js";
 
 /**
- * Tìm kiếm thông minh: ML (SVM + Regex) chỉ phân tích câu truy vấn,
+ * Tìm kiếm thông minh: ML (Multinomial Naive Bayes + TF-IDF + Regex) phân tích câu truy vấn,
  * backend tự dựng filter Prisma. Nhờ vậy schema CSDL chỉ tồn tại ở backend.
  */
 

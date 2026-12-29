@@ -7,6 +7,8 @@ import type {
   Brand,
   Cart,
   CheckoutPaymentMethod,
+  PaymentSettings,
+  PaymentSettingsInput,
   Category,
   CategorySpec,
   CategorySpecInput,
@@ -260,7 +262,7 @@ export const api = {
   orders: (params: QueryParams = {}) =>
     authRequest<OrderList>(`orders${buildQuery(params)}`),
   order: (id: number) => authRequest<Order>(`orders/${id}`),
-  paymentInfo: () => request<{ methods: (CheckoutPaymentMethod | "bank_transfer")[] }>("/api/payment-info", { cache: "no-store" }),
+  paymentInfo: () => request<{ methods: CheckoutPaymentMethod[] }>("/api/payment-info", { cache: "no-store" }),
   checkout: (payload: {
     shippingMethodId: string;
     shippingAddress: string;
@@ -277,6 +279,9 @@ export const api = {
    * cho token admin. Danh mục/thương hiệu/đơn hàng dùng PATCH/PUT theo validator backend.
    */
   admin: {
+    paymentSettings: () => authRequest<PaymentSettings>("admin/payment-settings"),
+    savePaymentSettings: (settings: PaymentSettingsInput) =>
+      authRequest<PaymentSettings>("admin/payment-settings", { method: "PUT", body: settings }),
     orders: (params: QueryParams = {}) =>
       authRequest<AdminOrderList>(`admin/orders${buildQuery(params)}`),
     setOrderStatus: (id: number, status: string) =>

@@ -163,7 +163,7 @@ test("explicit negative booleans are constraints while null values are omitted",
   });
 });
 
-test("product name rejected by SVM still finds matching products in catalog", async (t) => {
+test("product name rejected by the intent model still finds matching products in catalog", async (t) => {
   replace(t, mlClient, "parseSearch", async () => ({
     intent: "ngoai_pham_vi", confidence: 0.98, is_search: false, should_query_db: false, hard_constraints: {},
   }));

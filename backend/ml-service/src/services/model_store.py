@@ -89,7 +89,7 @@ MODEL_SPECS: tuple[ModelSpec, ...] = (
     ),
     ModelSpec(
         key="search",
-        label="Tìm kiếm thông minh (SVM + Regex)",
+        label="Tìm kiếm thông minh (Multinomial Naive Bayes + TF-IDF + Regex)",
         path=MODELS_DIR / "intent_model.joblib",
         loader=_load_search,
     ),

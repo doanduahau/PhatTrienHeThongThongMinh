@@ -1,4 +1,4 @@
-"""Khối Tìm kiếm thông minh: SVM + Regex."""
+"""Khối Tìm kiếm thông minh: Multinomial Naive Bayes + TF-IDF + Regex."""
 
 from .constants import (
     ALL_INTENTS,

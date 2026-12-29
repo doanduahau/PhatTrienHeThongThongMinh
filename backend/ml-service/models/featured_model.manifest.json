@@ -1,10 +1,10 @@
 {
-  "version": "20261214021425",
-  "trained_at": "2026-12-14T02:14:25.527038+00:00",
+  "version": "20261229204227",
+  "trained_at": "2026-12-29T20:42:27.415102+00:00",
   "source": "src.services.training.train_featured",
   "metrics": {
     "data_source": "csv",
-    "samples": 405,
+    "samples": 946,
     "features": [
       "rating",
       "rating_count",
@@ -13,22 +13,22 @@
     ],
     "label_policy": "featured_label supplied in CSV",
     "label_counts": {
-      "0": 240,
-      "1": 165
+      "0": 840,
+      "1": 106
     },
-    "delivered_units": 8,
+    "delivered_units": 992,
     "constant_features": [],
     "validation_note": "Holdout measures agreement with supplied labels; demo labels do not validate real-world popularity.",
     "holdout_label_agreement": 1.0,
-    "holdout_samples": 81,
-    "tree_depth": 3,
-    "tree_leaves": 4,
+    "holdout_samples": 190,
+    "tree_depth": 1,
+    "tree_leaves": 2,
     "feature_importances": {
-      "rating": 0.4951402181871109,
-      "rating_count": 0.3864886263346498,
-      "positive_ratio": 0.11837115547823923,
+      "rating": 1.0,
+      "rating_count": 0.0,
+      "positive_ratio": 0.0,
       "sold_count": 0.0
     },
-    "tree_rules": "|--- rating <= 4.10\n|   |--- class: 0\n|--- rating >  4.10\n|   |--- rating_count <= 2.50\n|   |   |--- class: 0\n|   |--- rating_count >  2.50\n|   |   |--- positive_ratio <= 0.71\n|   |   |   |--- class: 0\n|   |   |--- positive_ratio >  0.71\n|   |   |   |--- class: 1\n"
+    "tree_rules": "|--- rating <= 3.83\n|   |--- class: 0\n|--- rating >  3.83\n|   |--- class: 1\n"
   }
 }

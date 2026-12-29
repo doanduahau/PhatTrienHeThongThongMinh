@@ -39,12 +39,13 @@ class FPGrowthRecommender:
 
     def fit(self, orders_df: pd.DataFrame) -> "FPGrowthRecommender":
         """Huấn luyện mô hình từ dữ liệu đơn hàng (cần các cột: 'order_id', 'product_id')."""
-        if orders_df.empty:
-            raise ValueError("Dữ liệu đơn hàng rỗng, không thể huấn luyện FP-Growth.")
-
         for col in ("order_id", "product_id"):
             if col not in orders_df.columns:
                 raise ValueError(f"Dữ liệu đơn hàng thiếu cột bắt buộc: '{col}'")
+
+        # CSV chỉ còn tiêu đề sau khi mẫu mua kèm cuối cùng bị xóa.
+        if orders_df.empty:
+            return self.fit_transactions([])
 
         transactions = (
             orders_df.groupby("order_id")["product_id"]
@@ -58,6 +59,7 @@ class FPGrowthRecommender:
         total_transactions = len(transactions)
         if total_transactions == 0:
             self.rules = []
+            self.item_support = {}
             return self
 
         # Thử sử dụng mlxtend nếu môi trường có sẵn

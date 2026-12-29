@@ -33,7 +33,8 @@ function OrderCard({
   const statusLabel = ORDER_STATUS_LABELS[order.status] ?? order.status;
   const paid = order.paymentStatus === "paid";
   const canPay = !paid && order.status !== "cancelled";
-  const isOnline = order.paymentMethod === "momo" || order.paymentMethod === "vietqr";
+  const isMomoTransfer = order.paymentMethod === "momo_transfer";
+  const isOnline = isMomoTransfer || order.paymentMethod === "momo" || order.paymentMethod === "vietqr";
   const needQr = showQr && canPay && order.paymentMethod === "vietqr" && !qr;
 
   useEffect(() => {
@@ -144,6 +145,14 @@ function OrderCard({
         </div>
       </div>
       {paymentError ? <p role="alert" className="mt-3 text-sm text-danger">{paymentError}</p> : null}
+      {canPay && isMomoTransfer && order.momoPhone ? (
+        <section aria-label="Thông tin chuyển tiền MoMo" className="mt-3 space-y-2 rounded-card border border-line p-3 text-sm sm:p-4">
+          <p>Số điện thoại MoMo <strong className="select-all tabular-nums">{order.momoPhone}</strong></p>
+          <p>Số tiền <strong className="tabular-nums">{money(order.totalAmount)}</strong></p>
+          <p>Lời nhắn <strong className="select-all">{order.code?.replaceAll("-", "").toUpperCase()}</strong></p>
+          <p className="text-muted">Chuyển đúng số tiền và nhập lời nhắn như trên để cửa hàng xác nhận.</p>
+        </section>
+      ) : null}
       {showQr && canPay && order.paymentMethod === "vietqr" ? (
         <section aria-label="Thông tin chuyển khoản VietQR" className="mt-3 rounded-card border border-line p-3 sm:p-4">
           {qr ? (

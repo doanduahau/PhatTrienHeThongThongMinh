@@ -1,5 +1,4 @@
 import { NextResponse, type NextRequest } from "next/server";
-import { beFetch, COOKIE_NAME } from "./lib/server-auth";
 
 /**
  * /admin chỉ tồn tại với admin. Người khác phải nhận đúng trang 404 của một URL
@@ -19,22 +18,9 @@ function roleOf(token: string | undefined) {
   }
 }
 
-export default async function proxy(req: NextRequest) {
-  if (req.nextUrl.pathname === "/so-thich") {
-    const token = req.cookies.get(COOKIE_NAME)?.value;
-    if (token) {
-      const { res, payload } = await beFetch("auth/me", { token });
-      if (res.ok && payload.data?.id) {
-        const saved = await beFetch("recommendations/preferences", { token });
-        if (saved.res.ok && saved.payload.data?.completed === false) {
-          return NextResponse.next();
-        }
-      }
-    }
-    return NextResponse.rewrite(new URL("/khong-tim-thay", req.url));
-  }
+export default function proxy(req: NextRequest) {
   if (roleOf(req.cookies.get("gear_token")?.value) === "admin") return NextResponse.next();
   return NextResponse.rewrite(new URL("/khong-tim-thay", req.url));
 }
 
-export const config = { matcher: ["/admin", "/admin/:path*", "/so-thich"] };
+export const config = { matcher: ["/admin", "/admin/:path*"] };
