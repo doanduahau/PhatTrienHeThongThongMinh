@@ -44,9 +44,14 @@ const NEXT_STATUS: Record<string, { value: string; label: string }[]> = {
   cancelled: [],
 };
 
-type Filters = { q: string; status: string; from: string; to: string };
+const PAYMENT_METHODS = ["cod", "momo_transfer", "vietqr", "momo"] as const;
 
-const EMPTY_FILTERS: Filters = { q: "", status: "", from: "", to: "" };
+type Filters = { q: string; status: string; from: string; to: string; paymentMethod: string; paymentStatus: string };
+
+const EMPTY_FILTERS: Filters = { q: "", status: "", from: "", to: "", paymentMethod: "", paymentStatus: "" };
+
+const listOrders = ({ q, ...filters }: Filters, page: number) =>
+  api.admin.orders({ ...filters, search: q, page, limit: 20 });
 
 export default function AdminOrdersClient() {
   const { toast } = useStore();
@@ -61,19 +66,13 @@ export default function AdminOrdersClient() {
   const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(null);
   const isVietQr = detailOrder?.paymentMethod === "vietqr";
   const isMomo = detailOrder?.paymentMethod === "momo";
-  const isOnline = isMomo || isVietQr;
+  const isTransfer = isVietQr || detailOrder?.paymentMethod === "momo_transfer";
+  const isOnline = isMomo || isTransfer;
 
   const load = useCallback(async (filters: Filters, nextPage: number) => {
     setLoading(true);
     try {
-      const data = await api.admin.orders({
-        search: filters.q,
-        status: filters.status,
-        from: filters.from,
-        to: filters.to,
-        page: nextPage,
-        limit: 20,
-      });
+      const data = await listOrders(filters, nextPage);
       setOrders(data.items);
       setPagination(data.pagination);
       setError(null);
@@ -114,14 +113,7 @@ export default function AdminOrdersClient() {
     try {
       await run();
       toast(message);
-      const data = await api.admin.orders({
-        search: applied.q,
-        status: applied.status,
-        from: applied.from,
-        to: applied.to,
-        page,
-        limit: 20,
-      });
+      const data = await listOrders(applied, page);
       setOrders(data.items);
       setPagination(data.pagination);
       setDetailOrder((prev) => (prev?.id === order.id ? data.items.find((o) => o.id === order.id) ?? null : prev));
@@ -195,7 +187,26 @@ export default function AdminOrdersClient() {
             onChange={(event) => updateFilter({ to: event.target.value })}
           />
         </div>
-        {applied.q || applied.status || applied.from || applied.to ? (
+        <div className="w-full sm:w-44">
+          <label htmlFor="paymentMethod" className="mb-1 block text-sm font-medium">Phương thức</label>
+          <Select id="paymentMethod" value={draft.paymentMethod}
+            onChange={(event) => updateFilter({ paymentMethod: event.target.value })}>
+            <option value="">Tất cả</option>
+            {PAYMENT_METHODS.map((method) => (
+              <option key={method} value={method}>{PAYMENT_METHOD_LABELS[method]}</option>
+            ))}
+          </Select>
+        </div>
+        <div className="w-full sm:w-36">
+          <label htmlFor="paymentStatus" className="mb-1 block text-sm font-medium">Thanh toán</label>
+          <Select id="paymentStatus" value={draft.paymentStatus}
+            onChange={(event) => updateFilter({ paymentStatus: event.target.value })}>
+            <option value="">Tất cả</option>
+            <option value="unpaid">Chưa thu</option>
+            <option value="paid">Đã thu</option>
+          </Select>
+        </div>
+        {Object.values(applied).some(Boolean) ? (
           <Button
             type="button"
             size="sm"
@@ -223,8 +234,8 @@ export default function AdminOrdersClient() {
           </p>
         ) : (
           <Table
-            head={["Đơn", "Khách hàng", "Sản phẩm", "Giao hàng", "Tổng", "Trạng thái", "Chi tiết"]}
-            minWidth="min-w-[880px]"
+            head={["Đơn", "Khách hàng", "Sản phẩm", "Giao hàng", "Tổng", "Trạng thái", "Thanh toán", "Chi tiết"]}
+            minWidth="min-w-[960px]"
           >
             {orders.map((order) => (
               <Row key={order.id}>
@@ -256,10 +267,15 @@ export default function AdminOrdersClient() {
                 <Cell className="font-medium tabular-nums whitespace-nowrap">
                   {money(order.totalAmount)}
                 </Cell>
-                <Cell className="space-y-1 whitespace-nowrap">
+                <Cell className="whitespace-nowrap">
                   <Pill tone={STATUS_TONE[order.status] ?? "neutral"}>
                     {ORDER_STATUS_LABELS[order.status] ?? order.status}
                   </Pill>
+                </Cell>
+                <Cell className="space-y-1">
+                  <p className="text-xs text-muted">
+                    {order.paymentMethod ? PAYMENT_METHOD_LABELS[order.paymentMethod] ?? order.paymentMethod : "—"}
+                  </p>
                   <p>
                     <Pill tone={order.paymentStatus === "paid" ? "ok" : "bad"}>
                       {order.paymentStatus === "paid" ? "Đã thu" : "Chưa thu"}
@@ -414,14 +430,14 @@ export default function AdminOrdersClient() {
                   </button>
                 ) : null}
 
-                {!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || (!isVietQr && detailOrder.status === "cancelled")) ? (
+                {!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || (!isTransfer && detailOrder.status === "cancelled")) ? (
                   <span className="text-xs text-muted">Đơn hàng đã hoàn tất hoặc đã huỷ, không còn thao tác khả dụng.</span>
                 ) : null}
               </div>
               {isMomo && detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" ? (
                 <p className="mt-2 text-sm text-muted">Đang chờ thông báo thanh toán từ MoMo.</p>
               ) : null}
-              {isVietQr && detailOrder.paymentStatus !== "paid" ? (
+              {isTransfer && detailOrder.paymentStatus !== "paid" ? (
                 <form key={detailOrder.id} className="mt-4 space-y-3" onSubmit={(event) => {
                   event.preventDefault();
                   const data = new FormData(event.currentTarget);
@@ -431,7 +447,12 @@ export default function AdminOrdersClient() {
                     reference: String(data.get("reference") ?? ""),
                   }), `Đã đối soát thanh toán ${detailOrder.code}.`);
                 }}>
-                  <p className="text-sm text-muted">Đối chiếu sao kê ngân hàng. Nội dung dự kiến <strong className="text-ink">{detailOrder.code.replaceAll("-", "").toUpperCase()}</strong>.</p>
+                  <p className="text-sm text-muted">
+                    {isVietQr ? "Đối chiếu sao kê ngân hàng." : "Đối chiếu giao dịch trong ứng dụng MoMo."} Nội dung dự kiến <strong className="text-ink">{detailOrder.code.replaceAll("-", "").toUpperCase()}</strong>.
+                  </p>
+                  {detailOrder.momoPhone ? (
+                    <p className="text-sm text-muted">Số MoMo nhận tiền <strong className="text-ink">{detailOrder.momoPhone}</strong></p>
+                  ) : null}
                   <div className="grid gap-2 sm:grid-cols-3">
                     <label className="space-y-1 text-xs font-medium">
                       Nội dung đã nhận
@@ -442,11 +463,11 @@ export default function AdminOrdersClient() {
                       <TextInput name="amount" type="number" required min={1} step={1} />
                     </label>
                     <label className="space-y-1 text-xs font-medium">
-                      Mã giao dịch ngân hàng
+                      Mã giao dịch
                       <TextInput name="reference" required maxLength={100} />
                     </label>
                   </div>
-                  <Button type="submit" disabled={busyId === detailOrder.id}>Xác nhận đối soát VietQR</Button>
+                  <Button type="submit" disabled={busyId === detailOrder.id}>Xác nhận đã nhận tiền</Button>
                 </form>
               ) : null}
             </div>

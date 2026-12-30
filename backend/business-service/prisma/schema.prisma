@@ -120,6 +120,8 @@ model Order {
   paymentStatus    String   @default("unpaid") @map("payment_status") @db.VarChar(20)
   paymentReference String?  @map("payment_reference") @db.VarChar(100)
   momoRequestId    String?  @unique @map("momo_request_id") @db.Uuid
+  momoPhone        String?  @map("momo_phone") @db.VarChar(10)
+  vietQrRecipient  Json?    @map("vietqr_recipient")
   shippingAddress  String   @map("shipping_address") @db.Text
   shippingPhone    String   @map("shipping_phone") @db.VarChar(20)
   createdAt        DateTime @default(now()) @map("created_at")
@@ -132,6 +134,16 @@ model Order {
   @@index([status])
   @@unique([paymentMethod, paymentReference])
   @@map("orders")
+}
+
+model PaymentSettings {
+  id              Int     @id
+  momoEnabled     Boolean @map("momo_enabled")
+  momoPhone       String? @map("momo_phone") @db.VarChar(10)
+  vietQrEnabled   Boolean @map("vietqr_enabled")
+  vietQrRecipient Json    @map("vietqr_recipient")
+
+  @@map("payment_settings")
 }
 
 /// price = giá tại thời điểm đặt hàng (snapshot, A4)
@@ -324,7 +336,7 @@ model Mousepad {
   @@map("mousepads")
 }
 
-/// Câu tìm kiếm mẫu huấn luyện phân loại ý định (SVM)
+/// Câu tìm kiếm mẫu để huấn luyện Multinomial Naive Bayes phân loại ý định
 model SearchSample {
   id        Int      @id @default(autoincrement())
   text      String   @unique @db.VarChar(300)

@@ -10,7 +10,7 @@ import { money, PAYMENT_METHOD_LABELS } from "@/lib/format";
 
 const paymentOptions: { method: CheckoutPaymentMethod; description: string }[] = [
   { method: "cod", description: "Thanh toán cho đơn vị vận chuyển khi nhận hàng." },
-  { method: "momo", description: "Mở trang MoMo để hoàn tất thanh toán." },
+  { method: "momo_transfer", description: "Chuyển tiền trong ứng dụng MoMo theo thông tin của đơn hàng." },
   { method: "vietqr", description: "Quét mã theo đơn bằng ứng dụng ngân hàng." },
 ];
 
@@ -28,7 +28,7 @@ export default function CheckoutClient() {
     let cancelled = false;
     queueMicrotask(async () => {
       void api.paymentInfo().then(({ methods }) => {
-        if (!cancelled) setAvailablePayments(methods.filter(method => method !== "bank_transfer"));
+        if (!cancelled) setAvailablePayments(methods);
       }).catch(() => {});
       try {
         const all = await api.shippingMethods();
@@ -62,15 +62,6 @@ export default function CheckoutClient() {
         paymentMethod,
       });
       toast(`Đã đặt đơn ${order.code ?? `#${order.id}`}.`);
-      if (paymentMethod === "momo") {
-        try {
-          const { payUrl } = await api.startMomo(order.id);
-          window.location.assign(payUrl);
-          return;
-        } catch {
-          toast("Đã tạo đơn. Bạn có thể mở lại MoMo từ trang đơn hàng.");
-        }
-      }
       void refreshCart();
       router.push(paymentMethod === "cod" ? "/don-hang" : `/don-hang?order=${order.id}`);
     } catch (err) {
@@ -198,21 +189,18 @@ export default function CheckoutClient() {
 
                   <fieldset className="space-y-2" disabled={busy}>
                     <legend className="text-sm font-medium">Phương thức thanh toán</legend>
-                    {paymentOptions.map(({ method, description }) => {
-                      const available = availablePayments.includes(method);
-                      return (
-                        <label key={method} className={`flex items-start gap-3 rounded-card border p-3.5 text-sm ${
+                    {paymentOptions.filter(({ method }) => availablePayments.includes(method)).map(({ method, description }) => (
+                        <label key={method} className={`flex cursor-pointer items-start gap-3 rounded-card border p-3.5 text-sm ${
                           paymentMethod === method ? "border-accent bg-accent-soft/60" : "border-line"
-                        } ${available ? "cursor-pointer" : "opacity-60"}`}>
+                        }`}>
                           <input type="radio" name="paymentMethod" value={method} checked={paymentMethod === method}
-                            disabled={!available} onChange={() => setPaymentMethod(method)} className="mt-0.5 size-4 shrink-0 accent-accent" />
+                            onChange={() => setPaymentMethod(method)} className="mt-0.5 size-4 shrink-0 accent-accent" />
                           <span>
                             <span className="block font-medium text-ink">{PAYMENT_METHOD_LABELS[method]}</span>
-                            <span className="text-xs text-muted">{available ? description : "Hiện chưa khả dụng."}</span>
+                            <span className="text-xs text-muted">{description}</span>
                           </span>
                         </label>
-                      );
-                    })}
+                    ))}
                   </fieldset>
 
                   <Button

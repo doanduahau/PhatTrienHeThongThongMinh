@@ -19,6 +19,7 @@ export const one = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
 const PAGE_SIZE = 12;
+const FEATURED_LIMIT = 8;
 
 function describeAnalysis(analysis: SmartSearchResult["analysis"], query: string) {
   const constraints = analysis?.hardConstraints ?? {};
@@ -334,12 +335,22 @@ export async function CatalogView({
     ? categories.find((c) => c.slug === slugs[0]) ?? null
     : null;
 
-  // Bảng xếp hạng featured của danh mục đang xem (toàn hệ thống cho trang nhóm),
-  // thuật toán sắp xếp giảm dần; đổi sort/lọc không được làm nó đổi theo.
-  const featuredItems = await catalogApi
-    .featured(8, currentCategory?.id)
-    .then((data) => data.items)
-    .catch(() => [] as SmartSearchResult["items"]);
+  const featuredLists = await Promise.all(
+    (slugs.length
+      ? categories.filter((category) => slugs.includes(category.slug)).map(({ id }) => id)
+      : [undefined]
+    ).map((categoryId) =>
+      catalogApi.featured(FEATURED_LIMIT, categoryId)
+        .then(({ items }) => items.filter((product) => categoryId === undefined || product.categoryId === categoryId))
+        .catch(() => []),
+    ),
+  );
+  const featuredItems = featuredLists.flat();
+  if (featuredLists.length > 1) {
+    featuredItems.sort((a, b) =>
+      (b.score ?? 0) - (a.score ?? 0) || Number(b.rating) - Number(a.rating) || a.id - b.id,
+    );
+  }
   const recommendedProduct = recommendations.items[0];
   const bannerRecommendation = recommendedProduct
     ? { product: recommendedProduct, title: recommendations.title }
@@ -365,7 +376,7 @@ export async function CatalogView({
               Sản phẩm nổi bật
             </h2>
             <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
-              {featuredItems.map((product) => {
+              {featuredItems.slice(0, FEATURED_LIMIT).map((product) => {
                 const image = resolveImage(product.imageUrl);
                 return (
                   <li key={product.id}>

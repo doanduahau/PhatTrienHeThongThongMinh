@@ -39,6 +39,13 @@ TRAIN_TARGETS: tuple[TrainTarget, ...] = (
 )
 
 VALID_TRAIN_KEYS: tuple[str, ...] = tuple(target.key for target in TRAIN_TARGETS)
+TRAIN_DATASETS = {
+    "featured": ("featured",),
+    "similar": ("products",),
+    "bundles": ("bundles",),
+    "personalized": ("products", "personalized"),
+    "search": ("search",),
+}
 
 
 class TrainingAlreadyRunningError(RuntimeError):
@@ -83,6 +90,19 @@ def _default_reload_model(key: str) -> tuple[bool, str | None]:
     if entry.get("error") or not entry.get("loaded"):
         return False, str(entry.get("error") or f"Reload model '{key}' không thành công.")
     return True, None
+
+
+def _target_sync_error(summary: dict[str, Any], target: TrainTarget) -> str | None:
+    use_db = summary.get("database_configured", False)
+    errors = []
+    for dataset in TRAIN_DATASETS.get(target.key, (target.key,)):
+        result = summary.get(dataset, {})
+        if error := result.get("error"):
+            errors.append(f"{dataset}: {error}")
+        elif use_db and (not result.get("synced") or result.get("source") != "db"):
+            source = result.get("source", "thiếu kết quả đồng bộ")
+            errors.append(f"{dataset}: {source}")
+    return ", ".join(errors) or None
 
 
 class ModelTrainer:
@@ -131,7 +151,9 @@ class ModelTrainer:
         with self._lock:
             return self._snapshot_locked()
 
-    def start(self, key: str | None = None) -> dict[str, Any]:
+    def start(
+        self, key: str | None = None, *, on_success: Callable[[], None] | None = None
+    ) -> dict[str, Any]:
         """Khởi động job huấn luyện nền cho 1 model hoặc toàn bộ 5 model."""
         if key is not None:
             if key not in self._targets:
@@ -145,9 +167,18 @@ class ModelTrainer:
             if self._running:
                 raise TrainingAlreadyRunningError("Đang có tiến trình huấn luyện chạy. Vui lòng chờ hoàn tất.")
 
+            started_at = _utc_now_iso()
+            worker = threading.Thread(
+                target=self._run_job,
+                args=(selected, on_success),
+                name="ml-background-trainer",
+                daemon=True,
+            )
+            worker.start()
+            self._thread = worker
             self._running = True
             self._current_key = selected[0].key if selected else None
-            self._started_at = _utc_now_iso()
+            self._started_at = started_at
             self._finished_at = None
             self._results = {
                 target.key: {
@@ -157,42 +188,36 @@ class ModelTrainer:
                 }
                 for target in selected
             }
-            snapshot = self._snapshot_locked()
+            return self._snapshot_locked()
 
-            worker = threading.Thread(
-                target=self._run_job,
-                args=(selected,),
-                name="ml-background-trainer",
-                daemon=True,
-            )
-            self._thread = worker
-            worker.start()
-
-        return snapshot
-
-    def _run_job(self, targets: list[TrainTarget]) -> None:
+    def _run_job(self, targets: list[TrainTarget], on_success: Callable[[], None] | None) -> None:
         try:
             try:
-                self._sync_data()
-            except Exception as exc:  # noqa: BLE001 - ghi log lỗi đồng bộ nhưng vẫn tiếp tục với CSV hiện có
-                logger.warning("Đồng bộ dữ liệu sang CSV gặp lỗi (%s), tiếp tục huấn luyện từ CSV hiện có.", exc)
+                summary = self._sync_data()
+                sync_error = None
+            except Exception as exc:  # noqa: BLE001 - ghi nhận lỗi đồng bộ vào trạng thái job
+                summary = {}
+                sync_error = str(exc).strip() or exc.__class__.__name__
 
+            all_succeeded = bool(targets)
             for target in targets:
-                with self._lock:
-                    self._current_key = target.key
-                    self._results[target.key]["status"] = "running"
-
-                logger.info("Bắt đầu huấn luyện model '%s' (%s)", target.key, target.label)
                 try:
-                    ok, error = self._run_script(target)
-                except Exception as exc:  # noqa: BLE001 - không làm sập luồng nền
-                    logger.exception("Lỗi không mong đợi khi huấn luyện model '%s'", target.key)
-                    ok, error = False, str(exc)
+                    error = sync_error or _target_sync_error(summary, target)
+                    with self._lock:
+                        self._current_key = target.key
+                        if not error:
+                            self._results[target.key]["status"] = "running"
 
-                if ok:
-                    reload_ok, reload_error = self._reload_model(target.key)
-                    if not reload_ok:
-                        ok, error = False, reload_error
+                    if error:
+                        ok, error = False, f"Đồng bộ dữ liệu sang CSV thất bại: {_truncate_error(error)}"
+                    else:
+                        logger.info("Bắt đầu huấn luyện model '%s' (%s)", target.key, target.label)
+                        ok, error = self._run_script(target)
+                        if ok:
+                            ok, error = self._reload_model(target.key)
+                except Exception as exc:  # noqa: BLE001 - không làm sập luồng nền
+                    logger.exception("Lỗi không mong đợi khi huấn luyện hoặc reload model '%s'", target.key)
+                    ok, error = False, _truncate_error(str(exc).strip() or exc.__class__.__name__)
 
                 finished_at = _utc_now_iso()
                 with self._lock:
@@ -205,7 +230,14 @@ class ModelTrainer:
                 if ok:
                     logger.info("Huấn luyện và reload thành công model '%s'", target.key)
                 else:
+                    all_succeeded = False
                     logger.warning("Huấn luyện model '%s' thất bại: %s", target.key, error)
+
+            if all_succeeded and on_success is not None:
+                try:
+                    on_success()
+                except Exception:  # noqa: BLE001 - các model đã được nạp, job vẫn phải kết thúc
+                    logger.exception("Không lưu được kết quả Auto-learn.")
         finally:
             with self._lock:
                 self._running = False

@@ -7,6 +7,8 @@ import type {
   Brand,
   Cart,
   CheckoutPaymentMethod,
+  PaymentSettings,
+  PaymentSettingsInput,
   Category,
   CategorySpec,
   CategorySpecInput,
@@ -184,10 +186,10 @@ export const catalogApi = {
     }),
   product: (id: number) =>
     request<Product>(`/api/products/${id}`, { revalidate: 60 }),
-  featured: (limit = 8, categoryId?: number) =>
+  featured: (limit = 8, categoryId?: number, fresh = false) =>
     request<FeaturedList>(
       `/api/recommendations/featured${buildQuery({ limit, categoryId })}`,
-      { revalidate: 60 },
+      fresh ? { cache: "no-store" } : { revalidate: 60 },
     ),
   similar: (id: number, limit = 4) =>
     request<{ items: Product[] }>(
@@ -208,6 +210,10 @@ export const catalogApi = {
 
 /** API phía client — đăng nhập qua cookie httpOnly, không cache. */
 export const api = {
+  forgotPassword: (email: string) =>
+    request<{ sent: boolean }>("/api/auth/forgot-password", { method: "POST", body: { email } }),
+  resetPassword: (token: string, newPassword: string) =>
+    request<{ reset: boolean }>("/api/auth/reset-password", { method: "POST", body: { token, newPassword } }),
   myProductReview: (id: number) => authRequest<MyProductReview>(`products/${id}/reviews/mine`),
   rateProduct: (id: number, score: number) => authRequest<{ rating: number; ratingCount: number; myScore: number }>(`products/${id}/rating`, { method: "POST", body: { score } }),
   reviewProduct: (id: number, body: { score: number; content: string }) => authRequest<{ myScore: number }>(`products/${id}/reviews`, { method: "POST", body }),
@@ -260,7 +266,7 @@ export const api = {
   orders: (params: QueryParams = {}) =>
     authRequest<OrderList>(`orders${buildQuery(params)}`),
   order: (id: number) => authRequest<Order>(`orders/${id}`),
-  paymentInfo: () => request<{ methods: (CheckoutPaymentMethod | "bank_transfer")[] }>("/api/payment-info", { cache: "no-store" }),
+  paymentInfo: () => request<{ methods: CheckoutPaymentMethod[] }>("/api/payment-info", { cache: "no-store" }),
   checkout: (payload: {
     shippingMethodId: string;
     shippingAddress: string;
@@ -277,6 +283,9 @@ export const api = {
    * cho token admin. Danh mục/thương hiệu/đơn hàng dùng PATCH/PUT theo validator backend.
    */
   admin: {
+    paymentSettings: () => authRequest<PaymentSettings>("admin/payment-settings"),
+    savePaymentSettings: (settings: PaymentSettingsInput) =>
+      authRequest<PaymentSettings>("admin/payment-settings", { method: "PUT", body: settings }),
     orders: (params: QueryParams = {}) =>
       authRequest<AdminOrderList>(`admin/orders${buildQuery(params)}`),
     setOrderStatus: (id: number, status: string) =>
@@ -435,6 +444,7 @@ export const api = {
         body: payload,
       }),
     mlCuration: () => authRequest<MlCuration>("admin/ml/curation"),
+    mlBundleGroups: () => authRequest<Pick<Product, "id" | "name" | "imageUrl">[][]>("admin/ml/bundle-groups"),
     updateMlFeaturedRules: (payload: {
       min_rating?: number;
       min_sold_count?: number;
@@ -452,6 +462,11 @@ export const api = {
         method: "POST",
         body: payload,
       }),
+    updateMlBundleSample: (id: string, body: {
+      main_product_id: number;
+      companion_product_ids: number[];
+    }) =>
+      authRequest<MlBundleSample>(`admin/ml/curation/bundle-samples/${encodeURIComponent(id)}`, { method: "PUT", body }),
     deleteMlBundleSample: (id: string) =>
       authRequest<{ deleted: boolean; id: string }>(
         `admin/ml/curation/bundle-samples/${encodeURIComponent(id)}`,

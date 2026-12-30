@@ -7,7 +7,7 @@ import { getPreferences, getPreferenceRecommendations } from "./preference.servi
  * Tầng nghiệp vụ gợi ý:
  * - ML chỉ trả product_id + score.
  * - Backend hydrate giá/tồn kho/ảnh từ DB để dữ liệu luôn mới.
- * - Nếu ML lỗi/timeout, luôn có fallback bằng Prisma; không làm sập API.
+ * - Nếu ML lỗi hoặc timeout, trả kết quả dự phòng hoặc danh sách rỗng để cửa hàng vẫn hoạt động.
  */
 
 const productInclude = {
@@ -109,15 +109,16 @@ export const getProductBundles = async (productId, limit = 4) => {
   if (!target) throw notFound("Không tồn tại sản phẩm!");
 
   const response = await mlClient.bundles([productId], limit);
-  const items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
+  if (!response) return { source: "fallback", model: null, items: [] };
 
-  return { source: "ml", model: response?.model ?? null, items };
+  const items = response.items?.length ? await hydrateScoredItems(response.items) : [];
+  return { source: "ml", model: response.model ?? null, items };
 };
 
 /** Gợi ý cá nhân hóa (Cosine + K-Means). Cold-start -> featured. */
 export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
   const { preferences } = await getPreferences(userId);
-  const hasPreferences = Boolean(preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined);
+  const hasPreferences = Boolean(preferences.categories?.length || preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined);
   // Match ML's live-history window, avoiding a model request for a new account.
   const recentView = await prisma.productView.findFirst({
     where: { userId, updatedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } }, select: { id: true },

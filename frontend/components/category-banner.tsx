@@ -224,7 +224,7 @@ export function CategoryBanner({
                 </div>
                 <div className="min-w-0 flex-1 pr-2">
                   <span className="block truncate text-[10px] font-semibold uppercase tracking-wider text-footer-text/60">
-                    {recommendation.title}
+                    {recommendation.title === "Gợi ý mua sắm" ? "Sản phẩm nổi bật" : recommendation.title}
                   </span>
                   <span className="block truncate text-sm font-medium text-footer-text">
                     {recommendation.product.name}

@@ -1,8 +1,10 @@
 import { createHmac, timingSafeEqual } from "node:crypto";
 import { prisma } from "../clients/prisma.client.js";
 import { env } from "../config/env.js";
+import { vietQrBanks } from "../config/vietqr-banks.js";
 import { AppError, badRequest, forbidden, notFound } from "../utils/AppError.js";
 import { ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS } from "../utils/constants.js";
+import { sendOrderEmail } from "./order-email.service.js";
 
 const MOMO_HOSTS = { sandbox: "test-payment.momo.vn", production: "payment.momo.vn" };
 const MOMO_REQUEST_FIELDS = ["accessKey", "amount", "extraData", "ipnUrl", "orderId", "orderInfo", "partnerCode", "redirectUrl", "requestId", "requestType"];
@@ -27,15 +29,63 @@ const isMomoConfigured = () => {
     (app?.protocol === "https:" || (app?.protocol === "http:" && env.momoEnvironment === "sandbox")));
 };
 
-const isVietQrConfigured = () => Boolean(
-  /^[a-z0-9]{2,20}$/i.test(env.vietQrBankId) && /^[a-z0-9]{1,19}$/i.test(env.bankAccount) &&
-  /^[a-z0-9_]+$/i.test(env.vietQrTemplate) &&
-  env.bankName.trim() && env.bankHolder.trim(),
+const defaultVietQrRecipient = () => ({
+  bankId: env.vietQrBankId,
+  bankName: env.bankName.trim(),
+  account: env.bankAccount.trim(),
+  holder: env.bankHolder.trim(),
+  template: env.vietQrTemplate,
+});
+
+const isVietQrConfigured = ({ bankId, bankName, account, holder, template }) => Boolean(
+  /^[a-z0-9]{2,20}$/i.test(bankId) && /^[a-z0-9]{1,19}$/i.test(account) &&
+  /^[a-z0-9_]+$/i.test(template) && bankName && holder,
 );
+
+const SETTINGS_ID = 1;
+
+async function readSettings(db = prisma) {
+  const stored = await db.paymentSettings.findUnique({ where: { id: SETTINGS_ID } });
+  const vietQrRecipient = stored?.vietQrRecipient ?? defaultVietQrRecipient();
+  const vietQrConfigured = isVietQrConfigured(vietQrRecipient);
+  return {
+    momoPhone: stored?.momoPhone ?? "",
+    vietQrEnabled: stored?.vietQrEnabled ?? vietQrConfigured,
+    vietQrRecipient,
+  };
+}
+
+export const getPaymentSettings = async () => {
+  const { momoPhone, vietQrRecipient } = await readSettings();
+  const { bankId, bankCode, bankName, account, holder } = vietQrRecipient;
+  const bank = vietQrBanks.find(({ code }) => code === bankCode || code === bankId)
+    ?? vietQrBanks.find(({ id, name }) => id === bankId && name === bankName)
+    ?? vietQrBanks.find(({ id }) => id === bankId);
+  return {
+    momoPhone,
+    vietQrRecipient: { bankCode: bank?.code ?? "", account, holder },
+    banks: vietQrBanks.map(({ code, name }) => ({ code, name })),
+  };
+};
+
+export const savePaymentSettings = async ({ momoPhone, vietQrRecipient }) => {
+  const { bankCode, account, holder } = vietQrRecipient;
+  const bank = vietQrBanks.find(({ code }) => code === bankCode);
+  const vietQrEnabled = Boolean(bankCode || account || holder);
+  const recipient = { bankCode, bankId: bank?.id ?? "", bankName: bank?.name ?? "", account, holder, template: env.vietQrTemplate };
+  if (vietQrEnabled && !isVietQrConfigured(recipient)) throw badRequest("Nhập tên chủ tài khoản, chọn ngân hàng và nhập số tài khoản VietQR.");
+  const data = { momoPhone: momoPhone || null, vietQrEnabled, vietQrRecipient: recipient };
+  await prisma.paymentSettings.upsert({
+    where: { id: SETTINGS_ID },
+    create: { id: SETTINGS_ID, momoEnabled: false, ...data },
+    update: data,
+  });
+  return getPaymentSettings();
+};
 
 const orderInfo = (order) => `Gear Shop ${order.code}`;
 
-export const vietQrTransferContent = (code) => code.replaceAll("-", "").toUpperCase();
+export const paymentTransferContent = (code) => code.replaceAll("-", "").toUpperCase();
 
 const signMomo = (data, fields) => createHmac("sha256", env.momoSecretKey)
   .update(fields.map(field => `${field}=${field === "accessKey" ? env.momoAccessKey : data[field]}`).join("&"))
@@ -43,43 +93,52 @@ const signMomo = (data, fields) => createHmac("sha256", env.momoSecretKey)
 
 const momoUnavailable = () => new AppError("Chưa mở được trang thanh toán MoMo. Vui lòng thử lại từ đơn hàng.", { status: "502", httpStatus: 502 });
 
-export const getPaymentInfo = () => {
-  const hasBank = Boolean(env.bankName && env.bankAccount && env.bankHolder);
+export const getPaymentInfo = async () => {
+  const settings = await readSettings();
   return {
     methods: [
       PAYMENT_METHOD.COD,
-      PAYMENT_METHOD.BANK_TRANSFER,
-      ...(isMomoConfigured() ? [PAYMENT_METHOD.MOMO] : []),
-      ...(isVietQrConfigured() ? [PAYMENT_METHOD.VIETQR] : []),
+      ...(settings.momoPhone ? [PAYMENT_METHOD.MOMO_TRANSFER] : []),
+      ...(settings.vietQrEnabled && isVietQrConfigured(settings.vietQrRecipient) ? [PAYMENT_METHOD.VIETQR] : []),
     ],
-    bank: hasBank
-      ? { name: env.bankName, account: env.bankAccount, holder: env.bankHolder }
-      : null,
   };
 };
 
-export const validatePaymentAtCheckout = (method, amount) => {
-  if (method === PAYMENT_METHOD.MOMO) {
-    if (!isMomoConfigured()) throw badRequest("MoMo hiện chưa khả dụng.");
-    if (!Number.isSafeInteger(amount) || amount < 1_000 || amount > 50_000_000) {
-      throw badRequest("MoMo yêu cầu tổng tiền nguyên từ 1.000 đến 50.000.000 đồng.");
-    }
+function validateMomoAmount(amount) {
+  if (!Number.isSafeInteger(amount) || amount < 1_000 || amount > 50_000_000) {
+    throw badRequest("MoMo yêu cầu tổng tiền nguyên từ 1.000 đến 50.000.000 đồng.");
   }
-  if (method === PAYMENT_METHOD.VIETQR) {
-    if (!isVietQrConfigured()) throw badRequest("VietQR hiện chưa khả dụng.");
-    if (!Number.isSafeInteger(amount) || amount <= 0) throw badRequest("VietQR yêu cầu số tiền nguyên dương.");
+}
+
+function validateTransferAmount(amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0) throw badRequest("Số tiền chuyển phải là số nguyên dương.");
+}
+
+export const validatePaymentAtCheckout = async (method, amount, db) => {
+  if (method === PAYMENT_METHOD.COD) return {};
+  const settings = await readSettings(db);
+  if (method === PAYMENT_METHOD.MOMO_TRANSFER) {
+    if (!settings.momoPhone) throw badRequest("Chuyển tiền MoMo hiện chưa khả dụng.");
+    validateTransferAmount(amount);
+    return { momoPhone: settings.momoPhone };
   }
+  if (method !== PAYMENT_METHOD.VIETQR) throw badRequest("Phương thức thanh toán không hợp lệ.");
+  if (!settings.vietQrEnabled || !isVietQrConfigured(settings.vietQrRecipient)) throw badRequest("VietQR hiện chưa khả dụng.");
+  validateTransferAmount(amount);
+  return { vietQrRecipient: settings.vietQrRecipient };
 };
 
 export const getVietQr = async (userId, orderId) => {
   const order = await getPayableOrder(userId, orderId, PAYMENT_METHOD.VIETQR);
   const amount = Number(order.totalAmount);
-  validatePaymentAtCheckout(order.paymentMethod, amount);
+  const recipient = order.vietQrRecipient ?? defaultVietQrRecipient();
+  if (!isVietQrConfigured(recipient)) throw badRequest("VietQR hiện chưa khả dụng.");
+  validateTransferAmount(amount);
   // Nội dung chuyển khoản dùng ký tự chữ/số và đối chiếu ngược về mã đơn duy nhất.
-  const transferContent = vietQrTransferContent(order.code);
-  const qr = new URL(`https://img.vietqr.io/image/${env.vietQrBankId}-${env.bankAccount}-${env.vietQrTemplate}.svg`);
+  const transferContent = paymentTransferContent(order.code);
+  const qr = new URL(`https://img.vietqr.io/image/${recipient.bankId}-${recipient.account}-${recipient.template}.svg`);
   qr.search = new URLSearchParams({ amount: String(amount), addInfo: transferContent }).toString();
-  return { qrUrl: qr.href, bankName: env.bankName, account: env.bankAccount, holder: env.bankHolder, amount, transferContent };
+  return { qrUrl: qr.href, bankName: recipient.bankName, account: recipient.account, holder: recipient.holder, amount, transferContent };
 };
 
 async function getPayableOrder(userId, orderId, method) {
@@ -95,7 +154,8 @@ async function getPayableOrder(userId, orderId, method) {
 export const startMomo = async (userId, orderId) => {
   const order = await getPayableOrder(userId, orderId, PAYMENT_METHOD.MOMO);
   const amount = Number(order.totalAmount);
-  validatePaymentAtCheckout(order.paymentMethod, amount);
+  if (!isMomoConfigured()) throw badRequest("MoMo hiện chưa khả dụng.");
+  validateMomoAmount(amount);
   if (!order.momoRequestId || Date.now() - order.createdAt.getTime() >= MOMO_RETRY_WINDOW_MS) {
     throw badRequest("Phiên MoMo của đơn đã hết thời hạn thử lại. Vui lòng liên hệ cửa hàng.");
   }
@@ -166,5 +226,7 @@ export const acceptMomoNotification = async (data) => {
     if (current?.paymentStatus !== PAYMENT_STATUS.PAID || current.paymentReference !== paymentReference) {
       throw badRequest("Mã giao dịch MoMo khác với giao dịch đã ghi nhận.");
     }
+    return;
   }
+  void sendOrderEmail(order, "paid");
 };

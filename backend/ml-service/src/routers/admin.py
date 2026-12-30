@@ -7,6 +7,7 @@ from fastapi import APIRouter, Body, Depends, HTTPException, status
 from src.services.curation import curation_store
 from src.core.deps import require_internal_token
 from src.services.model_store import store
+from src.services.model_store import ModelNotReady
 from src.schemas import (
     AdminStatusResponse,
     AutoLearnConfig,
@@ -24,6 +25,19 @@ from src.schemas import (
 from src.services.trainer import TrainingAlreadyRunningError, UnknownModelKeyError, trainer
 
 router = APIRouter(prefix="/admin", tags=["admin"], dependencies=[Depends(require_internal_token)])
+
+
+@router.get("/bundle-groups")
+def get_bundle_groups() -> dict[str, list[list[str]]]:
+    try:
+        rules = store.get("bundles").rules
+    except ModelNotReady as exc:
+        raise HTTPException(status_code=503, detail=str(exc)) from exc
+    groups = dict.fromkeys(
+        tuple(sorted(set(rule["antecedents"]) | set(rule["consequents"])))
+        for rule in sorted(rules, key=lambda item: (item["support"], item["confidence"]), reverse=True)
+    )
+    return {"groups": [list(group) for group in groups if len(group) >= 2]}
 
 
 def _latest_trained_at() -> str | None:
@@ -127,6 +141,19 @@ def create_bundle_sample(payload: BundleSampleCreateRequest) -> BundleSample:
     except ValueError as exc:
         raise HTTPException(status_code=400, detail=str(exc)) from exc
     return BundleSample(**created)
+
+
+@router.put("/curation/bundle-samples/{sample_id}", response_model=BundleSample)
+def update_bundle_sample(sample_id: str, payload: BundleSampleCreateRequest) -> BundleSample:
+    try:
+        updated = curation_store.add_bundle_sample(
+            payload.main_product_id, payload.companion_product_ids, sample_id=sample_id
+        )
+    except KeyError as exc:
+        raise HTTPException(status_code=404, detail="Không tìm thấy mẫu mua kèm.") from exc
+    except ValueError as exc:
+        raise HTTPException(status_code=400, detail=str(exc)) from exc
+    return BundleSample(**updated)
 
 
 @router.delete("/curation/bundle-samples/{sample_id}", response_model=DeleteResponse)

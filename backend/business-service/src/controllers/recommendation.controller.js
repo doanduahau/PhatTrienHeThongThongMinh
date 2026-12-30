@@ -1,7 +1,7 @@
 import * as recommendationService from "../services/recommendation.service.js";
 import * as smartSearchService from "../services/smartSearch.service.js";
 import * as preferenceService from "../services/preference.service.js";
-import { preferenceSchema } from "../validators/preference.validator.js";
+import { savedPreferenceSchema } from "../validators/preference.validator.js";
 import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import { validateInput } from "../validators/validate.js";
 import { productIdParamSchema } from "../validators/product.validator.js";
@@ -27,7 +27,7 @@ export const getPreferences = async (req, res) => {
 };
 
 export const savePreferences = async (req, res) => {
-  const input = validateOrReject(res, preferenceSchema, req.body);
+  const input = validateOrReject(res, savedPreferenceSchema, req.body);
   if (!input) return;
   try { return sendSuccess(res, await preferenceService.savePreferences(req.user.id, input), "Lưu sở thích thành công!"); }
   catch (error) { return sendAppError(res, error, "Lưu sở thích thất bại!"); }

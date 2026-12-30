@@ -1,7 +1,8 @@
-"""Khối Tìm kiếm thông minh (Smart Search) - Thuật toán: SVM + Regex.
+"""Khối Tìm kiếm thông minh dùng Multinomial Naive Bayes + TF-IDF + Regex.
 
 Kết hợp:
-1. SVM (Calibrated LinearSVC + TF-IDF): Phân loại intent (tim_kiem_san_pham vs ngoai_pham_vi).
+1. TF-IDF biểu diễn câu truy vấn. Multinomial Naive Bayes phân loại ý định thành
+   tim_kiem_san_pham hoặc ngoai_pham_vi.
 2. Regex Rules: Bóc tách ràng buộc cứng (giá min/max, danh mục, kết nối, cân nặng...).
 
 Business service ánh xạ kết quả parse sang truy vấn Prisma.
@@ -23,7 +24,7 @@ DEFAULT_MODEL_PATH = MODELS_DIR / "intent_model.joblib"
 
 
 class SmartSearchEngine:
-    """Bộ phân tích tìm kiếm bằng SVM và Regex, không truy vấn DB."""
+    """Phân tích câu tìm kiếm và trả về các ràng buộc để business service truy vấn DB."""
 
     def __init__(self, model_path: str | Path | None = None) -> None:
         target_path = Path(model_path) if model_path else DEFAULT_MODEL_PATH
@@ -73,7 +74,7 @@ class SmartSearchEngine:
             or hard_constraints.get("headphone_type")
         )
 
-        # 2. Phân loại intent bằng SVM
+        # 2. Phân loại ý định bằng Multinomial Naive Bayes trên đặc trưng TF-IDF
         if self.classifier:
             pred = self.classifier.predict(cleaned_query)
             intent = pred["intent"]
@@ -84,7 +85,7 @@ class SmartSearchEngine:
             confidence = 0.5
             is_oov = False
 
-        # Kết hợp phân tích ngữ nghĩa và SVM:
+        # Kết hợp kết quả phân loại ý định với ràng buộc từ regex.
         if has_domain_features:
             # Chứa các từ khóa danh mục / hãng / thông số phụ kiện máy tính rõ ràng
             intent = "tim_kiem_san_pham"
@@ -98,8 +99,7 @@ class SmartSearchEngine:
         elif intent == "ngoai_pham_vi":
             should_query_db = False
         else:
-            # SVM đoán tim_kiem_san_pham nhưng không có ràng buộc regex nào:
-            # Phải có độ tự tin cao (>= 0.75) mới kích hoạt tìm kiếm DB
+            # Khi regex không nhận ra thuộc tính, chỉ tìm kiếm nếu mô hình đạt ngưỡng 0.75.
             should_query_db = confidence >= 0.75
             if not should_query_db:
                 intent = "ngoai_pham_vi"

@@ -1,6 +1,6 @@
 "use client";
 
-import { useEffect, useState, type FormEvent } from "react";
+import { useState, type FormEvent } from "react";
 import { useStore } from "@/components/store";
 import { Button, ButtonLink, Container, EmptyState } from "@/components/ui";
 import { AccountSidebar } from "@/components/account-sidebar";
@@ -244,17 +244,6 @@ function ProfileForms({
 
 export default function ProfileClient() {
   const { user, ready, toast } = useStore();
-  const [preferencesPromptFor, setPreferencesPromptFor] = useState<number | null>(null);
-  const userId = user?.id;
-
-  useEffect(() => {
-    if (!userId) return;
-    let cancelled = false;
-    void api.preferences().then(({ completed }) => {
-      if (!cancelled) setPreferencesPromptFor(completed ? null : userId);
-    }).catch(() => { /* Keep the profile usable if preferences cannot be loaded. */ });
-    return () => { cancelled = true; };
-  }, [userId]);
 
   return (
     <Container className="grid min-h-[calc(100svh-14rem)] items-start gap-6 py-8 sm:py-12 lg:grid-cols-[220px_minmax(0,1fr)] lg:gap-8 lg:py-16 xl:grid-cols-[260px_minmax(0,1fr)] xl:gap-10">
@@ -272,13 +261,13 @@ export default function ProfileClient() {
           />
         ) : (
           <>
-          {preferencesPromptFor === user.id ? <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-bg p-4 sm:p-6">
+          <div className="flex flex-wrap items-center justify-between gap-4 rounded-card border border-line bg-bg p-4 sm:p-6">
             <div>
               <h2 className="text-lg font-semibold">Sở thích mua sắm</h2>
               <p className="mt-1 text-sm text-muted">Chọn danh mục, ngân sách và ưu tiên để nhận gợi ý phù hợp hơn.</p>
             </div>
-            <ButtonLink href="/so-thich?next=/thong-tin-ca-nhan" variant="ghost">Chọn sở thích</ButtonLink>
-          </div> : null}
+            <ButtonLink href="/so-thich?next=/thong-tin-ca-nhan" variant="ghost">Tùy chỉnh sở thích</ButtonLink>
+          </div>
           <ProfileForms
             key={`${user.id}-${user.fullName ?? ""}-${user.email}-${user.address ?? ""}`}
             user={user}

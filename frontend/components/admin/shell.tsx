@@ -8,6 +8,7 @@ import { useStore } from "@/components/store";
 const NAV = [
   { href: "/admin", label: "Tổng quan" },
   { href: "/admin/don-hang", label: "Đơn hàng" },
+  { href: "/admin/thanh-toan", label: "Thanh toán" },
   { href: "/admin/san-pham", label: "Sản phẩm" },
   { href: "/admin/khach-hang", label: "Khách hàng" },
   { href: "/admin/nhan-xet", label: "Nhận xét" },

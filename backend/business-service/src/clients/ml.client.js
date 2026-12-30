@@ -102,12 +102,16 @@ export const mlClient = {
     mlClient.adminRequest("auto-learn", { method: "PATCH", body }),
 
   curation: () => mlClient.adminRequest("curation"),
+  bundleGroups: () => mlClient.adminRequest("bundle-groups"),
 
   updateFeaturedRules: (body) =>
     mlClient.adminRequest("curation/featured-rules", { method: "PATCH", body }),
 
   addBundleSample: (body) =>
     mlClient.adminRequest("curation/bundle-samples", { method: "POST", body }),
+
+  updateBundleSample: (id, body) =>
+    mlClient.adminRequest(`curation/bundle-samples/${encodeURIComponent(id)}`, { method: "PUT", body }),
 
   deleteBundleSample: (id) =>
     mlClient.adminRequest(`curation/bundle-samples/${encodeURIComponent(id)}`, { method: "DELETE" }),

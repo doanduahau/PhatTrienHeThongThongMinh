@@ -17,7 +17,7 @@ from src.services.data_sync import (
     FP_GROWTH_CSV,
     KMEANS_CSV,
     PRODUCTS_DIR,
-    SVM_CSV,
+    SEARCH_CSV,
 )
 
 
@@ -253,7 +253,7 @@ def train_search(
     """Huấn luyện bộ phân loại intent tìm kiếm từ CSV."""
     from src.algorithms.nb_regex.intent_classifier import IntentClassifier
 
-    csv_path = data_dir / SVM_CSV
+    csv_path = data_dir / SEARCH_CSV
     if not csv_path.is_file():
         raise FileNotFoundError(f"Thiếu tệp dữ liệu huấn luyện: {csv_path}")
 

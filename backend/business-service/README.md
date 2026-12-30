@@ -164,9 +164,9 @@ backend tự fallback bằng Prisma và trả `data.source = "fallback"`; API v�
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| GET | `/api/products/search/smart` | — | `?q&page&limit` — SVM phân loại ý định; rules trích xuất thuộc tính; backend lọc trực tiếp các cột DB |
+| GET | `/api/products/search/smart` | — | `?q&page&limit`. Multinomial Naive Bayes dùng TF-IDF để phân loại ý định. Regex trích xuất thuộc tính để backend lọc trực tiếp các cột DB. |
 | GET | `/api/products/:id/similar` | — | `?limit` — sản phẩm tương tự (KNN) |
-| GET | `/api/products/:id/bundles` | — | `?limit` — sản phẩm thường mua kèm theo sản phẩm (FP-Growth) |
+| GET | `/api/products/:id/bundles` | — | `?limit`. Sản phẩm thường mua kèm theo FP-Growth. Khi ML lỗi, API trả `source: "fallback"` với danh sách rỗng. |
 | GET | `/api/recommendations/featured` | — | `?categoryId&limit` — sản phẩm nổi bật |
 | GET | `/api/recommendations/for-you` | Đăng nhập | `?limit&slug` — dùng sở thích khai báo khi chưa có lịch sử xem; có lịch sử thì ưu tiên ML, dự phòng bằng sở thích hoặc rating |
 | GET | `/api/recommendations/preference-options` | Đăng nhập | Danh mục đang bán, khoảng ngân sách theo giá trong catalog và câu hỏi thuộc tính tương ứng |
@@ -180,7 +180,7 @@ Khi cập nhật phiên bản có biểu mẫu sở thích, chạy `npx prisma m
 
 Tìm kiếm thông minh dùng các trường sẵn có: giá, thương hiệu, kết nối, trọng lượng, polling rate, layout, hotswap, rapid trigger, macOS, kiểu switch, dạng tai nghe, micro và ANC. Ví dụ “bàn phím 87 phím” được chuẩn hóa thành `layout = TKL`; “chuột chống ồn dưới 1 triệu” đối chiếu switch chứa `Silent` và ngân sách. Boolean không xuất hiện trong câu có giá trị `null`; yêu cầu phủ định được giữ là `false`.
 
-Khi nâng cấp tìm kiếm theo thuộc tính, chạy `npx prisma migrate deploy` và `npx prisma generate` trước khi khởi động. Migration xóa ba bảng nhãn sản phẩm cũ; các bảng sản phẩm, thông số và câu mẫu SVM được giữ nguyên.
+Khi nâng cấp tìm kiếm theo thuộc tính, chạy `npx prisma migrate deploy` và `npx prisma generate` trước khi khởi động. Migration xóa ba bảng nhãn sản phẩm cũ. Các bảng sản phẩm, thông số và câu mẫu phân loại ý định được giữ nguyên.
 
 ### Quản trị hệ thống gợi ý & Dạy gợi ý (Admin)
 
@@ -212,15 +212,16 @@ Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ: `{ shippingMethodId, shippingAddress, shippingPhone, paymentMethod? }` (`shippingMethodId` dạng `VC-XXXX`; `cod` mặc định, hoặc `bank_transfer`) |
+| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ với `shippingMethodId`, `shippingAddress`, `shippingPhone` và `paymentMethod`. Mặc định là `cod`. Khi đã cấu hình có thể chọn `momo_transfer` hoặc `vietqr`. |
 | GET | `/api/orders` | Đăng nhập | `?page&limit&status` |
 | GET | `/api/orders/:id` | Đăng nhập | Chi tiết đơn của mình (kèm `paymentMethod`, `paymentStatus`) |
 | PATCH | `/api/orders/:id/cancel` | Đăng nhập | Huỷ đơn `pending` |
-| GET | `/api/admin/orders` | Admin | `?page&limit&status&userId&from&to` — `from`/`to` là ngày theo `APP_TIME_ZONE`; mỗi đơn kèm `user: { id, username, email }` |
+| GET | `/api/admin/orders` | Admin | Lọc theo `status`, `userId`, `search`, `from`, `to`, `paymentMethod` và `paymentStatus`. Phân trang theo `page` và `limit`. |
 | GET | `/api/admin/orders/:id` | Admin | Chi tiết một đơn bất kỳ (kèm `user`, `items`, `shippingMethod`) |
 | PATCH | `/api/admin/orders/:id/status` | Admin | `{ status }` theo máy trạng thái |
-| PATCH | `/api/admin/orders/:id/payment` | Admin | `{ paymentStatus: "paid" \| "unpaid" }` — xác nhận chuyển khoản; đơn đã huỷ trả 400 |
-| GET | `/api/payment-info` | — | `{ methods, bank }` — thông tin chuyển khoản cho client hiển thị |
+| PATCH | `/api/admin/orders/:id/payment` | Admin | Cập nhật `paymentStatus`. Đối soát VietQR hoặc chuyển tiền MoMo cần `reconciliation` gồm `transferContent`, `amount` và `reference`. |
+| GET | `/api/payment-info` | — | `{ methods }` chứa các phương thức khả dụng cho đơn mới. |
+| GET / PUT | `/api/admin/payment-settings` | Admin | Xem và lưu cấu hình trong **Admin → Cấu hình thanh toán**. |
 | GET | `/api/shipping-methods` | — | Phương thức đang hoạt động (admin thấy cả đã tắt) |
 | POST/PUT/DELETE | `/api/shipping-methods/:id` | Admin | CRUD phí vận chuyển; `:id` dạng `VC-XXXX` |
 
@@ -235,12 +236,12 @@ Chuyển sai luồng trả 400 kèm `data.allowedStatuses`.
 
 ### Thanh toán
 
-- `paymentMethod`: `cod` (mặc định) hoặc `bank_transfer`. `paymentStatus`: `unpaid` → `paid`.
-- Chuyển khoản: client lấy thông tin ngân hàng từ `GET /api/payment-info` (đọc từ env
-  `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER`; chưa cấu hình thì `bank: null`),
-  khách chuyển khoản thủ công, admin xác nhận bằng `PATCH /api/admin/orders/:id/payment`.
-- Đổi `paymentStatus` dùng optimistic claim (`updateMany` theo trạng thái hiện tại) trong
-  transaction — hai admin bấm xác nhận cùng lúc chỉ một người thành công.
+- COD được chọn mặc định. Admin xác nhận đã thu tiền trong chi tiết đơn.
+- MoMo chỉ cần số điện thoại nhận tiền trong **Cấu hình thanh toán**. Khách chuyển tiền trong ứng dụng MoMo rồi admin đối chiếu giao dịch và xác nhận trong chi tiết đơn. Đơn đã tạo qua cổng MoMo trước đây vẫn dùng chức năng tiếp tục thanh toán và IPN của cổng đó.
+- VietQR dùng `GET /api/orders/:id/payment/vietqr` để hiển thị mã QR theo đơn. Trong **Cấu hình thanh toán**, nhập tên chủ tài khoản, chọn ngân hàng và nhập số tài khoản. Admin đối chiếu sao kê và xác nhận trong chi tiết đơn.
+- Bỏ trống thông tin của một phương thức để tắt phương thức đó cho đơn mới. Đơn chuyển tiền lưu thông tin người nhận tại thời điểm đặt.
+- Khi chưa lưu cấu hình trên admin, VietQR dùng cấu hình từ môi trường backend nếu có. Chạy `npx prisma migrate deploy` và `npx prisma generate` để cập nhật cơ sở dữ liệu và Prisma Client.
+- Đơn đã lưu với `bank_transfer` vẫn hiển thị trong lịch sử.
 
 ### Quản lý user (Admin)
 
@@ -309,7 +310,7 @@ Ngoài các biến cũ (xem `.env.example`), các tính năng mới cần:
 | :--- | :--- | :--- |
 | Email | `SMTP_HOST`, `SMTP_PORT`, `SMTP_USER`, `SMTP_PASS`, `MAIL_FROM`, `APP_URL` | Thiếu `SMTP_HOST` → mail in ra console (test local được ngay) |
 | Storage | `SUPABASE_URL`, `SUPABASE_SERVICE_ROLE_KEY`, `SUPABASE_STORAGE_BUCKET` | Thiếu → lưu vào `uploads/`; `PUBLIC_API_URL` tuỳ chọn |
-| Ngân hàng | `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | Hiển thị qua `/api/payment-info` |
+| VietQR | `VIETQR_BANK_ID`, `BANK_NAME`, `BANK_ACCOUNT`, `BANK_HOLDER` | Dùng để tạo mã QR theo đơn |
 | Múi giờ | `APP_TIME_ZONE` | Mặc định `Asia/Ho_Chi_Minh`; ảnh hưởng định dạng ngày và gom nhóm doanh thu |
 
 ## 6. Tích hợp ML service

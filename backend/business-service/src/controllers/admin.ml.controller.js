@@ -32,6 +32,7 @@ export const getStatus = respond(service.getStatus, "Không lấy được trạ
 export const getTrainStatus = respond(service.getTrainStatus, "Không lấy được tiến trình cập nhật gợi ý.");
 export const getAutoLearn = respond(service.getAutoLearn, "Không lấy được cấu hình tự động học.");
 export const getCuration = respond(service.getCuration, "Không lấy được dữ liệu tùy chỉnh gợi ý.");
+export const getBundleGroups = respond(service.getBundleGroups, "Không tải được nhóm mua kèm.");
 
 export const trainModels = async (req, res) => {
   const body = validate(res, trainBodySchema, req.body);
@@ -70,6 +71,18 @@ export const addBundleSample = async (req, res) => {
     return sendSuccess(res, await service.addBundleSample(body), "Thêm nhóm mua kèm mẫu thành công!");
   } catch (error) {
     return sendAppError(res, error, "Thêm nhóm mua kèm mẫu thất bại.");
+  }
+};
+
+export const updateBundleSample = async (req, res) => {
+  const params = validate(res, curationItemIdParamSchema, req.params);
+  if (!params) return;
+  const body = validate(res, createBundleSampleBodySchema, req.body);
+  if (!body) return;
+  try {
+    return sendSuccess(res, await service.updateBundleSample(params.id, body), "Đã lưu nhóm mua kèm.");
+  } catch (error) {
+    return sendAppError(res, error, "Không lưu được nhóm mua kèm.");
   }
 };
 

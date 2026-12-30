@@ -15,7 +15,7 @@ from src.services.data_sync import (
     FP_GROWTH_CSV,
     KMEANS_CSV,
     PRODUCTS_DIR,
-    SVM_CSV,
+    SEARCH_CSV,
 )
 from src.main import app
 from src.routers import admin
@@ -198,6 +198,100 @@ def test_train_returns_409_when_already_running(monkeypatch):
     assert done["results"]["featured"]["status"] == "success"
 
 
+@pytest.mark.parametrize(
+    ("sync_summary", "error_detail"),
+    [
+        (RuntimeError("DB export failed"), "DB export failed"),
+        ({"database_configured": True, "products": {"synced": False, "source": "csv_fallback"}}, "csv_fallback"),
+        ({"database_configured": False, "products": {"synced": False, "error": "invalid CSV"}}, "invalid CSV"),
+    ],
+)
+def test_train_reports_sync_failure_before_training(monkeypatch, sync_summary, error_detail):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    trained = []
+    reloaded = []
+
+    def sync():
+        if isinstance(sync_summary, Exception):
+            raise sync_summary
+        return sync_summary
+
+    def run(target):
+        trained.append(target.key)
+        return True, None
+
+    def reload(key):
+        reloaded.append(key)
+        return True, None
+
+    fake_trainer = ModelTrainer(run_script=run, reload_model=reload, sync_data=sync)
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", json={"key": "similar"}, headers=headers).status_code == 202
+
+    result = _wait_until_idle(client, headers)["results"]["similar"]
+    assert result["status"] == "error"
+    assert error_detail in result["error"]
+    assert result["finished_at"] is not None
+    assert trained == reloaded == []
+
+
+@pytest.mark.parametrize("use_db", [False, True])
+def test_train_validates_only_datasets_required_by_selected_target(monkeypatch, use_db):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    fake_trainer = ModelTrainer(
+        run_script=lambda _: (True, None),
+        reload_model=lambda _: (True, None),
+        sync_data=lambda: {
+            "database_configured": use_db,
+            "products": {"synced": use_db, "source": "db" if use_db else "csv", "rows": 2},
+            "search": {"synced": False, "error": "search export failed"},
+        },
+    )
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", json={"key": "similar"}, headers=headers).status_code == 202
+
+    result = _wait_until_idle(client, headers)["results"]["similar"]
+    assert result["status"] == "success"
+
+
+@pytest.mark.parametrize(
+    ("failed_dataset", "failed_targets"),
+    [("featured", {"featured"}), ("products", {"similar", "personalized"})],
+)
+def test_train_all_skips_only_targets_with_failed_sync(monkeypatch, failed_dataset, failed_targets):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    summary = {
+        dataset: {"synced": True, "source": "db", "rows": 10}
+        for dataset in ("featured", "products", "bundles", "personalized", "search")
+    }
+    summary["database_configured"] = True
+    summary[failed_dataset] = {"synced": False, "source": "db", "error": "DB source failed"}
+    trained, reloaded = [], []
+
+    def run(target):
+        trained.append(target.key)
+        return True, None
+
+    def reload(key):
+        reloaded.append(key)
+        return True, None
+
+    fake_trainer = ModelTrainer(run_script=run, reload_model=reload, sync_data=lambda: summary)
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", headers=headers).status_code == 202
+
+    results = _wait_until_idle(client, headers)["results"]
+    assert {key for key, result in results.items() if result["status"] == "error"} == failed_targets
+    assert all("DB source failed" in results[key]["error"] for key in failed_targets)
+    assert trained == reloaded == [key for key in VALID_TRAIN_KEYS if key not in failed_targets]
+
+
 def test_default_run_target_in_process_success_and_error():
     ok, err = _default_run_target(TrainTarget("ok", "ok", lambda: {"status": "ok"}))
     assert ok is True
@@ -266,7 +360,7 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
             {"text": "thời tiết hôm nay", "intent": "ngoai_pham_vi"},
             {"text": "kể chuyện cười", "intent": "ngoai_pham_vi"},
         ]
-    ).to_csv(data_dir / SVM_CSV, index=False)
+    ).to_csv(data_dir / SEARCH_CSV, index=False)
 
     expected_files = [
         (train_featured, "featured_model.joblib"),

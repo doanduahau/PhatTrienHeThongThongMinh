@@ -13,7 +13,7 @@ import math
 import os
 import re
 from pathlib import Path
-from typing import Any
+from typing import Any, Callable
 
 import pandas as pd
 
@@ -26,7 +26,9 @@ FEATURED_CSV = "DecisionTree_SanPhamNoiBat.csv"
 PRODUCTS_DIR = "products"
 FP_GROWTH_CSV = "FPGrowth_ThuongMuaKem.csv"
 KMEANS_CSV = "CosineKMeans_GoiYChoBan.csv"
-SVM_CSV = "NaiveBayesRegex_TimKiemThongMinh.csv"
+SEARCH_CSV = "NaiveBayesRegex_TimKiemThongMinh.csv"
+SVM_CSV = SEARCH_CSV
+ORDER_ITEM_COLUMNS = ["order_id", "product_id"]
 
 
 def _has_database_url() -> bool:
@@ -57,10 +59,10 @@ def _fetch_clean_order_items_df() -> pd.DataFrame:
         cur.execute(sql)
         rows = cur.fetchall()
     if not rows:
-        return pd.DataFrame(columns=["order_id", "product_id"])
+        return pd.DataFrame(columns=ORDER_ITEM_COLUMNS)
     return pd.DataFrame(
         [{"order_id": str(oid), "product_id": str(pid)} for oid, pid in rows],
-        columns=["order_id", "product_id"],
+        columns=ORDER_ITEM_COLUMNS,
     )
 
 
@@ -127,37 +129,24 @@ def _sync_featured_csv(data_dir: Path, curation: dict[str, Any], use_db: bool) -
     min_sold = int(rules.get("min_sold_count", 3))
     overrides: dict[str, bool] = {str(k): bool(v) for k, v in (rules.get("overrides") or {}).items()}
 
-    df: pd.DataFrame | None = None
-    source_used = "csv"
     if use_db:
-        try:
-            from src.db.repository import fetch_featured_products_df
+        from src.db.repository import fetch_featured_products_df
 
-            fetched = fetch_featured_products_df()
-            if not fetched.empty:
-                db_labels = _compute_featured_labels(fetched, min_rating, min_sold, overrides)
-                if db_labels.nunique() >= 2:
-                    df = fetched
-                    source_used = "db"
-                else:
-                    logger.warning(
-                        "Dữ liệu featured từ DB chưa đủ 2 nhãn (0 và 1), giữ lại %s hiện có.",
-                        FEATURED_CSV,
-                    )
-        except Exception as exc:  # noqa: BLE001 - fallback sang CSV hiện có nếu DB tạm lỗi
-            logger.warning("Không đọc được bảng featured từ DB (%s), giữ CSV hiện có.", exc)
-
-    if df is None:
+        df = fetch_featured_products_df()
+    else:
         if not csv_path.is_file():
-            return {"synced": False, "source": "none", "rows": 0}
+            raise FileNotFoundError(f"Thiếu CSV sản phẩm nổi bật: {csv_path.name}")
         df = pd.read_csv(csv_path)
 
     if df.empty:
-        return {"synced": False, "source": source_used, "rows": 0}
+        raise ValueError("Không có sản phẩm để đồng bộ dữ liệu nổi bật.")
 
-    df["featured_label"] = _compute_featured_labels(df, min_rating, min_sold, overrides)
-    _write_csv_atomic(df, csv_path)
-    return {"synced": True, "source": source_used, "rows": int(len(df))}
+    labels = _compute_featured_labels(df, min_rating, min_sold, overrides)
+    if labels.nunique() < 2:
+        raise ValueError("Cần đủ nhãn Nổi bật (1) và Bình thường (0) để đồng bộ dữ liệu nổi bật.")
+
+    _write_csv_atomic(df.assign(featured_label=labels), csv_path)
+    return {"synced": True, "source": "db" if use_db else "csv", "rows": int(len(df))}
 
 
 def _slug_to_camel(slug: str) -> str:
@@ -216,17 +205,11 @@ def _sync_products_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
         rows = _count_products_rows(products_dir)
         return {"synced": False, "source": "csv", "rows": rows}
 
-    try:
-        from src.db.repository import fetch_master_products_df
+    from src.db.repository import fetch_master_products_df
 
-        df = fetch_master_products_df()
-        if df.empty:
-            rows = _count_products_rows(products_dir)
-            return {"synced": False, "source": "db_empty", "rows": rows}
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Không đồng bộ được sản phẩm từ DB sang %s: %s", PRODUCTS_DIR, exc)
-        rows = _count_products_rows(products_dir)
-        return {"synced": False, "source": "csv_fallback", "rows": rows}
+    df = fetch_master_products_df()
+    if df.empty:
+        raise ValueError("Không có sản phẩm đang bán để đồng bộ từ DB.")
 
     switch_col = df["mouse_switch"].fillna("")
     kb_switch = df["keyboard_switch"].fillna("")
@@ -271,24 +254,13 @@ def _sync_products_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
 
 def _sync_fp_growth_csv(data_dir: Path, curation: dict[str, Any], use_db: bool) -> dict[str, Any]:
     csv_path = data_dir / FP_GROWTH_CSV
-    base_df = pd.DataFrame(columns=["order_id", "product_id"])
-    source_used = "csv"
-
     if use_db:
-        try:
-            db_df = _fetch_clean_order_items_df()
-            if not db_df.empty:
-                base_df = db_df
-                source_used = "db"
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Không đọc được order_items từ DB (%s), giữ CSV hiện có.", exc)
-
-    if base_df.empty and csv_path.is_file():
-        existing = pd.read_csv(csv_path)
-        if not existing.empty and {"order_id", "product_id"}.issubset(existing.columns):
-            existing["order_id"] = existing["order_id"].astype(str)
-            existing["product_id"] = existing["product_id"].astype(str)
-            base_df = existing[~existing["order_id"].str.startswith("curation_")][["order_id", "product_id"]]
+        base_df = _fetch_clean_order_items_df()
+    elif csv_path.is_file():
+        existing = pd.read_csv(csv_path, dtype=str, usecols=ORDER_ITEM_COLUMNS)
+        base_df = existing.loc[~existing["order_id"].str.startswith("curation_", na=False), ORDER_ITEM_COLUMNS]
+    else:
+        base_df = pd.DataFrame(columns=ORDER_ITEM_COLUMNS)
 
     bundle_samples = curation.get("bundle_samples") or []
     curation_rows: list[dict[str, str]] = []
@@ -309,15 +281,13 @@ def _sync_fp_growth_csv(data_dir: Path, curation: dict[str, Any], use_db: bool) 
                 curation_rows.append({"order_id": oid, "product_id": pid})
 
     if curation_rows:
-        curation_df = pd.DataFrame(curation_rows, columns=["order_id", "product_id"])
+        curation_df = pd.DataFrame(curation_rows, columns=ORDER_ITEM_COLUMNS)
         combined = pd.concat([base_df, curation_df], ignore_index=True)
     else:
         combined = base_df
 
-    if not combined.empty:
-        _write_csv_atomic(combined, csv_path)
-        return {"synced": True, "source": source_used, "rows": int(len(combined))}
-    return {"synced": False, "source": source_used, "rows": 0}
+    _write_csv_atomic(combined, csv_path)
+    return {"synced": True, "source": "db" if use_db else "csv", "rows": int(len(combined))}
 
 
 def _sync_kmeans_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
@@ -326,31 +296,30 @@ def _sync_kmeans_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
         rows = len(pd.read_csv(csv_path)) if csv_path.is_file() else 0
         return {"synced": False, "source": "csv", "rows": int(rows)}
 
-    try:
-        inter_df = _fetch_clean_user_interactions_df()
-    except Exception as exc:  # noqa: BLE001
-        logger.warning("Không đọc được tương tác người dùng từ DB (%s), giữ CSV hiện có.", exc)
-        return {"synced": False, "source": "csv_fallback", "rows": 0}
-
-    if inter_df.empty:
-        # Giữ CSV hiện có nếu DB chưa có lượt xem để K-Means không bị rỗng.
-        rows = len(pd.read_csv(csv_path)) if csv_path.is_file() else 0
-        return {"synced": False, "source": "csv_preserved", "rows": int(rows)}
+    inter_df = _fetch_clean_user_interactions_df()
 
     _write_csv_atomic(inter_df, csv_path)
     return {"synced": True, "source": "db", "rows": int(len(inter_df))}
 
 
+def _search_samples_table(cur: Any) -> str | None:
+    cur.execute("SELECT to_regclass('public.search_samples'), to_regclass('public.\"SearchSample\"');")
+    tbl_snake, tbl_pascal = cur.fetchone()
+    if tbl_snake:
+        return "public.search_samples"
+    if tbl_pascal:
+        return 'public."SearchSample"'
+    return None
+
+
 def _fetch_search_samples_df() -> pd.DataFrame:
-    """Đọc bảng search_samples từ PostgreSQL nếu tồn tại."""
+    """Đọc bảng search_samples từ PostgreSQL."""
     from src.db.config import get_cursor
 
     with get_cursor(commit=False) as cur:
-        cur.execute("SELECT to_regclass('public.search_samples'), to_regclass('public.\"SearchSample\"');")
-        tbl_snake, tbl_pascal = cur.fetchone()
-        table_sql = "search_samples" if tbl_snake else ('"SearchSample"' if tbl_pascal else None)
+        table_sql = _search_samples_table(cur)
         if not table_sql:
-            return pd.DataFrame(columns=["text", "intent"])
+            raise ValueError("Không tìm thấy bảng mẫu tìm kiếm trong DB.")
         cur.execute(f"SELECT text, intent FROM {table_sql} ORDER BY id;")
         rows = cur.fetchall()
     if not rows:
@@ -362,19 +331,30 @@ def _fetch_search_samples_df() -> pd.DataFrame:
 
 
 def _sync_search_csv(data_dir: Path, use_db: bool) -> dict[str, Any]:
-    csv_path = data_dir / SVM_CSV
+    csv_path = data_dir / SEARCH_CSV
     if use_db:
-        try:
-            db_df = _fetch_search_samples_df()
-            if not db_df.empty:
-                db_df = db_df.drop_duplicates(subset=["text"], keep="last").reset_index(drop=True)
-                _write_csv_atomic(db_df, csv_path)
-                return {"synced": True, "source": "db", "rows": int(len(db_df))}
-        except Exception as exc:  # noqa: BLE001
-            logger.warning("Không đọc được bảng search_samples từ DB (%s), giữ CSV hiện có.", exc)
+        db_df = _fetch_search_samples_df()
+        if db_df.empty:
+            raise ValueError("Không có mẫu tìm kiếm để đồng bộ từ DB.")
+        db_df = db_df.drop_duplicates(subset=["text"], keep="last")
+        _write_csv_atomic(db_df, csv_path)
+        return {"synced": True, "source": "db", "rows": int(len(db_df))}
 
     rows = len(pd.read_csv(csv_path)) if csv_path.is_file() else 0
     return {"synced": False, "source": "csv", "rows": int(rows)}
+
+
+def _sync_dataset(
+    name: str,
+    source: str,
+    sync: Callable[[], dict[str, Any]],
+) -> dict[str, Any]:
+    try:
+        return sync()
+    except Exception as exc:  # noqa: BLE001 - báo lỗi riêng để các bộ dữ liệu còn lại vẫn được đồng bộ
+        error = str(exc) or type(exc).__name__
+        logger.warning("Không đồng bộ được %s từ %s: %s", name, source, error)
+        return {"synced": False, "source": source, "rows": 0, "error": error}
 
 
 def sync_db_to_csv(
@@ -383,15 +363,17 @@ def sync_db_to_csv(
 ) -> dict[str, Any]:
     """Xuất dữ liệu sạch từ PostgreSQL (nếu có) + gộp ml_curation.json vào 5 file CSV trong data/."""
     use_db = _has_database_url()
+    source = "db" if use_db else "csv"
     curation = store.get_curation()
-    summary = {
-        "database_configured": use_db,
-        "featured": _sync_featured_csv(data_dir, curation, use_db),
-        "products": _sync_products_csv(data_dir, use_db),
-        "bundles": _sync_fp_growth_csv(data_dir, curation, use_db),
-        "personalized": _sync_kmeans_csv(data_dir, use_db),
-        "search": _sync_search_csv(data_dir, use_db),
+    datasets = {
+        "featured": lambda: _sync_featured_csv(data_dir, curation, use_db),
+        "products": lambda: _sync_products_csv(data_dir, use_db),
+        "bundles": lambda: _sync_fp_growth_csv(data_dir, curation, use_db),
+        "personalized": lambda: _sync_kmeans_csv(data_dir, use_db),
+        "search": lambda: _sync_search_csv(data_dir, use_db),
     }
+    summary = {name: _sync_dataset(name, source, sync) for name, sync in datasets.items()}
+    summary["database_configured"] = use_db
     logger.info("Đồng bộ dữ liệu sang CSV hoàn tất: %s", summary)
     return summary
 
@@ -399,45 +381,37 @@ def sync_db_to_csv(
 def _fetch_db_fingerprint_payload() -> dict[str, Any] | None:
     if not _has_database_url():
         return None
-    try:
-        from src.db.config import get_cursor
+    from src.db.config import get_cursor
 
+    try:
         with get_cursor(commit=False) as cur:
-            cur.execute(
-                """
-                SELECT
-                    (SELECT COUNT(*) FROM products WHERE is_active),
-                    (SELECT MAX(created_at) FROM products),
-                    (SELECT COUNT(*) FROM orders WHERE COALESCE(LOWER(status::text), '') NOT IN ('cancelled', 'canceled')),
-                    (SELECT MAX(created_at) FROM orders),
-                    (SELECT COUNT(*) FROM ratings),
-                    (SELECT COUNT(*) FROM product_views)
-                """
-            )
-            p_cnt, p_max, o_cnt, o_max, r_cnt, pv_cnt = cur.fetchone()
-            ss_cnt = 0
-            cur.execute("SELECT to_regclass('public.search_samples'), to_regclass('public.\"SearchSample\"');")
-            ss_snake, ss_pascal = cur.fetchone()
-            ss_tbl = "search_samples" if ss_snake else ('"SearchSample"' if ss_pascal else None)
-            if ss_tbl:
-                cur.execute(f"SELECT COUNT(*) FROM {ss_tbl};")
-                ss_cnt = cur.fetchone()[0]
-        return {
-            "products": int(p_cnt or 0),
-            "products_updated": str(p_max or ""),
-            "orders": int(o_cnt or 0),
-            "orders_created": str(o_max or ""),
-            "ratings": int(r_cnt or 0),
-            "product_views": int(pv_cnt or 0),
-            "search_samples": int(ss_cnt or 0),
-        }
+            tables = {
+                table: "to_jsonb(r)"
+                for table in ("products", "categories", "brands", "mice", "keyboards", "headphones", "mousepads", "setups")
+            }
+            tables.update({
+                "ratings": "jsonb_build_array(r.id, r.product_id, r.score)",
+                "product_views": "jsonb_build_array(r.id, r.user_id, r.product_id, r.view_count)",
+                "orders": "jsonb_build_array(r.id, r.status)",
+                "order_items": "jsonb_build_array(r.id, r.order_id, r.product_id, r.quantity)",
+            })
+            search_table = _search_samples_table(cur)
+            if search_table:
+                tables[search_table] = "jsonb_build_array(r.id, r.text, r.intent)"
+
+            # Hash ordered rows in one PostgreSQL snapshot, returning only table digests.
+            queries = [
+                f"SELECT %s, md5(COALESCE(string_agg(md5(({row_data})::text), '' ORDER BY r.id), '')) FROM {table} r"
+                for table, row_data in tables.items()
+            ]
+            cur.execute("\nUNION ALL\n".join(queries), tuple(tables))
+            return dict(cur.fetchall())
     except Exception as exc:  # noqa: BLE001
-        logger.warning("Không tính được DB fingerprint: %s", exc)
-        return None
+        raise RuntimeError(f"Không tính được DB fingerprint: {exc}") from exc
 
 
 def compute_data_fingerprint(store: CurationStore = curation_store) -> str:
-    """Tính chữ ký dữ liệu (DB counts/timestamps + nội dung biên tập curation) để auto-learn nhận biết thay đổi."""
+    """Tính chữ ký từ nội dung trong DB và dữ liệu biên tập."""
     payload = {
         "curation": store.get_curation(),
         "db": _fetch_db_fingerprint_payload(),

@@ -22,8 +22,8 @@ export const createOrderSchema = z.object({
     .trim()
     .regex(/^[0-9+\s.-]{8,20}$/, "Số điện thoại không hợp lệ!"),
   paymentMethod: z
-    .enum(Object.values(PAYMENT_METHOD), {
-      errorMap: () => ({ message: `paymentMethod chỉ nhận: ${Object.values(PAYMENT_METHOD).join(", ")}` }),
+    .enum([PAYMENT_METHOD.COD, PAYMENT_METHOD.MOMO_TRANSFER, PAYMENT_METHOD.VIETQR], {
+      errorMap: () => ({ message: "Phương thức thanh toán không hợp lệ." }),
     })
     .default(PAYMENT_METHOD.COD),
 });
@@ -60,6 +60,8 @@ export const adminOrdersQuerySchema = z.object({
   ...pageFields,
   status: z.enum(ORDER_STATUS_VALUES).optional(),
   userId: z.coerce.number().int().positive().max(DB_ID_MAX, "userId không hợp lệ!").optional(),
+  paymentMethod: z.enum(Object.values(PAYMENT_METHOD)).optional(),
+  paymentStatus: z.enum(Object.values(PAYMENT_STATUS)).optional(),
   // Match mã đơn DH-, tên/Email khách, số điện thoại nhận hàng. Chuỗi rỗng = không lọc.
   search: z
     .string()
