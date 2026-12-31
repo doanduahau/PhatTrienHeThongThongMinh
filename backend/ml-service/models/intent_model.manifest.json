@@ -1,6 +1,6 @@
 {
-  "version": "20261231141014",
-  "trained_at": "2026-12-31T14:10:14.574407+00:00",
+  "version": "20261231191447",
+  "trained_at": "2026-12-31T19:14:47.177532+00:00",
   "source": "src.services.training.train_search",
   "metrics": {
     "intents": 2,
@@ -9,7 +9,7 @@
     "comparison": {
       "samples": 24,
       "macro_f1": 0.9583,
-      "previous_macro_f1": 1.0
+      "previous_macro_f1": 0.9583
     }
   }
 }

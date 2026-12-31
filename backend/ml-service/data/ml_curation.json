@@ -2,8 +2,8 @@
   "auto_learn": {
     "enabled": true,
     "interval_hours": 12,
-    "last_checked_at": "2026-12-31T03:53:08.806539+00:00",
-    "last_auto_trained_at": "2026-12-31T03:53:13.868393+00:00"
+    "last_checked_at": "2026-12-31T19:14:40.834700+00:00",
+    "last_auto_trained_at": "2026-12-31T19:14:47.210869+00:00"
   },
   "featured_rules": {
     "min_rating": 4.2,
@@ -11,5 +11,5 @@
     "overrides": {}
   },
   "bundle_samples": [],
-  "_last_fingerprint": "03b7527d6d9cd8eeb2e209ca47d3978ad34542056e5f13183db45580092a01e9"
+  "_last_fingerprint": "cad38cb66c3f00588d4d709762ab939333d8ff86280339a8c514e26ecafb7050"
 }
