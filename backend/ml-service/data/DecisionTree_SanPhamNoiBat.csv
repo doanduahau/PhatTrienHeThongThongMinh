@@ -1,947 +1,947 @@
 product_id,name,category_id,category_name,brand,price,stock_quantity,rating,rating_count,positive_ratio,sold_count,featured_label
-1,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,45,0.0,0,0.0,1,0
-2,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,30,0.0,0,0.0,3,0
-3,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,15,0.0,0,0.0,4,0
-4,Logitech G502 X PLUS,1,Chuột,Logitech,3290000.0,25,0.0,0,0.0,0,0
-5,Logitech G502 X,1,Chuột,Logitech,2790000.0,20,0.0,0,0.0,0,0
-6,Logitech G502 X,1,Chuột,Logitech,1490000.0,50,0.0,0,0.0,1,0
-7,Logitech G502 HERO,1,Chuột,Logitech,990000.0,80,0.0,0,0.0,1,0
-8,Logitech G Pro,1,Chuột,Logitech,1990000.0,40,0.0,0,0.0,13,0
-9,Logitech G304,1,Chuột,Logitech,750000.0,100,0.0,0,0.0,0,0
-10,Logitech G304,1,Chuột,Logitech,750000.0,90,0.0,0,0.0,1,0
-11,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,120,0.0,0,0.0,1,0
-12,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,110,0.0,0,0.0,0,0
-13,Logitech G703 HERO,1,Chuột,Logitech,1890000.0,35,0.0,0,0.0,0,0
-14,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,60,0.0,0,0.0,1,0
-15,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,40,0.0,0,0.0,0,0
-16,Logitech MX Anywhere 3S,1,Chuột,Logitech,1890000.0,45,0.0,0,0.0,0,0
-17,Logitech Lift Vertical,1,Chuột,Logitech,1490000.0,35,0.0,0,0.0,1,0
-18,Logitech MX Vertical,1,Chuột,Logitech,2190000.0,25,0.0,0,0.0,1,0
-19,Logitech Signature M650 L,1,Chuột,Logitech,690000.0,60,0.0,0,0.0,0,0
-20,Logitech Pebble M350,1,Chuột,Logitech,450000.0,70,0.0,0,0.0,0,0
-21,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,30,0.0,0,0.0,14,0
-22,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,25,0.0,0,0.0,1,0
-23,Razer Viper V2 Pro,1,Chuột,Razer,2890000.0,35,0.0,0,0.0,0,0
-24,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,40,0.0,0,0.0,0,0
-25,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,30,0.0,0,0.0,1,0
-26,Razer DeathAdder V3,1,Chuột,Razer,1690000.0,45,0.0,0,0.0,1,0
-27,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,100,0.0,0,0.0,0,0
-28,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,95,0.0,0,0.0,1,0
-29,Razer Cobra Pro,1,Chuột,Razer,2990000.0,25,0.0,0,0.0,1,0
-30,Razer Cobra,1,Chuột,Razer,990000.0,55,0.0,0,0.0,0,0
-31,Razer Basilisk V3 Pro,1,Chuột,Razer,3790000.0,30,0.0,0,0.0,0,0
-32,Razer Basilisk V3,1,Chuột,Razer,1490000.0,45,0.0,0,0.0,1,0
-33,Razer Orochi V2,1,Chuột,Razer,1290000.0,40,0.0,0,0.0,1,0
-34,Razer Orochi V2,1,Chuột,Razer,1290000.0,35,0.0,0,0.0,13,0
-35,Razer Naga V2 Pro,1,Chuột,Razer,4290000.0,20,0.0,0,0.0,0,0
-36,Pulsar X2 V2,1,Chuột,Pulsar,2290000.0,30,0.0,0,0.0,1,0
-37,Pulsar X2 V2 Mini,1,Chuột,Pulsar,2290000.0,25,0.0,0,0.0,1,0
-38,Pulsar X2H,1,Chuột,Pulsar,2390000.0,25,0.0,0,0.0,0,0
-39,Pulsar X2A Ambidextrous,1,Chuột,Pulsar,2390000.0,20,0.0,0,0.0,1,0
-40,Pulsar Xlite V3 Size 2,1,Chuột,Pulsar,2290000.0,30,0.0,0,0.0,1,0
-41,Pulsar Xlite V3 Large Size 3,1,Chuột,Pulsar,2390000.0,20,0.0,0,0.0,0,0
-42,Pulsar Xlite V3 eS,1,Chuột,Pulsar,2990000.0,15,0.0,0,0.0,0,0
-43,Lamzu Atlantis OG V2 Pro,1,Chuột,Lamzu,2390000.0,30,0.0,0,0.0,1,0
-44,Lamzu Atlantis Mini Pro,1,Chuột,Lamzu,2390000.0,25,0.0,0,0.0,1,0
-45,Lamzu Thorn,1,Chuột,Lamzu,2390000.0,35,0.0,0,0.0,0,0
-46,Lamzu Thorn Fnatic Edition,1,Chuột,Lamzu,2690000.0,20,0.0,0,0.0,0,0
-47,Lamzu Maya,1,Chuột,Lamzu,2590000.0,25,0.0,0,0.0,14,0
-48,Lamzu Maya X,1,Chuột,Lamzu,2890000.0,20,0.0,0,0.0,1,0
-49,Lamzu Paro,1,Chuột,Lamzu,2690000.0,18,0.0,0,0.0,0,0
-50,Zowie EC2-CW,1,Chuột,Zowie,3890000.0,25,0.0,0,0.0,0,0
-51,Zowie EC1-CW,1,Chuột,Zowie,3890000.0,20,0.0,0,0.0,1,0
-52,Zowie EC3-CW,1,Chuột,Zowie,3890000.0,20,0.0,0,0.0,0,0
-53,Zowie U2,1,Chuột,Zowie,3890000.0,30,0.0,0,0.0,0,0
-54,Zowie FK2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,1,0
-55,Zowie S2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,1,0
-56,Zowie ZA13-C,1,Chuột,Zowie,1790000.0,20,0.0,0,0.0,0,0
-57,Vaxee XE,1,Chuột,Vaxee,3290000.0,20,0.0,0,0.0,0,0
-58,Vaxee Outset AX,1,Chuột,Vaxee,3390000.0,18,0.0,0,0.0,1,0
-59,Vaxee NP-01S,1,Chuột,Vaxee,3490000.0,15,0.0,0,0.0,1,0
-60,Vaxee Zygen NP-01,1,Chuột,Vaxee,1790000.0,20,0.0,0,0.0,13,0
-61,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,30,0.0,0,0.0,0,0
-62,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,25,0.0,0,0.0,1,0
-63,SteelSeries Aerox 5,1,Chuột,SteelSeries,3190000.0,20,0.0,0,0.0,1,0
-64,SteelSeries Prime,1,Chuột,SteelSeries,2390000.0,30,0.0,0,0.0,0,0
-65,SteelSeries Rival 3 Wireless,1,Chuột,SteelSeries,1090000.0,50,0.0,0,0.0,1,0
-66,SteelSeries Rival 3,1,Chuột,SteelSeries,690000.0,60,0.0,0,0.0,1,0
-67,Glorious Model O,1,Chuột,Glorious,1990000.0,40,0.0,0,0.0,0,0
-68,Glorious Model O 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,25,0.0,0,0.0,0,0
-69,Glorious Model D,1,Chuột,Glorious,1990000.0,30,0.0,0,0.0,1,0
-70,Glorious Model D 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,20,0.0,0,0.0,1,0
-71,Glorious Series One PRO,1,Chuột,Glorious,2490000.0,15,0.0,0,0.0,0,0
-72,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,30,0.0,0,0.0,0,0
-73,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,25,0.0,0,0.0,1,0
-74,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,20,0.0,0,0.0,1,0
-75,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,30,0.0,0,0.0,0,0
-76,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,25,0.0,0,0.0,1,0
-77,WLmouse Beast X Magnesium,1,Chuột,WLmouse,3690000.0,15,0.0,0,0.0,1,0
-78,WLmouse Beast X Mini Magnesium,1,Chuột,WLmouse,3590000.0,15,0.0,0,0.0,0,0
-79,WLmouse Beast X Max,1,Chuột,WLmouse,3890000.0,12,0.0,0,0.0,0,0
-80,WLmouse Sword X Magnesium,1,Chuột,WLmouse,3990000.0,10,0.0,0,0.0,1,0
-81,Finalmouse UltralightX Lion (Medium),1,Chuột,Finalmouse,5490000.0,8,0.0,0,0.0,1,0
-82,Finalmouse UltralightX Cheetah (Small),1,Chuột,Finalmouse,5490000.0,8,0.0,0,0.0,0,0
-83,Finalmouse UltralightX Tiger (Large),1,Chuột,Finalmouse,5490000.0,6,0.0,0,0.0,0,0
-84,Finalmouse Starlight-12 Poseidon Medium,1,Chuột,Finalmouse,6200000.0,5,0.0,0,0.0,1,0
-85,VXE Dragonfly R1 Pro,1,Chuột,VGN,890000.0,50,0.0,0,0.0,1,0
-86,VXE Dragonfly R1 Pro Max,1,Chuột,VGN,990000.0,45,0.0,0,0.0,0,0
-87,VXE Dragonfly R1 SE,1,Chuột,VGN,550000.0,60,0.0,0,0.0,0,0
-88,ATK Blazing Sky F1 Pro,1,Chuột,ATK,1390000.0,30,0.0,0,0.0,1,0
-89,ATK Blazing Sky F1 Ultimate,1,Chuột,ATK,1890000.0,25,0.0,0,0.0,0,0
-90,ATK Blazing Sky X1 Pro Max,1,Chuột,ATK,1490000.0,30,0.0,0,0.0,0,0
-91,Darmoshark M3,1,Chuột,Darmoshark,1250000.0,35,0.0,0,0.0,1,0
-92,Darmoshark M3s Pro,1,Chuột,Darmoshark,1050000.0,40,0.0,0,0.0,1,0
-93,Darmoshark N3,1,Chuột,Darmoshark,950000.0,35,0.0,0,0.0,0,0
-94,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,40,0.0,0,0.0,0,0
-95,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,30,0.0,0,0.0,1,0
-96,Zaopin Z2,1,Chuột,Zaopin,1450000.0,30,0.0,0,0.0,1,0
-97,Ajazz AJ199,1,Chuột,Ajazz,950000.0,40,0.0,0,0.0,0,0
-98,Ajazz AJ139 Pro,1,Chuột,Ajazz,990000.0,35,0.0,0,0.0,0,0
-99,Ajazz AJ159 Apex,1,Chuột,Ajazz,1490000.0,25,0.0,0,0.0,1,0
-100,Scyrox V8,1,Chuột,Scyrox,1790000.0,25,0.0,0,0.0,1,0
-101,Scyrox V8,1,Chuột,Scyrox,1790000.0,20,0.0,0,0.0,0,0
-102,ASUS ROG Harpe Ace Aim Lab Edition,1,Chuột,ASUS,3190000.0,25,0.0,0,0.0,1,0
-103,ASUS ROG Harpe Ace Extreme,1,Chuột,ASUS,6490000.0,10,0.0,0,0.0,1,0
-104,ASUS ROG Keris II Ace,1,Chuột,ASUS,3590000.0,20,0.0,0,0.0,0,0
-105,ASUS ROG Gladius III AimPoint,1,Chuột,ASUS,2490000.0,25,0.0,0,0.0,0,0
-106,ASUS TUF Gaming M3 Gen II,1,Chuột,ASUS,450000.0,60,0.0,0,0.0,1,0
-107,Corsair M75 AIR,1,Chuột,Corsair,2990000.0,20,0.0,0,0.0,1,0
-108,Corsair Scimitar RGB Elite,1,Chuột,Corsair,1990000.0,25,0.0,0,0.0,0,0
-109,Corsair Scimitar Elite,1,Chuột,Corsair,3490000.0,20,0.0,0,0.0,0,0
-110,Corsair Katar Pro XT,1,Chuột,Corsair,650000.0,50,0.0,0,0.0,1,0
-111,Corsair Dark Core RGB Pro SE,1,Chuột,Corsair,2490000.0,25,0.0,0,0.0,1,0
-112,HyperX Pulsefire Haste 2 Wireless,1,Chuột,HyperX,1990000.0,30,0.0,0,0.0,0,0
-113,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1990000.0,25,0.0,0,0.0,1,0
-114,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1190000.0,40,0.0,0,0.0,1,0
-115,Fantech Helios II Pro XD3V3,1,Chuột,Fantech,1450000.0,35,0.0,0,0.0,0,0
-116,Fantech Aria XD7,1,Chuột,Fantech,1290000.0,30,0.0,0,0.0,0,0
-117,Attack Shark X3,1,Chuột,Attack Shark,690000.0,60,0.0,0,0.0,1,0
-118,Attack Shark X3 Pro,1,Chuột,Attack Shark,990000.0,40,0.0,0,0.0,1,0
-119,Attack Shark R1,1,Chuột,Attack Shark,490000.0,70,0.0,0,0.0,0,0
-120,Kysona M600,1,Chuột,Kysona,750000.0,50,0.0,0,0.0,0,0
-121,Kysona Aztec,1,Chuột,Kysona,890000.0,40,0.0,0,0.0,1,0
-122,Incott GHero Pro,1,Chuột,Incott,1490000.0,30,0.0,0,0.0,1,0
-123,G-Wolves HTX,1,Chuột,G-Wolves,3890000.0,15,0.0,0,0.0,0,0
-124,G-Wolves HTS Plus,1,Chuột,G-Wolves,3690000.0,18,0.0,0,0.0,0,0
-125,Keychron M3,1,Chuột,Keychron,1290000.0,35,0.0,0,0.0,1,0
-126,Keychron M6,1,Chuột,Keychron,1490000.0,30,0.0,0,0.0,0,0
-127,Rapoo VT9 Pro,1,Chuột,Rapoo,890000.0,40,0.0,0,0.0,0,0
-128,Rapoo MT760 Multi-Device,1,Chuột,Rapoo,790000.0,35,0.0,0,0.0,1,0
-129,DareU EM901X RGB,1,Chuột,DareU,650000.0,45,0.0,0,0.0,1,0
-130,DareU A950 Pro Magnesium,1,Chuột,DareU,1890000.0,25,0.0,0,0.0,0,0
-131,Cherry Xtrfy M4,1,Chuột,Cherry Xtrfy,1890000.0,20,0.0,0,0.0,0,0
-132,Cherry Xtrfy M8,1,Chuột,Cherry Xtrfy,2190000.0,20,0.0,0,0.0,1,0
-133,Cherry Xtrfy MZ1,1,Chuột,Cherry Xtrfy,2490000.0,15,0.0,0,0.0,1,0
-134,Roccat Kone Pro Air,1,Chuột,Roccat,1790000.0,25,0.0,0,0.0,0,0
-135,Roccat Burst Pro Air,1,Chuột,Roccat,1490000.0,20,0.0,0,0.0,0,0
-136,Cooler Master MM712,1,Chuột,Cooler Master,1190000.0,30,0.0,0,0.0,1,0
-137,Cooler Master MM720 Lightweight,1,Chuột,Cooler Master,690000.0,35,0.0,0,0.0,1,0
-138,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,25,0.0,0,0.0,0,0
-139,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,20,0.0,0,0.0,1,0
-140,Ninjutso Origin One X,1,Chuột,Ninjutso,1890000.0,20,0.0,0,0.0,1,0
-141,Pwnage StormBreaker Magnesium,1,Chuột,Pwnage,3990000.0,15,0.0,0,0.0,0,0
-142,Pwnage Trinity CF,1,Chuột,Pwnage,3490000.0,12,0.0,0,0.0,0,0
-143,Vancer pollux,1,Chuột,Vancer,1990000.0,15,0.0,0,0.0,1,0
-144,Vancer castor,1,Chuột,Vancer,1990000.0,15,0.0,0,0.0,1,0
-145,Metaphyuni XPH01 Magnesium,1,Chuột,Metaphyuni,1990000.0,20,0.0,0,0.0,0,0
-146,Waizowl OGM Pro,1,Chuột,Waizowl,2190000.0,20,0.0,0,0.0,0,0
-147,Waizowl Cloud,1,Chuột,Waizowl,2490000.0,18,0.0,0,0.0,1,0
-148,Mchose A5 Pro Max,1,Chuột,Mchose,990000.0,40,0.0,0,0.0,1,0
-149,Mchose AX5 Magnesium,1,Chuột,Mchose,1790000.0,25,0.0,0,0.0,0,0
-150,Mchose G3 Ultra,1,Chuột,Mchose,890000.0,45,0.0,0,0.0,1,0
-151,Delux M800 Ultra,1,Chuột,Delux,1050000.0,40,0.0,0,0.0,1,0
-152,Delux M900 Pro,1,Chuột,Delux,1150000.0,35,0.0,0,0.0,0,0
-153,Machenike M7 Pro,1,Chuột,Machenike,850000.0,40,0.0,0,0.0,0,0
-154,EWEADN Q5,1,Chuột,EWEADN,350000.0,60,0.0,0,0.0,1,0
-155,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,45,0.0,0,0.0,1,0
-156,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,30,0.0,0,0.0,0,0
-157,HyperX Cloud II,2,Tai nghe,HyperX,2990000.0,25,0.0,0,0.0,0,0
-158,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,35,0.0,0,0.0,1,0
-159,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,20,0.0,0,0.0,1,0
-160,HyperX Cloud III Wireless,2,Tai nghe,HyperX,3490000.0,18,0.0,0,0.0,0,0
-161,HyperX Cloud Alpha,2,Tai nghe,HyperX,2190000.0,22,0.0,0,0.0,0,0
-162,HyperX Cloud Alpha,2,Tai nghe,HyperX,4490000.0,15,0.0,0,0.0,14,0
-163,HyperX Cloud Stinger 2 Core,2,Tai nghe,HyperX,790000.0,50,0.0,0,0.0,0,0
-164,HyperX Cloud Stinger 2,2,Tai nghe,HyperX,1790000.0,28,0.0,0,0.0,0,0
-165,Logitech G Pro X Gaming Headset,2,Tai nghe,Logitech,2490000.0,40,0.0,0,0.0,1,0
-166,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,20,0.0,0,0.0,1,0
-167,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,15,0.0,0,0.0,0,0
-168,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,10,0.0,0,0.0,0,0
-169,Logitech G435,2,Tai nghe,Logitech,1290000.0,60,0.0,0,0.0,1,0
-170,Logitech G435,2,Tai nghe,Logitech,1290000.0,45,0.0,0,0.0,1,0
-171,Logitech G435,2,Tai nghe,Logitech,1290000.0,30,0.0,0,0.0,0,0
-172,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,25,0.0,0,0.0,0,0
-173,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,20,0.0,0,0.0,1,0
-174,Logitech G335 Gaming Headset,2,Tai nghe,Logitech,1090000.0,35,0.0,0,0.0,1,0
-175,Logitech G535,2,Tai nghe,Logitech,2090000.0,20,0.0,0,0.0,13,0
-176,Razer BlackShark V2 X,2,Tai nghe,Razer,1190000.0,55,0.0,0,0.0,1,0
-177,Razer BlackShark V2 X,2,Tai nghe,Razer,1290000.0,30,0.0,0,0.0,1,0
-178,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,20,0.0,0,0.0,0,0
-179,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,15,0.0,0,0.0,0,0
-180,Razer Barracuda X 2022,2,Tai nghe,Razer,2190000.0,40,0.0,0,0.0,1,0
-181,Razer Barracuda X 2022,2,Tai nghe,Razer,2290000.0,25,0.0,0,0.0,1,0
-182,Razer Barracuda Pro,2,Tai nghe,Razer,5990000.0,12,0.0,0,0.0,0,0
-183,Razer Kraken V3 X USB,2,Tai nghe,Razer,1290000.0,30,0.0,0,0.0,0,0
-184,Razer Kraken Kitty V2 RGB,2,Tai nghe,Razer,2490000.0,18,0.0,0,0.0,1,0
-185,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,35,0.0,0,0.0,1,0
-186,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,25,0.0,0,0.0,0,0
-187,SteelSeries Arctis Nova 3 RGB,2,Tai nghe,SteelSeries,2490000.0,20,0.0,0,0.0,1,0
-188,SteelSeries Arctis Nova 7,2,Tai nghe,SteelSeries,4590000.0,22,0.0,0,0.0,14,0
-189,SteelSeries Arctis Nova 7P,2,Tai nghe,SteelSeries,4690000.0,16,0.0,0,0.0,0,0
-190,SteelSeries Arctis Nova Pro,2,Tai nghe,SteelSeries,8990000.0,10,0.0,0,0.0,0,0
-191,Corsair HS55 Stereo,2,Tai nghe,Corsair,1190000.0,30,0.0,0,0.0,1,0
-192,Corsair HS80 RGB,2,Tai nghe,Corsair,3490000.0,18,0.0,0,0.0,1,0
-193,Corsair Void RGB Elite,2,Tai nghe,Corsair,2390000.0,24,0.0,0,0.0,0,0
-194,Corsair Virtuoso RGB XT,2,Tai nghe,Corsair,5990000.0,12,0.0,0,0.0,0,0
-195,Asus ROG Delta S RGB,2,Tai nghe,ASUS,4290000.0,15,0.0,0,0.0,1,0
-196,Asus ROG Delta S,2,Tai nghe,ASUS,4790000.0,14,0.0,0,0.0,1,0
-197,Asus TUF Gaming H3,2,Tai nghe,ASUS,890000.0,40,0.0,0,0.0,0,0
-198,EPOS Sennheiser GSP 300,2,Tai nghe,EPOS Sennheiser,1790000.0,25,0.0,0,0.0,0,0
-199,EPOS Sennheiser H6PRO Closed Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,14,0.0,0,0.0,1,0
-200,EPOS Sennheiser H6PRO Open Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,12,0.0,0,0.0,0,0
-201,Sony INZONE H3 Gaming Headset,2,Tai nghe,Sony,1790000.0,28,0.0,0,0.0,13,0
-202,Sony INZONE H5 Gaming Headset,2,Tai nghe,Sony,3490000.0,18,0.0,0,0.0,1,0
-203,Sony INZONE H9 Noise Canceling,2,Tai nghe,Sony,5990000.0,15,0.0,0,0.0,1,0
-204,Sony INZONE Buds True Gaming,2,Tai nghe,Sony,4490000.0,20,0.0,0,0.0,0,0
-205,Sony WH-1000XM5 Wireless Noise Cancelling,2,Tai nghe,Sony,7990000.0,22,0.0,0,0.0,0,0
-206,Moondrop Chu II Type-C,2,Tai nghe,Moondrop,550000.0,70,0.0,0,0.0,1,0
-207,Moondrop Aria 2 High-Performance IEM,2,Tai nghe,Moondrop,1990000.0,30,0.0,0,0.0,1,0
-208,Tangzu Wan'er S.G Gaming IEM,2,Tai nghe,Tangzu,450000.0,80,0.0,0,0.0,0,0
-209,7Hz Zero 2 IEM,2,Tai nghe,7Hz,550000.0,65,0.0,0,0.0,0,0
-210,KZ Castor Harman Target IEM,2,Tai nghe,KZ,390000.0,90,0.0,0,0.0,1,0
-211,Truthear x Crinacle Zero:RED,2,Tai nghe,Truthear,1390000.0,40,0.0,0,0.0,1,0
-212,Truthear Hexa Hybrid 1DD+3BA,2,Tai nghe,Truthear,1990000.0,30,0.0,0,0.0,0,0
-213,Shure SE215 Special Edition,2,Tai nghe,Shure,2690000.0,25,0.0,0,0.0,1,0
-214,Audio-Technica ATH-M50x,2,Tai nghe,Audio-Technica,3790000.0,35,0.0,0,0.0,14,0
-215,Audio-Technica ATH-M20x,2,Tai nghe,Audio-Technica,1390000.0,40,0.0,0,0.0,0,0
-216,Beyerdynamic DT 770 Pro 80 Ohm,2,Tai nghe,Beyerdynamic,3990000.0,20,0.0,0,0.0,0,0
-217,Beyerdynamic DT 990 Pro 250 Ohm,2,Tai nghe,Beyerdynamic,4190000.0,18,0.0,0,0.0,1,0
-218,Creative Sound BlasterX G6 Hi-Res 7.1 Gaming DAC,3,Soundcard,Creative,3490000.0,25,0.0,0,0.0,1,0
-219,Creative Sound Blaster GC7 Game Streaming DAC/Amp,3,Soundcard,Creative,3990000.0,18,0.0,0,0.0,0,0
-220,Creative Sound Blaster Play! 4 USB DAC Type-C,3,Soundcard,Creative,650000.0,50,0.0,0,0.0,0,0
-221,Creative Sound Blaster X4 Hi-Res 7.1 External DAC,3,Soundcard,Creative,3690000.0,16,0.0,0,0.0,14,0
-222,EPOS Sennheiser GSX 1000 2nd Gen Audio Amplifier,3,Soundcard,EPOS Sennheiser,4690000.0,15,0.0,0,0.0,14,0
-223,EPOS Sennheiser GSX 300 External Sound Card,3,Soundcard,EPOS Sennheiser,1890000.0,22,0.0,0,0.0,0,0
-224,Asus Xonar SE 5.1 PCIe Gaming Sound Card,3,Soundcard,ASUS,1090000.0,20,0.0,0,0.0,1,0
-225,FiiO K3 Hi-Res USB DAC & Headphone Amplifier,3,Soundcard,FiiO,2390000.0,30,0.0,0,0.0,1,0
-226,Moondrop Dawn Pro Dual CS43131 Portable DAC,3,Soundcard,Moondrop,1250000.0,40,0.0,0,0.0,0,0
-227,HyperX Amp USB Sound Card Virtual 7.1,3,Soundcard,HyperX,790000.0,35,0.0,0,0.0,0,0
-228,Wooting 60HE+,4,Bàn phím,Wooting,4990000.0,25,0.0,0,0.0,1,0
-229,Wooting 80HE,4,Bàn phím,Wooting,5890000.0,15,0.0,0,0.0,1,0
-230,Wooting Two HE,4,Bàn phím,Wooting,5490000.0,18,0.0,0,0.0,0,0
-231,DrunkDeer A75,4,Bàn phím,DrunkDeer,2650000.0,35,0.0,0,0.0,0,0
-232,DrunkDeer A75 Pro Aluminum,4,Bàn phím,DrunkDeer,3290000.0,20,0.0,0,0.0,1,0
-233,DrunkDeer G65,4,Bàn phím,DrunkDeer,2290000.0,40,0.0,0,0.0,1,0
-234,DrunkDeer G60 Compact,4,Bàn phím,DrunkDeer,1990000.0,30,0.0,0,0.0,0,0
-235,ATK68 L Version,4,Bàn phím,ATK,1850000.0,45,0.0,0,0.0,0,0
-236,ATK75 Pro,4,Bàn phím,ATK,2450000.0,32,0.0,0,0.0,1,0
-237,ATK RS7 Pro CNC Nhôm,4,Bàn phím,ATK,3590000.0,16,0.0,0,0.0,0,0
-238,Razer Huntsman V3 Pro Fullsize,4,Bàn phím,Razer,5690000.0,20,0.0,0,0.0,0,0
-239,Razer Huntsman V3 Pro TKL,4,Bàn phím,Razer,4990000.0,28,0.0,0,0.0,1,0
-240,Razer Huntsman V3 Pro Mini,4,Bàn phím,Razer,4290000.0,22,0.0,0,0.0,1,0
-241,Razer BlackWidow V4,4,Bàn phím,Razer,4190000.0,26,0.0,0,0.0,0,0
-242,Razer BlackWidow V4 Pro,4,Bàn phím,Razer,5490000.0,14,0.0,0,0.0,0,0
-243,Razer DeathStalker V2 Pro Low-Profile,4,Bàn phím,Razer,4790000.0,18,0.0,0,0.0,1,0
-244,Razer DeathStalker V2 Pro,4,Bàn phím,Razer,4490000.0,16,0.0,0,0.0,1,0
-245,Razer Huntsman Mini Linear,4,Bàn phím,Razer,2790000.0,30,0.0,0,0.0,0,0
-246,Razer BlackWidow V3 Tenkeyless,4,Bàn phím,Razer,2390000.0,35,0.0,0,0.0,0,0
-247,Razer Ornata V3 X,4,Bàn phím,Razer,1090000.0,40,0.0,0,0.0,1,0
-248,SteelSeries Apex Pro Fullsize,4,Bàn phím,SteelSeries,5290000.0,18,0.0,0,0.0,1,0
-249,SteelSeries Apex Pro 2023,4,Bàn phím,SteelSeries,4690000.0,26,0.0,0,0.0,0,0
-250,SteelSeries Apex Pro TKL Wireless,4,Bàn phím,SteelSeries,5990000.0,17,0.0,0,0.0,1,0
-251,SteelSeries Apex Pro Mini,4,Bàn phím,SteelSeries,4990000.0,15,0.0,0,0.0,1,0
-252,SteelSeries Apex 7 Red Switch,4,Bàn phím,SteelSeries,2990000.0,24,0.0,0,0.0,0,0
-253,SteelSeries Apex 9 Mini Optical,4,Bàn phím,SteelSeries,2890000.0,20,0.0,0,0.0,0,0
-254,SteelSeries Apex 9 Optical,4,Bàn phím,SteelSeries,3190000.0,22,0.0,0,0.0,1,0
-255,SteelSeries Apex 3 RGB,4,Bàn phím,SteelSeries,1190000.0,45,0.0,0,0.0,1,0
-256,Corsair K70 RGB PRO,4,Bàn phím,Corsair,3690000.0,25,0.0,0,0.0,0,0
-257,Corsair K70 MAX RGB Magnetic,4,Bàn phím,Corsair,5490000.0,15,0.0,0,0.0,0,0
-258,Corsair K65 PLUS,4,Bàn phím,Corsair,3790000.0,25,0.0,0,0.0,1,0
-259,Corsair K65 RGB MINI,4,Bàn phím,Corsair,2190000.0,28,0.0,0,0.0,1,0
-260,Corsair K70 CORE RGB,4,Bàn phím,Corsair,2190000.0,30,0.0,0,0.0,0,0
-261,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,26,0.0,0,0.0,1,0
-262,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,18,0.0,0,0.0,1,0
-263,Logitech G915,4,Bàn phím,Logitech,4890000.0,20,0.0,0,0.0,0,0
-264,Logitech G915,4,Bàn phím,Logitech,4490000.0,22,0.0,0,0.0,0,0
-265,Logitech MX Mechanical,4,Bàn phím,Logitech,3490000.0,35,0.0,0,0.0,1,0
-266,Logitech MX Mechanical Mini,4,Bàn phím,Logitech,3090000.0,40,0.0,0,0.0,1,0
-267,Logitech G512 Lightsync,4,Bàn phím,Logitech,1790000.0,45,0.0,0,0.0,0,0
-268,Keychron Q1 Pro,4,Bàn phím,Keychron,4390000.0,22,0.0,0,0.0,0,0
-269,Keychron Q1 HE,4,Bàn phím,Keychron,5190000.0,14,0.0,0,0.0,1,0
-270,Keychron Q3 Max,4,Bàn phím,Keychron,4690000.0,18,0.0,0,0.0,1,0
-271,Keychron Q5 Pro 96%,4,Bàn phím,Keychron,4590000.0,16,0.0,0,0.0,0,0
-272,Keychron V1 Max Gasket,4,Bàn phím,Keychron,2190000.0,40,0.0,0,0.0,0,0
-273,Keychron V5 Max 96%,4,Bàn phím,Keychron,2390000.0,30,0.0,0,0.0,1,0
-274,Keychron K2 Pro QMK/VIA,4,Bàn phím,Keychron,1990000.0,45,0.0,0,0.0,0,0
-275,Keychron K3 Pro Low-Profile,4,Bàn phím,Keychron,2150000.0,35,0.0,0,0.0,0,0
-276,Keychron K6 Pro,4,Bàn phím,Keychron,1890000.0,30,0.0,0,0.0,1,0
-277,Keychron K8 Pro,4,Bàn phím,Keychron,2090000.0,38,0.0,0,0.0,1,0
-278,Keychron Lemokey L3,4,Bàn phím,Keychron,4890000.0,12,0.0,0,0.0,0,0
-279,Keychron K4 Pro 96%,4,Bàn phím,Keychron,2190000.0,28,0.0,0,0.0,0,0
-280,Keychron K7 Pro Siêu Nhẹ,4,Bàn phím,Keychron,1990000.0,24,0.0,0,0.0,1,0
-281,Keychron V3 Max,4,Bàn phím,Keychron,2290000.0,30,0.0,0,0.0,1,0
-282,Keychron V6 Max 100%,4,Bàn phím,Keychron,2490000.0,25,0.0,0,0.0,0,0
-283,Akko 5075B Plus Dracula Castle,4,Bàn phím,Akko,1890000.0,50,0.0,0,0.0,0,0
-284,Akko 5075B Plus,4,Bàn phím,Akko,1890000.0,42,0.0,0,0.0,1,0
-285,Akko MOD007B HE PC Tokyo R2,4,Bàn phím,Akko,3490000.0,22,0.0,0,0.0,1,0
-286,Akko MOD007B HE Santorini,4,Bàn phím,Akko,3490000.0,20,0.0,0,0.0,0,0
-287,Akko 3084B Plus,4,Bàn phím,Akko,1690000.0,35,0.0,0,0.0,1,0
-288,Akko 3068B Plus Prunus Lannesiana,4,Bàn phím,Akko,1590000.0,28,0.0,0,0.0,1,0
-289,Akko 3098B Plus Ocean Star,4,Bàn phím,Akko,1790000.0,25,0.0,0,0.0,0,0
-290,Akko 3108RF,4,Bàn phím,Akko,1290000.0,45,0.0,0,0.0,0,0
-291,MonsGeek M1 V3 QMK,4,Bàn phím,MonsGeek,2390000.0,32,0.0,0,0.0,1,0
-292,MonsGeek M1W SP Side-Printed,4,Bàn phím,MonsGeek,2690000.0,26,0.0,0,0.0,1,0
-293,MonsGeek M1W HE,4,Bàn phím,MonsGeek,3190000.0,20,0.0,0,0.0,0,0
-294,MonsGeek M3,4,Bàn phím,MonsGeek,2490000.0,22,0.0,0,0.0,0,0
-295,MonsGeek M5 108 phím,4,Bàn phím,MonsGeek,2890000.0,18,0.0,0,0.0,1,0
-296,MonsGeek MG75 V2,4,Bàn phím,MonsGeek,990000.0,40,0.0,0,0.0,1,0
-297,MonsGeek MG108,4,Bàn phím,MonsGeek,1090000.0,35,0.0,0,0.0,0,0
-298,Aula F75 Glacier Cyan,4,Bàn phím,Aula,1150000.0,65,0.0,0,0.0,1,0
-299,Aula F75 Sea Salt,4,Bàn phím,Aula,1150000.0,58,0.0,0,0.0,1,0
-300,Aula F75 HE,4,Bàn phím,Aula,1750000.0,38,0.0,0,0.0,0,0
-301,Aula F87 Pro,4,Bàn phím,Aula,990000.0,55,0.0,0,0.0,0,0
-302,Aula F99 Pro Gasket,4,Bàn phím,Aula,1390000.0,45,0.0,0,0.0,1,0
-303,Aula Hero 68 HE,4,Bàn phím,Aula,1450000.0,32,0.0,0,0.0,1,0
-304,FL-Esports OG87,4,Bàn phím,FL-Esports,2190000.0,32,0.0,0,0.0,0,0
-305,FL-Esports OG104,4,Bàn phím,FL-Esports,2390000.0,26,0.0,0,0.0,0,0
-306,FL-Esports FL750 Polar Night,4,Bàn phím,FL-Esports,1990000.0,28,0.0,0,0.0,1,0
-307,FL-Esports CMK87 Metal Heart,4,Bàn phím,FL-Esports,2790000.0,22,0.0,0,0.0,1,0
-308,FL-Esports CMK99 Sammar,4,Bàn phím,FL-Esports,2990000.0,20,0.0,0,0.0,0,0
-309,Royal Kludge RK61 Plus,4,Bàn phím,Royal Kludge,890000.0,50,0.0,0,0.0,0,0
-310,Royal Kludge RK84 V2,4,Bàn phím,Royal Kludge,1050000.0,55,0.0,0,0.0,1,0
-311,Royal Kludge RK98,4,Bàn phím,Royal Kludge,1250000.0,40,0.0,0,0.0,0,0
-312,RK M75 OLED Screen,4,Bàn phím,Royal Kludge,1490000.0,30,0.0,0,0.0,0,0
-313,NuPhy Air75 V2 QMK/VIA,4,Bàn phím,NuPhy,2990000.0,28,0.0,0,0.0,1,0
-314,NuPhy Air60 V2 Siêu Nhẹ,4,Bàn phím,NuPhy,2790000.0,24,0.0,0,0.0,1,0
-315,NuPhy Air96 V2 Numpad,4,Bàn phím,NuPhy,3290000.0,25,0.0,0,0.0,0,0
-316,NuPhy Field75 HE Magnetic,4,Bàn phím,NuPhy,4290000.0,18,0.0,0,0.0,0,0
-317,Custom NuPhy Gem80,4,Bàn phím,NuPhy,3890000.0,20,0.0,0,0.0,1,0
-318,Leopold FC750R PD,4,Bàn phím,Leopold,3150000.0,22,0.0,0,0.0,1,0
-319,Leopold FC750R PD Silent Red,4,Bàn phím,Leopold,3250000.0,20,0.0,0,0.0,0,0
-320,Leopold FC900R PD Sweden,4,Bàn phím,Leopold,3350000.0,18,0.0,0,0.0,0,0
-321,Bluetooth Filco Majestouch Convertible 2,4,Bàn phím,Filco,4150000.0,16,0.0,0,0.0,1,0
-322,Filco Majestouch 2 Ninja,4,Bàn phím,Filco,3450000.0,15,0.0,0,0.0,1,0
-323,Varmilo Minilo Eucalyptus,4,Bàn phím,Varmilo,2890000.0,20,0.0,0,0.0,0,0
-324,MelGeek Made68 HE,4,Bàn phím,MelGeek,3990000.0,16,0.0,0,0.0,1,0
-325,MelGeek Mojo68 Plastic,4,Bàn phím,MelGeek,4690000.0,14,0.0,0,0.0,1,0
-326,DareU EK75 Pro,4,Bàn phím,DareU,990000.0,48,0.0,0,0.0,0,0
-327,CNC Xinmeng M71,4,Bàn phím,Xinmeng,1490000.0,40,0.0,0,0.0,0,0
-328,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,34500000.0,15,0.0,0,0.0,1,0
-329,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,32500000.0,20,0.0,0,0.0,1,0
-330,Herman Miller Embody Gaming Edition,5,Ghế,Herman Miller,42900000.0,10,0.0,0,0.0,0,0
-331,Steelcase Gesture,5,Ghế,Steelcase,29500000.0,12,0.0,0,0.0,0,0
-332,Steelcase Leap V2,5,Ghế,Steelcase,24500000.0,15,0.0,0,0.0,1,0
-333,Haworth Fern,5,Ghế,Haworth,28900000.0,10,0.0,0,0.0,1,0
-334,Sihoo M18,5,Ghế,Sihoo,2990000.0,45,0.0,0,0.0,12,0
-335,Sihoo M18,5,Ghế,Sihoo,3190000.0,30,0.0,0,0.0,13,0
-336,Sihoo M57 Full Mesh,5,Ghế,Sihoo,3890000.0,50,0.0,0,0.0,1,0
-337,Sihoo M57 Full Mesh,5,Ghế,Sihoo,4090000.0,35,0.0,0,0.0,0,0
-338,Sihoo Doro C300,5,Ghế,Sihoo,6990000.0,25,0.0,0,0.0,0,0
-339,Sihoo Doro C300,5,Ghế,Sihoo,7290000.0,20,0.0,0,0.0,1,0
-340,Sihoo V1,5,Ghế,Sihoo,6490000.0,20,0.0,0,0.0,1,0
-341,Manson Ergonomic Vera,5,Ghế,Manson,3990000.0,30,0.0,0,0.0,0,0
-342,Manson Ergonomic Iris,5,Ghế,Manson,5290000.0,25,0.0,0,0.0,0,0
-343,Epione Easy 2.0,5,Ghế,Epione,5990000.0,35,0.0,0,0.0,1,0
-344,Epione Easy 2.0,5,Ghế,Epione,6190000.0,30,0.0,0,0.0,1,0
-345,Epione Fortis,5,Ghế,Epione,8990000.0,18,0.0,0,0.0,0,0
-346,GTChair Dvary Butterfly,5,Ghế,GTChair,15900000.0,12,0.0,0,0.0,0,0
-347,Ergohuman Elite 2 Full Mesh,5,Ghế,Ergohuman,14500000.0,15,0.0,0,0.0,13,0
-348,Epione Easy Footrest,8,Phụ kiện công thái học,Epione,790000.0,40,0.0,0,0.0,0,0
-349,HyperWork Footrest FR01,8,Phụ kiện công thái học,HyperWork,650000.0,45,0.0,0,0.0,0,0
-350,HyperWork WR01,8,Phụ kiện công thái học,HyperWork,290000.0,70,0.0,0,0.0,1,0
-351,Epione Palm Rest,8,Phụ kiện công thái học,Epione,350000.0,55,0.0,0,0.0,13,0
-352,Glorious Wooden Wrist Rest,8,Phụ kiện công thái học,Glorious,590000.0,30,0.0,0,0.0,12,0
-353,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,40,0.0,0,0.0,0,0
-354,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,35,0.0,0,0.0,1,0
-355,HyperWork Lumbar Cushion,8,Phụ kiện công thái học,HyperWork,490000.0,50,0.0,0,0.0,1,0
-356,HyperWork L01,8,Phụ kiện công thái học,HyperWork,590000.0,60,0.0,0,0.0,0,0
-357,Moft Z Sit-Stand,8,Phụ kiện công thái học,Moft,1190000.0,30,0.0,0,0.0,0,0
-358,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,50,0.0,0,0.0,1,0
-359,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,45,0.0,0,0.0,1,0
-360,Human Motion T9 Pro II,7,Arm màn hình,Human Motion,1890000.0,35,0.0,0,0.0,0,0
-361,Human Motion T7-1A Single Arm,7,Arm màn hình,Human Motion,890000.0,40,0.0,0,0.0,13,0
-362,Human Motion T7-2A Dual Monitor Arm,7,Arm màn hình,Human Motion,1490000.0,25,0.0,0,0.0,1,0
-363,Human Motion Velocity 7,7,Arm màn hình,Human Motion,2190000.0,20,0.0,0,0.0,0,0
-364,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,890000.0,60,0.0,0,0.0,0,0
-365,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,950000.0,50,0.0,0,0.0,1,0
-366,HyperWork Core Arm MCA02 Dual,7,Arm màn hình,HyperWork,1490000.0,35,0.0,0,0.0,1,0
-367,HyperWork Alpha Heavy Duty Monitor Arm,7,Arm màn hình,HyperWork,2190000.0,25,0.0,0,0.0,0,0
-368,North Bayou NB F80,7,Arm màn hình,North Bayou,350000.0,100,0.0,0,0.0,12,0
-369,North Bayou NB F100A,7,Arm màn hình,North Bayou,590000.0,70,0.0,0,0.0,1,0
-370,North Bayou NB F160 Dual Arm,7,Arm màn hình,North Bayou,690000.0,60,0.0,0,0.0,1,0
-371,North Bayou NB G40 Heavy Duty,7,Arm màn hình,North Bayou,850000.0,40,0.0,0,0.0,0,0
-372,North Bayou NB G45 Heavy Duty,7,Arm màn hình,North Bayou,950000.0,30,0.0,0,0.0,1,0
-373,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,3990000.0,20,0.0,0,0.0,1,0
-374,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,4190000.0,18,0.0,0,0.0,0,0
-375,Ergotron HX Desk Monitor Arm Heavy Duty,7,Arm màn hình,Ergotron,7890000.0,12,0.0,0,0.0,12,0
-376,Epione Dual Monitor Arm Pro,7,Arm màn hình,Epione,2390000.0,25,0.0,0,0.0,1,0
-377,Brateck LDT61-C012 Heavy Duty Gaming Arm,7,Arm màn hình,Brateck,1450000.0,30,0.0,0,0.0,1,0
-378,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,20,0.0,0,0.0,12,0
-379,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,18,0.0,0,0.0,0,0
-380,Epione SmartDesk Lite,6,Bàn,Epione,5490000.0,25,0.0,0,0.0,1,0
-381,HyperWork Atlas Dual Motor Standing Desk,6,Bàn,HyperWork,7990000.0,20,0.0,0,0.0,1,0
-382,HyperWork Apollo Smart Desk,6,Bàn,HyperWork,10990000.0,15,0.0,0,0.0,0,0
-383,UpGen Athena Dual Motor Standing Desk,6,Bàn,UpGen,7490000.0,22,0.0,0,0.0,0,0
-384,Drapow E2 Dual Motor Desk,6,Bàn,Drapow,6290000.0,20,0.0,0,0.0,13,0
-385,Flexispot E7 Pro Dual Motor Standing Desk,6,Bàn,Flexispot,12500000.0,12,0.0,0,0.0,12,0
-386,Flexispot E5 Standing Desk,6,Bàn,Flexispot,8990000.0,16,0.0,0,0.0,0,0
-387,Ikea Uppspel Gaming Standing Desk,6,Bàn,Ikea,13990000.0,10,0.0,0,0.0,1,0
-388,Logitech G640,9,Lót chuột,Logitech,690000.0,45,0.0,0,0.0,1,0
-389,Logitech G840,9,Lót chuột,Logitech,990000.0,30,0.0,0,0.0,0,0
-390,Razer Gigantus V2,9,Lót chuột,Razer,390000.0,60,0.0,0,0.0,0,0
-391,Razer Strider,9,Lót chuột,Razer,890000.0,35,0.0,0,0.0,14,0
-392,SteelSeries QcK Heavy,9,Lót chuột,SteelSeries,590000.0,55,0.0,0,0.0,1,0
-393,SteelSeries QcK Prism RGB,9,Lót chuột,SteelSeries,1190000.0,20,0.0,0,0.0,0,0
-394,Zowie G-SR-SE,9,Lót chuột,Zowie,890000.0,25,0.0,0,0.0,0,0
-395,Zowie GTF-X Speed,9,Lót chuột,Zowie,790000.0,30,0.0,0,0.0,1,0
-396,Artisan Hien Soft,9,Lót chuột,Artisan,1290000.0,15,0.0,0,0.0,1,0
-397,Artisan Zero Soft,9,Lót chuột,Artisan,1290000.0,15,0.0,0,0.0,0,0
-398,LGG Saturn Pro,9,Lót chuột,LGG,1490000.0,11,0.0,0,0.0,15,0
-399,LGG Venus Pro,9,Lót chuột,LGG,1490000.0,10,0.0,0,0.0,1,0
-400,VXE Sirius Wireless Charging Pad,9,Lót chuột,VXE,690000.0,35,0.0,0,0.0,0,0
-401,HyperX Fury S Pro,9,Lót chuột,HyperX,490000.0,50,0.0,0,0.0,0,0
-402,Corsair MM350 Pro,9,Lót chuột,Corsair,590000.0,40,0.0,0,0.0,1,0
-403,Pulsar Superglide,9,Lót chuột,Pulsar,1390000.0,18,0.0,0,0.0,1,0
-404,Xraypad Aqua Control Plus,9,Lót chuột,Xraypad,550000.0,45,0.0,0,0.0,0,0
-405,Xraypad Equate Plus,9,Lót chuột,Xraypad,550000.0,39,0.0,0,0.0,14,0
-414,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,45,3.0,3,0.333333333333333,1,0
-415,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,30,0.0,0,0.0,1,0
-416,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,15,0.0,0,0.0,0,0
-417,Logitech G502 X PLUS,1,Chuột,Logitech,3290000.0,25,0.0,0,0.0,1,0
-418,Logitech G502 X,1,Chuột,Logitech,2790000.0,20,4.66666666666667,3,1.0,1,1
-419,Logitech G502 X,1,Chuột,Logitech,1490000.0,50,0.0,0,0.0,0,0
-420,Logitech G502 HERO,1,Chuột,Logitech,990000.0,80,0.0,0,0.0,0,0
-421,Logitech G Pro,1,Chuột,Logitech,1990000.0,40,0.0,0,0.0,1,0
-422,Logitech G304,1,Chuột,Logitech,750000.0,100,4.66666666666667,3,1.0,1,1
-423,Logitech G304,1,Chuột,Logitech,750000.0,90,0.0,0,0.0,0,0
-424,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,120,0.0,0,0.0,0,0
-425,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,110,0.0,0,0.0,1,0
-426,Logitech G703 HERO,1,Chuột,Logitech,1890000.0,35,4.66666666666667,3,1.0,1,1
-427,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,60,0.0,0,0.0,0,0
-428,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,40,0.0,0,0.0,0,0
-429,Logitech MX Anywhere 3S,1,Chuột,Logitech,1890000.0,45,0.0,0,0.0,1,0
-430,Logitech Lift Vertical,1,Chuột,Logitech,1490000.0,35,4.66666666666667,3,1.0,0,1
-431,Logitech MX Vertical,1,Chuột,Logitech,2190000.0,25,0.0,0,0.0,0,0
-432,Logitech Signature M650 L,1,Chuột,Logitech,690000.0,60,0.0,0,0.0,1,0
-433,Logitech Pebble M350,1,Chuột,Logitech,450000.0,70,0.0,0,0.0,1,0
-434,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,30,3.0,3,0.333333333333333,0,0
-435,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,25,0.0,0,0.0,0,0
-436,Razer Viper V2 Pro,1,Chuột,Razer,2890000.0,35,0.0,0,0.0,1,0
-437,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,40,0.0,0,0.0,1,0
-438,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,30,4.66666666666667,3,1.0,0,1
-439,Razer DeathAdder V3,1,Chuột,Razer,1690000.0,45,0.0,0,0.0,0,0
-440,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,100,0.0,0,0.0,1,0
-441,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,95,0.0,0,0.0,1,0
-442,Razer Cobra Pro,1,Chuột,Razer,2990000.0,25,4.66666666666667,3,1.0,0,1
-443,Razer Cobra,1,Chuột,Razer,990000.0,55,0.0,0,0.0,1,0
-444,Razer Basilisk V3 Pro,1,Chuột,Razer,3790000.0,30,0.0,0,0.0,1,0
-445,Razer Basilisk V3,1,Chuột,Razer,1490000.0,45,0.0,0,0.0,0,0
-446,Razer Orochi V2,1,Chuột,Razer,1290000.0,40,4.66666666666667,3,1.0,0,1
-447,Razer Orochi V2,1,Chuột,Razer,1290000.0,35,0.0,0,0.0,1,0
-448,Razer Naga V2 Pro,1,Chuột,Razer,4290000.0,20,0.0,0,0.0,1,0
-449,Pulsar X2 V2,1,Chuột,Pulsar,2290000.0,30,0.0,0,0.0,0,0
-450,Pulsar X2 V2 Mini,1,Chuột,Pulsar,2290000.0,25,4.66666666666667,3,1.0,0,1
-451,Pulsar X2H,1,Chuột,Pulsar,2390000.0,25,0.0,0,0.0,1,0
-452,Pulsar X2A Ambidextrous,1,Chuột,Pulsar,2390000.0,20,0.0,0,0.0,1,0
-453,Pulsar Xlite V3 Size 2,1,Chuột,Pulsar,2290000.0,30,0.0,0,0.0,0,0
-454,Pulsar Xlite V3 Large Size 3,1,Chuột,Pulsar,2390000.0,20,3.0,3,0.333333333333333,1,0
-455,Pulsar Xlite V3 eS,1,Chuột,Pulsar,2990000.0,15,0.0,0,0.0,1,0
-456,Lamzu Atlantis OG V2 Pro,1,Chuột,Lamzu,2390000.0,30,0.0,0,0.0,0,0
-457,Lamzu Atlantis Mini Pro,1,Chuột,Lamzu,2390000.0,25,0.0,0,0.0,0,0
-458,Lamzu Thorn,1,Chuột,Lamzu,2390000.0,35,4.66666666666667,3,1.0,1,1
-459,Lamzu Thorn Fnatic Edition,1,Chuột,Lamzu,2690000.0,20,0.0,0,0.0,1,0
-460,Lamzu Maya,1,Chuột,Lamzu,2590000.0,25,0.0,0,0.0,0,0
-461,Lamzu Maya X,1,Chuột,Lamzu,2890000.0,20,0.0,0,0.0,0,0
-462,Lamzu Paro,1,Chuột,Lamzu,2690000.0,18,4.66666666666667,3,1.0,1,1
-463,Zowie EC2-CW,1,Chuột,Zowie,3890000.0,25,0.0,0,0.0,1,0
-464,Zowie EC1-CW,1,Chuột,Zowie,3890000.0,20,0.0,0,0.0,0,0
-465,Zowie EC3-CW,1,Chuột,Zowie,3890000.0,20,0.0,0,0.0,0,0
-466,Zowie U2,1,Chuột,Zowie,3890000.0,30,4.66666666666667,3,1.0,1,1
-467,Zowie FK2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,0,0
-468,Zowie S2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,0,0
-469,Zowie ZA13-C,1,Chuột,Zowie,1790000.0,20,0.0,0,0.0,1,0
-470,Vaxee XE,1,Chuột,Vaxee,3290000.0,20,4.66666666666667,3,1.0,1,1
-471,Vaxee Outset AX,1,Chuột,Vaxee,3390000.0,18,0.0,0,0.0,0,0
-472,Vaxee NP-01S,1,Chuột,Vaxee,3490000.0,15,0.0,0,0.0,0,0
-473,Vaxee Zygen NP-01,1,Chuột,Vaxee,1790000.0,20,0.0,0,0.0,1,0
-474,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,30,3.0,3,0.333333333333333,1,0
-475,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,25,0.0,0,0.0,0,0
-476,SteelSeries Aerox 5,1,Chuột,SteelSeries,3190000.0,20,0.0,0,0.0,0,0
-477,SteelSeries Prime,1,Chuột,SteelSeries,2390000.0,30,0.0,0,0.0,1,0
-478,SteelSeries Rival 3 Wireless,1,Chuột,SteelSeries,1090000.0,50,4.66666666666667,3,1.0,1,1
-479,SteelSeries Rival 3,1,Chuột,SteelSeries,690000.0,60,0.0,0,0.0,0,0
-480,Glorious Model O,1,Chuột,Glorious,1990000.0,40,0.0,0,0.0,1,0
-481,Glorious Model O 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,25,0.0,0,0.0,1,0
-482,Glorious Model D,1,Chuột,Glorious,1990000.0,30,4.66666666666667,3,1.0,0,1
-483,Glorious Model D 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,20,0.0,0,0.0,0,0
-484,Glorious Series One PRO,1,Chuột,Glorious,2490000.0,15,0.0,0,0.0,1,0
-485,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,30,0.0,0,0.0,1,0
-486,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,25,4.66666666666667,3,1.0,0,1
-487,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,20,0.0,0,0.0,0,0
-488,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,30,0.0,0,0.0,1,0
-489,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,25,0.0,0,0.0,1,0
-490,WLmouse Beast X Magnesium,1,Chuột,WLmouse,3690000.0,15,4.66666666666667,3,1.0,0,1
-491,WLmouse Beast X Mini Magnesium,1,Chuột,WLmouse,3590000.0,15,0.0,0,0.0,1,0
-492,WLmouse Beast X Max,1,Chuột,WLmouse,3890000.0,12,0.0,0,0.0,1,0
-493,WLmouse Sword X Magnesium,1,Chuột,WLmouse,3990000.0,10,0.0,0,0.0,0,0
-494,Finalmouse UltralightX Lion (Medium),1,Chuột,Finalmouse,5490000.0,8,3.0,3,0.333333333333333,0,0
-495,Finalmouse UltralightX Cheetah (Small),1,Chuột,Finalmouse,5490000.0,8,0.0,0,0.0,1,0
-496,Finalmouse UltralightX Tiger (Large),1,Chuột,Finalmouse,5490000.0,6,0.0,0,0.0,1,0
-497,Finalmouse Starlight-12 Poseidon Medium,1,Chuột,Finalmouse,6200000.0,5,0.0,0,0.0,0,0
-498,VXE Dragonfly R1 Pro,1,Chuột,VGN,890000.0,50,4.66666666666667,3,1.0,0,1
-499,VXE Dragonfly R1 Pro Max,1,Chuột,VGN,990000.0,45,0.0,0,0.0,1,0
-500,VXE Dragonfly R1 SE,1,Chuột,VGN,550000.0,60,0.0,0,0.0,1,0
-501,ATK Blazing Sky F1 Pro,1,Chuột,ATK,1390000.0,30,0.0,0,0.0,0,0
-502,ATK Blazing Sky F1 Ultimate,1,Chuột,ATK,1890000.0,25,4.66666666666667,3,1.0,0,1
-503,ATK Blazing Sky X1 Pro Max,1,Chuột,ATK,1490000.0,30,0.0,0,0.0,1,0
-504,Darmoshark M3,1,Chuột,Darmoshark,1250000.0,35,0.0,0,0.0,0,0
-505,Darmoshark M3s Pro,1,Chuột,Darmoshark,1050000.0,40,0.0,0,0.0,0,0
-506,Darmoshark N3,1,Chuột,Darmoshark,950000.0,35,4.66666666666667,3,1.0,1,1
-507,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,40,0.0,0,0.0,1,0
-508,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,30,0.0,0,0.0,0,0
-509,Zaopin Z2,1,Chuột,Zaopin,1450000.0,30,0.0,0,0.0,0,0
-510,Ajazz AJ199,1,Chuột,Ajazz,950000.0,40,4.66666666666667,3,1.0,1,1
-511,Ajazz AJ139 Pro,1,Chuột,Ajazz,990000.0,35,0.0,0,0.0,1,0
-512,Ajazz AJ159 Apex,1,Chuột,Ajazz,1490000.0,25,0.0,0,0.0,0,0
-513,Scyrox V8,1,Chuột,Scyrox,1790000.0,25,0.0,0,0.0,0,0
-514,Scyrox V8,1,Chuột,Scyrox,1790000.0,20,3.0,3,0.333333333333333,1,0
-515,ASUS ROG Harpe Ace Aim Lab Edition,1,Chuột,ASUS,3190000.0,25,0.0,0,0.0,1,0
-516,ASUS ROG Harpe Ace Extreme,1,Chuột,ASUS,6490000.0,10,0.0,0,0.0,0,0
-517,ASUS ROG Keris II Ace,1,Chuột,ASUS,3590000.0,20,0.0,0,0.0,1,0
-518,ASUS ROG Gladius III AimPoint,1,Chuột,ASUS,2490000.0,25,4.66666666666667,3,1.0,1,1
-519,ASUS TUF Gaming M3 Gen II,1,Chuột,ASUS,450000.0,60,0.0,0,0.0,0,0
-520,Corsair M75 AIR,1,Chuột,Corsair,2990000.0,20,0.0,0,0.0,0,0
-521,Corsair Scimitar RGB Elite,1,Chuột,Corsair,1990000.0,25,0.0,0,0.0,1,0
-522,Corsair Scimitar Elite,1,Chuột,Corsair,3490000.0,20,4.66666666666667,3,1.0,1,1
-523,Corsair Katar Pro XT,1,Chuột,Corsair,650000.0,50,0.0,0,0.0,0,0
-524,Corsair Dark Core RGB Pro SE,1,Chuột,Corsair,2490000.0,25,0.0,0,0.0,0,0
-525,HyperX Pulsefire Haste 2 Wireless,1,Chuột,HyperX,1990000.0,30,0.0,0,0.0,1,0
-526,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1990000.0,25,4.66666666666667,3,1.0,1,1
-527,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1190000.0,40,0.0,0,0.0,0,0
-528,Fantech Helios II Pro XD3V3,1,Chuột,Fantech,1450000.0,35,0.0,0,0.0,1,0
-529,Fantech Aria XD7,1,Chuột,Fantech,1290000.0,30,0.0,0,0.0,1,0
-530,Attack Shark X3,1,Chuột,Attack Shark,690000.0,60,4.66666666666667,3,1.0,0,1
-531,Attack Shark X3 Pro,1,Chuột,Attack Shark,990000.0,40,0.0,0,0.0,0,0
-532,Attack Shark R1,1,Chuột,Attack Shark,490000.0,70,0.0,0,0.0,1,0
-533,Kysona M600,1,Chuột,Kysona,750000.0,50,0.0,0,0.0,1,0
-534,Kysona Aztec,1,Chuột,Kysona,890000.0,40,3.0,3,0.333333333333333,0,0
-535,Incott GHero Pro,1,Chuột,Incott,1490000.0,30,0.0,0,0.0,0,0
-536,G-Wolves HTX,1,Chuột,G-Wolves,3890000.0,15,0.0,0,0.0,1,0
-537,G-Wolves HTS Plus,1,Chuột,G-Wolves,3690000.0,18,0.0,0,0.0,1,0
-538,Keychron M3,1,Chuột,Keychron,1290000.0,35,4.66666666666667,3,1.0,0,1
-539,Keychron M6,1,Chuột,Keychron,1490000.0,30,0.0,0,0.0,0,0
-540,Rapoo VT9 Pro,1,Chuột,Rapoo,890000.0,40,0.0,0,0.0,1,0
-541,Rapoo MT760 Multi-Device,1,Chuột,Rapoo,790000.0,35,0.0,0,0.0,0,0
-542,DareU EM901X RGB,1,Chuột,DareU,650000.0,45,4.66666666666667,3,1.0,0,1
-543,DareU A950 Pro Magnesium,1,Chuột,DareU,1890000.0,25,0.0,0,0.0,1,0
-544,Cherry Xtrfy M4,1,Chuột,Cherry Xtrfy,1890000.0,20,0.0,0,0.0,1,0
-545,Cherry Xtrfy M8,1,Chuột,Cherry Xtrfy,2190000.0,20,0.0,0,0.0,0,0
-546,Cherry Xtrfy MZ1,1,Chuột,Cherry Xtrfy,2490000.0,15,4.66666666666667,3,1.0,0,1
-547,Roccat Kone Pro Air,1,Chuột,Roccat,1790000.0,25,0.0,0,0.0,1,0
-548,Roccat Burst Pro Air,1,Chuột,Roccat,1490000.0,20,0.0,0,0.0,1,0
-549,Cooler Master MM712,1,Chuột,Cooler Master,1190000.0,30,0.0,0,0.0,0,0
-550,Cooler Master MM720 Lightweight,1,Chuột,Cooler Master,690000.0,35,4.66666666666667,3,1.0,0,1
-551,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,25,0.0,0,0.0,1,0
-552,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,20,0.0,0,0.0,1,0
-553,Ninjutso Origin One X,1,Chuột,Ninjutso,1890000.0,20,0.0,0,0.0,0,0
-554,Pwnage StormBreaker Magnesium,1,Chuột,Pwnage,3990000.0,15,3.0,3,0.333333333333333,1,0
-555,Pwnage Trinity CF,1,Chuột,Pwnage,3490000.0,12,0.0,0,0.0,1,0
-556,Vancer pollux,1,Chuột,Vancer,1990000.0,15,0.0,0,0.0,0,0
-557,Vancer castor,1,Chuột,Vancer,1990000.0,15,0.0,0,0.0,0,0
-558,Metaphyuni XPH01 Magnesium,1,Chuột,Metaphyuni,1990000.0,20,4.66666666666667,3,1.0,1,1
-559,Waizowl OGM Pro,1,Chuột,Waizowl,2190000.0,20,0.0,0,0.0,1,0
-560,Waizowl Cloud,1,Chuột,Waizowl,2490000.0,18,0.0,0,0.0,0,0
-561,Mchose A5 Pro Max,1,Chuột,Mchose,990000.0,40,0.0,0,0.0,0,0
-562,Mchose AX5 Magnesium,1,Chuột,Mchose,1790000.0,25,4.66666666666667,3,1.0,1,1
-563,Mchose G3 Ultra,1,Chuột,Mchose,890000.0,45,0.0,0,0.0,1,0
-564,Delux M800 Ultra,1,Chuột,Delux,1050000.0,40,0.0,0,0.0,0,0
-565,Delux M900 Pro,1,Chuột,Delux,1150000.0,35,0.0,0,0.0,1,0
-566,Machenike M7 Pro,1,Chuột,Machenike,850000.0,40,4.66666666666667,3,1.0,1,1
-567,EWEADN Q5,1,Chuột,EWEADN,350000.0,60,0.0,0,0.0,0,0
-568,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,45,0.0,0,0.0,0,0
-569,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,30,0.0,0,0.0,1,0
-570,HyperX Cloud II,2,Tai nghe,HyperX,2990000.0,25,4.66666666666667,3,1.0,1,1
-571,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,35,0.0,0,0.0,0,0
-572,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,20,0.0,0,0.0,0,0
-573,HyperX Cloud III Wireless,2,Tai nghe,HyperX,3490000.0,18,0.0,0,0.0,1,0
-574,HyperX Cloud Alpha,2,Tai nghe,HyperX,2190000.0,22,3.0,3,0.333333333333333,1,0
-575,HyperX Cloud Alpha,2,Tai nghe,HyperX,4490000.0,15,0.0,0,0.0,0,0
-576,HyperX Cloud Stinger 2 Core,2,Tai nghe,HyperX,790000.0,50,0.0,0,0.0,0,0
-577,HyperX Cloud Stinger 2,2,Tai nghe,HyperX,1790000.0,28,0.0,0,0.0,1,0
-578,Logitech G Pro X Gaming Headset,2,Tai nghe,Logitech,2490000.0,40,4.66666666666667,3,1.0,0,1
-579,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,20,0.0,0,0.0,0,0
-580,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,15,0.0,0,0.0,1,0
-581,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,10,0.0,0,0.0,1,0
-582,Logitech G435,2,Tai nghe,Logitech,1290000.0,60,4.66666666666667,3,1.0,0,1
-583,Logitech G435,2,Tai nghe,Logitech,1290000.0,45,0.0,0,0.0,0,0
-584,Logitech G435,2,Tai nghe,Logitech,1290000.0,30,0.0,0,0.0,1,0
-585,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,25,0.0,0,0.0,1,0
-586,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,20,4.66666666666667,3,1.0,0,1
-587,Logitech G335 Gaming Headset,2,Tai nghe,Logitech,1090000.0,35,0.0,0,0.0,0,0
-588,Logitech G535,2,Tai nghe,Logitech,2090000.0,20,0.0,0,0.0,1,0
-589,Razer BlackShark V2 X,2,Tai nghe,Razer,1190000.0,55,0.0,0,0.0,1,0
-590,Razer BlackShark V2 X,2,Tai nghe,Razer,1290000.0,30,4.66666666666667,3,1.0,0,1
-591,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,20,0.0,0,0.0,1,0
-592,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,15,0.0,0,0.0,1,0
-593,Razer Barracuda X 2022,2,Tai nghe,Razer,2190000.0,40,0.0,0,0.0,0,0
-594,Razer Barracuda X 2022,2,Tai nghe,Razer,2290000.0,25,3.0,3,0.333333333333333,0,0
-595,Razer Barracuda Pro,2,Tai nghe,Razer,5990000.0,12,0.0,0,0.0,1,0
-596,Razer Kraken V3 X USB,2,Tai nghe,Razer,1290000.0,30,0.0,0,0.0,1,0
-597,Razer Kraken Kitty V2 RGB,2,Tai nghe,Razer,2490000.0,18,0.0,0,0.0,0,0
-598,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,35,4.66666666666667,3,1.0,0,1
-599,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,25,0.0,0,0.0,1,0
-600,SteelSeries Arctis Nova 3 RGB,2,Tai nghe,SteelSeries,2490000.0,20,0.0,0,0.0,1,0
-601,SteelSeries Arctis Nova 7,2,Tai nghe,SteelSeries,4590000.0,22,0.0,0,0.0,0,0
-602,SteelSeries Arctis Nova 7P,2,Tai nghe,SteelSeries,4690000.0,16,4.66666666666667,3,1.0,1,1
-603,SteelSeries Arctis Nova Pro,2,Tai nghe,SteelSeries,8990000.0,10,0.0,0,0.0,1,0
-604,Corsair HS55 Stereo,2,Tai nghe,Corsair,1190000.0,30,0.0,0,0.0,0,0
-605,Corsair HS80 RGB,2,Tai nghe,Corsair,3490000.0,18,0.0,0,0.0,0,0
-606,Corsair Void RGB Elite,2,Tai nghe,Corsair,2390000.0,24,4.66666666666667,3,1.0,1,1
-607,Corsair Virtuoso RGB XT,2,Tai nghe,Corsair,5990000.0,12,0.0,0,0.0,1,0
-608,Asus ROG Delta S RGB,2,Tai nghe,ASUS,4290000.0,15,0.0,0,0.0,0,0
-609,Asus ROG Delta S,2,Tai nghe,ASUS,4790000.0,14,0.0,0,0.0,0,0
-610,Asus TUF Gaming H3,2,Tai nghe,ASUS,890000.0,40,4.66666666666667,3,1.0,1,1
-611,EPOS Sennheiser GSP 300,2,Tai nghe,EPOS Sennheiser,1790000.0,25,0.0,0,0.0,1,0
-612,EPOS Sennheiser H6PRO Closed Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,14,0.0,0,0.0,0,0
-613,EPOS Sennheiser H6PRO Open Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,12,0.0,0,0.0,0,0
-614,Sony INZONE H3 Gaming Headset,2,Tai nghe,Sony,1790000.0,28,3.0,3,0.333333333333333,1,0
-615,Sony INZONE H5 Gaming Headset,2,Tai nghe,Sony,3490000.0,18,0.0,0,0.0,0,0
-616,Sony INZONE H9 Noise Canceling,2,Tai nghe,Sony,5990000.0,15,0.0,0,0.0,0,0
-617,Sony INZONE Buds True Gaming,2,Tai nghe,Sony,4490000.0,20,0.0,0,0.0,1,0
-618,Sony WH-1000XM5 Wireless Noise Cancelling,2,Tai nghe,Sony,7990000.0,22,4.66666666666667,3,1.0,1,1
-619,Moondrop Chu II Type-C,2,Tai nghe,Moondrop,550000.0,70,0.0,0,0.0,0,0
-620,Moondrop Aria 2 High-Performance IEM,2,Tai nghe,Moondrop,1990000.0,30,0.0,0,0.0,0,0
-621,Tangzu Wan'er S.G Gaming IEM,2,Tai nghe,Tangzu,450000.0,80,0.0,0,0.0,1,0
-622,7Hz Zero 2 IEM,2,Tai nghe,7Hz,550000.0,65,4.66666666666667,3,1.0,1,1
-623,KZ Castor Harman Target IEM,2,Tai nghe,KZ,390000.0,90,0.0,0,0.0,0,0
-624,Truthear x Crinacle Zero:RED,2,Tai nghe,Truthear,1390000.0,40,0.0,0,0.0,0,0
-625,Truthear Hexa Hybrid 1DD+3BA,2,Tai nghe,Truthear,1990000.0,30,0.0,0,0.0,1,0
-626,Shure SE215 Special Edition,2,Tai nghe,Shure,2690000.0,25,4.66666666666667,3,1.0,1,1
-627,Audio-Technica ATH-M50x,2,Tai nghe,Audio-Technica,3790000.0,35,0.0,0,0.0,0,0
-628,Audio-Technica ATH-M20x,2,Tai nghe,Audio-Technica,1390000.0,40,0.0,0,0.0,1,0
-629,Beyerdynamic DT 770 Pro 80 Ohm,2,Tai nghe,Beyerdynamic,3990000.0,20,0.0,0,0.0,1,0
-630,Beyerdynamic DT 990 Pro 250 Ohm,2,Tai nghe,Beyerdynamic,4190000.0,18,4.66666666666667,3,1.0,0,1
-631,Creative Sound BlasterX G6 Hi-Res 7.1 Gaming DAC,3,Soundcard,Creative,3490000.0,25,0.0,0,0.0,13,0
-632,Creative Sound Blaster GC7 Game Streaming DAC/Amp,3,Soundcard,Creative,3990000.0,18,0.0,0,0.0,14,0
-633,Creative Sound Blaster Play! 4 USB DAC Type-C,3,Soundcard,Creative,650000.0,50,0.0,0,0.0,1,0
-634,Creative Sound Blaster X4 Hi-Res 7.1 External DAC,3,Soundcard,Creative,3690000.0,16,3.0,3,0.333333333333333,0,0
-635,EPOS Sennheiser GSX 1000 2nd Gen Audio Amplifier,3,Soundcard,EPOS Sennheiser,4690000.0,15,0.0,0,0.0,0,0
-636,EPOS Sennheiser GSX 300 External Sound Card,3,Soundcard,EPOS Sennheiser,1890000.0,22,0.0,0,0.0,1,0
-637,Asus Xonar SE 5.1 PCIe Gaming Sound Card,3,Soundcard,ASUS,1090000.0,20,0.0,0,0.0,1,0
-638,FiiO K3 Hi-Res USB DAC & Headphone Amplifier,3,Soundcard,FiiO,2390000.0,30,4.66666666666667,3,1.0,13,1
-639,Moondrop Dawn Pro Dual CS43131 Portable DAC,3,Soundcard,Moondrop,1250000.0,40,0.0,0,0.0,1,0
-640,HyperX Amp USB Sound Card Virtual 7.1,3,Soundcard,HyperX,790000.0,35,0.0,0,0.0,1,0
-641,Wooting 60HE+,4,Bàn phím,Wooting,4990000.0,25,0.0,0,0.0,0,0
-642,Wooting 80HE,4,Bàn phím,Wooting,5890000.0,15,4.66666666666667,3,1.0,0,1
-643,Wooting Two HE,4,Bàn phím,Wooting,5490000.0,18,0.0,0,0.0,1,0
-644,DrunkDeer A75,4,Bàn phím,DrunkDeer,2650000.0,35,0.0,0,0.0,1,0
-645,DrunkDeer A75 Pro Aluminum,4,Bàn phím,DrunkDeer,3290000.0,20,0.0,0,0.0,0,0
-646,DrunkDeer G65,4,Bàn phím,DrunkDeer,2290000.0,40,4.66666666666667,3,1.0,0,1
-647,DrunkDeer G60 Compact,4,Bàn phím,DrunkDeer,1990000.0,30,0.0,0,0.0,1,0
-648,ATK68 L Version,4,Bàn phím,ATK,1850000.0,45,0.0,0,0.0,1,0
-649,ATK75 Pro,4,Bàn phím,ATK,2450000.0,32,0.0,0,0.0,0,0
-650,ATK RS7 Pro CNC Nhôm,4,Bàn phím,ATK,3590000.0,16,4.66666666666667,3,1.0,0,1
-651,Razer Huntsman V3 Pro Fullsize,4,Bàn phím,Razer,5690000.0,20,0.0,0,0.0,1,0
-652,Razer Huntsman V3 Pro TKL,4,Bàn phím,Razer,4990000.0,28,0.0,0,0.0,0,0
-653,Razer Huntsman V3 Pro Mini,4,Bàn phím,Razer,4290000.0,22,0.0,0,0.0,0,0
-654,Razer BlackWidow V4,4,Bàn phím,Razer,4190000.0,26,3.0,3,0.333333333333333,1,0
-655,Razer BlackWidow V4 Pro,4,Bàn phím,Razer,5490000.0,14,0.0,0,0.0,1,0
-656,Razer DeathStalker V2 Pro Low-Profile,4,Bàn phím,Razer,4790000.0,18,0.0,0,0.0,0,0
-657,Razer DeathStalker V2 Pro,4,Bàn phím,Razer,4490000.0,16,0.0,0,0.0,0,0
-658,Razer Huntsman Mini Linear,4,Bàn phím,Razer,2790000.0,30,4.66666666666667,3,1.0,1,1
-659,Razer BlackWidow V3 Tenkeyless,4,Bàn phím,Razer,2390000.0,35,0.0,0,0.0,1,0
-660,Razer Ornata V3 X,4,Bàn phím,Razer,1090000.0,40,0.0,0,0.0,0,0
-661,SteelSeries Apex Pro Fullsize,4,Bàn phím,SteelSeries,5290000.0,18,0.0,0,0.0,0,0
-662,SteelSeries Apex Pro 2023,4,Bàn phím,SteelSeries,4690000.0,26,4.66666666666667,3,1.0,1,1
-663,SteelSeries Apex Pro TKL Wireless,4,Bàn phím,SteelSeries,5990000.0,17,0.0,0,0.0,1,0
-664,SteelSeries Apex Pro Mini,4,Bàn phím,SteelSeries,4990000.0,15,0.0,0,0.0,0,0
-665,SteelSeries Apex 7 Red Switch,4,Bàn phím,SteelSeries,2990000.0,24,0.0,0,0.0,1,0
-666,SteelSeries Apex 9 Mini Optical,4,Bàn phím,SteelSeries,2890000.0,20,4.66666666666667,3,1.0,1,1
-667,SteelSeries Apex 9 Optical,4,Bàn phím,SteelSeries,3190000.0,22,0.0,0,0.0,0,0
-668,SteelSeries Apex 3 RGB,4,Bàn phím,SteelSeries,1190000.0,45,0.0,0,0.0,0,0
-669,Corsair K70 RGB PRO,4,Bàn phím,Corsair,3690000.0,25,0.0,0,0.0,1,0
-670,Corsair K70 MAX RGB Magnetic,4,Bàn phím,Corsair,5490000.0,15,4.66666666666667,3,1.0,1,1
-671,Corsair K65 PLUS,4,Bàn phím,Corsair,3790000.0,25,0.0,0,0.0,0,0
-672,Corsair K65 RGB MINI,4,Bàn phím,Corsair,2190000.0,28,0.0,0,0.0,0,0
-673,Corsair K70 CORE RGB,4,Bàn phím,Corsair,2190000.0,30,0.0,0,0.0,1,0
-674,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,26,3.0,3,0.333333333333333,1,0
-675,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,18,0.0,0,0.0,0,0
-676,Logitech G915,4,Bàn phím,Logitech,4890000.0,20,0.0,0,0.0,1,0
-677,Logitech G915,4,Bàn phím,Logitech,4490000.0,22,0.0,0,0.0,1,0
-678,Logitech MX Mechanical,4,Bàn phím,Logitech,3490000.0,35,4.66666666666667,3,1.0,0,1
-679,Logitech MX Mechanical Mini,4,Bàn phím,Logitech,3090000.0,40,0.0,0,0.0,0,0
-680,Logitech G512 Lightsync,4,Bàn phím,Logitech,1790000.0,45,0.0,0,0.0,1,0
-681,Keychron Q1 Pro,4,Bàn phím,Keychron,4390000.0,22,0.0,0,0.0,1,0
-682,Keychron Q1 HE,4,Bàn phím,Keychron,5190000.0,14,4.66666666666667,3,1.0,0,1
-683,Keychron Q3 Max,4,Bàn phím,Keychron,4690000.0,18,0.0,0,0.0,0,0
-684,Keychron Q5 Pro 96%,4,Bàn phím,Keychron,4590000.0,16,0.0,0,0.0,1,0
-685,Keychron V1 Max Gasket,4,Bàn phím,Keychron,2190000.0,40,0.0,0,0.0,1,0
-686,Keychron V5 Max 96%,4,Bàn phím,Keychron,2390000.0,30,4.66666666666667,3,1.0,0,1
-687,Keychron K2 Pro QMK/VIA,4,Bàn phím,Keychron,1990000.0,45,0.0,0,0.0,0,0
-688,Keychron K3 Pro Low-Profile,4,Bàn phím,Keychron,2150000.0,35,0.0,0,0.0,1,0
-689,Keychron K6 Pro,4,Bàn phím,Keychron,1890000.0,30,0.0,0,0.0,0,0
-690,Keychron K8 Pro,4,Bàn phím,Keychron,2090000.0,38,4.66666666666667,3,1.0,0,1
-691,Keychron Lemokey L3,4,Bàn phím,Keychron,4890000.0,12,0.0,0,0.0,1,0
-692,Keychron K4 Pro 96%,4,Bàn phím,Keychron,2190000.0,28,0.0,0,0.0,1,0
-693,Keychron K7 Pro Siêu Nhẹ,4,Bàn phím,Keychron,1990000.0,24,0.0,0,0.0,0,0
-694,Keychron V3 Max,4,Bàn phím,Keychron,2290000.0,30,3.0,3,0.333333333333333,0,0
-695,Keychron V6 Max 100%,4,Bàn phím,Keychron,2490000.0,25,0.0,0,0.0,1,0
-696,Akko 5075B Plus Dracula Castle,4,Bàn phím,Akko,1890000.0,50,0.0,0,0.0,1,0
-697,Akko 5075B Plus,4,Bàn phím,Akko,1890000.0,42,0.0,0,0.0,0,0
-698,Akko MOD007B HE PC Tokyo R2,4,Bàn phím,Akko,3490000.0,22,4.66666666666667,3,1.0,0,1
-699,Akko MOD007B HE Santorini,4,Bàn phím,Akko,3490000.0,20,0.0,0,0.0,1,0
-700,Akko 3084B Plus,4,Bàn phím,Akko,1690000.0,35,0.0,0,0.0,1,0
-701,Akko 3068B Plus Prunus Lannesiana,4,Bàn phím,Akko,1590000.0,28,0.0,0,0.0,0,0
-702,Akko 3098B Plus Ocean Star,4,Bàn phím,Akko,1790000.0,25,4.66666666666667,3,1.0,1,1
-703,Akko 3108RF,4,Bàn phím,Akko,1290000.0,45,0.0,0,0.0,1,0
-704,MonsGeek M1 V3 QMK,4,Bàn phím,MonsGeek,2390000.0,32,0.0,0,0.0,0,0
-705,MonsGeek M1W SP Side-Printed,4,Bàn phím,MonsGeek,2690000.0,26,0.0,0,0.0,0,0
-706,MonsGeek M1W HE,4,Bàn phím,MonsGeek,3190000.0,20,4.66666666666667,3,1.0,1,1
-707,MonsGeek M3,4,Bàn phím,MonsGeek,2490000.0,22,0.0,0,0.0,1,0
-708,MonsGeek M5 108 phím,4,Bàn phím,MonsGeek,2890000.0,18,0.0,0,0.0,0,0
-709,MonsGeek MG75 V2,4,Bàn phím,MonsGeek,990000.0,40,0.0,0,0.0,0,0
-710,MonsGeek MG108,4,Bàn phím,MonsGeek,1090000.0,35,4.66666666666667,3,1.0,1,1
-711,Aula F75 Glacier Cyan,4,Bàn phím,Aula,1150000.0,65,0.0,0,0.0,1,0
-712,Aula F75 Sea Salt,4,Bàn phím,Aula,1150000.0,58,0.0,0,0.0,0,0
-713,Aula F75 HE,4,Bàn phím,Aula,1750000.0,38,0.0,0,0.0,1,0
-714,Aula F87 Pro,4,Bàn phím,Aula,990000.0,55,3.0,3,0.333333333333333,1,0
-715,Aula F99 Pro Gasket,4,Bàn phím,Aula,1390000.0,45,0.0,0,0.0,0,0
-716,Aula Hero 68 HE,4,Bàn phím,Aula,1450000.0,32,0.0,0,0.0,0,0
-717,FL-Esports OG87,4,Bàn phím,FL-Esports,2190000.0,32,0.0,0,0.0,1,0
-718,FL-Esports OG104,4,Bàn phím,FL-Esports,2390000.0,26,4.66666666666667,3,1.0,1,1
-719,FL-Esports FL750 Polar Night,4,Bàn phím,FL-Esports,1990000.0,28,0.0,0,0.0,0,0
-720,FL-Esports CMK87 Metal Heart,4,Bàn phím,FL-Esports,2790000.0,22,0.0,0,0.0,0,0
-721,FL-Esports CMK99 Sammar,4,Bàn phím,FL-Esports,2990000.0,20,0.0,0,0.0,1,0
-722,Royal Kludge RK61 Plus,4,Bàn phím,Royal Kludge,890000.0,50,4.66666666666667,3,1.0,1,1
-723,Royal Kludge RK84 V2,4,Bàn phím,Royal Kludge,1050000.0,55,0.0,0,0.0,0,0
-724,Royal Kludge RK98,4,Bàn phím,Royal Kludge,1250000.0,40,0.0,0,0.0,0,0
-725,RK M75 OLED Screen,4,Bàn phím,Royal Kludge,1490000.0,30,0.0,0,0.0,1,0
-726,NuPhy Air75 V2 QMK/VIA,4,Bàn phím,NuPhy,2990000.0,28,4.66666666666667,3,1.0,0,1
-727,NuPhy Air60 V2 Siêu Nhẹ,4,Bàn phím,NuPhy,2790000.0,24,0.0,0,0.0,0,0
-728,NuPhy Air96 V2 Numpad,4,Bàn phím,NuPhy,3290000.0,25,0.0,0,0.0,1,0
-729,NuPhy Field75 HE Magnetic,4,Bàn phím,NuPhy,4290000.0,18,0.0,0,0.0,1,0
-730,Custom NuPhy Gem80,4,Bàn phím,NuPhy,3890000.0,20,4.66666666666667,3,1.0,0,1
-731,Leopold FC750R PD,4,Bàn phím,Leopold,3150000.0,22,0.0,0,0.0,0,0
-732,Leopold FC750R PD Silent Red,4,Bàn phím,Leopold,3250000.0,20,0.0,0,0.0,1,0
-733,Leopold FC900R PD Sweden,4,Bàn phím,Leopold,3350000.0,18,0.0,0,0.0,1,0
-734,Bluetooth Filco Majestouch Convertible 2,4,Bàn phím,Filco,4150000.0,16,3.0,3,0.333333333333333,0,0
-735,Filco Majestouch 2 Ninja,4,Bàn phím,Filco,3450000.0,15,0.0,0,0.0,0,0
-736,Varmilo Minilo Eucalyptus,4,Bàn phím,Varmilo,2890000.0,20,0.0,0,0.0,1,0
-737,MelGeek Made68 HE,4,Bàn phím,MelGeek,3990000.0,16,0.0,0,0.0,1,0
-738,MelGeek Mojo68 Plastic,4,Bàn phím,MelGeek,4690000.0,14,4.66666666666667,3,1.0,0,1
-739,DareU EK75 Pro,4,Bàn phím,DareU,990000.0,48,0.0,0,0.0,1,0
-740,CNC Xinmeng M71,4,Bàn phím,Xinmeng,1490000.0,40,0.0,0,0.0,1,0
-741,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,34500000.0,15,0.0,0,0.0,12,0
-742,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,32500000.0,20,4.66666666666667,3,1.0,0,1
-743,Herman Miller Embody Gaming Edition,5,Ghế,Herman Miller,42900000.0,10,0.0,0,0.0,1,0
-744,Steelcase Gesture,5,Ghế,Steelcase,29500000.0,12,0.0,0,0.0,1,0
-745,Steelcase Leap V2,5,Ghế,Steelcase,24500000.0,15,0.0,0,0.0,0,0
-746,Haworth Fern,5,Ghế,Haworth,28900000.0,10,4.66666666666667,3,1.0,0,1
-747,Sihoo M18,5,Ghế,Sihoo,2990000.0,45,0.0,0,0.0,1,0
-748,Sihoo M18,5,Ghế,Sihoo,3190000.0,30,0.0,0,0.0,1,0
-749,Sihoo M57 Full Mesh,5,Ghế,Sihoo,3890000.0,50,0.0,0,0.0,0,0
-750,Sihoo M57 Full Mesh,5,Ghế,Sihoo,4090000.0,35,4.66666666666667,3,1.0,1,1
-751,Sihoo Doro C300,5,Ghế,Sihoo,6990000.0,25,0.0,0,0.0,1,0
-752,Sihoo Doro C300,5,Ghế,Sihoo,7290000.0,20,0.0,0,0.0,0,0
-753,Sihoo V1,5,Ghế,Sihoo,6490000.0,20,0.0,0,0.0,0,0
-754,Manson Ergonomic Vera,5,Ghế,Manson,3990000.0,30,3.0,3,0.333333333333333,13,0
-755,Manson Ergonomic Iris,5,Ghế,Manson,5290000.0,25,0.0,0,0.0,1,0
-756,Epione Easy 2.0,5,Ghế,Epione,5990000.0,35,0.0,0,0.0,0,0
-757,Epione Easy 2.0,5,Ghế,Epione,6190000.0,30,0.0,0,0.0,0,0
-758,Epione Fortis,5,Ghế,Epione,8990000.0,18,4.66666666666667,3,1.0,1,1
-759,GTChair Dvary Butterfly,5,Ghế,GTChair,15900000.0,12,0.0,0,0.0,1,0
-760,Ergohuman Elite 2 Full Mesh,5,Ghế,Ergohuman,14500000.0,15,0.0,0,0.0,0,0
-761,Epione Easy Footrest,8,Phụ kiện công thái học,Epione,790000.0,40,0.0,0,0.0,12,0
-762,HyperWork Footrest FR01,8,Phụ kiện công thái học,HyperWork,650000.0,45,4.66666666666667,3,1.0,13,1
-763,HyperWork WR01,8,Phụ kiện công thái học,HyperWork,290000.0,70,0.0,0,0.0,0,0
-764,Epione Palm Rest,8,Phụ kiện công thái học,Epione,350000.0,55,0.0,0,0.0,0,0
-765,Glorious Wooden Wrist Rest,8,Phụ kiện công thái học,Glorious,590000.0,30,0.0,0,0.0,1,0
-766,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,40,4.66666666666667,3,1.0,1,1
-767,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,35,0.0,0,0.0,0,0
-768,HyperWork Lumbar Cushion,8,Phụ kiện công thái học,HyperWork,490000.0,50,0.0,0,0.0,12,0
-769,HyperWork L01,8,Phụ kiện công thái học,HyperWork,590000.0,60,0.0,0,0.0,1,0
-770,Moft Z Sit-Stand,8,Phụ kiện công thái học,Moft,1190000.0,30,4.66666666666667,3,1.0,1,1
-771,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,50,0.0,0,0.0,0,0
-772,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,45,0.0,0,0.0,0,0
-773,Human Motion T9 Pro II,7,Arm màn hình,Human Motion,1890000.0,35,0.0,0,0.0,1,0
-774,Human Motion T7-1A Single Arm,7,Arm màn hình,Human Motion,890000.0,40,3.0,3,0.333333333333333,1,0
-775,Human Motion T7-2A Dual Monitor Arm,7,Arm màn hình,Human Motion,1490000.0,25,0.0,0,0.0,12,0
-776,Human Motion Velocity 7,7,Arm màn hình,Human Motion,2190000.0,20,0.0,0,0.0,1,0
-777,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,890000.0,60,0.0,0,0.0,1,0
-778,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,950000.0,50,4.66666666666667,3,1.0,0,1
-779,HyperWork Core Arm MCA02 Dual,7,Arm màn hình,HyperWork,1490000.0,35,0.0,0,0.0,0,0
-780,HyperWork Alpha Heavy Duty Monitor Arm,7,Arm màn hình,HyperWork,2190000.0,25,0.0,0,0.0,1,0
-781,North Bayou NB F80,7,Arm màn hình,North Bayou,350000.0,100,0.0,0,0.0,1,0
-782,North Bayou NB F100A,7,Arm màn hình,North Bayou,590000.0,70,4.66666666666667,3,1.0,12,1
-783,North Bayou NB F160 Dual Arm,7,Arm màn hình,North Bayou,690000.0,60,0.0,0,0.0,0,0
-784,North Bayou NB G40 Heavy Duty,7,Arm màn hình,North Bayou,850000.0,40,0.0,0,0.0,1,0
-785,North Bayou NB G45 Heavy Duty,7,Arm màn hình,North Bayou,950000.0,30,0.0,0,0.0,1,0
-786,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,3990000.0,20,4.66666666666667,3,1.0,0,1
-787,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,4190000.0,18,0.0,0,0.0,1,0
-788,Ergotron HX Desk Monitor Arm Heavy Duty,7,Arm màn hình,Ergotron,7890000.0,12,0.0,0,0.0,1,0
-789,Epione Dual Monitor Arm Pro,7,Arm màn hình,Epione,2390000.0,25,0.0,0,0.0,0,0
-790,Brateck LDT61-C012 Heavy Duty Gaming Arm,7,Arm màn hình,Brateck,1450000.0,30,4.66666666666667,3,1.0,0,1
-791,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,20,0.0,0,0.0,1,0
-792,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,18,0.0,0,0.0,1,0
-793,Epione SmartDesk Lite,6,Bàn,Epione,5490000.0,25,0.0,0,0.0,0,0
-794,HyperWork Atlas Dual Motor Standing Desk,6,Bàn,HyperWork,7990000.0,20,3.0,3,0.333333333333333,12,0
-795,HyperWork Apollo Smart Desk,6,Bàn,HyperWork,10990000.0,15,0.0,0,0.0,1,0
-796,UpGen Athena Dual Motor Standing Desk,6,Bàn,UpGen,7490000.0,22,0.0,0,0.0,1,0
-797,Drapow E2 Dual Motor Desk,6,Bàn,Drapow,6290000.0,20,0.0,0,0.0,0,0
-798,Flexispot E7 Pro Dual Motor Standing Desk,6,Bàn,Flexispot,12500000.0,12,4.66666666666667,3,1.0,0,1
-799,Flexispot E5 Standing Desk,6,Bàn,Flexispot,8990000.0,16,0.0,0,0.0,1,0
-800,Ikea Uppspel Gaming Standing Desk,6,Bàn,Ikea,13990000.0,10,0.0,0,0.0,12,0
-801,Logitech G640,9,Lót chuột,Logitech,690000.0,45,0.0,0,0.0,0,0
-802,Logitech G840,9,Lót chuột,Logitech,990000.0,30,4.66666666666667,3,1.0,1,1
-803,Razer Gigantus V2,9,Lót chuột,Razer,390000.0,60,0.0,0,0.0,1,0
-804,Razer Strider,9,Lót chuột,Razer,890000.0,35,0.0,0,0.0,0,0
-805,SteelSeries QcK Heavy,9,Lót chuột,SteelSeries,590000.0,55,0.0,0,0.0,0,0
-806,SteelSeries QcK Prism RGB,9,Lót chuột,SteelSeries,1190000.0,20,4.66666666666667,3,1.0,1,1
-807,Zowie G-SR-SE,9,Lót chuột,Zowie,890000.0,25,0.0,0,0.0,14,0
-808,Zowie GTF-X Speed,9,Lót chuột,Zowie,790000.0,30,0.0,0,0.0,0,0
-809,Artisan Hien Soft,9,Lót chuột,Artisan,1290000.0,15,0.0,0,0.0,0,0
-810,Artisan Zero Soft,9,Lót chuột,Artisan,1290000.0,15,4.66666666666667,3,1.0,1,1
-811,LGG Saturn Pro,9,Lót chuột,LGG,1490000.0,11,0.0,0,0.0,1,0
-812,LGG Venus Pro,9,Lót chuột,LGG,1490000.0,10,0.0,0,0.0,0,0
-813,VXE Sirius Wireless Charging Pad,9,Lót chuột,VXE,690000.0,35,0.0,0,0.0,1,0
-814,HyperX Fury S Pro,9,Lót chuột,HyperX,490000.0,50,3.0,3,0.333333333333333,14,0
-815,Corsair MM350 Pro,9,Lót chuột,Corsair,590000.0,40,0.0,0,0.0,0,0
-816,Pulsar Superglide,9,Lót chuột,Pulsar,1390000.0,18,0.0,0,0.0,0,0
-817,Xraypad Aqua Control Plus,9,Lót chuột,Xraypad,550000.0,45,0.0,0,0.0,1,0
-818,Xraypad Equate Plus,9,Lót chuột,Xraypad,550000.0,39,4.66666666666667,3,1.0,1,1
-819,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,45,0.0,0,0.0,0,0
-820,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,30,0.0,0,0.0,0,0
-821,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,15,0.0,0,0.0,1,0
-822,Logitech G502 X PLUS,1,Chuột,Logitech,3290000.0,25,4.66666666666667,3,1.0,1,1
-823,Logitech G502 X,1,Chuột,Logitech,2790000.0,20,0.0,0,0.0,0,0
-824,Logitech G502 X,1,Chuột,Logitech,1490000.0,50,0.0,0,0.0,1,0
-825,Logitech G502 HERO,1,Chuột,Logitech,990000.0,80,0.0,0,0.0,1,0
-826,Logitech G Pro,1,Chuột,Logitech,1990000.0,40,4.66666666666667,3,1.0,0,1
-827,Logitech G304,1,Chuột,Logitech,750000.0,100,0.0,0,0.0,0,0
-828,Logitech G304,1,Chuột,Logitech,750000.0,90,0.0,0,0.0,1,0
-829,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,120,0.0,0,0.0,1,0
-830,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,110,4.66666666666667,3,1.0,0,1
-831,Logitech G703 HERO,1,Chuột,Logitech,1890000.0,35,0.0,0,0.0,0,0
-832,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,60,0.0,0,0.0,1,0
-833,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,40,0.0,0,0.0,1,0
-834,Logitech MX Anywhere 3S,1,Chuột,Logitech,1890000.0,45,3.0,3,0.333333333333333,0,0
-835,Logitech Lift Vertical,1,Chuột,Logitech,1490000.0,35,0.0,0,0.0,1,0
-836,Logitech MX Vertical,1,Chuột,Logitech,2190000.0,25,0.0,0,0.0,1,0
-837,Logitech Signature M650 L,1,Chuột,Logitech,690000.0,60,0.0,0,0.0,0,0
-838,Logitech Pebble M350,1,Chuột,Logitech,450000.0,70,4.66666666666667,3,1.0,0,1
-839,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,30,0.0,0,0.0,1,0
-840,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,25,0.0,0,0.0,1,0
-841,Razer Viper V2 Pro,1,Chuột,Razer,2890000.0,35,0.0,0,0.0,0,0
-842,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,40,4.66666666666667,3,1.0,0,1
-843,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,30,0.0,0,0.0,1,0
-844,Razer DeathAdder V3,1,Chuột,Razer,1690000.0,45,0.0,0,0.0,1,0
-845,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,100,0.0,0,0.0,0,0
-846,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,95,4.66666666666667,3,1.0,0,1
-847,Razer Cobra Pro,1,Chuột,Razer,2990000.0,25,0.0,0,0.0,1,0
-848,Razer Cobra,1,Chuột,Razer,990000.0,55,0.0,0,0.0,1,0
-849,Razer Basilisk V3 Pro,1,Chuột,Razer,3790000.0,30,0.0,0,0.0,0,0
-850,Razer Basilisk V3,1,Chuột,Razer,1490000.0,45,4.66666666666667,3,1.0,1,1
-851,Razer Orochi V2,1,Chuột,Razer,1290000.0,40,0.0,0,0.0,1,0
-852,Razer Orochi V2,1,Chuột,Razer,1290000.0,35,0.0,0,0.0,0,0
-853,Razer Naga V2 Pro,1,Chuột,Razer,4290000.0,20,0.0,0,0.0,0,0
-854,Pulsar X2 V2,1,Chuột,Pulsar,2290000.0,30,3.0,3,0.333333333333333,1,0
-855,Pulsar X2 V2 Mini,1,Chuột,Pulsar,2290000.0,25,0.0,0,0.0,1,0
-856,Pulsar X2H,1,Chuột,Pulsar,2390000.0,25,0.0,0,0.0,0,0
-857,Pulsar X2A Ambidextrous,1,Chuột,Pulsar,2390000.0,20,0.0,0,0.0,0,0
-858,Pulsar Xlite V3 Size 2,1,Chuột,Pulsar,2290000.0,30,4.66666666666667,3,1.0,1,1
-859,Pulsar Xlite V3 Large Size 3,1,Chuột,Pulsar,2390000.0,20,0.0,0,0.0,1,0
-860,Pulsar Xlite V3 eS,1,Chuột,Pulsar,2990000.0,15,0.0,0,0.0,0,0
-861,Lamzu Atlantis OG V2 Pro,1,Chuột,Lamzu,2390000.0,30,0.0,0,0.0,1,0
-862,Lamzu Atlantis Mini Pro,1,Chuột,Lamzu,2390000.0,25,4.66666666666667,3,1.0,1,1
-863,Lamzu Thorn,1,Chuột,Lamzu,2390000.0,35,0.0,0,0.0,0,0
-864,Lamzu Thorn Fnatic Edition,1,Chuột,Lamzu,2690000.0,20,0.0,0,0.0,0,0
-865,Lamzu Maya,1,Chuột,Lamzu,2590000.0,25,0.0,0,0.0,1,0
-866,Lamzu Maya X,1,Chuột,Lamzu,2890000.0,20,4.66666666666667,3,1.0,1,1
-867,Lamzu Paro,1,Chuột,Lamzu,2690000.0,18,0.0,0,0.0,0,0
-868,Zowie EC2-CW,1,Chuột,Zowie,3890000.0,25,0.0,0,0.0,0,0
-869,Zowie EC1-CW,1,Chuột,Zowie,3890000.0,20,0.0,0,0.0,1,0
-870,Zowie EC3-CW,1,Chuột,Zowie,3890000.0,20,4.66666666666667,3,1.0,1,1
-871,Zowie U2,1,Chuột,Zowie,3890000.0,30,0.0,0,0.0,0,0
-872,Zowie FK2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,1,0
-873,Zowie S2-C,1,Chuột,Zowie,1790000.0,25,0.0,0,0.0,1,0
-874,Zowie ZA13-C,1,Chuột,Zowie,1790000.0,20,3.0,3,0.333333333333333,0,0
-875,Vaxee XE,1,Chuột,Vaxee,3290000.0,20,0.0,0,0.0,0,0
-876,Vaxee Outset AX,1,Chuột,Vaxee,3390000.0,18,0.0,0,0.0,1,0
-877,Vaxee NP-01S,1,Chuột,Vaxee,3490000.0,15,0.0,0,0.0,1,0
-878,Vaxee Zygen NP-01,1,Chuột,Vaxee,1790000.0,20,4.66666666666667,3,1.0,0,1
-879,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,30,0.0,0,0.0,0,0
-880,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,25,0.0,0,0.0,1,0
-881,SteelSeries Aerox 5,1,Chuột,SteelSeries,3190000.0,20,0.0,0,0.0,1,0
-882,SteelSeries Prime,1,Chuột,SteelSeries,2390000.0,30,4.66666666666667,3,1.0,0,1
-883,SteelSeries Rival 3 Wireless,1,Chuột,SteelSeries,1090000.0,50,0.0,0,0.0,0,0
-884,SteelSeries Rival 3,1,Chuột,SteelSeries,690000.0,60,0.0,0,0.0,1,0
-885,Glorious Model O,1,Chuột,Glorious,1990000.0,40,0.0,0,0.0,1,0
-886,Glorious Model O 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,25,4.66666666666667,3,1.0,0,1
-887,Glorious Model D,1,Chuột,Glorious,1990000.0,30,0.0,0,0.0,1,0
-888,Glorious Model D 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,20,0.0,0,0.0,1,0
-889,Glorious Series One PRO,1,Chuột,Glorious,2490000.0,15,0.0,0,0.0,0,0
-890,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,30,4.66666666666667,3,1.0,0,1
-891,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,25,0.0,0,0.0,1,0
-892,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,20,0.0,0,0.0,1,0
-893,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,30,0.0,0,0.0,0,0
-894,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,25,3.0,3,0.333333333333333,0,0
-895,WLmouse Beast X Magnesium,1,Chuột,WLmouse,3690000.0,15,0.0,0,0.0,1,0
-896,WLmouse Beast X Mini Magnesium,1,Chuột,WLmouse,3590000.0,15,0.0,0,0.0,1,0
-897,WLmouse Beast X Max,1,Chuột,WLmouse,3890000.0,12,0.0,0,0.0,0,0
-898,WLmouse Sword X Magnesium,1,Chuột,WLmouse,3990000.0,10,4.66666666666667,3,1.0,1,1
-899,Finalmouse UltralightX Lion (Medium),1,Chuột,Finalmouse,5490000.0,8,0.0,0,0.0,1,0
-900,Finalmouse UltralightX Cheetah (Small),1,Chuột,Finalmouse,5490000.0,8,0.0,0,0.0,0,0
-901,Finalmouse UltralightX Tiger (Large),1,Chuột,Finalmouse,5490000.0,6,0.0,0,0.0,0,0
-902,Finalmouse Starlight-12 Poseidon Medium,1,Chuột,Finalmouse,6200000.0,5,4.66666666666667,3,1.0,1,1
-903,VXE Dragonfly R1 Pro,1,Chuột,VGN,890000.0,50,0.0,0,0.0,1,0
-904,VXE Dragonfly R1 Pro Max,1,Chuột,VGN,990000.0,45,0.0,0,0.0,0,0
-905,VXE Dragonfly R1 SE,1,Chuột,VGN,550000.0,60,0.0,0,0.0,0,0
-906,ATK Blazing Sky F1 Pro,1,Chuột,ATK,1390000.0,30,4.66666666666667,3,1.0,1,1
-907,ATK Blazing Sky F1 Ultimate,1,Chuột,ATK,1890000.0,25,0.0,0,0.0,1,0
-908,ATK Blazing Sky X1 Pro Max,1,Chuột,ATK,1490000.0,30,0.0,0,0.0,0,0
-909,Darmoshark M3,1,Chuột,Darmoshark,1250000.0,35,0.0,0,0.0,1,0
-910,Darmoshark M3s Pro,1,Chuột,Darmoshark,1050000.0,40,4.66666666666667,3,1.0,1,1
-911,Darmoshark N3,1,Chuột,Darmoshark,950000.0,35,0.0,0,0.0,0,0
-912,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,40,0.0,0,0.0,0,0
-913,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,30,0.0,0,0.0,1,0
-914,Zaopin Z2,1,Chuột,Zaopin,1450000.0,30,3.0,3,0.333333333333333,1,0
-915,Ajazz AJ199,1,Chuột,Ajazz,950000.0,40,0.0,0,0.0,0,0
-916,Ajazz AJ139 Pro,1,Chuột,Ajazz,990000.0,35,0.0,0,0.0,0,0
-917,Ajazz AJ159 Apex,1,Chuột,Ajazz,1490000.0,25,0.0,0,0.0,1,0
-918,Scyrox V8,1,Chuột,Scyrox,1790000.0,25,4.66666666666667,3,1.0,1,1
-919,Scyrox V8,1,Chuột,Scyrox,1790000.0,20,0.0,0,0.0,0,0
-920,ASUS ROG Harpe Ace Aim Lab Edition,1,Chuột,ASUS,3190000.0,25,0.0,0,0.0,0,0
-921,ASUS ROG Harpe Ace Extreme,1,Chuột,ASUS,6490000.0,10,0.0,0,0.0,1,0
-922,ASUS ROG Keris II Ace,1,Chuột,ASUS,3590000.0,20,4.66666666666667,3,1.0,1,1
-923,ASUS ROG Gladius III AimPoint,1,Chuột,ASUS,2490000.0,25,0.0,0,0.0,0,0
-924,ASUS TUF Gaming M3 Gen II,1,Chuột,ASUS,450000.0,60,0.0,0,0.0,1,0
-925,Corsair M75 AIR,1,Chuột,Corsair,2990000.0,20,0.0,0,0.0,1,0
-926,Corsair Scimitar RGB Elite,1,Chuột,Corsair,1990000.0,25,4.66666666666667,3,1.0,0,1
-927,Corsair Scimitar Elite,1,Chuột,Corsair,3490000.0,20,0.0,0,0.0,0,0
-928,Corsair Katar Pro XT,1,Chuột,Corsair,650000.0,50,0.0,0,0.0,1,0
-929,Corsair Dark Core RGB Pro SE,1,Chuột,Corsair,2490000.0,25,0.0,0,0.0,1,0
-930,HyperX Pulsefire Haste 2 Wireless,1,Chuột,HyperX,1990000.0,30,4.66666666666667,3,1.0,0,1
-931,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1990000.0,25,0.0,0,0.0,0,0
-932,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1190000.0,40,0.0,0,0.0,1,0
-933,Fantech Helios II Pro XD3V3,1,Chuột,Fantech,1450000.0,35,0.0,0,0.0,1,0
-934,Fantech Aria XD7,1,Chuột,Fantech,1290000.0,30,3.0,3,0.333333333333333,0,0
-935,Attack Shark X3,1,Chuột,Attack Shark,690000.0,60,0.0,0,0.0,1,0
-936,Attack Shark X3 Pro,1,Chuột,Attack Shark,990000.0,40,0.0,0,0.0,1,0
-937,Attack Shark R1,1,Chuột,Attack Shark,490000.0,70,0.0,0,0.0,0,0
-938,Kysona M600,1,Chuột,Kysona,750000.0,50,4.66666666666667,3,1.0,0,1
-939,Kysona Aztec,1,Chuột,Kysona,890000.0,40,0.0,0,0.0,1,0
-940,Incott GHero Pro,1,Chuột,Incott,1490000.0,30,0.0,0,0.0,1,0
-941,G-Wolves HTX,1,Chuột,G-Wolves,3890000.0,15,0.0,0,0.0,0,0
-942,G-Wolves HTS Plus,1,Chuột,G-Wolves,3690000.0,18,4.66666666666667,3,1.0,0,1
-943,Keychron M3,1,Chuột,Keychron,1290000.0,35,0.0,0,0.0,1,0
-944,Keychron M6,1,Chuột,Keychron,1490000.0,30,0.0,0,0.0,1,0
-945,SteelSeries QcK Hard Pad Medium,9,Lót chuột,SteelSeries,690000.0,1,0.0,0,0.0,0,0
-946,SteelSeries QcK Prism Cloth Medium RGB,9,Lót chuột,SteelSeries,990000.0,1,0.0,0,0.0,0,0
-947,JBL Tune 520BT,2,Tai nghe,JBL,820000.0,1,0.0,0,0.0,0,0
-948,Anker Soundcore Q20i,2,Tai nghe,Anker,890000.0,1,0.0,0,0.0,0,0
-949,JBL Quantum TWS,2,Tai nghe,JBL,4390000.0,1,0.0,0,0.0,0,0
-950,HyperX Alloy Origins 60 Pink,4,Bàn phím,HyperX,2290000.0,1,0.0,0,0.0,0,0
-951,Xiaomi Redmi Buds 6 Lite,2,Tai nghe,Xiaomi,690000.0,1,0.0,0,0.0,0,0
-952,Anker Soundcore A20i,2,Tai nghe,Anker,340000.0,1,0.0,0,0.0,0,0
-953,JBL Tune 670NC,2,Tai nghe,JBL,2490000.0,1,0.0,0,0.0,0,0
-954,Corsair MM300 PRO Extended,9,Lót chuột,Corsair,710000.0,1,0.0,0,0.0,0,0
+1,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,45,5.0,1,1.0,2,0
+2,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,30,4.0,2,1.0,5,0
+3,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3690000.0,15,4.5,2,1.0,5,1
+4,Logitech G502 X PLUS,1,Chuột,Logitech,3290000.0,25,5.0,1,1.0,2,0
+5,Logitech G502 X,1,Chuột,Logitech,2790000.0,20,3.0,1,0.0,1,0
+6,Logitech G502 X,1,Chuột,Logitech,1490000.0,50,5.0,1,1.0,1,0
+7,Logitech G502 HERO,1,Chuột,Logitech,990000.0,80,2.0,1,0.0,1,0
+8,Logitech G Pro,1,Chuột,Logitech,1990000.0,40,4.13333333333333,15,0.8,22,0
+9,Logitech G304,1,Chuột,Logitech,750000.0,100,2.0,1,0.0,1,0
+10,Logitech G304,1,Chuột,Logitech,750000.0,90,4.0,1,1.0,1,0
+11,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,120,4.5,2,1.0,10,1
+12,Logitech G102 Gen 2 Lightsync,1,Chuột,Logitech,399000.0,110,5.0,1,1.0,1,0
+13,Logitech G703 HERO,1,Chuột,Logitech,1890000.0,35,4.0,1,1.0,2,0
+14,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,60,3.5,2,0.5,12,0
+15,Logitech MX Master 3S,1,Chuột,Logitech,2490000.0,40,1.0,1,0.0,1,0
+16,Logitech MX Anywhere 3S,1,Chuột,Logitech,1890000.0,45,4.0,1,1.0,1,0
+17,Logitech Lift Vertical,1,Chuột,Logitech,1490000.0,35,1.0,1,0.0,1,0
+18,Logitech MX Vertical,1,Chuột,Logitech,2190000.0,25,3.0,1,0.0,19,0
+19,Logitech Signature M650 L,1,Chuột,Logitech,690000.0,60,4.0,1,1.0,1,0
+20,Logitech Pebble M350,1,Chuột,Logitech,450000.0,70,5.0,1,1.0,1,0
+21,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,30,3.57142857142857,14,0.642857142857143,31,0
+22,Razer Viper V3 Pro,1,Chuột,Razer,3990000.0,25,4.5,2,1.0,8,1
+23,Razer Viper V2 Pro,1,Chuột,Razer,2890000.0,35,5.0,1,1.0,1,0
+24,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,40,5.0,1,1.0,3,1
+25,Razer DeathAdder V3 Pro,1,Chuột,Razer,3290000.0,30,5.0,2,1.0,3,1
+26,Razer DeathAdder V3,1,Chuột,Razer,1690000.0,45,5.0,1,1.0,1,0
+27,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,100,5.0,1,1.0,1,0
+28,Razer DeathAdder Essential,1,Chuột,Razer,390000.0,95,5.0,2,1.0,2,0
+29,Razer Cobra Pro,1,Chuột,Razer,2990000.0,25,1.0,1,0.0,2,0
+30,Razer Cobra,1,Chuột,Razer,990000.0,55,1.0,1,0.0,1,0
+31,Razer Basilisk V3 Pro,1,Chuột,Razer,3790000.0,30,4.0,1,1.0,1,0
+32,Razer Basilisk V3,1,Chuột,Razer,1490000.0,45,5.0,1,1.0,1,0
+33,Razer Orochi V2,1,Chuột,Razer,1290000.0,40,1.0,2,0.0,2,0
+34,Razer Orochi V2,1,Chuột,Razer,1290000.0,35,4.69230769230769,13,0.923076923076923,34,1
+35,Razer Naga V2 Pro,1,Chuột,Razer,4290000.0,20,4.0,1,1.0,3,0
+36,Pulsar X2 V2,1,Chuột,Pulsar,2290000.0,30,5.0,1,1.0,2,0
+37,Pulsar X2 V2 Mini,1,Chuột,Pulsar,2290000.0,25,5.0,2,1.0,11,1
+38,Pulsar X2H,1,Chuột,Pulsar,2390000.0,25,3.0,1,0.0,1,0
+39,Pulsar X2A Ambidextrous,1,Chuột,Pulsar,2390000.0,20,3.5,2,0.5,3,0
+40,Pulsar Xlite V3 Size 2,1,Chuột,Pulsar,2290000.0,30,4.0,1,1.0,1,0
+41,Pulsar Xlite V3 Large Size 3,1,Chuột,Pulsar,2390000.0,20,3.0,1,0.0,1,0
+42,Pulsar Xlite V3 eS,1,Chuột,Pulsar,2990000.0,15,4.0,1,1.0,1,0
+43,Lamzu Atlantis OG V2 Pro,1,Chuột,Lamzu,2390000.0,30,5.0,1,1.0,2,0
+44,Lamzu Atlantis Mini Pro,1,Chuột,Lamzu,2390000.0,25,5.0,1,1.0,1,0
+45,Lamzu Thorn,1,Chuột,Lamzu,2390000.0,35,5.0,1,1.0,1,0
+46,Lamzu Thorn Fnatic Edition,1,Chuột,Lamzu,2690000.0,20,5.0,1,1.0,1,0
+47,Lamzu Maya,1,Chuột,Lamzu,2590000.0,25,4.64285714285714,14,1.0,38,1
+48,Lamzu Maya X,1,Chuột,Lamzu,2890000.0,20,4.0,2,0.5,2,0
+49,Lamzu Paro,1,Chuột,Lamzu,2690000.0,18,4.0,1,1.0,1,0
+50,Zowie EC2-CW,1,Chuột,Zowie,3890000.0,25,3.0,1,0.0,1,0
+51,Zowie EC1-CW,1,Chuột,Zowie,3890000.0,20,4.0,1,1.0,1,0
+52,Zowie EC3-CW,1,Chuột,Zowie,3890000.0,20,2.0,1,0.0,1,0
+53,Zowie U2,1,Chuột,Zowie,3890000.0,30,3.0,1,0.0,3,0
+54,Zowie FK2-C,1,Chuột,Zowie,1790000.0,25,5.0,2,1.0,8,1
+55,Zowie S2-C,1,Chuột,Zowie,1790000.0,25,5.0,1,1.0,2,0
+56,Zowie ZA13-C,1,Chuột,Zowie,1790000.0,20,5.0,1,1.0,1,0
+57,Vaxee XE,1,Chuột,Vaxee,3290000.0,20,3.0,1,0.0,2,0
+58,Vaxee Outset AX,1,Chuột,Vaxee,3390000.0,18,3.0,2,0.0,2,0
+59,Vaxee NP-01S,1,Chuột,Vaxee,3490000.0,15,5.0,1,1.0,1,0
+60,Vaxee Zygen NP-01,1,Chuột,Vaxee,1790000.0,20,4.46153846153846,13,0.846153846153846,16,1
+61,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,30,5.0,1,1.0,12,1
+62,SteelSeries Aerox 3,1,Chuột,SteelSeries,2290000.0,25,5.0,2,1.0,3,1
+63,SteelSeries Aerox 5,1,Chuột,SteelSeries,3190000.0,20,5.0,2,1.0,2,0
+64,SteelSeries Prime,1,Chuột,SteelSeries,2390000.0,30,4.0,1,1.0,1,0
+65,SteelSeries Rival 3 Wireless,1,Chuột,SteelSeries,1090000.0,50,4.5,2,1.0,6,1
+66,SteelSeries Rival 3,1,Chuột,SteelSeries,690000.0,60,5.0,1,1.0,1,0
+67,Glorious Model O,1,Chuột,Glorious,1990000.0,40,4.0,1,1.0,1,0
+68,Glorious Model O 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,25,3.9047619047619,21,0.80952380952381,57,0
+69,Glorious Model D,1,Chuột,Glorious,1990000.0,30,4.0,1,1.0,1,0
+70,Glorious Model D 2 PRO 4K/8K,1,Chuột,Glorious,2890000.0,20,5.0,1,1.0,2,0
+71,Glorious Series One PRO,1,Chuột,Glorious,2490000.0,15,5.0,1,1.0,1,0
+72,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,30,5.0,1,1.0,2,0
+73,Endgame Gear OP1we,1,Chuột,Endgame Gear,2190000.0,25,2.0,1,0.0,1,0
+74,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,20,5.0,1,1.0,2,0
+75,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,30,5.0,1,1.0,1,0
+76,Endgame Gear XM2we,1,Chuột,Endgame Gear,2290000.0,25,5.0,1,1.0,20,1
+77,WLmouse Beast X Magnesium,1,Chuột,WLmouse,3690000.0,15,4.0,1,1.0,1,0
+78,WLmouse Beast X Mini Magnesium,1,Chuột,WLmouse,3590000.0,15,5.0,1,1.0,3,1
+79,WLmouse Beast X Max,1,Chuột,WLmouse,3890000.0,12,4.0,1,1.0,1,0
+80,WLmouse Sword X Magnesium,1,Chuột,WLmouse,3990000.0,10,4.66666666666667,3,1.0,7,1
+81,Finalmouse UltralightX Lion (Medium),1,Chuột,Finalmouse,5490000.0,8,5.0,2,1.0,2,0
+82,Finalmouse UltralightX Cheetah (Small),1,Chuột,Finalmouse,5490000.0,8,4.0,1,1.0,1,0
+83,Finalmouse UltralightX Tiger (Large),1,Chuột,Finalmouse,5490000.0,6,5.0,1,1.0,1,0
+84,Finalmouse Starlight-12 Poseidon Medium,1,Chuột,Finalmouse,6200000.0,5,4.0,1,1.0,1,0
+85,VXE Dragonfly R1 Pro,1,Chuột,VGN,890000.0,50,3.0,1,0.0,3,0
+86,VXE Dragonfly R1 Pro Max,1,Chuột,VGN,990000.0,45,5.0,1,1.0,1,0
+87,VXE Dragonfly R1 SE,1,Chuột,VGN,550000.0,60,5.0,2,1.0,4,1
+88,ATK Blazing Sky F1 Pro,1,Chuột,ATK,1390000.0,30,5.0,2,1.0,4,1
+89,ATK Blazing Sky F1 Ultimate,1,Chuột,ATK,1890000.0,25,4.0,1,1.0,1,0
+90,ATK Blazing Sky X1 Pro Max,1,Chuột,ATK,1490000.0,30,5.0,1,1.0,1,0
+91,Darmoshark M3,1,Chuột,Darmoshark,1250000.0,35,4.5,2,1.0,2,0
+92,Darmoshark M3s Pro,1,Chuột,Darmoshark,1050000.0,40,5.0,2,1.0,23,1
+93,Darmoshark N3,1,Chuột,Darmoshark,950000.0,35,4.0,1,1.0,1,0
+94,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,40,4.0,1,1.0,2,0
+95,Zaopin Z1 Pro,1,Chuột,Zaopin,990000.0,30,4.5,2,1.0,2,0
+96,Zaopin Z2,1,Chuột,Zaopin,1450000.0,30,4.0,1,1.0,1,0
+97,Ajazz AJ199,1,Chuột,Ajazz,950000.0,40,4.0,1,1.0,4,0
+98,Ajazz AJ139 Pro,1,Chuột,Ajazz,990000.0,35,2.0,1,0.0,1,0
+99,Ajazz AJ159 Apex,1,Chuột,Ajazz,1490000.0,25,4.0,2,1.0,2,0
+100,Scyrox V8,1,Chuột,Scyrox,1790000.0,25,3.0,2,0.5,4,0
+101,Scyrox V8,1,Chuột,Scyrox,1790000.0,20,3.0,1,0.0,2,0
+102,ASUS ROG Harpe Ace Aim Lab Edition,1,Chuột,ASUS,3190000.0,25,1.0,1,0.0,1,0
+103,ASUS ROG Harpe Ace Extreme,1,Chuột,ASUS,6490000.0,10,4.66666666666667,3,1.0,3,1
+104,ASUS ROG Keris II Ace,1,Chuột,ASUS,3590000.0,20,5.0,1,1.0,1,0
+105,ASUS ROG Gladius III AimPoint,1,Chuột,ASUS,2490000.0,25,3.0,1,0.0,1,0
+106,ASUS TUF Gaming M3 Gen II,1,Chuột,ASUS,450000.0,60,5.0,2,1.0,2,0
+107,Corsair M75 AIR,1,Chuột,Corsair,2990000.0,20,5.0,1,1.0,2,0
+108,Corsair Scimitar RGB Elite,1,Chuột,Corsair,1990000.0,25,2.0,1,0.0,3,0
+109,Corsair Scimitar Elite,1,Chuột,Corsair,3490000.0,20,1.0,1,0.0,1,0
+110,Corsair Katar Pro XT,1,Chuột,Corsair,650000.0,50,2.0,1,0.0,1,0
+111,Corsair Dark Core RGB Pro SE,1,Chuột,Corsair,2490000.0,25,4.0,1,1.0,1,0
+112,HyperX Pulsefire Haste 2 Wireless,1,Chuột,HyperX,1990000.0,30,3.0,1,0.0,1,0
+113,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1990000.0,25,4.0,1,1.0,1,0
+114,HyperX Pulsefire Haste 2,1,Chuột,HyperX,1190000.0,40,5.0,1,1.0,3,1
+115,Fantech Helios II Pro XD3V3,1,Chuột,Fantech,1450000.0,35,3.0,1,0.0,1,0
+116,Fantech Aria XD7,1,Chuột,Fantech,1290000.0,30,4.0,1,1.0,1,0
+117,Attack Shark X3,1,Chuột,Attack Shark,690000.0,60,5.0,1,1.0,1,0
+118,Attack Shark X3 Pro,1,Chuột,Attack Shark,990000.0,40,2.0,1,0.0,9,0
+119,Attack Shark R1,1,Chuột,Attack Shark,490000.0,70,4.0,1,1.0,2,0
+120,Kysona M600,1,Chuột,Kysona,750000.0,50,4.0,1,1.0,14,0
+121,Kysona Aztec,1,Chuột,Kysona,890000.0,40,5.0,1,1.0,1,0
+122,Incott GHero Pro,1,Chuột,Incott,1490000.0,30,3.66666666666667,3,0.666666666666667,3,0
+123,G-Wolves HTX,1,Chuột,G-Wolves,3890000.0,15,5.0,1,1.0,2,0
+124,G-Wolves HTS Plus,1,Chuột,G-Wolves,3690000.0,18,5.0,1,1.0,3,1
+125,Keychron M3,1,Chuột,Keychron,1290000.0,35,3.5,2,0.5,15,0
+126,Keychron M6,1,Chuột,Keychron,1490000.0,30,4.0,1,1.0,1,0
+127,Rapoo VT9 Pro,1,Chuột,Rapoo,890000.0,40,2.0,2,0.0,2,0
+128,Rapoo MT760 Multi-Device,1,Chuột,Rapoo,790000.0,35,5.0,1,1.0,1,0
+129,DareU EM901X RGB,1,Chuột,DareU,650000.0,45,5.0,3,1.0,3,1
+130,DareU A950 Pro Magnesium,1,Chuột,DareU,1890000.0,25,5.0,1,1.0,7,1
+131,Cherry Xtrfy M4,1,Chuột,Cherry Xtrfy,1890000.0,20,5.0,1,1.0,1,0
+132,Cherry Xtrfy M8,1,Chuột,Cherry Xtrfy,2190000.0,20,2.0,1,0.0,1,0
+133,Cherry Xtrfy MZ1,1,Chuột,Cherry Xtrfy,2490000.0,15,5.0,1,1.0,2,0
+134,Roccat Kone Pro Air,1,Chuột,Roccat,1790000.0,25,5.0,1,1.0,2,0
+135,Roccat Burst Pro Air,1,Chuột,Roccat,1490000.0,20,5.0,1,1.0,1,0
+136,Cooler Master MM712,1,Chuột,Cooler Master,1190000.0,30,4.0,1,1.0,1,0
+137,Cooler Master MM720 Lightweight,1,Chuột,Cooler Master,690000.0,35,3.0,1,0.0,8,0
+138,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,25,5.0,1,1.0,1,0
+139,Ninjutso Sora V2,1,Chuột,Ninjutso,2790000.0,20,5.0,2,1.0,3,1
+140,Ninjutso Origin One X,1,Chuột,Ninjutso,1890000.0,20,3.0,1,0.0,1,0
+141,Pwnage StormBreaker Magnesium,1,Chuột,Pwnage,3990000.0,15,5.0,1,1.0,1,0
+142,Pwnage Trinity CF,1,Chuột,Pwnage,3490000.0,12,2.0,1,0.0,1,0
+143,Vancer pollux,1,Chuột,Vancer,1990000.0,15,4.0,1,1.0,1,0
+144,Vancer castor,1,Chuột,Vancer,1990000.0,15,3.5,2,0.5,2,0
+145,Metaphyuni XPH01 Magnesium,1,Chuột,Metaphyuni,1990000.0,20,5.0,1,1.0,2,0
+146,Waizowl OGM Pro,1,Chuột,Waizowl,2190000.0,20,5.0,1,1.0,15,1
+147,Waizowl Cloud,1,Chuột,Waizowl,2490000.0,18,5.0,1,1.0,1,0
+148,Mchose A5 Pro Max,1,Chuột,Mchose,990000.0,40,3.5,2,0.5,3,0
+149,Mchose AX5 Magnesium,1,Chuột,Mchose,1790000.0,25,4.0,1,1.0,2,0
+150,Mchose G3 Ultra,1,Chuột,Mchose,890000.0,45,5.0,1,1.0,1,0
+151,Delux M800 Ultra,1,Chuột,Delux,1050000.0,40,3.5,2,0.5,3,0
+152,Delux M900 Pro,1,Chuột,Delux,1150000.0,35,5.0,1,1.0,2,0
+153,Machenike M7 Pro,1,Chuột,Machenike,850000.0,40,5.0,2,1.0,3,1
+154,EWEADN Q5,1,Chuột,EWEADN,350000.0,60,4.0,1,1.0,1,0
+155,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,45,3.0,2,0.5,21,0
+156,HyperX Cloud II,2,Tai nghe,HyperX,1890000.0,30,4.75,4,1.0,7,1
+157,HyperX Cloud II,2,Tai nghe,HyperX,2990000.0,25,2.0,3,0.0,7,0
+158,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,35,4.0,2,0.5,4,0
+159,HyperX Cloud III,2,Tai nghe,HyperX,2090000.0,20,4.0,3,0.666666666666667,22,0
+160,HyperX Cloud III Wireless,2,Tai nghe,HyperX,3490000.0,18,4.0,1,1.0,19,0
+161,HyperX Cloud Alpha,2,Tai nghe,HyperX,2190000.0,22,4.5,2,1.0,2,0
+162,HyperX Cloud Alpha,2,Tai nghe,HyperX,4490000.0,15,4.66666666666667,15,1.0,34,1
+163,HyperX Cloud Stinger 2 Core,2,Tai nghe,HyperX,790000.0,50,3.0,1,0.0,2,0
+164,HyperX Cloud Stinger 2,2,Tai nghe,HyperX,1790000.0,28,5.0,1,1.0,6,1
+165,Logitech G Pro X Gaming Headset,2,Tai nghe,Logitech,2490000.0,40,4.0,3,1.0,5,0
+166,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,20,5.0,4,1.0,17,1
+167,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,15,5.0,1,1.0,8,1
+168,Logitech G Pro X 2,2,Tai nghe,Logitech,5490000.0,10,5.0,1,1.0,1,0
+169,Logitech G435,2,Tai nghe,Logitech,1290000.0,60,4.0,3,0.666666666666667,4,0
+170,Logitech G435,2,Tai nghe,Logitech,1290000.0,45,4.5,2,1.0,4,1
+171,Logitech G435,2,Tai nghe,Logitech,1290000.0,30,5.0,1,1.0,1,0
+172,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,25,3.5,2,0.5,2,0
+173,Logitech G733 RGB,2,Tai nghe,Logitech,2790000.0,20,2.0,3,0.0,3,0
+174,Logitech G335 Gaming Headset,2,Tai nghe,Logitech,1090000.0,35,4.0,3,0.666666666666667,5,0
+175,Logitech G535,2,Tai nghe,Logitech,2090000.0,20,4.3125,16,0.9375,43,1
+176,Razer BlackShark V2 X,2,Tai nghe,Razer,1190000.0,55,4.0,2,1.0,14,0
+177,Razer BlackShark V2 X,2,Tai nghe,Razer,1290000.0,30,5.0,2,1.0,2,0
+178,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,20,3.0,1,0.0,1,0
+179,Razer BlackShark V2 Pro 2023,2,Tai nghe,Razer,4490000.0,15,3.0,1,0.0,1,0
+180,Razer Barracuda X 2022,2,Tai nghe,Razer,2190000.0,40,3.33333333333333,3,0.333333333333333,5,0
+181,Razer Barracuda X 2022,2,Tai nghe,Razer,2290000.0,25,5.0,2,1.0,17,1
+182,Razer Barracuda Pro,2,Tai nghe,Razer,5990000.0,12,3.0,1,0.0,1,0
+183,Razer Kraken V3 X USB,2,Tai nghe,Razer,1290000.0,30,4.33333333333333,3,0.666666666666667,5,0
+184,Razer Kraken Kitty V2 RGB,2,Tai nghe,Razer,2490000.0,18,5.0,3,1.0,7,1
+185,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,35,4.33333333333333,3,1.0,4,1
+186,SteelSeries Arctis Nova 1,2,Tai nghe,SteelSeries,1590000.0,25,5.0,1,1.0,3,1
+187,SteelSeries Arctis Nova 3 RGB,2,Tai nghe,SteelSeries,2490000.0,20,3.5,2,0.5,4,0
+188,SteelSeries Arctis Nova 7,2,Tai nghe,SteelSeries,4590000.0,22,4.625,16,1.0,23,1
+189,SteelSeries Arctis Nova 7P,2,Tai nghe,SteelSeries,4690000.0,16,2.0,1,0.0,2,0
+190,SteelSeries Arctis Nova Pro,2,Tai nghe,SteelSeries,8990000.0,10,3.0,1,0.0,1,0
+191,Corsair HS55 Stereo,2,Tai nghe,Corsair,1190000.0,30,3.0,1,0.0,3,0
+192,Corsair HS80 RGB,2,Tai nghe,Corsair,3490000.0,18,4.0,1,1.0,1,0
+193,Corsair Void RGB Elite,2,Tai nghe,Corsair,2390000.0,24,3.0,1,0.0,1,0
+194,Corsair Virtuoso RGB XT,2,Tai nghe,Corsair,5990000.0,12,3.0,4,0.25,4,0
+195,Asus ROG Delta S RGB,2,Tai nghe,ASUS,4290000.0,15,3.0,1,0.0,1,0
+196,Asus ROG Delta S,2,Tai nghe,ASUS,4790000.0,14,5.0,3,1.0,6,1
+197,Asus TUF Gaming H3,2,Tai nghe,ASUS,890000.0,40,4.0,1,1.0,1,0
+198,EPOS Sennheiser GSP 300,2,Tai nghe,EPOS Sennheiser,1790000.0,25,4.0,1,1.0,1,0
+199,EPOS Sennheiser H6PRO Closed Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,14,4.5,2,1.0,22,1
+200,EPOS Sennheiser H6PRO Open Acoustic,2,Tai nghe,EPOS Sennheiser,4290000.0,12,2.0,1,0.0,1,0
+201,Sony INZONE H3 Gaming Headset,2,Tai nghe,Sony,1790000.0,28,2.71428571428571,14,0.142857142857143,22,0
+202,Sony INZONE H5 Gaming Headset,2,Tai nghe,Sony,3490000.0,18,2.0,1,0.0,19,0
+203,Sony INZONE H9 Noise Canceling,2,Tai nghe,Sony,5990000.0,15,5.0,3,1.0,4,1
+204,Sony INZONE Buds True Gaming,2,Tai nghe,Sony,4490000.0,20,4.0,1,1.0,3,0
+205,Sony WH-1000XM5 Wireless Noise Cancelling,2,Tai nghe,Sony,7990000.0,22,5.0,2,1.0,3,1
+206,Moondrop Chu II Type-C,2,Tai nghe,Moondrop,550000.0,70,5.0,1,1.0,1,0
+207,Moondrop Aria 2 High-Performance IEM,2,Tai nghe,Moondrop,1990000.0,30,5.0,1,1.0,17,1
+208,Tangzu Wan'er S.G Gaming IEM,2,Tai nghe,Tangzu,450000.0,80,5.0,1,1.0,1,0
+209,7Hz Zero 2 IEM,2,Tai nghe,7Hz,550000.0,65,4.0,1,1.0,3,0
+210,KZ Castor Harman Target IEM,2,Tai nghe,KZ,390000.0,90,4.5,2,1.0,20,1
+211,Truthear x Crinacle Zero:RED,2,Tai nghe,Truthear,1390000.0,40,3.54545454545455,11,0.545454545454545,23,0
+212,Truthear Hexa Hybrid 1DD+3BA,2,Tai nghe,Truthear,1990000.0,30,5.0,1,1.0,1,0
+213,Shure SE215 Special Edition,2,Tai nghe,Shure,2690000.0,25,3.66666666666667,3,0.666666666666667,3,0
+214,Audio-Technica ATH-M50x,2,Tai nghe,Audio-Technica,3790000.0,35,4.61111111111111,18,1.0,52,1
+215,Audio-Technica ATH-M20x,2,Tai nghe,Audio-Technica,1390000.0,40,5.0,1,1.0,1,0
+216,Beyerdynamic DT 770 Pro 80 Ohm,2,Tai nghe,Beyerdynamic,3990000.0,20,3.0,3,0.0,3,0
+217,Beyerdynamic DT 990 Pro 250 Ohm,2,Tai nghe,Beyerdynamic,4190000.0,18,5.0,3,1.0,3,1
+218,Creative Sound BlasterX G6 Hi-Res 7.1 Gaming DAC,3,Soundcard,Creative,3490000.0,25,4.85714285714286,7,1.0,12,1
+219,Creative Sound Blaster GC7 Game Streaming DAC/Amp,3,Soundcard,Creative,3990000.0,18,4.28571428571429,7,0.857142857142857,20,1
+220,Creative Sound Blaster Play! 4 USB DAC Type-C,3,Soundcard,Creative,650000.0,50,4.35714285714286,14,0.857142857142857,38,1
+221,Creative Sound Blaster X4 Hi-Res 7.1 External DAC,3,Soundcard,Creative,3690000.0,16,2.58823529411765,17,0.235294117647059,40,0
+222,EPOS Sennheiser GSX 1000 2nd Gen Audio Amplifier,3,Soundcard,EPOS Sennheiser,4690000.0,15,3.94117647058824,17,0.705882352941177,40,0
+223,EPOS Sennheiser GSX 300 External Sound Card,3,Soundcard,EPOS Sennheiser,1890000.0,22,5.0,6,1.0,24,1
+224,Asus Xonar SE 5.1 PCIe Gaming Sound Card,3,Soundcard,ASUS,1090000.0,20,3.58823529411765,17,0.588235294117647,38,0
+225,FiiO K3 Hi-Res USB DAC & Headphone Amplifier,3,Soundcard,FiiO,2390000.0,30,2.5,4,0.25,4,0
+226,Moondrop Dawn Pro Dual CS43131 Portable DAC,3,Soundcard,Moondrop,1250000.0,40,2.65,20,0.3,42,0
+227,HyperX Amp USB Sound Card Virtual 7.1,3,Soundcard,HyperX,790000.0,35,5.0,6,1.0,6,1
+228,Wooting 60HE+,4,Bàn phím,Wooting,4990000.0,25,2.5,2,0.5,2,0
+229,Wooting 80HE,4,Bàn phím,Wooting,5890000.0,15,4.0,2,0.5,8,0
+230,Wooting Two HE,4,Bàn phím,Wooting,5490000.0,18,5.0,1,1.0,1,0
+231,DrunkDeer A75,4,Bàn phím,DrunkDeer,2650000.0,35,4.0,3,0.666666666666667,5,0
+232,DrunkDeer A75 Pro Aluminum,4,Bàn phím,DrunkDeer,3290000.0,20,5.0,1,1.0,1,0
+233,DrunkDeer G65,4,Bàn phím,DrunkDeer,2290000.0,40,3.5,4,0.5,18,0
+234,DrunkDeer G60 Compact,4,Bàn phím,DrunkDeer,1990000.0,30,4.0,2,1.0,2,0
+235,ATK68 L Version,4,Bàn phím,ATK,1850000.0,45,5.0,1,1.0,2,0
+236,ATK75 Pro,4,Bàn phím,ATK,2450000.0,32,4.33333333333333,3,1.0,4,1
+237,ATK RS7 Pro CNC Nhôm,4,Bàn phím,ATK,3590000.0,16,5.0,1,1.0,1,0
+238,Razer Huntsman V3 Pro Fullsize,4,Bàn phím,Razer,5690000.0,20,4.5,2,1.0,3,1
+239,Razer Huntsman V3 Pro TKL,4,Bàn phím,Razer,4990000.0,28,3.0,3,0.666666666666667,8,0
+240,Razer Huntsman V3 Pro Mini,4,Bàn phím,Razer,4290000.0,22,4.0,2,0.5,4,0
+241,Razer BlackWidow V4,4,Bàn phím,Razer,4190000.0,26,3.0,2,0.0,2,0
+242,Razer BlackWidow V4 Pro,4,Bàn phím,Razer,5490000.0,14,2.61904761904762,21,0.238095238095238,69,0
+243,Razer DeathStalker V2 Pro Low-Profile,4,Bàn phím,Razer,4790000.0,18,5.0,1,1.0,1,0
+244,Razer DeathStalker V2 Pro,4,Bàn phím,Razer,4490000.0,16,3.4,5,0.4,25,0
+245,Razer Huntsman Mini Linear,4,Bàn phím,Razer,2790000.0,30,3.5,4,0.5,4,0
+246,Razer BlackWidow V3 Tenkeyless,4,Bàn phím,Razer,2390000.0,35,4.66666666666667,3,1.0,5,1
+247,Razer Ornata V3 X,4,Bàn phím,Razer,1090000.0,40,4.5,2,1.0,2,0
+248,SteelSeries Apex Pro Fullsize,4,Bàn phím,SteelSeries,5290000.0,18,3.75,4,0.75,16,0
+249,SteelSeries Apex Pro 2023,4,Bàn phím,SteelSeries,4690000.0,26,3.0,3,0.333333333333333,4,0
+250,SteelSeries Apex Pro TKL Wireless,4,Bàn phím,SteelSeries,5990000.0,17,3.33333333333333,3,0.666666666666667,4,0
+251,SteelSeries Apex Pro Mini,4,Bàn phím,SteelSeries,4990000.0,15,4.0,3,0.666666666666667,3,0
+252,SteelSeries Apex 7 Red Switch,4,Bàn phím,SteelSeries,2990000.0,24,3.0,1,0.0,2,0
+253,SteelSeries Apex 9 Mini Optical,4,Bàn phím,SteelSeries,2890000.0,20,5.0,1,1.0,1,0
+254,SteelSeries Apex 9 Optical,4,Bàn phím,SteelSeries,3190000.0,22,3.0,3,0.333333333333333,5,0
+255,SteelSeries Apex 3 RGB,4,Bàn phím,SteelSeries,1190000.0,45,4.0,1,1.0,1,0
+256,Corsair K70 RGB PRO,4,Bàn phím,Corsair,3690000.0,25,4.5,2,1.0,2,0
+257,Corsair K70 MAX RGB Magnetic,4,Bàn phím,Corsair,5490000.0,15,1.0,1,0.0,1,0
+258,Corsair K65 PLUS,4,Bàn phím,Corsair,3790000.0,25,3.66666666666667,3,0.666666666666667,4,0
+259,Corsair K65 RGB MINI,4,Bàn phím,Corsair,2190000.0,28,4.5,2,1.0,2,0
+260,Corsair K70 CORE RGB,4,Bàn phím,Corsair,2190000.0,30,5.0,1,1.0,1,0
+261,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,26,5.0,3,1.0,3,1
+262,Logitech G Pro X,4,Bàn phím,Logitech,4290000.0,18,3.5,2,0.5,3,0
+263,Logitech G915,4,Bàn phím,Logitech,4890000.0,20,4.0,1,1.0,1,0
+264,Logitech G915,4,Bàn phím,Logitech,4490000.0,22,4.0,1,1.0,1,0
+265,Logitech MX Mechanical,4,Bàn phím,Logitech,3490000.0,35,5.0,1,1.0,1,0
+266,Logitech MX Mechanical Mini,4,Bàn phím,Logitech,3090000.0,40,4.0,3,1.0,3,0
+267,Logitech G512 Lightsync,4,Bàn phím,Logitech,1790000.0,45,2.0,1,0.0,2,0
+268,Keychron Q1 Pro,4,Bàn phím,Keychron,4390000.0,22,4.66666666666667,3,1.0,3,1
+269,Keychron Q1 HE,4,Bàn phím,Keychron,5190000.0,14,5.0,3,1.0,18,1
+270,Keychron Q3 Max,4,Bàn phím,Keychron,4690000.0,18,4.5,4,1.0,19,1
+271,Keychron Q5 Pro 96%,4,Bàn phím,Keychron,4590000.0,16,5.0,1,1.0,3,1
+272,Keychron V1 Max Gasket,4,Bàn phím,Keychron,2190000.0,40,5.0,2,1.0,2,0
+273,Keychron V5 Max 96%,4,Bàn phím,Keychron,2390000.0,30,3.33333333333333,3,0.666666666666667,11,0
+274,Keychron K2 Pro QMK/VIA,4,Bàn phím,Keychron,1990000.0,45,5.0,1,1.0,1,0
+275,Keychron K3 Pro Low-Profile,4,Bàn phím,Keychron,2150000.0,35,4.0,1,1.0,1,0
+276,Keychron K6 Pro,4,Bàn phím,Keychron,1890000.0,30,5.0,1,1.0,1,0
+277,Keychron K8 Pro,4,Bàn phím,Keychron,2090000.0,38,5.0,3,1.0,4,1
+278,Keychron Lemokey L3,4,Bàn phím,Keychron,4890000.0,12,3.33333333333333,3,0.333333333333333,5,0
+279,Keychron K4 Pro 96%,4,Bàn phím,Keychron,2190000.0,28,4.0,1,1.0,1,0
+280,Keychron K7 Pro Siêu Nhẹ,4,Bàn phím,Keychron,1990000.0,24,2.66666666666667,3,0.333333333333333,6,0
+281,Keychron V3 Max,4,Bàn phím,Keychron,2290000.0,30,2.5,2,0.0,2,0
+282,Keychron V6 Max 100%,4,Bàn phím,Keychron,2490000.0,25,4.0,1,1.0,2,0
+283,Akko 5075B Plus Dracula Castle,4,Bàn phím,Akko,1890000.0,50,5.0,1,1.0,1,0
+284,Akko 5075B Plus,4,Bàn phím,Akko,1890000.0,42,2.5,2,0.5,3,0
+285,Akko MOD007B HE PC Tokyo R2,4,Bàn phím,Akko,3490000.0,22,3.5,2,0.5,4,0
+286,Akko MOD007B HE Santorini,4,Bàn phím,Akko,3490000.0,20,4.0,1,1.0,1,0
+287,Akko 3084B Plus,4,Bàn phím,Akko,1690000.0,35,4.0,4,1.0,6,0
+288,Akko 3068B Plus Prunus Lannesiana,4,Bàn phím,Akko,1590000.0,28,4.33333333333333,3,1.0,5,1
+289,Akko 3098B Plus Ocean Star,4,Bàn phím,Akko,1790000.0,25,3.5,2,0.5,3,0
+290,Akko 3108RF,4,Bàn phím,Akko,1290000.0,45,2.0,1,0.0,1,0
+291,MonsGeek M1 V3 QMK,4,Bàn phím,MonsGeek,2390000.0,32,4.0,1,1.0,3,0
+292,MonsGeek M1W SP Side-Printed,4,Bàn phím,MonsGeek,2690000.0,26,5.0,2,1.0,2,0
+293,MonsGeek M1W HE,4,Bàn phím,MonsGeek,3190000.0,20,3.0,3,0.333333333333333,20,0
+294,MonsGeek M3,4,Bàn phím,MonsGeek,2490000.0,22,3.0,2,0.5,2,0
+295,MonsGeek M5 108 phím,4,Bàn phím,MonsGeek,2890000.0,18,4.0,1,1.0,1,0
+296,MonsGeek MG75 V2,4,Bàn phím,MonsGeek,990000.0,40,4.5,2,1.0,11,1
+297,MonsGeek MG108,4,Bàn phím,MonsGeek,1090000.0,35,4.0,1,1.0,1,0
+298,Aula F75 Glacier Cyan,4,Bàn phím,Aula,1150000.0,65,4.0,4,0.75,21,0
+299,Aula F75 Sea Salt,4,Bàn phím,Aula,1150000.0,58,3.0,4,0.5,10,0
+300,Aula F75 HE,4,Bàn phím,Aula,1750000.0,38,3.75,4,0.5,5,0
+301,Aula F87 Pro,4,Bàn phím,Aula,990000.0,55,4.5,2,1.0,2,0
+302,Aula F99 Pro Gasket,4,Bàn phím,Aula,1390000.0,45,3.5,2,0.5,4,0
+303,Aula Hero 68 HE,4,Bàn phím,Aula,1450000.0,32,4.0,4,0.75,4,0
+304,FL-Esports OG87,4,Bàn phím,FL-Esports,2190000.0,32,5.0,1,1.0,7,1
+305,FL-Esports OG104,4,Bàn phím,FL-Esports,2390000.0,26,4.0,1,1.0,3,0
+306,FL-Esports FL750 Polar Night,4,Bàn phím,FL-Esports,1990000.0,28,4.66666666666667,3,1.0,4,1
+307,FL-Esports CMK87 Metal Heart,4,Bàn phím,FL-Esports,2790000.0,22,4.75,4,1.0,11,1
+308,FL-Esports CMK99 Sammar,4,Bàn phím,FL-Esports,2990000.0,20,5.0,1,1.0,1,0
+309,Royal Kludge RK61 Plus,4,Bàn phím,Royal Kludge,890000.0,50,5.0,1,1.0,1,0
+310,Royal Kludge RK84 V2,4,Bàn phím,Royal Kludge,1050000.0,55,4.5,4,1.0,6,1
+311,Royal Kludge RK98,4,Bàn phím,Royal Kludge,1250000.0,40,5.0,1,1.0,1,0
+312,RK M75 OLED Screen,4,Bàn phím,Royal Kludge,1490000.0,30,4.0,1,1.0,3,0
+313,NuPhy Air75 V2 QMK/VIA,4,Bàn phím,NuPhy,2990000.0,28,4.5,2,1.0,12,1
+314,NuPhy Air60 V2 Siêu Nhẹ,4,Bàn phím,NuPhy,2790000.0,24,4.0,2,1.0,2,0
+315,NuPhy Air96 V2 Numpad,4,Bàn phím,NuPhy,3290000.0,25,3.0,1,0.0,1,0
+316,NuPhy Field75 HE Magnetic,4,Bàn phím,NuPhy,4290000.0,18,3.0,1,0.0,3,0
+317,Custom NuPhy Gem80,4,Bàn phím,NuPhy,3890000.0,20,4.33333333333333,3,1.0,19,1
+318,Leopold FC750R PD,4,Bàn phím,Leopold,3150000.0,22,4.0,2,0.5,22,0
+319,Leopold FC750R PD Silent Red,4,Bàn phím,Leopold,3250000.0,20,5.0,1,1.0,1,0
+320,Leopold FC900R PD Sweden,4,Bàn phím,Leopold,3350000.0,18,2.0,1,0.0,2,0
+321,Bluetooth Filco Majestouch Convertible 2,4,Bàn phím,Filco,4150000.0,16,4.66666666666667,3,1.0,3,1
+322,Filco Majestouch 2 Ninja,4,Bàn phím,Filco,3450000.0,15,3.75,4,0.75,17,0
+323,Varmilo Minilo Eucalyptus,4,Bàn phím,Varmilo,2890000.0,20,3.0,1,0.0,3,0
+324,MelGeek Made68 HE,4,Bàn phím,MelGeek,3990000.0,16,3.5,2,0.5,10,0
+325,MelGeek Mojo68 Plastic,4,Bàn phím,MelGeek,4690000.0,14,2.0,1,0.0,1,0
+326,DareU EK75 Pro,4,Bàn phím,DareU,990000.0,48,3.5,2,0.5,3,0
+327,CNC Xinmeng M71,4,Bàn phím,Xinmeng,1490000.0,40,4.0,1,1.0,17,0
+328,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,34500000.0,15,4.75,4,1.0,12,1
+329,Herman Miller Aeron Remastered,5,Ghế,Herman Miller,32500000.0,20,3.23076923076923,26,0.423076923076923,46,0
+330,Herman Miller Embody Gaming Edition,5,Ghế,Herman Miller,42900000.0,10,4.25,4,0.75,8,1
+331,Steelcase Gesture,5,Ghế,Steelcase,29500000.0,12,4.0,2,1.0,4,0
+332,Steelcase Leap V2,5,Ghế,Steelcase,24500000.0,15,3.4,5,0.6,14,0
+333,Haworth Fern,5,Ghế,Haworth,28900000.0,10,4.66666666666667,3,1.0,3,1
+334,Sihoo M18,5,Ghế,Sihoo,2990000.0,45,4.4375,16,0.9375,23,1
+335,Sihoo M18,5,Ghế,Sihoo,3190000.0,30,3.92857142857143,14,0.857142857142857,21,0
+336,Sihoo M57 Full Mesh,5,Ghế,Sihoo,3890000.0,50,3.0,4,0.5,4,0
+337,Sihoo M57 Full Mesh,5,Ghế,Sihoo,4090000.0,35,2.5,2,0.0,4,0
+338,Sihoo Doro C300,5,Ghế,Sihoo,6990000.0,25,5.0,2,1.0,8,1
+339,Sihoo Doro C300,5,Ghế,Sihoo,7290000.0,20,2.33333333333333,3,0.0,3,0
+340,Sihoo V1,5,Ghế,Sihoo,6490000.0,20,2.66666666666667,3,0.0,5,0
+341,Manson Ergonomic Vera,5,Ghế,Manson,3990000.0,30,4.66666666666667,3,1.0,5,1
+342,Manson Ergonomic Iris,5,Ghế,Manson,5290000.0,25,4.5,2,1.0,3,1
+343,Epione Easy 2.0,5,Ghế,Epione,5990000.0,35,4.5,2,1.0,2,0
+344,Epione Easy 2.0,5,Ghế,Epione,6190000.0,30,3.33333333333333,3,0.666666666666667,5,0
+345,Epione Fortis,5,Ghế,Epione,8990000.0,18,4.0,3,1.0,7,0
+346,GTChair Dvary Butterfly,5,Ghế,GTChair,15900000.0,12,4.66666666666667,3,1.0,7,1
+347,Ergohuman Elite 2 Full Mesh,5,Ghế,Ergohuman,14500000.0,15,3.0625,16,0.3125,23,0
+348,Epione Easy Footrest,8,Phụ kiện công thái học,Epione,790000.0,40,4.03125,32,0.75,78,0
+349,HyperWork Footrest FR01,8,Phụ kiện công thái học,HyperWork,650000.0,45,4.4,5,1.0,6,1
+350,HyperWork WR01,8,Phụ kiện công thái học,HyperWork,290000.0,70,4.25,4,0.75,5,1
+351,Epione Palm Rest,8,Phụ kiện công thái học,Epione,350000.0,55,4.64705882352941,17,0.941176470588235,28,1
+352,Glorious Wooden Wrist Rest,8,Phụ kiện công thái học,Glorious,590000.0,30,4.46153846153846,13,0.923076923076923,21,1
+353,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,40,3.5,4,0.75,21,0
+354,Deltahub Carpio 2.0,8,Phụ kiện công thái học,Deltahub,850000.0,35,3.8,5,0.6,9,0
+355,HyperWork Lumbar Cushion,8,Phụ kiện công thái học,HyperWork,490000.0,50,4.33333333333333,3,0.666666666666667,7,0
+356,HyperWork L01,8,Phụ kiện công thái học,HyperWork,590000.0,60,4.63888888888889,36,0.944444444444444,107,1
+357,Moft Z Sit-Stand,8,Phụ kiện công thái học,Moft,1190000.0,30,4.0,2,0.5,7,0
+358,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,50,4.2,5,0.8,8,1
+359,Human Motion T6 Pro,7,Arm màn hình,Human Motion,1190000.0,45,4.5,2,1.0,2,0
+360,Human Motion T9 Pro II,7,Arm màn hình,Human Motion,1890000.0,35,3.65217391304348,23,0.608695652173913,36,0
+361,Human Motion T7-1A Single Arm,7,Arm màn hình,Human Motion,890000.0,40,4.33333333333333,15,0.866666666666667,32,1
+362,Human Motion T7-2A Dual Monitor Arm,7,Arm màn hình,Human Motion,1490000.0,25,3.77272727272727,22,0.590909090909091,41,0
+363,Human Motion Velocity 7,7,Arm màn hình,Human Motion,2190000.0,20,3.5,24,0.625,42,0
+364,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,890000.0,60,3.66666666666667,3,0.666666666666667,3,0
+365,HyperWork Core Arm MCA01,7,Arm màn hình,HyperWork,950000.0,50,2.75,4,0.25,8,0
+366,HyperWork Core Arm MCA02 Dual,7,Arm màn hình,HyperWork,1490000.0,35,4.66666666666667,3,1.0,3,1
+367,HyperWork Alpha Heavy Duty Monitor Arm,7,Arm màn hình,HyperWork,2190000.0,25,2.75,4,0.25,8,0
+368,North Bayou NB F80,7,Arm màn hình,North Bayou,350000.0,100,3.0,15,0.333333333333333,23,0
+369,North Bayou NB F100A,7,Arm màn hình,North Bayou,590000.0,70,3.0,2,0.5,2,0
+370,North Bayou NB F160 Dual Arm,7,Arm màn hình,North Bayou,690000.0,60,5.0,2,1.0,3,1
+371,North Bayou NB G40 Heavy Duty,7,Arm màn hình,North Bayou,850000.0,40,4.0,5,0.8,5,0
+372,North Bayou NB G45 Heavy Duty,7,Arm màn hình,North Bayou,950000.0,30,3.25,4,0.25,8,0
+373,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,3990000.0,20,3.25,4,0.25,8,0
+374,Ergotron LX Desk Monitor Arm,7,Arm màn hình,Ergotron,4190000.0,18,3.5,2,0.5,2,0
+375,Ergotron HX Desk Monitor Arm Heavy Duty,7,Arm màn hình,Ergotron,7890000.0,12,4.76923076923077,13,1.0,18,1
+376,Epione Dual Monitor Arm Pro,7,Arm màn hình,Epione,2390000.0,25,2.6,5,0.2,9,0
+377,Brateck LDT61-C012 Heavy Duty Gaming Arm,7,Arm màn hình,Brateck,1450000.0,30,4.0,4,0.5,6,0
+378,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,20,2.625,16,0.125,32,0
+379,Epione SmartDesk Pro 2.0,6,Bàn,Epione,8990000.0,18,2.16666666666667,6,0.0,7,0
+380,Epione SmartDesk Lite,6,Bàn,Epione,5490000.0,25,4.625,8,0.875,12,1
+381,HyperWork Atlas Dual Motor Standing Desk,6,Bàn,HyperWork,7990000.0,20,2.4,5,0.0,6,0
+382,HyperWork Apollo Smart Desk,6,Bàn,HyperWork,10990000.0,15,3.33333333333333,24,0.375,46,0
+383,UpGen Athena Dual Motor Standing Desk,6,Bàn,UpGen,7490000.0,22,4.33333333333333,9,0.888888888888889,15,1
+384,Drapow E2 Dual Motor Desk,6,Bàn,Drapow,6290000.0,20,3.84,25,0.76,50,0
+385,Flexispot E7 Pro Dual Motor Standing Desk,6,Bàn,Flexispot,12500000.0,12,2.75,20,0.3,33,0
+386,Flexispot E5 Standing Desk,6,Bàn,Flexispot,8990000.0,16,4.0,5,1.0,8,0
+387,Ikea Uppspel Gaming Standing Desk,6,Bàn,Ikea,13990000.0,10,3.4,5,0.6,6,0
+388,Logitech G640,9,Lót chuột,Logitech,690000.0,45,4.25,8,0.875,10,1
+389,Logitech G840,9,Lót chuột,Logitech,990000.0,30,4.625,8,0.875,10,1
+390,Razer Gigantus V2,9,Lót chuột,Razer,390000.0,60,3.14285714285714,7,0.285714285714286,10,0
+391,Razer Strider,9,Lót chuột,Razer,890000.0,35,4.68421052631579,19,1.0,26,1
+392,SteelSeries QcK Heavy,9,Lót chuột,SteelSeries,590000.0,55,4.45454545454545,22,0.818181818181818,30,1
+393,SteelSeries QcK Prism RGB,9,Lót chuột,SteelSeries,1190000.0,20,3.33333333333333,9,0.666666666666667,16,0
+394,Zowie G-SR-SE,9,Lót chuột,Zowie,890000.0,25,4.0,5,1.0,7,0
+395,Zowie GTF-X Speed,9,Lót chuột,Zowie,790000.0,30,3.66666666666667,6,0.666666666666667,9,0
+396,Artisan Hien Soft,9,Lót chuột,Artisan,1290000.0,15,4.46153846153846,13,1.0,34,1
+397,Artisan Zero Soft,9,Lót chuột,Artisan,1290000.0,15,3.66666666666667,12,0.583333333333333,23,0
+398,LGG Saturn Pro,9,Lót chuột,LGG,1490000.0,11,4.55,20,0.95,67,1
+399,LGG Venus Pro,9,Lót chuột,LGG,1490000.0,10,3.8,5,0.8,20,0
+400,VXE Sirius Wireless Charging Pad,9,Lót chuột,VXE,690000.0,35,4.8,5,1.0,7,1
+401,HyperX Fury S Pro,9,Lót chuột,HyperX,490000.0,50,4.42857142857143,14,0.928571428571429,25,1
+402,Corsair MM350 Pro,9,Lót chuột,Corsair,590000.0,40,4.0,9,0.666666666666667,15,0
+403,Pulsar Superglide,9,Lót chuột,Pulsar,1390000.0,18,3.54545454545455,11,0.545454545454545,19,0
+404,Xraypad Aqua Control Plus,9,Lót chuột,Xraypad,550000.0,45,2.8,10,0.3,22,0
+405,Xraypad Equate Plus,9,Lót chuột,Xraypad,550000.0,39,3.03571428571429,28,0.321428571428571,53,0
+414,Keychron M2,1,Chuột,Keychron,1290000.0,45,3.4,5,0.6,7,0
+415,Keychron M2,1,Chuột,Keychron,1290000.0,30,1.0,2,0.0,5,0
+416,Keychron M2,1,Chuột,Keychron,1790000.0,15,3.0,1,0.0,1,0
+417,Keychron M2,1,Chuột,Keychron,1790000.0,25,4.0,2,1.0,2,0
+418,Keychron M2,1,Chuột,Keychron,1790000.0,20,3.75,4,0.75,17,0
+419,Keychron M2,1,Chuột,Keychron,1790000.0,50,3.33333333333333,3,0.666666666666667,20,0
+420,Keychron M3 Mini,1,Chuột,Keychron,1290000.0,80,5.0,1,1.0,1,0
+421,Keychron M3 Mini,1,Chuột,Keychron,1290000.0,40,2.5,2,0.5,4,0
+422,Keychron M3 Mini,1,Chuột,Keychron,1290000.0,100,4.75,4,1.0,6,1
+423,Keychron M3 Mini,1,Chuột,Keychron,1290000.0,90,5.0,1,1.0,2,0
+424,Keychron M3 Mini,1,Chuột,Keychron,1790000.0,120,5.0,1,1.0,1,0
+425,Keychron M3 Mini,1,Chuột,Keychron,1790000.0,110,5.0,1,1.0,1,0
+426,Keychron M3 Mini,1,Chuột,Keychron,1790000.0,35,3.33333333333333,6,0.5,14,0
+427,Keychron M3 Mini,1,Chuột,Keychron,1790000.0,60,4.0,1,1.0,1,0
+428,Keychron M4,1,Chuột,Keychron,1290000.0,40,5.0,1,1.0,1,0
+429,Keychron M4,1,Chuột,Keychron,1290000.0,45,3.0,1,0.0,1,0
+430,Keychron M4,1,Chuột,Keychron,1790000.0,35,4.75,4,1.0,18,1
+431,Keychron M4,1,Chuột,Keychron,1790000.0,25,1.0,1,0.0,1,0
+432,Keychron M4,1,Chuột,Keychron,1790000.0,60,3.0,1,0.0,1,0
+433,Keychron M4,1,Chuột,Keychron,1790000.0,70,4.0,1,1.0,1,0
+434,Keychron M2 Mini,1,Chuột,Keychron,1290000.0,30,3.5,4,0.5,4,0
+435,Keychron M2 Mini,1,Chuột,Keychron,1290000.0,25,1.0,1,0.0,1,0
+436,Keychron M2 Mini,1,Chuột,Keychron,1790000.0,35,4.0,1,1.0,1,0
+437,Keychron M2 Mini,1,Chuột,Keychron,1790000.0,40,1.0,1,0.0,1,0
+438,Keychron M7,1,Chuột,Keychron,1290000.0,30,4.66666666666667,3,1.0,4,1
+439,Keychron M7,1,Chuột,Keychron,1290000.0,45,5.0,1,1.0,1,0
+440,Keychron M7,1,Chuột,Keychron,1790000.0,100,5.0,2,1.0,4,1
+441,Keychron M7,1,Chuột,Keychron,1790000.0,95,2.0,2,0.0,2,0
+442,Keychron M3 Mini Metal Edition,1,Chuột,Keychron,2590000.0,25,4.5,4,1.0,5,1
+443,Keychron M3 Mini Metal Edition,1,Chuột,Keychron,2590000.0,55,4.0,1,1.0,1,0
+444,Keychron M5 1K,1,Chuột,Keychron,1590000.0,30,4.0,1,1.0,1,0
+445,Keychron M5 1K,1,Chuột,Keychron,1590000.0,45,4.0,1,1.0,1,0
+446,Keychron M5 1K,1,Chuột,Keychron,1590000.0,40,4.5,4,1.0,5,1
+447,Keychron M5 1K,1,Chuột,Keychron,1590000.0,35,3.5,2,0.5,4,0
+448,Keychron M5 8K,1,Chuột,Keychron,1990000.0,20,4.33333333333333,3,0.666666666666667,4,0
+449,Keychron M5 8K,1,Chuột,Keychron,1990000.0,30,5.0,1,1.0,1,0
+450,Keychron M5 8K,1,Chuột,Keychron,1990000.0,25,4.75,4,1.0,4,1
+451,Keychron M5 8K,1,Chuột,Keychron,1990000.0,25,3.0,3,0.333333333333333,15,0
+452,Keychron M8 HE,1,Chuột,Keychron,1990000.0,20,4.0,3,0.666666666666667,5,0
+453,Keychron M3,1,Chuột,Keychron,1390000.0,30,2.0,1,0.0,3,0
+454,Keychron M3,1,Chuột,Keychron,1890000.0,20,3.8,5,0.6,34,0
+455,Keychron M3,1,Chuột,Keychron,1890000.0,15,5.0,1,1.0,3,1
+456,Keychron M3,1,Chuột,Keychron,1890000.0,30,4.0,1,1.0,1,0
+457,Keychron M3,1,Chuột,Keychron,1890000.0,25,1.0,1,0.0,2,0
+458,Keychron M6 4K Standard Wheel,1,Chuột,Keychron,1790000.0,35,4.25,4,0.75,4,1
+459,Keychron M6 4K Standard Wheel,1,Chuột,Keychron,1790000.0,20,4.75,4,1.0,4,1
+460,Keychron M6 8K Premium Wheel,1,Chuột,Keychron,1990000.0,25,5.0,1,1.0,1,0
+461,Keychron M6 8K Premium Wheel,1,Chuột,Keychron,1990000.0,20,4.0,22,0.727272727272727,42,0
+462,Keychron G3 Ultra Light,1,Chuột,Keychron,2190000.0,18,4.5,4,1.0,23,1
+463,Keychron G3 Ultra Light,1,Chuột,Keychron,2190000.0,25,3.0,1,0.0,1,0
+464,Keychron G4,1,Chuột,Keychron,2190000.0,20,1.0,1,0.0,1,0
+465,Keychron G4,1,Chuột,Keychron,2190000.0,20,4.0,1,1.0,14,0
+466,Keychron G5 Ultra Light,1,Chuột,Keychron,2190000.0,30,4.25,4,0.75,7,1
+467,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,25,5.0,1,1.0,1,0
+468,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,25,5.0,1,1.0,1,0
+469,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,20,4.0,1,1.0,2,0
+470,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,20,4.6,5,1.0,5,1
+471,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,18,3.0,1,0.0,1,0
+472,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,15,3.0,1,0.0,17,0
+473,Keychron G6 HE 8K Swappable Battery,1,Chuột,Keychron,2590000.0,20,3.0,1,0.0,1,0
+474,Keychron G6 HE 8K Built-in Battery,1,Chuột,Keychron,2190000.0,30,3.25,4,0.5,19,0
+475,Keychron G3 HE,1,Chuột,Keychron,2390000.0,25,5.0,2,1.0,5,1
+476,Keychron G3 HE,1,Chuột,Keychron,2390000.0,20,3.0,1,0.0,1,0
+477,Keychron G5 HE,1,Chuột,Keychron,2390000.0,30,3.5,2,0.5,5,0
+478,Lemokey G1,1,Chuột,Lemokey,1790000.0,50,4.75,4,1.0,4,1
+479,Lemokey G1,1,Chuột,Lemokey,1790000.0,60,5.0,1,1.0,1,0
+480,Lemokey G1,1,Chuột,Lemokey,1790000.0,40,5.0,1,1.0,1,0
+481,Lemokey G1,1,Chuột,Lemokey,1790000.0,25,5.0,1,1.0,19,1
+482,Lemokey G2,1,Chuột,Lemokey,1790000.0,30,4.66666666666667,3,1.0,3,1
+483,Lemokey G2,1,Chuột,Lemokey,1790000.0,20,5.0,1,1.0,3,1
+484,Keychron BM22,1,Chuột,Keychron,690000.0,15,4.0,1,1.0,1,0
+485,Keychron BM24,1,Chuột,Keychron,690000.0,30,4.0,1,1.0,1,0
+486,Keychron BM25,1,Chuột,Keychron,690000.0,25,4.66666666666667,3,1.0,4,1
+487,Pulsar X2 v3 Medium,1,Chuột,Pulsar,2590000.0,20,5.0,1,1.0,20,1
+488,Pulsar X2 v3 Medium,1,Chuột,Pulsar,2590000.0,30,2.0,1,0.0,2,0
+489,Pulsar X2 v3 Mini,1,Chuột,Pulsar,2590000.0,25,5.0,1,1.0,1,0
+490,Pulsar X2 v3 Mini,1,Chuột,Pulsar,2590000.0,15,4.66666666666667,3,1.0,4,1
+491,Pulsar X2H v3 Medium,1,Chuột,Pulsar,2590000.0,15,4.5,2,1.0,4,1
+492,Pulsar X2H v3 Medium,1,Chuột,Pulsar,2590000.0,12,2.0,2,0.0,2,0
+493,Pulsar X2H v3 Mini,1,Chuột,Pulsar,2590000.0,10,5.0,1,1.0,1,0
+494,Pulsar X2H v3 Mini,1,Chuột,Pulsar,2590000.0,8,2.8,5,0.2,11,0
+495,Pulsar X3 Medium,1,Chuột,Pulsar,2590000.0,8,5.0,1,1.0,2,0
+496,Pulsar X3 Medium,1,Chuột,Pulsar,2590000.0,6,4.0,1,1.0,1,0
+497,Pulsar X3 Mini,1,Chuột,Pulsar,2590000.0,5,2.0,1,0.0,1,0
+498,Pulsar X3 Mini,1,Chuột,Pulsar,2590000.0,50,4.66666666666667,3,1.0,3,1
+499,Pulsar X3 LHD Medium,1,Chuột,Pulsar,2590000.0,45,4.0,1,1.0,1,0
+500,Pulsar X3 LHD Medium,1,Chuột,Pulsar,2590000.0,60,4.0,1,1.0,1,0
+501,Pulsar X3 LHD Mini,1,Chuột,Pulsar,2590000.0,30,5.0,1,1.0,3,1
+502,Pulsar X3 LHD Mini,1,Chuột,Pulsar,2590000.0,25,4.66666666666667,3,1.0,4,1
+503,Pulsar X2 CrazyLight Medium,1,Chuột,Pulsar,3590000.0,30,4.0,1,1.0,3,0
+504,Pulsar X2 CrazyLight Medium,1,Chuột,Pulsar,3590000.0,35,3.0,1,0.0,1,0
+505,Pulsar X2 CrazyLight Mini,1,Chuột,Pulsar,3590000.0,40,4.0,1,1.0,3,0
+506,Pulsar X2 CrazyLight Mini,1,Chuột,Pulsar,3590000.0,35,4.0,5,0.8,17,0
+507,Pulsar X3 CrazyLight Medium,1,Chuột,Pulsar,3590000.0,40,5.0,1,1.0,3,1
+508,Pulsar X3 CrazyLight Mini,1,Chuột,Pulsar,3590000.0,30,5.0,1,1.0,6,1
+509,Pulsar X3 LHD CrazyLight Medium,1,Chuột,Pulsar,3590000.0,30,5.0,1,1.0,1,0
+510,Pulsar X3 LHD CrazyLight Mini,1,Chuột,Pulsar,3590000.0,40,3.6,5,0.6,13,0
+511,Pulsar Xlite v4 Medium,1,Chuột,Pulsar,2590000.0,35,5.0,1,1.0,1,0
+512,Pulsar Xlite v4 Medium,1,Chuột,Pulsar,2590000.0,25,5.0,1,1.0,2,0
+513,Pulsar Xlite v4 Large,1,Chuột,Pulsar,2590000.0,25,4.0,1,1.0,2,0
+514,Pulsar Xlite v4 Large,1,Chuột,Pulsar,2590000.0,20,3.5,6,0.5,35,0
+515,Pulsar Xlite v4 Mini,1,Chuột,Pulsar,2590000.0,25,5.0,2,1.0,3,1
+516,Pulsar X2F,1,Chuột,Pulsar,2590000.0,10,3.0,1,0.0,1,0
+517,Pulsar X2F CrazyLight,1,Chuột,Pulsar,3590000.0,20,1.0,1,0.0,2,0
+518,Pulsar X2H Red Edition Medium,1,Chuột,Pulsar,2590000.0,25,4.6,5,1.0,22,1
+519,Pulsar X2H Red Edition Mini,1,Chuột,Pulsar,2590000.0,60,4.0,1,1.0,13,0
+520,Pulsar X2 v1 Bruce Lee Edition,1,Chuột,Pulsar,2590000.0,20,4.0,1,1.0,1,0
+521,Pulsar X2 CrazyLight Bruce Lee 85th Edition Medium,1,Chuột,Pulsar,3790000.0,25,4.0,1,1.0,1,0
+522,Pulsar X2H v3 eS Medium,1,Chuột,Pulsar,3290000.0,20,4.5,4,1.0,6,1
+523,Pulsar X2H v3 eS Mini,1,Chuột,Pulsar,3290000.0,50,4.0,1,1.0,1,0
+524,Logitech G305 X SUPERLIGHT,1,Chuột,Logitech,1990000.0,25,4.5,2,1.0,6,1
+525,Logitech G305 X SUPERLIGHT,1,Chuột,Logitech,1990000.0,30,4.0,1,1.0,1,0
+526,Logitech G305 X SUPERLIGHT,1,Chuột,Logitech,1990000.0,25,4.5,4,1.0,7,1
+527,Logitech G305 X,1,Chuột,Logitech,1590000.0,40,5.0,1,1.0,8,1
+528,Logitech G309 LIGHTSPEED,1,Chuột,Logitech,1990000.0,35,4.0,2,1.0,3,0
+529,Logitech G309 LIGHTSPEED,1,Chuột,Logitech,1990000.0,30,3.0,1,0.0,1,0
+530,Logitech G502 X PLUS,1,Chuột,Logitech,3690000.0,60,4.66666666666667,3,1.0,5,1
+531,Logitech G502 X PLUS,1,Chuột,Logitech,3690000.0,40,3.0,1,0.0,1,0
+532,Logitech G502 X PLUS,1,Chuột,Logitech,3690000.0,70,3.0,1,0.0,1,0
+533,Logitech G502 X LIGHTSPEED,1,Chuột,Logitech,2990000.0,50,5.0,1,1.0,1,0
+534,Logitech G502 X LIGHTSPEED,1,Chuột,Logitech,2990000.0,40,3.0,3,0.333333333333333,4,0
+535,Logitech PRO 2 LIGHTSPEED,1,Chuột,Logitech,2990000.0,30,5.0,1,1.0,1,0
+536,Logitech PRO 2 LIGHTSPEED,1,Chuột,Logitech,2990000.0,15,3.0,2,0.5,17,0
+537,Logitech PRO 2 LIGHTSPEED,1,Chuột,Logitech,2990000.0,18,3.0,1,0.0,1,0
+538,Logitech PRO X SUPERLIGHT 2 DEX,1,Chuột,Logitech,3990000.0,35,4.75,4,1.0,6,1
+539,Logitech PRO X SUPERLIGHT 2 DEX,1,Chuột,Logitech,3990000.0,30,5.0,1,1.0,1,0
+540,Logitech PRO X SUPERLIGHT 2 DEX,1,Chuột,Logitech,3990000.0,40,5.0,1,1.0,1,0
+541,Logitech PRO X SUPERLIGHT 2 DEX SE,1,Chuột,Logitech,3990000.0,35,5.0,1,1.0,1,0
+542,Logitech PRO X SUPERLIGHT 2 SE,1,Chuột,Logitech,3990000.0,45,4.66666666666667,3,1.0,5,1
+543,Logitech PRO X SUPERLIGHT 2 SE,1,Chuột,Logitech,3990000.0,25,5.0,1,1.0,1,0
+544,Logitech PRO X SUPERLIGHT 2 SE,1,Chuột,Logitech,3990000.0,20,5.0,1,1.0,1,0
+545,Logitech PRO X SUPERLIGHT 2 SE,1,Chuột,Logitech,3990000.0,20,4.0,1,1.0,1,0
+546,Logitech PRO X SUPERLIGHT 2c,1,Chuột,Logitech,3990000.0,15,4.66666666666667,3,1.0,3,1
+547,Logitech PRO X SUPERLIGHT 2c,1,Chuột,Logitech,3990000.0,25,5.0,1,1.0,17,1
+548,Logitech PRO X SUPERLIGHT 2c,1,Chuột,Logitech,3990000.0,20,4.0,1,1.0,1,0
+549,Logitech PRO X SUPERLIGHT 2c SE,1,Chuột,Logitech,3990000.0,30,5.0,1,1.0,2,0
+550,Logitech G Pro X Superlight 2,1,Chuột,Logitech,3990000.0,35,4.66666666666667,3,1.0,5,1
+551,Logitech PRO X2 SUPERSTRIKE,1,Chuột,Logitech,3990000.0,25,4.0,1,1.0,1,0
+552,Logitech PRO X3 SUPERSTRIKE,1,Chuột,Logitech,3990000.0,20,3.0,1,0.0,1,0
+553,Logitech PRO X3 SUPERSTRIKE,1,Chuột,Logitech,3990000.0,20,5.0,1,1.0,1,0
+554,Logitech G403,1,Chuột,Logitech,1290000.0,15,2.66666666666667,6,0.166666666666667,6,0
+555,Logitech G502 LIGHTSPEED,1,Chuột,Logitech,2490000.0,12,4.5,2,1.0,11,1
+556,Logitech G903,1,Chuột,Logitech,2990000.0,15,4.0,1,1.0,3,0
+557,Logitech G705,1,Chuột,Logitech,2290000.0,15,5.0,1,1.0,1,0
+558,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,20,4.75,4,1.0,4,1
+559,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,20,4.5,2,1.0,4,1
+560,Logitech G Pro X Superlight,1,Chuột,Logitech,2890000.0,18,1.0,1,0.0,1,0
+561,Logitech ERGO M575S,1,Chuột,Logitech,1490000.0,40,5.0,1,1.0,5,1
+562,Logitech ERGO M575S,1,Chuột,Logitech,1490000.0,25,4.66666666666667,6,1.0,15,1
+563,Logitech ERGO M575S,1,Chuột,Logitech,1490000.0,45,4.0,1,1.0,1,0
+564,Logitech ERGO M575S,1,Chuột,Logitech,1490000.0,40,5.0,2,1.0,4,1
+565,Logitech ERGO M575S,1,Chuột,Logitech,1490000.0,35,4.0,1,1.0,1,0
+566,Logitech Lift Vertical,1,Chuột,Logitech,1690000.0,40,3.4,5,0.6,7,0
+567,Logitech Lift Vertical,1,Chuột,Logitech,1690000.0,60,5.0,1,1.0,1,0
+568,AKG K240 Studio,2,Tai nghe,AKG,1790000.0,45,5.0,1,1.0,1,0
+569,AKG K240 MKII,2,Tai nghe,AKG,2490000.0,30,3.0,5,0.4,8,0
+570,AKG K553 MKII,2,Tai nghe,AKG,4990000.0,25,4.75,4,1.0,4,1
+571,AKG K72,2,Tai nghe,AKG,1190000.0,35,4.0,1,1.0,3,0
+572,AKG K92,2,Tai nghe,AKG,1490000.0,20,4.08333333333333,12,0.75,28,0
+573,AKG K361,2,Tai nghe,AKG,2490000.0,18,2.33333333333333,3,0.333333333333333,3,0
+574,AKG K371,2,Tai nghe,AKG,3790000.0,22,3.57142857142857,7,0.714285714285714,32,0
+575,AKG K271 MKII,2,Tai nghe,AKG,3990000.0,15,5.0,1,1.0,3,1
+576,AKG K612 PRO,2,Tai nghe,AKG,4290000.0,50,4.0,1,1.0,1,0
+577,AKG K701,2,Tai nghe,AKG,5990000.0,28,2.6,5,0.2,35,0
+578,AKG K712 PRO,2,Tai nghe,AKG,6990000.0,40,4.8,5,1.0,24,1
+579,AKG K812,2,Tai nghe,AKG,29900000.0,20,5.0,1,1.0,2,0
+580,AKG K872,2,Tai nghe,AKG,32900000.0,15,2.0,2,0.0,2,0
+581,AKG K702,2,Tai nghe,AKG,4990000.0,10,4.0,3,1.0,4,0
+582,AKG K175,2,Tai nghe,AKG,2490000.0,60,4.0,4,0.75,6,0
+583,AKG K245,2,Tai nghe,AKG,3490000.0,45,4.0,1,1.0,1,0
+584,AKG K275,2,Tai nghe,AKG,3790000.0,30,5.0,1,1.0,1,0
+585,Audio-Technica ATH-M30x,2,Tai nghe,Audio-Technica,1890000.0,25,4.0,12,0.75,48,0
+586,Audio-Technica ATH-M40x,2,Tai nghe,Audio-Technica,2490000.0,20,4.75,4,1.0,8,1
+587,Audio-Technica ATH-M70x,2,Tai nghe,Audio-Technica,6490000.0,35,5.0,1,1.0,1,0
+588,Audio-Technica ATH-R70x,2,Tai nghe,Audio-Technica,8490000.0,20,4.5,2,1.0,3,1
+589,Audio-Technica ATH-AD500X,2,Tai nghe,Audio-Technica,2790000.0,55,1.5,2,0.0,6,0
+590,Audio-Technica ATH-AD700X,2,Tai nghe,Audio-Technica,3490000.0,30,4.33333333333333,6,0.833333333333333,25,1
+591,Audio-Technica ATH-AD900X,2,Tai nghe,Audio-Technica,5490000.0,20,4.4,5,0.8,11,1
+592,Audio-Technica ATH-AD1000X,2,Tai nghe,Audio-Technica,10900000.0,15,4.5,4,0.75,6,1
+593,Audio-Technica ATH-AD2000X,2,Tai nghe,Audio-Technica,17900000.0,40,5.0,2,1.0,6,1
+594,Audio-Technica ATH-A550Z,2,Tai nghe,Audio-Technica,3490000.0,25,3.4,5,0.4,23,0
+595,Audio-Technica ATH-A990Z,2,Tai nghe,Audio-Technica,5990000.0,12,2.5,2,0.5,2,0
+596,Audio-Technica ATH-A1000Z,2,Tai nghe,Audio-Technica,10900000.0,30,5.0,2,1.0,5,1
+597,Audio-Technica ATH-A2000Z,2,Tai nghe,Audio-Technica,17900000.0,18,4.5,2,1.0,10,1
+598,Beyerdynamic DT 700 PRO X,2,Tai nghe,Beyerdynamic,5990000.0,35,4.8,5,1.0,7,1
+599,Beyerdynamic DT 900 PRO X,2,Tai nghe,Beyerdynamic,6490000.0,25,4.66666666666667,3,1.0,5,1
+600,Beyerdynamic DT 1770 PRO,2,Tai nghe,Beyerdynamic,11900000.0,20,5.0,1,1.0,2,0
+601,Beyerdynamic DT 1990 PRO,2,Tai nghe,Beyerdynamic,12900000.0,22,4.0,1,1.0,1,0
+602,Beyerdynamic DT 1770 PRO MKII,2,Tai nghe,Beyerdynamic,13900000.0,16,4.33333333333333,6,0.833333333333333,8,1
+603,Beyerdynamic DT 1990 PRO MKII,2,Tai nghe,Beyerdynamic,14900000.0,10,4.66666666666667,3,1.0,15,1
+604,Beyerdynamic DT 880 PRO,2,Tai nghe,Beyerdynamic,4990000.0,30,3.0,2,0.5,3,0
+605,Beyerdynamic DT 880 Edition,2,Tai nghe,Beyerdynamic,5490000.0,18,4.0,2,1.0,3,0
+606,Beyerdynamic DT 990 Edition,2,Tai nghe,Beyerdynamic,5490000.0,24,4.25,4,0.75,4,1
+607,Beyerdynamic DT 770 M,2,Tai nghe,Beyerdynamic,4990000.0,12,5.0,1,1.0,1,0
+608,Beyerdynamic DT 100,2,Tai nghe,Beyerdynamic,5990000.0,15,2.5,2,0.0,3,0
+609,Beyerdynamic DT 150,2,Tai nghe,Beyerdynamic,6490000.0,14,3.0,1,0.0,1,0
+610,Shure SRH240A,2,Tai nghe,Shure,1790000.0,40,4.66666666666667,6,1.0,10,1
+611,Shure SRH940,2,Tai nghe,Shure,6490000.0,25,4.0,3,0.666666666666667,16,0
+612,Shure SRH1540,2,Tai nghe,Shure,11900000.0,14,4.0,1,1.0,1,0
+613,Shure SRH1840,2,Tai nghe,Shure,13900000.0,12,5.0,2,1.0,4,1
+614,Shure SRH1440,2,Tai nghe,Shure,8990000.0,28,3.5,4,0.5,7,0
+615,Shure SRH550DJ,2,Tai nghe,Shure,2490000.0,18,5.0,4,1.0,4,1
+616,Shure SRH750DJ,2,Tai nghe,Shure,3790000.0,15,2.5,2,0.0,2,0
+617,Shure SRH440A,2,Tai nghe,Shure,2790000.0,20,4.0,1,1.0,1,0
+618,Shure SRH840A,2,Tai nghe,Shure,4490000.0,22,4.6,5,1.0,6,1
+619,Sennheiser HD 559,2,Tai nghe,Sennheiser,2490000.0,70,1.0,1,0.0,3,0
+620,Sennheiser HD 569,2,Tai nghe,Sennheiser,3490000.0,30,5.0,1,1.0,3,1
+621,Sennheiser HD 599,2,Tai nghe,Sennheiser,4490000.0,80,3.0,3,0.0,5,0
+622,Sennheiser HD 560S,2,Tai nghe,Sennheiser,4990000.0,65,4.66666666666667,6,1.0,7,1
+623,Sennheiser HD 600,2,Tai nghe,Sennheiser,8990000.0,90,3.33333333333333,3,0.666666666666667,3,0
+624,Sennheiser HD 650,2,Tai nghe,Sennheiser,9990000.0,40,3.0,2,0.5,5,0
+625,Sennheiser HD 660S2,2,Tai nghe,Sennheiser,13900000.0,30,5.0,2,1.0,4,1
+626,Sennheiser HD 620S,2,Tai nghe,Sennheiser,8990000.0,25,4.0,5,0.8,7,0
+627,Sennheiser HD 800 S,2,Tai nghe,Sennheiser,41900000.0,35,3.75,4,0.75,8,0
+628,Sennheiser HD 820,2,Tai nghe,Sennheiser,49900000.0,40,4.2,5,0.8,8,1
+629,Sennheiser IE 200,2,Tai nghe,Sennheiser,3490000.0,20,5.0,2,1.0,4,1
+630,Sennheiser IE 600,2,Tai nghe,Sennheiser,16900000.0,18,3.83333333333333,6,0.666666666666667,10,0
+631,Creative Sound BlasterX G1,3,Soundcard,Creative,790000.0,25,3.0,22,0.318181818181818,73,0
+632,Creative Sound Blaster G3,3,Soundcard,Creative,1490000.0,18,4.52173913043478,23,0.91304347826087,59,1
+633,Creative Sound Blaster X3,3,Soundcard,Creative,2990000.0,50,4.0,7,0.857142857142857,23,0
+634,Creative Sound Blaster X5,3,Soundcard,Creative,6990000.0,16,3.83333333333333,6,0.666666666666667,7,0
+635,Creative Sound Blaster AE-5 Plus,3,Soundcard,Creative,3490000.0,15,5.0,2,1.0,11,1
+636,Creative Sound Blaster AE-7,3,Soundcard,Creative,5490000.0,22,3.8,5,0.8,38,0
+637,Creative Sound Blaster AE-9,3,Soundcard,Creative,8990000.0,20,4.875,8,1.0,26,1
+638,Creative Sound Blaster Audigy Fx V2,3,Soundcard,Creative,1490000.0,30,4.71428571428571,21,1.0,41,1
+639,Creative Sound Blaster Z SE,3,Soundcard,Creative,2490000.0,40,3.66666666666667,6,0.5,25,0
+640,Creative Sound BlasterX G5,3,Soundcard,Creative,2490000.0,35,4.66666666666667,6,1.0,9,1
+641,Keychron Q1 Max,4,Bàn phím,Keychron,5790000.0,25,4.66666666666667,3,1.0,3,1
+642,Keychron Q1 Max,4,Bàn phím,Keychron,5790000.0,15,4.75,4,1.0,22,1
+643,Keychron Q1 Max,4,Bàn phím,Keychron,5790000.0,18,3.0,2,0.5,3,0
+644,Keychron Q2 Max,4,Bàn phím,Keychron,5790000.0,35,4.25,4,1.0,8,1
+645,Keychron Q2 Max,4,Bàn phím,Keychron,5790000.0,20,1.0,1,0.0,1,0
+646,Keychron Q2 Max,4,Bàn phím,Keychron,5790000.0,40,4.5,6,1.0,17,1
+647,Keychron Q5 Max,4,Bàn phím,Keychron,5790000.0,30,4.66666666666667,3,1.0,5,1
+648,Keychron Q5 Max,4,Bàn phím,Keychron,5790000.0,45,5.0,5,1.0,6,1
+649,Keychron Q5 Max,4,Bàn phím,Keychron,5790000.0,32,4.0,1,1.0,1,0
+650,Keychron Q6 Max,4,Bàn phím,Keychron,5790000.0,16,4.66666666666667,3,1.0,19,1
+651,Keychron Q6 Max,4,Bàn phím,Keychron,5790000.0,20,5.0,3,1.0,17,1
+652,Keychron Q6 Max,4,Bàn phím,Keychron,5790000.0,28,5.0,1,1.0,1,0
+653,Keychron Q8 Max,4,Bàn phím,Keychron,5790000.0,22,5.0,2,1.0,2,0
+654,Keychron Q8 Max,4,Bàn phím,Keychron,5790000.0,26,3.5,6,0.5,10,0
+655,Keychron Q8 Max,4,Bàn phím,Keychron,5790000.0,14,5.0,4,1.0,7,1
+656,Keychron Q10 Max,4,Bàn phím,Keychron,5790000.0,18,4.0,1,1.0,3,0
+657,Keychron Q10 Max,4,Bàn phím,Keychron,5790000.0,16,4.0,1,1.0,1,0
+658,Keychron Q10 Max,4,Bàn phím,Keychron,5790000.0,30,4.0,6,0.833333333333333,44,0
+659,Keychron Q12 Max,4,Bàn phím,Keychron,5790000.0,35,3.5,2,0.5,2,0
+660,Keychron Q12 Max,4,Bàn phím,Keychron,5790000.0,40,5.0,1,1.0,2,0
+661,Keychron Q12 Max,4,Bàn phím,Keychron,5790000.0,18,5.0,2,1.0,2,0
+662,Keychron Q13 Max,4,Bàn phím,Keychron,5790000.0,26,4.6,5,1.0,19,1
+663,Keychron Q13 Max,4,Bàn phím,Keychron,5790000.0,17,5.0,1,1.0,1,0
+664,Keychron Q13 Max,4,Bàn phím,Keychron,5790000.0,15,2.0,1,0.0,1,0
+665,Keychron Q14 Max,4,Bàn phím,Keychron,5790000.0,24,4.76190476190476,21,0.952380952380952,33,1
+666,Keychron Q14 Max,4,Bàn phím,Keychron,5790000.0,20,4.4,5,1.0,9,1
+667,Keychron Q14 Max,4,Bàn phím,Keychron,5790000.0,22,4.0,5,0.8,7,0
+668,Keychron V2 Max,4,Bàn phím,Keychron,2790000.0,45,4.60869565217391,23,0.91304347826087,60,1
+669,Keychron V2 Max,4,Bàn phím,Keychron,2790000.0,25,5.0,1,1.0,1,0
+670,Keychron V2 Max,4,Bàn phím,Keychron,2790000.0,15,4.25,8,0.875,10,1
+671,Keychron V4 Max,4,Bàn phím,Keychron,2790000.0,25,5.0,1,1.0,1,0
+672,Keychron V4 Max,4,Bàn phím,Keychron,2790000.0,28,3.0,2,0.0,4,0
+673,Keychron V4 Max,4,Bàn phím,Keychron,2790000.0,30,4.0,1,1.0,1,0
+674,Keychron V8 Max,4,Bàn phím,Keychron,2790000.0,26,4.0,6,0.666666666666667,10,0
+675,Keychron V8 Max,4,Bàn phím,Keychron,2790000.0,18,4.0,1,1.0,1,0
+676,Keychron V8 Max,4,Bàn phím,Keychron,2790000.0,20,1.0,1,0.0,2,0
+677,Keychron V10 Max,4,Bàn phím,Keychron,2790000.0,22,2.5,2,0.0,3,0
+678,Keychron V10 Max,4,Bàn phím,Keychron,2790000.0,35,4.4,5,0.8,9,1
+679,Keychron V10 Max,4,Bàn phím,Keychron,2790000.0,40,3.0,1,0.0,7,0
+680,Keychron K2 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,45,5.0,1,1.0,3,1
+681,Keychron K2 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,22,4.5,2,1.0,2,0
+682,Keychron K2 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,14,4.75,4,1.0,4,1
+683,Keychron K4 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,18,4.33333333333333,3,0.666666666666667,4,0
+684,Keychron K4 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,16,4.0,2,1.0,9,0
+685,Keychron K4 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,40,5.0,4,1.0,15,1
+686,Keychron K8 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,30,4.0,5,0.8,5,0
+687,Keychron K8 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,45,5.0,1,1.0,1,0
+688,Keychron K8 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,35,3.0,1,0.0,1,0
+689,Keychron K10 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,30,4.5,2,1.0,2,0
+690,Keychron K10 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,38,4.66666666666667,3,1.0,5,1
+691,Keychron K10 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2590000.0,12,4.4,5,0.8,21,1
+692,Keychron K1 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,28,4.5,2,1.0,5,1
+693,Keychron K1 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,24,5.0,2,1.0,2,0
+694,Keychron K3 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,30,4.0,6,0.666666666666667,25,0
+695,Keychron K3 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,25,4.75,4,1.0,4,1
+696,Keychron K5 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,50,4.0,1,1.0,2,0
+697,Keychron K5 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,42,4.0,1,1.0,1,0
+698,Keychron K7 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,22,4.75,4,1.0,5,1
+699,Keychron K7 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,20,3.6,5,0.6,6,0
+700,Keychron K9 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,35,4.66666666666667,3,1.0,4,1
+701,Keychron K9 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,28,3.0,1,0.0,3,0
+702,Keychron K13 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,25,4.16666666666667,6,0.833333333333333,8,0
+703,Keychron K13 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,45,5.0,1,1.0,1,0
+704,Keychron K17 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,32,5.0,1,1.0,1,0
+705,Keychron K17 Max RGB Hot-Swappable,4,Bàn phím,Keychron,2790000.0,26,2.0,1,0.0,17,0
+706,Keychron V1,4,Bàn phím,Keychron,1890000.0,20,4.25,4,0.75,6,1
+707,Keychron V1,4,Bàn phím,Keychron,1890000.0,22,3.66666666666667,3,0.666666666666667,24,0
+708,Keychron V1,4,Bàn phím,Keychron,1890000.0,18,4.0,1,1.0,1,0
+709,Keychron V2,4,Bàn phím,Keychron,1890000.0,40,3.5,2,0.5,2,0
+710,Keychron V2,4,Bàn phím,Keychron,1890000.0,35,4.2,5,0.8,8,1
+711,Keychron V2,4,Bàn phím,Keychron,1890000.0,65,4.5,2,1.0,5,1
+712,Keychron V3,4,Bàn phím,Keychron,1890000.0,58,3.0,1,0.0,3,0
+713,Keychron V3,4,Bàn phím,Keychron,1890000.0,38,5.0,2,1.0,18,1
+714,Keychron V3,4,Bàn phím,Keychron,1890000.0,55,3.25,4,0.5,4,0
+715,Keychron V4,4,Bàn phím,Keychron,1890000.0,45,4.0,3,1.0,4,0
+716,Keychron V4,4,Bàn phím,Keychron,1890000.0,32,3.66666666666667,3,0.666666666666667,3,0
+717,Keychron V4,4,Bàn phím,Keychron,1890000.0,32,4.0,3,1.0,3,0
+718,Keychron V5,4,Bàn phím,Keychron,1890000.0,26,4.375,8,1.0,12,1
+719,Keychron V5,4,Bàn phím,Keychron,1890000.0,28,3.0,3,0.0,5,0
+720,Keychron V5,4,Bàn phím,Keychron,1890000.0,22,5.0,1,1.0,2,0
+721,Keychron V6,4,Bàn phím,Keychron,1890000.0,20,4.0,2,1.0,2,0
+722,Keychron V6,4,Bàn phím,Keychron,1890000.0,50,4.2,5,0.8,7,1
+723,Keychron V6,4,Bàn phím,Keychron,1890000.0,55,4.0,2,1.0,4,0
+724,Keychron V7,4,Bàn phím,Keychron,1890000.0,40,5.0,2,1.0,3,1
+725,Keychron V7,4,Bàn phím,Keychron,1890000.0,30,2.5,2,0.0,2,0
+726,Keychron V7,4,Bàn phím,Keychron,1890000.0,28,4.625,8,1.0,24,1
+727,Keychron V8,4,Bàn phím,Keychron,1890000.0,24,5.0,1,1.0,3,1
+728,Keychron V8,4,Bàn phím,Keychron,1890000.0,25,3.66666666666667,3,0.666666666666667,5,0
+729,Keychron V8,4,Bàn phím,Keychron,1890000.0,18,4.5,4,1.0,4,1
+730,Keychron V10,4,Bàn phím,Keychron,1890000.0,20,4.16666666666667,6,0.666666666666667,6,0
+731,Keychron V10,4,Bàn phím,Keychron,1890000.0,22,4.5,2,1.0,3,1
+732,Keychron V10,4,Bàn phím,Keychron,1890000.0,20,3.0,2,0.0,11,0
+733,Keychron Q2 Pro,4,Bàn phím,Keychron,4990000.0,18,3.66666666666667,3,0.666666666666667,4,0
+734,Keychron Q2 Pro,4,Bàn phím,Keychron,4990000.0,16,3.8,5,0.6,18,0
+735,Keychron Q2 Pro,4,Bàn phím,Keychron,4990000.0,15,5.0,1,1.0,1,0
+736,Keychron Q8 Pro,4,Bàn phím,Keychron,4990000.0,20,5.0,2,1.0,4,1
+737,Keychron Q8 Pro,4,Bàn phím,Keychron,4990000.0,16,4.0,1,1.0,1,0
+738,Keychron Q8 Pro,4,Bàn phím,Keychron,4990000.0,14,4.8,5,1.0,6,1
+739,Keychron Q14 Pro,4,Bàn phím,Keychron,4990000.0,48,5.0,1,1.0,1,0
+740,Keychron Q14 Pro,4,Bàn phím,Keychron,4990000.0,40,2.66666666666667,6,0.333333333333333,31,0
+741,Herman Miller Sayl,5,Ghế,Herman Miller,17900000.0,15,4.71428571428571,14,1.0,26,1
+742,Herman Miller Mirra 2,5,Ghế,Herman Miller,27900000.0,20,4.8,5,1.0,8,1
+743,Herman Miller Cosm,5,Ghế,Herman Miller,32900000.0,10,3.5,2,0.5,2,0
+744,Herman Miller Lino,5,Ghế,Herman Miller,13900000.0,12,4.66666666666667,3,1.0,7,1
+745,Herman Miller Verus,5,Ghế,Herman Miller,14900000.0,15,4.0,2,1.0,2,0
+746,Herman Miller Eames Aluminum Group Management Chair,5,Ghế,Herman Miller,49900000.0,10,4.83333333333333,6,1.0,12,1
+747,Steelcase Series 1,5,Ghế,Steelcase,12900000.0,45,2.4,5,0.0,13,0
+748,Steelcase Series 2,5,Ghế,Steelcase,15900000.0,30,5.0,2,1.0,2,0
+749,Steelcase Amia,5,Ghế,Steelcase,19900000.0,50,4.0,5,0.6,6,0
+750,Steelcase Think,5,Ghế,Steelcase,21900000.0,35,3.45454545454545,11,0.454545454545455,20,0
+751,Steelcase Karman,5,Ghế,Steelcase,27900000.0,25,2.75,4,0.25,5,0
+752,Steelcase Reply,5,Ghế,Steelcase,14900000.0,20,3.66666666666667,3,0.666666666666667,5,0
+753,Steelcase Siento,5,Ghế,Steelcase,32900000.0,20,4.0,4,1.0,10,0
+754,Haworth Soji,5,Ghế,Haworth,12900000.0,30,4.31578947368421,19,0.842105263157895,33,1
+755,Haworth Very,5,Ghế,Haworth,16900000.0,25,5.0,4,1.0,4,1
+756,Haworth Zody II,5,Ghế,Haworth,24900000.0,35,3.33333333333333,6,0.333333333333333,13,0
+757,Haworth Zody LX,5,Ghế,Haworth,28900000.0,30,3.22727272727273,22,0.454545454545455,48,0
+758,Haworth Aloha Pro,5,Ghế,Haworth,8990000.0,18,3.96551724137931,29,0.724137931034483,54,0
+759,Haworth Breck,5,Ghế,Haworth,9990000.0,12,2.25,4,0.0,4,0
+760,IKEA MARKUS,5,Ghế,IKEA,4990000.0,15,3.75,4,0.75,9,0
+761,Kensington ErgoSoft Wrist Rest for Slim Compact Keyboards K52801WW,8,Phụ kiện công thái học,Kensington,590000.0,40,4.53846153846154,13,0.923076923076923,33,1
+762,Kensington ErgoSoft Wrist Rest for Mechanical Gaming Keyboards K52798WW,8,Phụ kiện công thái học,Kensington,790000.0,45,4.38095238095238,21,0.904761904761905,47,1
+763,Kensington ErgoSoft Wrist Rest for Standard Mouse K52802WW,8,Phụ kiện công thái học,Kensington,390000.0,70,4.58064516129032,31,0.935483870967742,96,1
+764,Kensington ErgoSoft Wrist Rest for Standard Keyboards K52799WW,8,Phụ kiện công thái học,Kensington,790000.0,55,4.0,2,1.0,18,0
+765,Kensington ErgoSoft Wrist Rest for Slim Mouse Trackpad K52803WW,8,Phụ kiện công thái học,Kensington,390000.0,30,2.8,5,0.2,6,0
+766,Kensington ErgoSoft Wrist Rest for Slim Keyboards K52800WW,8,Phụ kiện công thái học,Kensington,690000.0,40,4.27272727272727,11,0.909090909090909,29,1
+767,Logitech MX Palm Rest,8,Phụ kiện công thái học,Logitech,490000.0,35,3.25,4,0.5,12,0
+768,Razer Ergonomic Wrist Rest for Mini Keyboards,8,Phụ kiện công thái học,Razer,490000.0,50,3.05555555555556,18,0.388888888888889,40,0
+769,Razer Ergonomic Wrist Rest for Tenkeyless Keyboards,8,Phụ kiện công thái học,Razer,590000.0,60,4.57142857142857,7,0.857142857142857,11,1
+770,Razer Ergonomic Wrist Rest Pro for Full-sized Keyboards,8,Phụ kiện công thái học,Razer,990000.0,30,4.4,5,1.0,5,1
+771,Colebrook Bosson Saunders Flo,7,Arm màn hình,Colebrook Bosson Saunders,6990000.0,50,2.0,1,0.0,1,0
+772,Colebrook Bosson Saunders Flo X,7,Arm màn hình,Colebrook Bosson Saunders,12900000.0,45,5.0,2,1.0,2,0
+773,Colebrook Bosson Saunders Flo X Multi,7,Arm màn hình,Colebrook Bosson Saunders,19900000.0,35,2.0,3,0.0,5,0
+774,Colebrook Bosson Saunders Ollin,7,Arm màn hình,Colebrook Bosson Saunders,7990000.0,40,3.77777777777778,9,0.777777777777778,17,0
+775,Colebrook Bosson Saunders Lima,7,Arm màn hình,Colebrook Bosson Saunders,4290000.0,25,3.2,15,0.4,25,0
+776,Colebrook Bosson Saunders Flo Modular,7,Arm màn hình,Colebrook Bosson Saunders,10900000.0,20,3.2,5,0.4,13,0
+777,Colebrook Bosson Saunders Wishbone,7,Arm màn hình,Colebrook Bosson Saunders,8490000.0,60,3.66666666666667,3,0.666666666666667,7,0
+778,Colebrook Bosson Saunders Wishbone Plus,7,Arm màn hình,Colebrook Bosson Saunders,11900000.0,50,4.125,8,0.75,22,0
+779,Colebrook Bosson Saunders Ollin Dual,7,Arm màn hình,Colebrook Bosson Saunders,10900000.0,35,4.66666666666667,3,1.0,3,1
+780,Colebrook Bosson Saunders Wishbone Dual Bar,7,Arm màn hình,Colebrook Bosson Saunders,9490000.0,25,3.5,2,0.5,4,0
+781,Humanscale M2.1,7,Arm màn hình,Humanscale,6490000.0,100,3.28571428571429,7,0.285714285714286,13,0
+782,Humanscale M8.1,7,Arm màn hình,Humanscale,9990000.0,70,4.23529411764706,17,0.764705882352941,29,1
+783,Humanscale M10,7,Arm màn hình,Humanscale,13900000.0,60,5.0,3,1.0,5,1
+784,Humanscale M/Flex,7,Arm màn hình,Humanscale,15900000.0,40,5.0,3,1.0,5,1
+785,Ergotron MXV Desk Monitor Arm,7,Arm màn hình,Ergotron,6490000.0,30,4.75,8,1.0,16,1
+786,Ergotron NX Monitor Arm,7,Arm màn hình,Ergotron,2490000.0,20,4.6,5,1.0,6,1
+787,Ergotron TRACE Monitor Mount,7,Arm màn hình,Ergotron,8990000.0,18,4.5,4,1.0,9,1
+788,Ergotron LX Pro Desk Monitor Arm,7,Arm màn hình,Ergotron,6490000.0,12,3.25,4,0.5,6,0
+789,Ergotron LX Pro Desk Dual Direct Arm,7,Arm màn hình,Ergotron,11900000.0,25,5.0,1,1.0,1,0
+790,Ergotron LX Pro Dual Stacking Arm,7,Arm màn hình,Ergotron,13900000.0,30,4.0,4,0.75,4,0
+791,IKEA MICKE,6,Bàn,IKEA,2990000.0,20,2.42857142857143,7,0.0,9,0
+792,IKEA MALM,6,Bàn,IKEA,4990000.0,18,4.66666666666667,6,1.0,11,1
+793,IKEA ALEX,6,Bàn,IKEA,3990000.0,25,4.75,8,1.0,8,1
+794,IKEA LAGKAPTEN / ADILS,6,Bàn,IKEA,1990000.0,20,2.70833333333333,24,0.291666666666667,40,0
+795,IKEA TROTTEN Sit/Stand,6,Bàn,IKEA,6990000.0,15,4.6,10,1.0,20,1
+796,IKEA IDASEN,6,Bàn,IKEA,8990000.0,22,4.5,6,0.833333333333333,13,1
+797,IKEA MITTZON,6,Bàn,IKEA,8990000.0,20,4.83333333333333,6,1.0,9,1
+798,IKEA RODULF Sit/Stand,6,Bàn,IKEA,7990000.0,12,4.52941176470588,17,0.941176470588235,30,1
+799,IKEA UTESPELARE,6,Bàn,IKEA,4990000.0,16,2.96153846153846,26,0.346153846153846,50,0
+800,IKEA FREDDE,6,Bàn,IKEA,7990000.0,10,4.47222222222222,36,0.944444444444444,67,1
+801,Razer Atlas,9,Lót chuột,Razer,2490000.0,45,3.16666666666667,12,0.5,66,0
+802,Razer Firefly V2 Pro,9,Lót chuột,Razer,2490000.0,30,4.63636363636364,11,1.0,44,1
+803,Razer Firefly V2,9,Lót chuột,Razer,1490000.0,60,3.81818181818182,11,0.727272727272727,14,0
+804,Razer Sphex V3,9,Lót chuột,Razer,590000.0,35,4.6,5,1.0,7,1
+805,Razer Pro Glide,9,Lót chuột,Razer,290000.0,55,4.5,10,0.9,31,1
+806,Razer Pro Glide XXL,9,Lót chuột,Razer,790000.0,20,4.90909090909091,11,1.0,16,1
+807,Razer Goliathus Chroma,9,Lót chuột,Razer,1290000.0,25,3.66666666666667,21,0.619047619047619,70,0
+808,Razer Strider Chroma,9,Lót chuột,Razer,3490000.0,30,3.18181818181818,11,0.545454545454545,12,0
+809,Corsair MM100,9,Lót chuột,Corsair,190000.0,15,4.1,10,0.7,13,0
+810,Corsair MM200,9,Lót chuột,Corsair,390000.0,15,3.13333333333333,15,0.333333333333333,18,0
+811,Corsair MM200 PRO,9,Lót chuột,Corsair,690000.0,11,4.5,12,0.916666666666667,41,1
+812,Corsair MM250 Champion Series,9,Lót chuột,Corsair,590000.0,10,3.64285714285714,14,0.571428571428571,18,0
+813,Corsair MM350 Champion Series,9,Lót chuột,Corsair,690000.0,35,3.0,14,0.357142857142857,43,0
+814,Corsair MM500 v2,9,Lót chuột,Corsair,990000.0,50,3.61538461538462,26,0.692307692307692,57,0
+815,Corsair MM700 RGB,9,Lót chuột,Corsair,1490000.0,40,4.42105263157895,19,0.842105263157895,29,1
+816,Corsair MM800 RGB Polaris,9,Lót chuột,Corsair,1590000.0,18,3.66666666666667,12,0.583333333333333,38,0
+817,Logitech G240,9,Lót chuột,Logitech,390000.0,45,4.3,10,0.8,17,1
+818,Logitech G440,9,Lót chuột,Logitech,690000.0,39,4.65,20,0.95,36,1
+819,Logitech Lift Vertical,1,Chuột,Logitech,1690000.0,45,2.0,1,0.0,1,0
+820,Logitech M100,1,Chuột,Logitech,150000.0,30,3.0,1,0.0,1,0
+821,Logitech M170,1,Chuột,Logitech,250000.0,15,2.5,2,0.5,2,0
+822,Logitech M170,1,Chuột,Logitech,250000.0,25,4.6,5,1.0,13,1
+823,Logitech M170,1,Chuột,Logitech,250000.0,20,4.0,1,1.0,1,0
+824,Logitech M170,1,Chuột,Logitech,250000.0,50,5.0,1,1.0,2,0
+825,Logitech M170,1,Chuột,Logitech,250000.0,80,4.5,2,1.0,3,1
+826,Logitech M170,1,Chuột,Logitech,250000.0,40,4.75,4,1.0,6,1
+827,Logitech M185,1,Chuột,Logitech,290000.0,100,5.0,3,1.0,7,1
+828,Logitech M190,1,Chuột,Logitech,350000.0,90,2.0,1,0.0,2,0
+829,Logitech M220 Silent,1,Chuột,Logitech,390000.0,120,3.0,1,0.0,1,0
+830,Logitech M220 Silent,1,Chuột,Logitech,390000.0,110,4.66666666666667,3,1.0,6,1
+831,Logitech M240 Silent,1,Chuột,Logitech,490000.0,35,5.0,1,1.0,1,0
+832,Logitech M240 Silent,1,Chuột,Logitech,490000.0,60,4.0,4,0.75,6,0
+833,Logitech M240 Silent,1,Chuột,Logitech,490000.0,40,3.5,2,0.5,3,0
+834,Logitech M325S,1,Chuột,Logitech,590000.0,45,3.0,3,0.333333333333333,4,0
+835,Logitech M325S,1,Chuột,Logitech,590000.0,35,4.66666666666667,3,1.0,6,1
+836,Logitech M325S,1,Chuột,Logitech,590000.0,25,3.0,1,0.0,1,0
+837,Logitech M325S,1,Chuột,Logitech,590000.0,60,2.5,22,0.136363636363636,32,0
+838,Logitech M325S,1,Chuột,Logitech,590000.0,70,4.75,4,1.0,4,1
+839,Logitech M325S,1,Chuột,Logitech,590000.0,30,5.0,1,1.0,2,0
+840,Logitech M325S,1,Chuột,Logitech,590000.0,25,5.0,1,1.0,3,1
+841,Logitech M330 Silent Plus,1,Chuột,Logitech,490000.0,35,5.0,1,1.0,1,0
+842,Logitech M330 Silent Plus,1,Chuột,Logitech,490000.0,40,4.66666666666667,3,1.0,3,1
+843,Logitech M720 Triathlon,1,Chuột,Logitech,1190000.0,30,5.0,1,1.0,3,1
+844,Logitech MX Anywhere 3S,1,Chuột,Logitech,2190000.0,45,5.0,1,1.0,1,0
+845,Logitech MX Anywhere 3S,1,Chuột,Logitech,2190000.0,100,4.0,1,1.0,1,0
+846,Logitech MX Ergo S,1,Chuột,Logitech,2990000.0,95,4.66666666666667,3,1.0,6,1
+847,Logitech MX Master 4,1,Chuột,Logitech,3290000.0,25,5.0,1,1.0,1,0
+848,Logitech MX Master 4,1,Chuột,Logitech,3290000.0,55,5.0,1,1.0,3,1
+849,Logitech MX Master 4,1,Chuột,Logitech,3290000.0,30,4.0,1,1.0,1,0
+850,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,45,4.6,5,1.0,6,1
+851,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,40,5.0,3,1.0,4,1
+852,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,35,4.0,1,1.0,1,0
+853,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,20,5.0,1,1.0,1,0
+854,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,30,3.5,4,0.5,9,0
+855,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,25,4.0,1,1.0,3,0
+856,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,25,3.5,2,0.5,2,0
+857,Logitech Pebble Mouse 2 M350s,1,Chuột,Logitech,690000.0,20,5.0,1,1.0,1,0
+858,Logitech POP Mouse,1,Chuột,Logitech,790000.0,30,3.75,4,0.75,5,0
+859,Logitech POP Mouse,1,Chuột,Logitech,790000.0,20,4.5,2,1.0,2,0
+860,Logitech POP Mouse,1,Chuột,Logitech,790000.0,15,4.0,3,0.666666666666667,13,0
+861,Logitech POP Mouse,1,Chuột,Logitech,790000.0,30,3.0,2,0.5,6,0
+862,Logitech POP Mouse,1,Chuột,Logitech,790000.0,25,4.2,5,0.8,5,1
+863,Logitech POP Mouse,1,Chuột,Logitech,790000.0,35,4.0,1,1.0,1,0
+864,Logitech POP Mouse,1,Chuột,Logitech,790000.0,20,3.0,1,0.0,1,0
+865,Logitech POP Mouse,1,Chuột,Logitech,790000.0,25,4.0,2,1.0,3,0
+866,Logitech MX Master 4 Special Edition,1,Chuột,Logitech,3490000.0,20,4.66666666666667,6,1.0,21,1
+867,Logitech MX Master 4 Special Edition,1,Chuột,Logitech,3490000.0,18,5.0,1,1.0,1,0
+868,Logitech M705 Marathon,1,Chuột,Logitech,990000.0,25,1.0,1,0.0,1,0
+869,Zowie EC1-C,1,Chuột,Zowie,1990000.0,20,4.0,1,1.0,20,0
+870,Zowie EC2-C,1,Chuột,Zowie,1990000.0,20,4.83333333333333,6,1.0,18,1
+871,Zowie EC3-C,1,Chuột,Zowie,1990000.0,30,3.0,1,0.0,1,0
+872,Zowie FK1+-C,1,Chuột,Zowie,1990000.0,25,3.0,1,0.0,1,0
+873,Zowie FK1-C,1,Chuột,Zowie,1990000.0,25,4.0,1,1.0,3,0
+874,Zowie ZA11-C,1,Chuột,Zowie,1990000.0,20,3.0,3,0.333333333333333,4,0
+875,Zowie ZA12-C,1,Chuột,Zowie,1990000.0,20,2.0,1,0.0,1,0
+876,Zowie S1-C,1,Chuột,Zowie,1990000.0,18,3.66666666666667,3,0.666666666666667,7,0
+877,Zowie EC1-DW,1,Chuột,Zowie,3690000.0,15,4.0,1,1.0,2,0
+878,Zowie EC2-DW,1,Chuột,Zowie,3690000.0,20,4.25,4,0.75,12,1
+879,Zowie EC3-DW,1,Chuột,Zowie,3690000.0,30,3.0,1,0.0,3,0
+880,Zowie EC1-DW Glossy,1,Chuột,Zowie,3690000.0,25,5.0,1,1.0,1,0
+881,Zowie EC2-DW Glossy,1,Chuột,Zowie,3690000.0,20,5.0,1,1.0,1,0
+882,Zowie EC3-DW Glossy,1,Chuột,Zowie,3690000.0,30,4.5,4,1.0,5,1
+883,Zowie S2-DW,1,Chuột,Zowie,3690000.0,50,4.0,1,1.0,1,0
+884,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,60,2.0,1,0.0,11,0
+885,Endgame Gear OP1,1,Chuột,Endgame Gear,1990000.0,40,4.0,1,1.0,3,0
+886,Endgame Gear OP1 8k,1,Chuột,Endgame Gear,1990000.0,25,4.66666666666667,3,1.0,5,1
+887,Endgame Gear OP1 8k,1,Chuột,Endgame Gear,1990000.0,30,4.0,1,1.0,1,0
+888,Endgame Gear OP1 8k v2,1,Chuột,Endgame Gear,1990000.0,20,5.0,1,1.0,2,0
+889,Endgame Gear OP1 8k v2,1,Chuột,Endgame Gear,1990000.0,15,2.0,1,0.0,3,0
+890,Endgame Gear OP1 8k v2 Raw Input Edition,1,Chuột,Endgame Gear,1990000.0,30,4.25,4,0.75,8,1
+891,Endgame Gear OP1w 4k,1,Chuột,Endgame Gear,2990000.0,25,4.0,1,1.0,2,0
+892,Endgame Gear OP1w 4k,1,Chuột,Endgame Gear,2990000.0,20,5.0,3,1.0,18,1
+893,Endgame Gear OP1w 4k,1,Chuột,Endgame Gear,2990000.0,30,3.0,1,0.0,11,0
+894,Endgame Gear OP1w 4k,1,Chuột,Endgame Gear,2990000.0,25,3.0,3,0.333333333333333,11,0
+895,Endgame Gear OP1w 4k v2,1,Chuột,Endgame Gear,3290000.0,15,3.0,1,0.0,1,0
+896,Endgame Gear OP1w 4k v2,1,Chuột,Endgame Gear,3290000.0,15,5.0,1,1.0,3,1
+897,Endgame Gear XM2 8k,1,Chuột,Endgame Gear,1990000.0,12,4.0,1,1.0,1,0
+898,Endgame Gear XM2 8k,1,Chuột,Endgame Gear,1990000.0,10,4.75,4,1.0,20,1
+899,Endgame Gear XM2 8k v2,1,Chuột,Endgame Gear,1990000.0,8,5.0,1,1.0,1,0
+900,Endgame Gear XM2 8k v2,1,Chuột,Endgame Gear,1990000.0,8,2.0,1,0.0,14,0
+901,Endgame Gear XM2 8k v2,1,Chuột,Endgame Gear,1990000.0,6,5.0,1,1.0,2,0
+902,Endgame Gear XM2 8k v2,1,Chuột,Endgame Gear,1990000.0,5,4.66666666666667,6,1.0,6,1
+903,Endgame Gear XM2w 4k v2,1,Chuột,Endgame Gear,3290000.0,50,5.0,1,1.0,1,0
+904,Endgame Gear XM2w 4k v2,1,Chuột,Endgame Gear,3290000.0,45,2.0,1,0.0,1,0
+905,Endgame Gear XM2w 4k v2,1,Chuột,Endgame Gear,3290000.0,60,2.0,1,0.0,1,0
+906,Endgame Gear XM2w 4k v2,1,Chuột,Endgame Gear,3290000.0,30,4.0,4,0.75,4,0
+907,Endgame Gear XM1 RGB,1,Chuột,Endgame Gear,1490000.0,25,4.0,1,1.0,1,0
+908,Endgame Gear XM1 RGB,1,Chuột,Endgame Gear,1490000.0,30,4.0,1,1.0,1,0
+909,Endgame Gear XM1r,1,Chuột,Endgame Gear,1490000.0,35,5.0,1,1.0,1,0
+910,Endgame Gear XM1r,1,Chuột,Endgame Gear,1490000.0,40,4.66666666666667,6,1.0,34,1
+911,Endgame Gear XM1r,1,Chuột,Endgame Gear,1490000.0,35,3.0,1,0.0,1,0
+912,Endgame Gear XM1r,1,Chuột,Endgame Gear,1490000.0,40,5.0,1,1.0,1,0
+913,Glorious Model O 2,1,Chuột,Glorious,1490000.0,30,3.5,2,0.5,4,0
+914,Glorious Model O 2,1,Chuột,Glorious,1490000.0,30,3.25,4,0.5,6,0
+915,Glorious Model O 2 Mini,1,Chuột,Glorious,1490000.0,40,4.0,2,1.0,2,0
+916,Glorious Model O 2 Mini,1,Chuột,Glorious,1490000.0,35,5.0,1,1.0,1,0
+917,Glorious Model O 2 Wireless,1,Chuột,Glorious,2490000.0,25,5.0,1,1.0,1,0
+918,Glorious Model O 2 Wireless,1,Chuột,Glorious,2490000.0,25,4.8,5,1.0,7,1
+919,Glorious Model D 2,1,Chuột,Glorious,1490000.0,20,4.0,1,1.0,2,0
+920,Glorious Model D 2,1,Chuột,Glorious,1490000.0,25,5.0,1,1.0,1,0
+921,Glorious Model D 2 Wireless,1,Chuột,Glorious,2490000.0,10,4.0,1,1.0,2,0
+922,Glorious Model D 2 Wireless,1,Chuột,Glorious,2490000.0,20,4.5,4,1.0,5,1
+923,Glorious Model O 2 PRO,1,Chuột,Glorious,2490000.0,25,4.0,1,1.0,2,0
+924,Glorious Model D 2 PRO,1,Chuột,Glorious,2490000.0,60,4.5,2,1.0,21,1
+925,Glorious Series 2 PRO,1,Chuột,Glorious,2490000.0,20,2.0,1,0.0,1,0
+926,Glorious Series 2 PRO,1,Chuột,Glorious,2490000.0,25,4.0,4,0.75,4,0
+927,Glorious Model O Eternal,1,Chuột,Glorious,1490000.0,20,2.0,1,0.0,1,0
+928,Glorious Model O Eternal,1,Chuột,Glorious,1490000.0,50,4.0,2,0.5,4,0
+929,Cooler Master MM710,1,Chuột,Cooler Master,990000.0,25,2.5,2,0.0,3,0
+930,Cooler Master MM710,1,Chuột,Cooler Master,990000.0,30,4.66666666666667,3,1.0,13,1
+931,Cooler Master MM710,1,Chuột,Cooler Master,990000.0,25,4.0,1,1.0,1,0
+932,Cooler Master MM710,1,Chuột,Cooler Master,990000.0,40,4.5,2,1.0,2,0
+933,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,35,4.66666666666667,3,1.0,16,1
+934,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,30,3.0,3,0.333333333333333,21,0
+935,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,60,4.0,1,1.0,1,0
+936,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,40,4.5,2,1.0,2,0
+937,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,70,4.0,1,1.0,2,0
+938,Cooler Master MM711,1,Chuột,Cooler Master,990000.0,50,4.5,4,1.0,8,1
+939,Cooler Master MM730,1,Chuột,Cooler Master,990000.0,40,4.0,1,1.0,1,0
+940,Cooler Master MM730,1,Chuột,Cooler Master,990000.0,30,1.66666666666667,3,0.0,19,0
+941,Cooler Master MM731,1,Chuột,Cooler Master,1490000.0,15,2.0,2,0.0,4,0
+942,Cooler Master MM731,1,Chuột,Cooler Master,1490000.0,18,4.66666666666667,3,1.0,7,1
+943,Cooler Master MM311,1,Chuột,Cooler Master,1490000.0,35,4.0,2,0.5,4,0
+944,Cooler Master MM311,1,Chuột,Cooler Master,1490000.0,30,5.0,1,1.0,1,0
+945,SteelSeries QcK Hard Pad Medium,9,Lót chuột,SteelSeries,690000.0,1,4.53333333333333,15,0.866666666666667,52,1
+946,SteelSeries QcK Prism Cloth Medium RGB,9,Lót chuột,SteelSeries,990000.0,1,3.85714285714286,7,0.857142857142857,10,0
+947,JBL Tune 520BT,2,Tai nghe,JBL,820000.0,1,4.66666666666667,3,1.0,6,1
+948,Anker Soundcore Q20i,2,Tai nghe,Anker,890000.0,1,4.0,1,1.0,3,0
+949,JBL Quantum TWS,2,Tai nghe,JBL,4390000.0,1,5.0,1,1.0,1,0
+950,HyperX Alloy Origins 60 Pink,4,Bàn phím,HyperX,2290000.0,1,4.5,4,1.0,36,1
+951,Xiaomi Redmi Buds 6 Lite,2,Tai nghe,Xiaomi,690000.0,1,3.5,2,0.5,2,0
+952,Anker Soundcore A20i,2,Tai nghe,Anker,340000.0,1,5.0,1,1.0,1,0
+953,JBL Tune 670NC,2,Tai nghe,JBL,2490000.0,1,5.0,1,1.0,18,1
+954,Corsair MM300 PRO Extended,9,Lót chuột,Corsair,710000.0,1,4.15384615384615,13,0.769230769230769,32,0

@@ -193,7 +193,7 @@ export const setupDetailSchema = z.object({
   setupCategory: z.enum(["chair", "desk", "arm", "accessory"], {
     errorMap: () => ({ message: "setupCategory chỉ nhận: chair, desk, arm, accessory" }),
   }),
-  maxLoadKg: z.coerce.number().int("maxLoadKg phải là số nguyên!").min(0, "maxLoadKg không được âm!").optional(),
+  maxLoadKg: z.coerce.number().finite().min(0, "maxLoadKg không được âm!").optional(),
 });
 
 export const mousepadDetailSchema = z.object({

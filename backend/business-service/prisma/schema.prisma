@@ -311,7 +311,7 @@ model Setup {
   id            Int      @id @default(autoincrement())
   productId     Int      @unique @map("product_id")
   setupCategory String   @map("setup_category") @db.VarChar(50) // chair | desk | arm | accessory
-  maxLoadKg     Int?     @map("max_load_kg")
+  maxLoadKg     Decimal? @map("max_load_kg") @db.Decimal(12, 2)
   createdAt     DateTime @default(now()) @map("created_at")
 
   product Product @relation(fields: [productId], references: [id], onDelete: Cascade)

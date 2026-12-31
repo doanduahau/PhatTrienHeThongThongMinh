@@ -96,8 +96,9 @@ Xem [kịch bản trình bày trong 6 phút](docs/KICH_BAN_BAO_VE.md) để đ�
 Để thử gợi ý theo đúng mã hàng của bộ mô hình, dùng một PostgreSQL cục bộ trống riêng cho buổi trình diễn. Từ bước Business Service ở trên, sau khi chạy `npx prisma migrate deploy`, chọn **`npm run seed:demo` thay cho `npm run seed`**. Chạy lệnh một lần trước khi bật các dịch vụ. Lệnh dùng một giao dịch, từ chối môi trường production và cơ sở dữ liệu đã có người dùng hoặc sản phẩm. Hai tài khoản khách trình diễn là `khachhang1` và `khachhang2` với mật khẩu mẫu ở trên.
 
 - CSV ban đầu có 946 sản phẩm, 738 đơn, 814 bản ghi xem và 736 mẫu tìm kiếm. Các tài khoản mô phỏng bị khóa. Giá và thuộc tính đến từ CSV. Ảnh thiếu được thay bằng biểu tượng danh mục. Điểm từng lượt chấm, người đặt và thông tin giao hàng được mô phỏng để thử nghiệp vụ.
+- Bộ dữ liệu giữ 946 sản phẩm và 736 câu tìm kiếm. Màu/switch nằm ở cột riêng để phân biệt biến thể. CSV mua kèm có 3.622 dòng trong 738 giỏ, kèm 3.615 lượt chấm sao mô phỏng. Xem [dữ liệu, nguồn sản phẩm và cách tái lập](docs/dataset.md).
 - Trong `backend/ml-service/.env`, đặt `GEAR_DEMO=1`, dùng cùng cơ sở dữ liệu thử với Business Service và cùng `ML_INTERNAL_TOKEN`. Khi khởi động lần đầu, dịch vụ sao chép dữ liệu và mô hình vào `.demo/`. Các lần cập nhật sau dùng thư mục này. Hai dịch vụ vẫn dùng cấu hình mặc định khi bỏ cờ demo. Để lặp lại thí nghiệm từ đầu, dùng bản sao dự án sạch và một cơ sở dữ liệu thử mới.
-- Từ thư mục `backend/ml-service`, chạy `python -m scripts.compare_bundles` trong môi trường ảo để tái lập phép đo mua kèm trong bộ nhớ. Với CSV ban đầu có 40 luật. Sau khi mô phỏng 8 đơn thêm cặp 9 và 388, có 42 luật, trong đó G304 gợi ý G640. Lệnh chỉ đọc tệp giao dịch gốc.
+- Từ thư mục `backend/ml-service`, chạy `python -m scripts.compare_bundles` trong môi trường ảo để tái lập phép đo mua kèm trong bộ nhớ. CSV hiện tại có 88 luật. Sau khi mô phỏng 8 đơn thêm cặp 9 và 388, có 90 luật, trong đó G304 gợi ý G640. Lệnh chỉ đọc tệp giao dịch gốc.
 
 #### Kịch bản kiểm tra trên trình duyệt
 
