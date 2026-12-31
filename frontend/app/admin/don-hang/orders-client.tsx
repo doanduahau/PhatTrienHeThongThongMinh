@@ -44,7 +44,7 @@ const NEXT_STATUS: Record<string, { value: string; label: string }[]> = {
   cancelled: [],
 };
 
-const PAYMENT_METHODS = ["cod", "momo_transfer", "vietqr", "momo"] as const;
+const PAYMENT_METHODS = ["cod", "vietqr", "momo", "vnpay"] as const;
 
 type Filters = { q: string; status: string; from: string; to: string; paymentMethod: string; paymentStatus: string };
 
@@ -65,9 +65,10 @@ export default function AdminOrdersClient() {
   const [busyId, setBusyId] = useState<number | null>(null);
   const [detailOrder, setDetailOrder] = useState<AdminOrder | null>(null);
   const isVietQr = detailOrder?.paymentMethod === "vietqr";
-  const isMomo = detailOrder?.paymentMethod === "momo";
-  const isTransfer = isVietQr || detailOrder?.paymentMethod === "momo_transfer";
-  const isOnline = isMomo || isTransfer;
+  const gateway = detailOrder?.paymentMethod === "momo" ? "MoMo"
+    : detailOrder?.paymentMethod === "vnpay" ? "VNPAY" : null;
+  const isLegacyMomoTransfer = detailOrder?.paymentMethod === "momo_transfer";
+  const isOnline = gateway !== null || isVietQr || isLegacyMomoTransfer;
 
   const load = useCallback(async (filters: Filters, nextPage: number) => {
     setLoading(true);
@@ -430,14 +431,17 @@ export default function AdminOrdersClient() {
                   </button>
                 ) : null}
 
-                {!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || (!isTransfer && detailOrder.status === "cancelled")) ? (
+                {!NEXT_STATUS[detailOrder.status]?.length && (detailOrder.paymentStatus === "paid" || (!isVietQr && detailOrder.status === "cancelled")) ? (
                   <span className="text-xs text-muted">Đơn hàng đã hoàn tất hoặc đã huỷ, không còn thao tác khả dụng.</span>
                 ) : null}
               </div>
-              {isMomo && detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" ? (
-                <p className="mt-2 text-sm text-muted">Đang chờ thông báo thanh toán từ MoMo.</p>
+              {gateway && detailOrder.paymentStatus !== "paid" && detailOrder.status !== "cancelled" ? (
+                <p className="mt-2 text-sm text-muted">Đang chờ thông báo thanh toán từ {gateway}.</p>
               ) : null}
-              {isTransfer && detailOrder.paymentStatus !== "paid" ? (
+              {isLegacyMomoTransfer && detailOrder.paymentStatus !== "paid" ? (
+                <p className="mt-2 text-sm text-muted">Phương thức chuyển tiền MoMo đã ngừng hỗ trợ.</p>
+              ) : null}
+              {isVietQr && detailOrder.paymentStatus !== "paid" ? (
                 <form key={detailOrder.id} className="mt-4 space-y-3" onSubmit={(event) => {
                   event.preventDefault();
                   const data = new FormData(event.currentTarget);
@@ -448,11 +452,8 @@ export default function AdminOrdersClient() {
                   }), `Đã đối soát thanh toán ${detailOrder.code}.`);
                 }}>
                   <p className="text-sm text-muted">
-                    {isVietQr ? "Đối chiếu sao kê ngân hàng." : "Đối chiếu giao dịch trong ứng dụng MoMo."} Nội dung dự kiến <strong className="text-ink">{detailOrder.code.replaceAll("-", "").toUpperCase()}</strong>.
+                    Đối chiếu sao kê ngân hàng. Nội dung dự kiến <strong className="text-ink">{detailOrder.code.replaceAll("-", "").toUpperCase()}</strong>.
                   </p>
-                  {detailOrder.momoPhone ? (
-                    <p className="text-sm text-muted">Số MoMo nhận tiền <strong className="text-ink">{detailOrder.momoPhone}</strong></p>
-                  ) : null}
                   <div className="grid gap-2 sm:grid-cols-3">
                     <label className="space-y-1 text-xs font-medium">
                       Nội dung đã nhận

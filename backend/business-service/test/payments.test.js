@@ -21,6 +21,7 @@ function mockConfig(t) {
   Object.assign(env, {
     appUrl: "http://localhost:3000", momoEnvironment: "sandbox", momoPartnerCode: "MOMOTEST",
     momoAccessKey: "fixture-access", momoSecretKey: "fixture-secret", momoIpnUrl: "https://example.test/api/payment-info/momo/ipn",
+    vnpayTmnCode: "", vnpayHashSecret: "",
     vietQrBankId: "970436", vietQrTemplate: "qr_only", bankName: "Ngân hàng thử nghiệm", bankAccount: "0123456789", bankHolder: "GEAR SHOP",
   });
   t.after(() => Object.assign(env, initial));
@@ -50,15 +51,20 @@ test("checkout advertises configured methods and rejects legacy bank transfers",
   stub(t, prisma.paymentSettings, "findUnique", async () => stored);
 
   const enabled = await request(app).get("/api/payment-info").expect(200);
-  assert.deepEqual(enabled.body.data, { methods: ["cod", "momo_transfer", "vietqr"] });
+  assert.deepEqual(enabled.body.data, { methods: ["cod", "momo", "vietqr"] });
 
   stored = { ...stored, momoPhone: null, vietQrEnabled: false };
+  env.momoIpnUrl = "";
   const disabled = await request(app).get("/api/payment-info").expect(200);
   assert.deepEqual(disabled.body.data, { methods: ["cod"] });
 
   await request(app).post("/api/orders")
     .set("Authorization", bearer(1))
     .send({ shippingMethodId: "VC-0001", shippingAddress: "Test street", shippingPhone: "0901234567", paymentMethod: "bank_transfer" })
+    .expect(400);
+  await request(app).post("/api/orders")
+    .set("Authorization", bearer(1))
+    .send({ shippingMethodId: "VC-0001", shippingAddress: "Test street", shippingPhone: "0901234567", paymentMethod: "momo_transfer" })
     .expect(400);
 });
 
@@ -73,26 +79,52 @@ test("only admins can change checkout settings and the public API exposes method
   await request(app).get(path).set("Authorization", bearer(1)).expect(403);
   await request(app).put(path).set("Authorization", bearer(1)).expect(403);
   const input = {
-    momoPhone: "0912345678",
     vietQrRecipient: { bankCode: "VCB", account: "000123456", holder: "GEAR SHOP" },
   };
-  await request(app).put(path).set("Authorization", bearer(3))
-    .send({ ...input, momoPhone: "1234" }).expect(400);
   await request(app).put(path).set("Authorization", bearer(3))
     .send({ ...input, vietQrRecipient: { ...input.vietQrRecipient, account: "" } }).expect(400);
   await request(app).put(path).set("Authorization", bearer(3)).send(input).expect(200);
   const settings = await request(app).get(path).set("Authorization", bearer(3)).expect(200);
   assert.equal(settings.body.data.vietQrRecipient.account, input.vietQrRecipient.account);
-  assert.equal(settings.body.data.momoPhone, input.momoPhone);
+  assert.equal(settings.body.data.momoPhone, undefined);
   assert.equal(stored.vietQrRecipient.bankId, "970436");
   assert.ok(settings.body.data.banks.some(({ code }) => code === "VCB"));
   assert.equal(settings.body.data.momoSecretKey, undefined);
   const methods = await request(app).get("/api/payment-info").expect(200);
-  assert.deepEqual(methods.body.data, { methods: ["cod", "momo_transfer", "vietqr"] });
+  assert.deepEqual(methods.body.data, { methods: ["cod", "momo", "vietqr"] });
   await request(app).put(path).set("Authorization", bearer(3))
-    .send({ momoPhone: "", vietQrRecipient: { bankCode: "", account: "", holder: "" } }).expect(200);
+    .send({ vietQrRecipient: { bankCode: "", account: "", holder: "" } }).expect(200);
   const disabled = await request(app).get("/api/payment-info").expect(200);
-  assert.deepEqual(disabled.body.data, { methods: ["cod"] });
+  assert.deepEqual(disabled.body.data, { methods: ["cod", "momo"] });
+});
+
+test("checkout creates a MoMo gateway order with its own request ID", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  let created;
+  let clearedCart = false;
+  stub(t, prisma, "$transaction", async (callback) => callback({
+    $queryRaw: async () => [],
+    cart: { findUnique: async () => ({ id: 1, items: [
+      { productId: 9, quantity: 1, product: { isActive: true, price: 95000 } },
+    ] }) },
+    shippingMethod: { findUnique: async () => ({ isActive: true, fee: 30000 }) },
+    product: { updateMany: async () => ({ count: 1 }) },
+    order: { create: async ({ data }) => {
+      created = data;
+      return { ...order, ...data };
+    } },
+    cartItem: { deleteMany: async () => { clearedCart = true; } },
+  }));
+
+  await request(app).post("/api/orders")
+    .set("Authorization", bearer(1))
+    .send({ shippingMethodId: "VC-0001", shippingAddress: "Test street", shippingPhone: "0901234567", paymentMethod: "momo" })
+    .expect(200);
+  assert.equal(created.paymentMethod, "momo");
+  assert.match(created.momoRequestId, /^[\da-f]{8}-[\da-f]{4}-4[\da-f]{3}-[89ab][\da-f]{3}-[\da-f]{12}$/i);
+  assert.equal(created.totalAmount, order.totalAmount);
+  assert.ok(clearedCart);
 });
 
 test("existing VietQR orders keep their recipient when checkout is disabled or changes accounts", async (t) => {
@@ -111,13 +143,9 @@ test("existing VietQR orders keep their recipient when checkout is disabled or c
   assert.equal(qr.body.data.account, "000111");
 });
 
-test("phone-based MoMo stores the recipient and requires an admin to confirm the transfer", async (t) => {
+test("historical MoMo transfer orders cannot be manually marked paid", async (t) => {
   mockUsers(t);
-  const phone = "0912345678";
-  stub(t, prisma.paymentSettings, "findUnique", async () => ({ momoPhone: phone }));
-  const details = await validatePaymentAtCheckout("momo_transfer", order.totalAmount);
-  assert.deepEqual(details, { momoPhone: phone });
-  const stored = { ...order, ...details, paymentMethod: "momo_transfer", paymentReference: null };
+  const stored = { ...order, momoPhone: "0912345678", paymentMethod: "momo_transfer", paymentReference: null };
   stub(t, prisma, "$transaction", async (callback) => callback({
     order: {
       findUnique: async () => ({ ...stored }),
@@ -134,9 +162,85 @@ test("phone-based MoMo stores the recipient and requires an admin to confirm the
   await request(app).patch(endpoint).set("Authorization", bearer(3))
     .send({ paymentStatus: "paid" }).expect(400);
   await request(app).patch(endpoint).set("Authorization", bearer(3))
-    .send({ paymentStatus: "paid", reconciliation }).expect(200);
+    .send({ paymentStatus: "paid", reconciliation }).expect(400);
+  assert.equal(stored.paymentStatus, "unpaid");
+  assert.equal(stored.paymentReference, null);
+});
+
+test("VNPAY Sandbox advertises configured checkout and signs an owned order's payment URL", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  stub(t, prisma.paymentSettings, "findUnique", async () => null);
+  stub(t, prisma.order, "findFirst", async ({ where }) => where.userId === 1 && where.id === order.id
+    ? { ...order, paymentMethod: "vnpay" } : null);
+
+  const path = "/api/orders/12/payment/vnpay";
+  await request(app).post(path).set("Authorization", bearer(1)).expect(400);
+  await assert.rejects(validatePaymentAtCheckout("vnpay", order.totalAmount), /chưa khả dụng/);
+  Object.assign(env, { vnpayTmnCode: "GEARTEST", vnpayHashSecret: "fixture-vnpay" });
+  const methods = await request(app).get("/api/payment-info").expect(200);
+  assert.ok(methods.body.data.methods.includes("vnpay"));
+  await assert.rejects(validatePaymentAtCheckout("vnpay", 12.5), /nguyên dương/);
+  assert.deepEqual(await validatePaymentAtCheckout("vnpay", order.totalAmount), {});
+  await request(app).post(path).set("Authorization", bearer(2)).expect(404);
+
+  const response = await request(app).post(path).set("Authorization", bearer(1)).expect(200);
+  const url = new URL(response.body.data.payUrl);
+  const [query, hash] = url.search.slice(1).split("&vnp_SecureHash=");
+  assert.equal(url.origin + url.pathname, "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html");
+  assert.equal(hash, createHmac("sha512", env.vnpayHashSecret).update(query).digest("hex"));
+  assert.match(query, /vnp_OrderInfo=Gear\+Shop\+DH-0012/);
+  assert.equal(url.searchParams.get("vnp_Amount"), "12500000");
+  assert.equal(url.searchParams.get("vnp_ReturnUrl"), "http://localhost:3000/don-hang?order=12");
+  const retry = await request(app).post(path).set("Authorization", bearer(1)).expect(200);
+  assert.equal(new URL(retry.body.data.payUrl).searchParams.get("vnp_TxnRef"), url.searchParams.get("vnp_TxnRef"));
+});
+
+test("VNPAY IPN checks the signature, order, amount and status before recording a receipt once", async (t) => {
+  mockConfig(t);
+  mockUsers(t);
+  Object.assign(env, { vnpayTmnCode: "GEARTEST", vnpayHashSecret: "fixture-vnpay" });
+  const stored = { ...order, paymentMethod: "vnpay", paymentReference: null };
+  stub(t, prisma.order, "findUnique", async ({ where }) => where.id === order.id ? { ...stored } : null);
+  stub(t, prisma.order, "updateMany", async ({ where, data }) => {
+    if (stored.paymentStatus !== where.paymentStatus) return { count: 0 };
+    Object.assign(stored, data);
+    return { count: 1 };
+  });
+  stub(t, prisma, "$transaction", async (callback) => callback({
+    order: { findUnique: async () => stored },
+  }));
+  await request(app).patch("/api/admin/orders/12/payment").set("Authorization", bearer(3))
+    .send({ paymentStatus: "paid" }).expect(400);
+
+  const data = {
+    vnp_Amount: "12500000", vnp_OrderInfo: "Gear Shop DH-0012",
+    vnp_ResponseCode: "00", vnp_TmnCode: "GEARTEST", vnp_TransactionNo: "12345678",
+    vnp_TransactionStatus: "00", vnp_TxnRef: `GS12T${order.createdAt.getTime()}`,
+  };
+  const signed = (overrides = {}) => {
+    const query = new URLSearchParams({ ...data, ...overrides });
+    query.sort();
+    query.set("vnp_SecureHash", createHmac("sha512", env.vnpayHashSecret).update(query.toString()).digest("hex"));
+    return query.toString();
+  };
+  const notify = async (query) => {
+    const response = await request(app).get(`/api/payment-info/vnpay/ipn?${query}`).expect(200);
+    return response.body.RspCode;
+  };
+  assert.equal(await notify(signed().replace("vnp_Amount=12500000", "vnp_Amount=1")), "97");
+  assert.equal(await notify(signed({ vnp_TmnCode: "BADMERCH" })), "97");
+  assert.equal(await notify(signed({ vnp_TxnRef: "GS13T1234567890000" })), "01");
+  assert.equal(await notify(signed({ vnp_Amount: "12500001" })), "04");
+  assert.equal(await notify(signed({ vnp_TransactionStatus: "02" })), "00");
+  assert.equal(await notify(signed({ vnp_ResponseCode: "24" })), "00");
+  assert.equal(stored.paymentStatus, "unpaid");
+  assert.equal(prisma.order.updateMany.mock.callCount(), 0);
+
+  const responses = await Promise.all([notify(signed()), notify(signed())]);
+  assert.deepEqual(responses.sort(), ["00", "02"]);
   assert.equal(stored.paymentStatus, "paid");
-  assert.equal(stored.paymentReference, reconciliation.reference);
+  assert.equal(stored.paymentReference, "12345678");
 });
 
 test("admin order list filters both the rows and the count by payment", async (t) => {

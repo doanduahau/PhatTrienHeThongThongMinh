@@ -12,6 +12,7 @@ router.get("/", orderController.getMyOrders);
 router.get("/:id", orderController.getMyOrderById);
 router.get("/:id/payment/vietqr", paymentController.getVietQr);
 router.post("/:id/payment/momo", paymentController.startMomo);
+router.post("/:id/payment/vnpay", paymentController.startVnpay);
 router.patch("/:id/cancel", orderController.cancelMyOrder);
 
 export default router;

@@ -22,7 +22,7 @@ export const createOrderSchema = z.object({
     .trim()
     .regex(/^[0-9+\s.-]{8,20}$/, "Số điện thoại không hợp lệ!"),
   paymentMethod: z
-    .enum([PAYMENT_METHOD.COD, PAYMENT_METHOD.MOMO_TRANSFER, PAYMENT_METHOD.VIETQR], {
+    .enum([PAYMENT_METHOD.COD, PAYMENT_METHOD.MOMO, PAYMENT_METHOD.VNPAY, PAYMENT_METHOD.VIETQR], {
       errorMap: () => ({ message: "Phương thức thanh toán không hợp lệ." }),
     })
     .default(PAYMENT_METHOD.COD),

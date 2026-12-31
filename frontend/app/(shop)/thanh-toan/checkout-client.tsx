@@ -10,7 +10,8 @@ import { money, PAYMENT_METHOD_LABELS } from "@/lib/format";
 
 const paymentOptions: { method: CheckoutPaymentMethod; description: string }[] = [
   { method: "cod", description: "Thanh toán cho đơn vị vận chuyển khi nhận hàng." },
-  { method: "momo_transfer", description: "Chuyển tiền trong ứng dụng MoMo theo thông tin của đơn hàng." },
+  { method: "momo", description: "Thanh toán trên cổng MoMo. Đơn hàng tự cập nhật khi MoMo xác nhận." },
+  { method: "vnpay", description: "Thanh toán thử qua cổng VNPAY Sandbox." },
   { method: "vietqr", description: "Quét mã theo đơn bằng ứng dụng ngân hàng." },
 ];
 
@@ -23,6 +24,8 @@ export default function CheckoutClient() {
   const [availablePayments, setAvailablePayments] = useState<CheckoutPaymentMethod[]>(["cod"]);
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
+  const gateway = paymentMethod === "momo" ? { name: "MoMo", start: api.startMomo }
+    : paymentMethod === "vnpay" ? { name: "VNPAY", start: api.startVnpay } : null;
 
   useEffect(() => {
     let cancelled = false;
@@ -63,6 +66,15 @@ export default function CheckoutClient() {
       });
       toast(`Đã đặt đơn ${order.code ?? `#${order.id}`}.`);
       void refreshCart();
+      if (gateway) {
+        try {
+          const { payUrl } = await gateway.start(order.id);
+          window.location.assign(payUrl);
+          return;
+        } catch {
+          toast(`Đơn đã được lưu. Bạn có thể mở lại ${gateway.name} từ trang đơn hàng.`);
+        }
+      }
       router.push(paymentMethod === "cod" ? "/don-hang" : `/don-hang?order=${order.id}`);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đặt hàng thất bại.");
@@ -209,7 +221,7 @@ export default function CheckoutClient() {
                     disabled={busy || methods.length === 0}
                     className="w-full"
                   >
-                    {busy ? "Đang đặt hàng..." : "Đặt hàng"}
+                    {busy ? "Đang xử lý..." : gateway ? `Đặt hàng và thanh toán ${gateway.name}` : "Đặt hàng"}
                   </Button>
                   {error && methods.length > 0 ? (
                     <p role="alert" className="text-sm text-danger">

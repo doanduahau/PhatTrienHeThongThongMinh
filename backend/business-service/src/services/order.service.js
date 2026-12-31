@@ -6,8 +6,8 @@ import { endOfDayInAppTz, startOfDayInAppTz } from "../utils/date.js";
 import { validatePaymentAtCheckout, paymentTransferContent } from "./payment.service.js";
 import { sendOrderEmail } from "./order-email.service.js";
 
-const requiresReconciliation = (method) => method === PAYMENT_METHOD.VIETQR || method === PAYMENT_METHOD.MOMO_TRANSFER;
-const isOnlinePayment = (method) => method === PAYMENT_METHOD.MOMO || requiresReconciliation(method);
+const isOnlinePayment = (method) => method === PAYMENT_METHOD.MOMO || method === PAYMENT_METHOD.VNPAY ||
+  method === PAYMENT_METHOD.VIETQR || method === PAYMENT_METHOD.MOMO_TRANSFER;
 
 const orderInclude = {
   items: {
@@ -284,7 +284,13 @@ export const updatePaymentStatusByAdmin = async (orderId, { paymentStatus, recon
       if (order.paymentMethod === PAYMENT_METHOD.MOMO) {
         throw badRequest("Thanh toán MoMo được cập nhật từ thông báo của MoMo.");
       }
-      const isTransfer = requiresReconciliation(order.paymentMethod);
+      if (order.paymentMethod === PAYMENT_METHOD.VNPAY) {
+        throw badRequest("Thanh toán VNPAY được cập nhật từ thông báo của VNPAY.");
+      }
+      if (order.paymentMethod === PAYMENT_METHOD.MOMO_TRANSFER) {
+        throw badRequest("Phương thức chuyển tiền MoMo cho đơn này đã ngừng hỗ trợ.");
+      }
+      const isTransfer = order.paymentMethod === PAYMENT_METHOD.VIETQR;
       if (order.status === ORDER_STATUS.CANCELLED && !isTransfer) {
         throw badRequest("Không thể cập nhật thanh toán cho đơn đã huỷ!");
       }

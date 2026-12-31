@@ -44,4 +44,6 @@ export const env = {
   momoSecretKey: (process.env.MOMO_SECRET_KEY || "").trim(),
   momoIpnUrl: (process.env.MOMO_IPN_URL || "").trim(),
   momoEnvironment: process.env.MOMO_ENV || "sandbox",
+  vnpayTmnCode: (process.env.VNPAY_TMN_CODE || "").trim(),
+  vnpayHashSecret: (process.env.VNPAY_HASH_SECRET || "").trim(),
 };

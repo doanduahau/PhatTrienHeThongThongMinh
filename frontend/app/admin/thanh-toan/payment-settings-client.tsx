@@ -27,8 +27,8 @@ export default function PaymentSettingsClient() {
     setError(null);
     setSaved(false);
     try {
-      const { momoPhone, vietQrRecipient } = settings;
-      setSettings(await api.admin.savePaymentSettings({ momoPhone, vietQrRecipient }));
+      const { vietQrRecipient } = settings;
+      setSettings(await api.admin.savePaymentSettings({ vietQrRecipient }));
       setSaved(true);
     } catch (err) {
       setError(errorMessage(err, "Không lưu được cấu hình thanh toán."));
@@ -83,11 +83,17 @@ export default function PaymentSettingsClient() {
 
               <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="momo-settings">
                 <h2 id="momo-settings" className="text-sm font-semibold">MoMo</h2>
-                <label className="block max-w-sm space-y-1 text-sm font-medium">
-                  <span>Số điện thoại nhận tiền</span>
-                  <TextInput type="tel" value={settings.momoPhone} pattern="0[35789][0-9]{8}" maxLength={10}
-                    onChange={(event) => setSettings({ ...settings, momoPhone: event.target.value })} />
-                </label>
+                <p className="text-sm text-muted">Đơn mới thanh toán qua cổng MoMo và tự cập nhật khi MoMo xác nhận. Kết nối MoMo được thiết lập ở máy chủ.</p>
+              </section>
+
+              <section className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5" aria-labelledby="vnpay-settings">
+                <div className="flex flex-wrap items-center justify-between gap-3">
+                  <h2 id="vnpay-settings" className="text-sm font-semibold">VNPAY Sandbox</h2>
+                  <Pill tone={settings.vnpayConfigured ? "ok" : "neutral"}>
+                    {settings.vnpayConfigured ? "Đã cấu hình" : "Chưa cấu hình"}
+                  </Pill>
+                </div>
+                <p className="text-sm text-muted">Thiết lập VNPAY Sandbox trên máy chủ để mở thanh toán thử ở cửa hàng.</p>
               </section>
 
               <div className="flex flex-wrap items-center gap-3 xl:col-span-2">

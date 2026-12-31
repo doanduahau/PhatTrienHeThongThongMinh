@@ -29,6 +29,7 @@ export const PAYMENT_METHOD = Object.freeze({
   COD: "cod",
   MOMO: "momo",
   MOMO_TRANSFER: "momo_transfer",
+  VNPAY: "vnpay",
   VIETQR: "vietqr",
 });
 

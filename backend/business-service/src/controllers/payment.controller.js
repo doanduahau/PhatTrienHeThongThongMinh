@@ -70,3 +70,35 @@ export const momoNotification = async (req, res) => {
     return sendAppError(res, error, "Không xử lý được thông báo MoMo.");
   }
 };
+
+export const startVnpay = async (req, res) => {
+  const params = orderIdParamSchema.safeParse(req.params);
+  if (!params.success) return sendError(res, "Mã đơn không hợp lệ.", "400", null, 400);
+  try {
+    const data = await paymentService.startVnpay(req.user.id, params.data.id, req.ip);
+    res.set("Cache-Control", "private, no-store");
+    return sendSuccess(res, data, "Đã mở phiên thanh toán VNPAY!");
+  } catch (error) {
+    return sendAppError(res, error, "Không mở được phiên thanh toán VNPAY.");
+  }
+};
+
+const vnpayIpnMessages = {
+  "00": "Confirm Success",
+  "01": "Order not found",
+  "02": "Order already confirmed",
+  "04": "Invalid amount",
+  "97": "Invalid signature",
+  "99": "Unknown error",
+};
+
+export const vnpayNotification = async (req, res) => {
+  res.set("Cache-Control", "no-store");
+  let code = "99";
+  try {
+    code = await paymentService.acceptVnpayNotification(req.query);
+  } catch (error) {
+    console.error("[VNPAY IPN]", error);
+  }
+  return res.json({ RspCode: code, Message: vnpayIpnMessages[code] });
+};
