@@ -43,12 +43,18 @@ Kiểm tra server sống: `GET /api/health`.
 | `npx prisma db push` | Đồng bộ schema trực tiếp lên DB dev |
 | `npm run prisma:studio` | Xem dữ liệu bằng Prisma Studio |
 | `npm run seed` | Chạy toàn bộ seed (`seed.js`: danh mục, vận chuyển, user, sản phẩm mẫu và 250 câu tìm kiếm mẫu) |
+| `npm run seed:images` | Kiểm tra ảnh còn thiếu qua Next.js đang chạy tại `http://localhost:3000`, không ghi dữ liệu |
+| `npm run seed:images -- --apply` | Bổ sung ảnh cho sản phẩm trùng ID, tên và màu khi trường ảnh còn trống |
 | `node prisma/seed-search.js` | Seed idempotent 250 câu tìm kiếm mẫu (`SearchSample`) từ CSV |
 | `npm run prisma:reset` | Xoá và seed lại toàn bộ dữ liệu dev |
 | `node --test test/admin-ml.test.js` | Chạy test cho các API quản trị ML và curation |
 | `node --test test/smart-search.test.js` | Kiểm tra bộ lọc thuộc tính và luồng tìm kiếm thông minh |
 | `npm run test:admin` | Kiểm tra các lỗi validation/nghiệp vụ admin (`test/admin-readiness.test.js`) |
 | `npm run test:images` | Kiểm tra hai cách nhập ảnh (`test/product-images.test.js`) |
+
+Danh sách ảnh cho danh mục Supabase nằm trong `prisma/data/product-images.json`.
+Mỗi bản ghi có đường dẫn ảnh và trang nguồn. Các dòng có `illustrative: true` dùng ảnh minh họa có thể khác mẫu hoặc màu. Khi có ảnh chính xác, thay ảnh trong trang quản trị. Chạy lại lệnh seed sẽ giữ nguyên ảnh đã lưu.
+Nếu frontend chạy ở cổng khác, thêm `--storefront http://localhost:3001` sau `--` và thay cổng cho phù hợp.
 
 ## 4. Cấu trúc
 
