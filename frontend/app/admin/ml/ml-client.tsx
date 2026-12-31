@@ -271,6 +271,28 @@ export default function AdminMlClient() {
           </p>
         ) : null}
 
+        {trainStatus?.finished_at && !isTraining && totalSteps > 0 ? (
+          <div className="rounded-card border border-line bg-bg">
+            <h3 className="px-4 py-3 text-sm font-semibold text-ink">
+              Kết quả cập nhật lúc {dateTime(trainStatus.finished_at)}
+            </h3>
+            <ul className="divide-y divide-line border-t border-line">
+              {Object.entries(trainStatus.results).map(([key, result]) => (
+                <li key={key} className="flex flex-wrap items-center justify-between gap-2 px-4 py-2.5 text-sm">
+                  <span>{FEATURE_TITLES[key] ?? key}</span>
+                  {result.status === "success" ? (
+                    <Pill tone="ok">Đã áp dụng</Pill>
+                  ) : result.status === "error" ? (
+                    <Pill tone="bad">Cần kiểm tra dữ liệu</Pill>
+                  ) : (
+                    <Pill tone="neutral">Chưa hoàn tất</Pill>
+                  )}
+                </li>
+              ))}
+            </ul>
+          </div>
+        ) : null}
+
         <ErrorNote message={autoLearnError} />
         <ErrorNote message={trainError} />
         <ErrorNote message={statusError} />

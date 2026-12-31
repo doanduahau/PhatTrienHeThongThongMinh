@@ -57,12 +57,14 @@ export function Container({
 
 export function SectionHeader({
   title,
+  description,
   href,
   linkLabel,
   id,
   actions,
 }: {
   title: string;
+  description?: string;
   href?: string;
   linkLabel?: string;
   id?: string;
@@ -70,9 +72,10 @@ export function SectionHeader({
 }) {
   return (
     <div className="mb-5 flex flex-wrap items-end justify-between gap-x-4 gap-y-2 sm:mb-6">
-      <h2 id={id} className="min-w-0 text-h2 font-semibold">
-        {title}
-      </h2>
+      <div className="min-w-0">
+        <h2 id={id} className="text-h2 font-semibold">{title}</h2>
+        {description && <p className="mt-1.5 max-w-2xl text-sm text-muted">{description}</p>}
+      </div>
       <div className="flex shrink-0 items-center gap-2">
         {actions}
         {href && linkLabel ? (

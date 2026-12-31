@@ -35,7 +35,12 @@ export function ProductCard({ product, openInNewTab = false }: { product: Produc
               className="object-cover"
             />
           ) : (
-            <CategoryArt slug={product.category?.slug} className="absolute inset-0 m-auto size-14 text-muted sm:size-16" />
+            <div className="flex h-full flex-col items-center justify-center gap-2 bg-gradient-to-br from-accent-soft to-subtle">
+              <CategoryArt slug={product.category?.slug} className="size-14 text-accent sm:size-16" />
+              <span className="max-w-full truncate px-3 text-xs font-semibold tracking-wide text-muted">
+                {product.brand?.name}
+              </span>
+            </div>
           )}
         </div>
         <div className="flex flex-1 flex-col gap-1.5 p-3 sm:p-4">

@@ -2,7 +2,11 @@ import type { Product } from "@/lib/types";
 import { Container, SectionHeader } from "./ui";
 import { ProductGrid } from "./product-card";
 
-export function ForYouSection({ products, title }: { products: Product[]; title: string }) {
+export function ForYouSection({ products, title, description }: {
+  products: Product[];
+  title: string;
+  description: string;
+}) {
   if (products.length === 0) return null;
 
   return (
@@ -11,6 +15,7 @@ export function ForYouSection({ products, title }: { products: Product[]; title:
         <SectionHeader
           id="for-you-heading"
           title={title}
+          description={description}
           href="/san-pham"
           linkLabel="Xem tất cả sản phẩm"
         />

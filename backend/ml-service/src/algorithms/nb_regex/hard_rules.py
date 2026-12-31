@@ -216,8 +216,38 @@ def _expand_half(match: re.Match[str]) -> str:
     return f"{float(num) + 0.5} {canonical}"
 
 
+# Chỉ đổi chữ thành số ngay trước đơn vị tiền, giữ nguyên tên hàng và thông số.
+_DIGITS = {
+    "mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5,
+    "lam": 5, "sau": 6, "bay": 7, "tam": 8, "chin": 9,
+}
+_DIGIT = "|".join(_DIGITS)
+_WORD_AMOUNT = re.compile(
+    rf"\b(?:(?P<hundreds>{_DIGIT}) tram (?:le |linh )?)?"
+    rf"(?:(?:(?P<tens>{_DIGIT}) )?muoi )?(?:(?P<ones>{_DIGIT}) )?"
+    r"(?P<unit>trieu|nghin|ngan)\b"
+)
+
+
+def _number_words(match: re.Match[str]) -> str:
+    hundreds, tens, ones, unit = match.groups()
+    value = 100 * _DIGITS.get(hundreds, 0) + _DIGITS.get(ones, 0)
+    if "muoi " in match.group():
+        value += 10 * _DIGITS.get(tens, 1)
+    return f"{value} {unit}" if value else match.group()
+
+
 def _normalize_money_text(text: str) -> str:
-    t = fold_vietnamese(text)
+    # Giữ nghĩa của "từ mười" và "tầm mười" trước khi bỏ dấu (tư, tám).
+    text = re.sub(r"\btừ (?=mười\b)", "tối thiểu ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\btầm (?=mười\b)", "khoảng ", text, flags=re.IGNORECASE)
+    t = _WORD_AMOUNT.sub(_number_words, fold_vietnamese(text))
+    # Một triệu năm trăm nghìn là một giá duy nhất. Giữ 4k/8k cho tần số.
+    t = re.sub(
+        r"\b(\d+)\s*(?:trieu|tr|cu)\s*(\d{2,3})\s*(?:nghin|ngan|k)\b",
+        lambda m: f"{int(m[1]) * 1000000 + int(m[2]) * 1000} dong",
+        t,
+    )
 
     # '1,5' -> '1.5' (dau phay thap phan)
     t = re.sub(r"(?<=\d),(?=\d{1,2}(?!\d))", ".", t)
@@ -263,6 +293,10 @@ def _find_price_range(
 
 
 def _detect_categories(text: str) -> list[str]:
+    # Xét cả cụm để "bàn di chuột" không đồng thời chọn bàn và chuột.
+    # Các danh mục khác được nêu riêng trong cùng truy vấn vẫn được giữ.
+    text = re.sub(r"\b(?:lot chuot|ban di chuot|mouse\s*pad)\b", "mousepad", text)
+    text = re.sub(r"\bgia treo tai nghe\b", "phu kien", text)
     return [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(text)]
 
 

@@ -1,3 +1,7 @@
+import { Suspense } from "react";
+import { connection } from "next/server";
+import { api } from "@/lib/api";
+import { money } from "@/lib/format";
 import type { Metadata } from "next";
 import Link from "next/link";
 import { SupportDetails, SupportPage } from "@/components/support-page";
@@ -7,25 +11,34 @@ export const metadata: Metadata = {
   description: "Thời gian, phí giao hàng và hướng dẫn nhận hàng tại Gear Shop.",
 };
 
-const METHODS = [
-  { name: "Tiêu chuẩn", area: "Toàn quốc", time: "2–4 ngày làm việc", fee: "30.000 ₫" },
-  { name: "Giao nhanh", area: "TP.HCM & Hà Nội", time: "24–48 giờ", fee: "25.000–35.000 ₫" },
-  { name: "Hỏa tốc", area: "Nội thành TP.HCM", time: "1–2 giờ sau xác nhận", fee: "Theo ứng dụng vận chuyển" },
-];
+async function ShippingOptions() {
+  await connection();
+  const methods = await api.shippingMethods().catch(() => []);
+  const active = methods.filter((method) => method.isActive !== false);
+  if (!active.length) {
+    return <p>Vui lòng kiểm tra lại phương thức giao hàng khi thanh toán.</p>;
+  }
+  return (
+    <ul className="divide-y divide-line">
+      {active.map((method) => (
+        <li key={method.id} className="grid gap-2 py-5 sm:grid-cols-[1.1fr_1fr_1fr] sm:items-center sm:gap-6">
+          <h2 className="font-medium">{method.name}</h2>
+          <p className="text-sm text-muted">{method.estimatedDays || "Theo lịch giao hàng"}</p>
+          <p className="text-sm font-medium">{money(method.fee)}</p>
+        </li>
+      ))}
+    </ul>
+  );
+}
 
 export default function ShippingPage() {
   return (
     <SupportPage title="Giao hàng" intro="Chọn cách nhận hàng phù hợp với bạn.">
       <section aria-label="Thời gian và phí giao hàng">
         <div className="hidden grid-cols-[1.1fr_1fr_1fr] gap-6 border-b border-line pb-4 text-xs text-muted sm:grid"><span>Hình thức</span><span>Thời gian dự kiến</span><span>Phí giao hàng</span></div>
-        {METHODS.map((method) => (
-          <div key={method.name} className="grid gap-3 border-b border-line py-6 sm:grid-cols-[1.1fr_1fr_1fr] sm:items-center sm:gap-6">
-            <div><h2 className="text-base font-medium">{method.name}</h2><p className="mt-1 text-xs text-muted">{method.area}</p></div>
-            <p className="text-sm text-muted">{method.time}</p>
-            <p className="text-sm font-medium">{method.fee}</p>
-          </div>
-        ))}
-        <p className="mt-4 text-sm text-muted">Miễn phí giao tiêu chuẩn cho đơn từ <span className="font-medium text-ink">1.000.000 ₫</span>.</p>
+        <Suspense fallback={<p className="py-4 text-muted">Đang tải phương thức giao hàng…</p>}>
+          <ShippingOptions />
+        </Suspense>
       </section>
 
       <section aria-label="Thông tin nhận hàng">

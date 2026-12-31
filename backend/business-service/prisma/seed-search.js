@@ -6,13 +6,13 @@ import { prisma } from "../src/clients/prisma.client.js";
 const __dirname = path.dirname(fileURLToPath(import.meta.url));
 const DEFAULT_SEARCH_CSV = path.resolve(
   __dirname,
-  "../../ml-service/data/nb_regex(TimKiemThongMinh).csv",
+  "../../ml-service/data/NaiveBayesRegex_TimKiemThongMinh.csv",
 );
 
 const VALID_INTENTS = new Set(["tim_kiem_san_pham", "ngoai_pham_vi"]);
 
 /** Parse một dòng CSV hỗ trợ dấu ngoặc kép (RFC 4180). */
-function parseCsvLine(line) {
+export function parseCsvLine(line) {
   const fields = [];
   let current = "";
   let inQuotes = false;

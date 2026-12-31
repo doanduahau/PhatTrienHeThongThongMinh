@@ -16,6 +16,7 @@ __pycache__/
 *.py[cod]
 *$py.class
 *.joblib.tmp
+/backend/ml-service/.demo/
 
 # Environments
 .env

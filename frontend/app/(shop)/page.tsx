@@ -69,7 +69,7 @@ function StaticHero() {
 
 async function HomeContent() {
   await connection();
-  const { recommendations, featuredProducts: featured, categories } = await getHomeData();
+  const { recommendations, featuredProducts: featured, featuredDescription, categories } = await getHomeData();
   const { items, title } = recommendations;
   const heroProducts = (items.length >= 5 ? items : [...items, ...featured]).filter((product, index, products) => products.findIndex((candidate) => candidate.id === product.id) === index).slice(0, 5);
   const heroIds = new Set(heroProducts.map((product) => product.id));
@@ -101,6 +101,7 @@ async function HomeContent() {
             <SectionHeader
               id="featured-heading"
               title="Gear nổi bật"
+              description={featuredDescription}
               href="/san-pham"
               linkLabel="Xem tất cả sản phẩm"
             />
@@ -139,7 +140,7 @@ async function HomeContent() {
         </Container>
       </section>
 
-      <ForYouSection products={recommendedProducts} title={title} />
+      <ForYouSection products={recommendedProducts} title={title} description={recommendations.description} />
     </>
   );
 }

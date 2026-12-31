@@ -7,6 +7,17 @@ import type { FeaturedList } from "@/lib/types";
 
 const RECOMMENDATION_LIMIT = 50;
 
+function explainRecommendations(source: string) {
+  switch (source) {
+    case "preferences":
+      return "Dựa trên sở thích bạn đã lưu trong Thông tin cá nhân.";
+    case "ml":
+      return "Các sản phẩm có đặc điểm gần với những món bạn đã xem trong 30 ngày qua.";
+    default:
+      return "Ưu tiên các sản phẩm được đánh giá cao trong cửa hàng.";
+  }
+}
+
 export const getStorefrontRecommendations = cache(async (slug = "") => {
   const token = (await cookies()).get(COOKIE_NAME)?.value;
   if (token) {
@@ -19,6 +30,7 @@ export const getStorefrontRecommendations = cache(async (slug = "") => {
       if (data && (data.items.length || data.source === "preferences")) {
         return {
           items: data.items,
+          description: explainRecommendations(data.source),
           title: ["ml", "preferences"].includes(data.source) ? "Gợi ý cho bạn" : "Gợi ý mua sắm",
         };
       }
@@ -30,7 +42,7 @@ export const getStorefrontRecommendations = cache(async (slug = "") => {
   const catalog = await catalogApi
     .products({ slug, sort: "rating_desc", limit: RECOMMENDATION_LIMIT })
     .catch(() => null);
-  return { items: catalog?.items ?? [], title: "Gợi ý mua sắm" };
+  return { items: catalog?.items ?? [], title: "Gợi ý mua sắm", description: explainRecommendations("catalog") };
 });
 
 export async function getHomeData() {
@@ -43,6 +55,9 @@ export async function getHomeData() {
   return {
     recommendations,
     featuredProducts: featured?.items ?? [],
+    featuredDescription: featured?.source === "ml"
+      ? "Xếp hạng theo đánh giá, lượt bán và lựa chọn của cửa hàng."
+      : "Các sản phẩm có điểm đánh giá cao nhất trong cửa hàng.",
     categories: pickPrimary(categories),
   };
 }

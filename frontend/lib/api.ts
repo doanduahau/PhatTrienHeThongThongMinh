@@ -192,7 +192,7 @@ export const catalogApi = {
       fresh ? { cache: "no-store" } : { revalidate: 60 },
     ),
   similar: (id: number, limit = 4) =>
-    request<{ items: Product[] }>(
+    request<{ source: string; items: Product[] }>(
       `/api/products/${id}/similar${buildQuery({ limit })}`,
       { cache: "no-store" },
     ),
