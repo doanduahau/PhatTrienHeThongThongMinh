@@ -1,14 +1,44 @@
 // Kiểu dữ liệu trả về từ business service (:3000) — payload.data
+export type CategorySpecKind = "select" | "text" | "number" | "boolean";
+
+export type CategorySpecOption = {
+  value: string;
+  label: string;
+};
+
+export type CategorySpec = {
+  id: number;
+  categoryId: number;
+  key: string;
+  label: string;
+  kind: CategorySpecKind;
+  required: boolean;
+  options: CategorySpecOption[] | null;
+  defaultValue?: string | number | boolean | null;
+  sortOrder: number;
+  createdAt?: string;
+  updatedAt?: string;
+  category?: { id: number; name: string; slug: string };
+};
+
+export type CategorySpecInput = {
+  key: string;
+  label: string;
+  kind: CategorySpecKind;
+  required?: boolean;
+  options?: CategorySpecOption[] | null;
+  defaultValue?: string | number | boolean | null;
+  sortOrder?: number;
+};
+
 export type Category = {
   id: number;
   name: string;
   slug: string;
-  _count?: { products: number };
+  _count?: { products: number; specs?: number };
 };
 
 export type Brand = { id: number; name: string; slug?: string };
-
-export type TagSummary = { id: number; name: string; slug: string };
 
 export type Product = {
   id: number;
@@ -24,7 +54,6 @@ export type Product = {
   createdAt?: string;
   category?: { id: number; name: string; slug: string };
   brand?: { id: number; name: string };
-  tags?: TagSummary[];
   isInStock?: boolean;
   /** false = ngừng bán: ẩn khỏi storefront/ML, admin vẫn thấy và sửa được. */
   isActive?: boolean;
@@ -41,6 +70,28 @@ export type Pagination = {
 };
 
 export type ProductList = { items: Product[]; pagination: Pagination };
+
+export type ProductRatingSummary = {
+  rating: number;
+  ratingCount: number;
+  distribution: { score: number; count: number }[];
+};
+
+type ProductReview = {
+  id: string;
+  username: string;
+  content: string;
+  score: number | null;
+  createdAt: string;
+};
+
+export type ProductReviewList = { items: ProductReview[]; pagination: Pagination };
+
+export type MyProductReview = {
+  myScore: number | null;
+  review: { id: string; content: string; createdAt: string } | null;
+  canReview: boolean;
+};
 
 export type FeaturedList = {
   source: string;
@@ -65,9 +116,21 @@ export type SmartSearchResult = ProductList & {
       min_price?: number;
       connectivity?: string[];
       max_weight_g?: number;
-      layout?: string;
+      layout?: string | null;
+      min_weight_g?: number | null;
+      polling_rate_hz?: number | null;
+      hotswap?: boolean | null;
+      mac_support?: boolean | null;
+      has_mic?: boolean | null;
+      noise_cancelling?: boolean | null;
+      silent?: boolean | null;
+      rapid_trigger?: boolean | null;
+      hand_orientation?: string | null;
+      switch_type?: string | null;
+      switch?: string | null;
+      headphone_type?: string | null;
+      size?: string | null;
     };
-    softTags?: string[];
   } | null;
 };
 
@@ -82,7 +145,34 @@ export type User = {
 
 export type Session = { user: User; token?: string };
 
-export type CartLine = {
+export type CategoryPreference = {
+  categorySlug?: string;
+  budgetMin?: number;
+  budgetMax?: number;
+  attributes?: Record<string, string | boolean>;
+};
+
+export type ShoppingPreferences = CategoryPreference | { categories: CategoryPreference[] };
+
+export type PreferenceState = {
+  completed: boolean;
+  preferences: ShoppingPreferences;
+};
+
+export type PreferenceOptions = {
+  categories: {
+    slug: string;
+    name: string;
+    budgetOptions: { label: string; min?: number; max?: number }[];
+    attributes: {
+      key: string;
+      label: string;
+      options: { value: string | boolean; label: string }[];
+    }[];
+  }[];
+};
+
+type CartLine = {
   productId: number;
   quantity: number;
   price?: number;
@@ -109,7 +199,7 @@ export type ShippingMethod = {
   isActive: boolean;
 };
 
-export type OrderItem = {
+type OrderItem = {
   id: number;
   productId: number;
   quantity: number;
@@ -117,12 +207,36 @@ export type OrderItem = {
   product?: Product;
 };
 
+export type CheckoutPaymentMethod = "cod" | "momo" | "vnpay" | "vietqr";
+
+export type PaymentSettingsInput = {
+  vietQrRecipient: { bankCode: string; account: string; holder: string };
+};
+
+export type PaymentSettings = PaymentSettingsInput & {
+  vnpayConfigured: boolean;
+  banks: { code: string; name: string }[];
+};
+
+export type VietQrPayment = {
+  qrUrl: string;
+  bankName: string;
+  account: string;
+  holder: string;
+  amount: number;
+  transferContent: string;
+};
+
+export type VietQrReconciliation = { transferContent: string; amount: number; reference: string };
+
 export type Order = {
   id: number;
   code?: string;
   status: "pending" | "confirmed" | "shipping" | "delivered" | "cancelled";
   createdAt: string;
   totalAmount: number;
+  paymentMethod?: string;
+  paymentStatus?: string;
   shippingAddress: string;
   shippingPhone?: string;
   shippingMethod?: { name: string };
@@ -141,6 +255,7 @@ export type AdminOrder = {
   status: Order["status"];
   paymentMethod?: string;
   paymentStatus?: string;
+  paymentReference?: string | null;
   totalAmount: number;
   shippingAddress: string;
   shippingPhone?: string;
@@ -217,9 +332,9 @@ export type LowStockItem = {
 
 export type MlFeatureKey = "featured" | "similar" | "bundles" | "personalized" | "search";
 
-export type MlTrainResultStatus = "pending" | "running" | "success" | "error";
+type MlTrainResultStatus = "pending" | "running" | "success" | "error";
 
-export type MlTrainModelResult = {
+type MlTrainModelResult = {
   status: MlTrainResultStatus;
   error: string | null;
   finished_at: string | null;
@@ -269,26 +384,10 @@ export type MlSearchSample = {
   created_at: string;
 };
 
-export type MlKeywordTag = {
-  id: string;
-  keyword: string;
-  tag_slug: string;
-};
-
 export type MlCuration = {
   featured_rules: MlFeaturedRules;
   bundle_samples: MlBundleSample[];
   search_samples: MlSearchSample[];
-  keyword_tags: MlKeywordTag[];
-};
-
-export type AdminTag = {
-  id: number;
-  name: string;
-  slug: string;
-  createdAt: string;
-  productCount: number;
-  productIds: number[];
 };
 
 /** Body của POST/PUT /api/products — bỏ trống trường nào thì giữ nguyên trường đó khi sửa. */
@@ -301,6 +400,5 @@ export type ProductInput = {
   price?: number;
   imageUrl?: string;
   isActive?: boolean;
-  tagIds?: number[];
   detail?: Record<string, unknown> | null;
 };

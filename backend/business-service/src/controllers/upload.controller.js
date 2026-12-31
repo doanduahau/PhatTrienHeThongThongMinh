@@ -19,7 +19,7 @@ export const upload = async (req, res) => {
   }
 
   try {
-    const data = await uploadService.uploadImage(req.file);
+    const data = await uploadService.uploadImage(req.file, `${req.protocol}://${req.get("host")}`);
     return sendSuccess(res, data, "Upload ảnh thành công!");
   } catch (error) {
     return sendAppError(res, error, "Upload ảnh thất bại!");

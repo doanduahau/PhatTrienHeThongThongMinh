@@ -125,7 +125,7 @@ export const updatePaymentStatus = async (req, res) => {
   }
 
   try {
-    const data = await orderService.updatePaymentStatusByAdmin(params.data.id, validation.data.paymentStatus);
+    const data = await orderService.updatePaymentStatusByAdmin(params.data.id, validation.data);
     return sendSuccess(res, data, "Cập nhật thanh toán thành công!");
   } catch (error) {
     return sendAppError(res, error, "Cập nhật thanh toán thất bại!");

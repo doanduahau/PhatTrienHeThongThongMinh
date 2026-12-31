@@ -1,10 +1,11 @@
 "use client";
 
-import { useCallback, useEffect, useMemo, useRef, useState, type FormEvent } from "react";
-import { api } from "@/lib/api";
+import { useCallback, useEffect, useMemo, useState, type FormEvent } from "react";
+import { api, catalogApi } from "@/lib/api";
 import { money } from "@/lib/format";
 import type {
-  AdminTag,
+  Category,
+  MlBundleSample,
   MlCuration,
   MlSearchIntent,
   Product,
@@ -22,7 +23,37 @@ import {
   errorMessage,
 } from "@/components/admin/ui";
 
-type CurationTab = "tags" | "bundles" | "featured" | "search";
+type CurationTab = "bundles" | "featured" | "search";
+type Preview = { items: Product[]; source?: string };
+
+function PreviewList({ preview, empty, action }: {
+  preview: Preview;
+  empty: string;
+  action?: (product: Product) => React.ReactNode;
+}) {
+  return (
+    <>
+      <Pill tone={preview.source === "ml" ? "ok" : "neutral"}>
+        {preview.source === "ml" ? "Từ mô hình hiện tại" : "Nguồn dự phòng"}
+      </Pill>
+      {preview.items.length ? (
+        <ol className="grid max-h-[480px] content-start gap-2 overflow-y-auto lg:min-h-0 lg:max-h-none lg:flex-1">
+          {preview.items.map((product, index) => (
+            <li key={product.id} className="flex min-w-0 items-center gap-2 rounded-btn border border-line bg-bg p-2 text-sm">
+              <span className="text-muted">{index + 1}</span>
+              <Thumb src={product.imageUrl} alt="" />
+              <div className="min-w-0 flex-1">
+                <a className="block truncate font-medium hover:underline" href={`/san-pham/${product.id}`}>{product.name}</a>
+                <p className="text-xs text-muted">{money(product.price)} · {product.rating ?? 0} sao</p>
+              </div>
+              {action?.(product)}
+            </li>
+          ))}
+        </ol>
+      ) : <Note>{empty}</Note>}
+    </>
+  );
+}
 
 export function MlCurationSection({
   online: onlineProp,
@@ -32,13 +63,9 @@ export function MlCurationSection({
   onChanged?: () => void;
 }) {
   const { toast } = useStore();
-  const [tab, setTab] = useState<CurationTab>("tags");
+  const [tab, setTab] = useState<CurationTab>("bundles");
   const [detectedOnline, setDetectedOnline] = useState<boolean>(onlineProp ?? true);
   const online = onlineProp ?? detectedOnline;
-
-  const [tags, setTags] = useState<AdminTag[]>([]);
-  const [tagsError, setTagsError] = useState<string | null>(null);
-  const [tagsLoading, setTagsLoading] = useState(true);
 
   const [curation, setCuration] = useState<MlCuration | null>(null);
   const [curationError, setCurationError] = useState<string | null>(null);
@@ -46,52 +73,32 @@ export function MlCurationSection({
 
   const [products, setProducts] = useState<Product[]>([]);
   const [productsLoading, setProductsLoading] = useState(true);
+  const [matches, setMatches] = useState<Product[]>([]);
+  const [productSearchError, setProductSearchError] = useState<string | null>(null);
+  const [categories, setCategories] = useState<Category[]>([]);
+  const [categoriesError, setCategoriesError] = useState<string | null>(null);
+  const [categoryId, setCategoryId] = useState<number>();
+  const [bundleGroups, setBundleGroups] = useState<Awaited<ReturnType<typeof api.admin.mlBundleGroups>> | null>(null);
+  const [preview, setPreview] = useState<Preview | null>(null);
+  const [previewError, setPreviewError] = useState<string | null>(null);
+  const [previewVersion, refreshPreview] = useState(0);
 
-  // Tab 1: Tag
-  const [newTagName, setNewTagName] = useState("");
-  const [selectedTagId, setSelectedTagId] = useState<number | null>(null);
-  const [tagProductSearch, setTagProductSearch] = useState("");
-  const [busyTag, setBusyTag] = useState(false);
-  const tagSaveSeqRef = useRef(0);
-
-  // Tab 2: Mua kèm
+  // Tab 1: Mua kèm
   const [bundleSearch, setBundleSearch] = useState("");
   const [bundleProductIds, setBundleProductIds] = useState<number[]>([]);
   const [busyBundle, setBusyBundle] = useState(false);
+  const [editingBundle, setEditingBundle] = useState<string | null>(null);
 
-  // Tab 3: Nổi bật
+  // Tab 2: Nổi bật
   const [minRating, setMinRating] = useState("4.2");
   const [minSoldCount, setMinSoldCount] = useState("3");
   const [featuredSearch, setFeaturedSearch] = useState("");
   const [busyFeatured, setBusyFeatured] = useState(false);
 
-  // Tab 4: Tìm kiếm
+  // Tab 3: Tìm kiếm
   const [sampleText, setSampleText] = useState("");
   const [sampleIntent, setSampleIntent] = useState<MlSearchIntent>("tim_kiem_san_pham");
-  const [keywordText, setKeywordText] = useState("");
-  const [keywordTagSlug, setKeywordTagSlug] = useState("");
   const [busySearch, setBusySearch] = useState(false);
-
-  const loadTags = useCallback(async () => {
-    setTagsLoading(true);
-    try {
-      const res = await api.admin.mlTags();
-      setTags(res.items);
-      setTagsError(null);
-      setSelectedTagId((prev) => {
-        if (prev && res.items.some((t) => t.id === prev)) return prev;
-        return res.items[0]?.id ?? null;
-      });
-      setKeywordTagSlug((prev) => {
-        if (prev && res.items.some((t) => t.slug === prev)) return prev;
-        return res.items[0]?.slug ?? "";
-      });
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không tải được tag."));
-    } finally {
-      setTagsLoading(false);
-    }
-  }, []);
 
   const loadCuration = useCallback(async () => {
     setCurationLoading(true);
@@ -101,6 +108,19 @@ export function MlCurationSection({
       setCurationError(null);
       setMinRating(String(data.featured_rules.min_rating));
       setMinSoldCount(String(data.featured_rules.min_sold_count));
+      const ids = new Set([
+        ...Object.keys(data.featured_rules.overrides),
+        ...data.bundle_samples.flatMap((sample) => [sample.main_product_id, ...sample.companion_product_ids].map(String)),
+      ]);
+      void Promise.allSettled([...ids].map((id) => catalogApi.product(Number(id)))).then((results) => {
+        setProducts((previous) => {
+          const merged = new Map(previous.map((p) => [p.id, p]));
+          results.forEach((result) => {
+            if (result.status === "fulfilled") merged.set(result.value.id, result.value);
+          });
+          return [...merged.values()];
+        });
+      });
     } catch (err) {
       setCurationError(errorMessage(err, "Không tải được dữ liệu dạy gợi ý."));
     } finally {
@@ -108,23 +128,15 @@ export function MlCurationSection({
     }
   }, []);
 
-  const loadProducts = useCallback(async () => {
-    setProductsLoading(true);
-    try {
-      const res = await api.admin.products({ limit: 100, isActive: true });
-      setProducts(res.items);
-    } catch {
-      // bỏ qua
-    } finally {
-      setProductsLoading(false);
-    }
-  }, []);
-
   useEffect(() => {
     queueMicrotask(() => {
-      void loadTags();
       void loadCuration();
-      void loadProducts();
+      void api.admin.categories().then((items) => {
+        setCategories(items);
+        setCategoryId((current) => current ?? items[0]?.id);
+      }).catch(() => {
+        setCategoriesError("Không tải được danh mục.");
+      });
       if (onlineProp === undefined) {
         void api.admin
           .mlStatus()
@@ -132,12 +144,58 @@ export function MlCurationSection({
           .catch(() => setDetectedOnline(false));
       }
     });
-  }, [loadTags, loadCuration, loadProducts, onlineProp]);
+  }, [loadCuration, onlineProp]);
 
-  const selectedTag = useMemo(
-    () => tags.find((t) => t.id === selectedTagId) ?? null,
-    [tags, selectedTagId],
-  );
+  const productQuery = tab === "bundles" ? bundleSearch : featuredSearch;
+  useEffect(() => {
+    if (tab === "search") return;
+    let active = true;
+    const timer = window.setTimeout(async () => {
+      setProductsLoading(true);
+      setProductSearchError(null);
+      try {
+        const { items } = await api.admin.products({ limit: 30, isActive: true, search: productQuery.trim() || undefined });
+        if (!active) return;
+        setMatches(items);
+        setProducts((previous) => {
+          const merged = new Map(previous.map((p) => [p.id, p]));
+          items.forEach((p) => merged.set(p.id, p));
+          return [...merged.values()];
+        });
+      } catch (err) {
+        if (active) {
+          setMatches([]);
+          setProductSearchError(errorMessage(err, "Không tải được sản phẩm."));
+        }
+      } finally {
+        if (active) setProductsLoading(false);
+      }
+    }, 240);
+    return () => { active = false; window.clearTimeout(timer); };
+  }, [productQuery, tab]);
+
+  useEffect(() => {
+    if (tab === "bundles") {
+      let active = true;
+      void api.admin.mlBundleGroups()
+        .then((groups) => { if (active) setBundleGroups(groups); })
+        .catch((err) => { if (active) setPreviewError(errorMessage(err, "Không tải được nhóm mua kèm.")); });
+      return () => { active = false; };
+    }
+    if (tab !== "featured" || !categoryId) return;
+    let active = true;
+    void catalogApi.featured(50, categoryId, true)
+      .then((result) => { if (active) setPreview(result); })
+      .catch((err) => { if (active) setPreviewError(errorMessage(err, "Không tải được gợi ý.")); });
+    return () => { active = false; };
+  }, [tab, categoryId, previewVersion]);
+
+  const resetPreview = () => {
+    setPreview(null);
+    setBundleGroups(null);
+    setPreviewError(null);
+    refreshPreview((version) => version + 1);
+  };
 
   const productMap = useMemo(
     () => new Map(products.map((p) => [String(p.id), p])),
@@ -145,108 +203,16 @@ export function MlCurationSection({
   );
 
   const productLabel = (id: number | string) => {
-    const found = productMap.get(String(id));
+    const found = productMap.get(String(id)) ?? bundleGroups?.flat().find((product) => String(product.id) === String(id));
     return found ? found.name : `#${id}`;
   };
 
-  /* ------------------------------- Tab 1: Tag ------------------------------- */
-  const handleCreateTag = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const trimmed = newTagName.trim();
-    if (!trimmed) return;
-    setBusyTag(true);
-    setTagsError(null);
-    try {
-      const created = await api.admin.createMlTag({ name: trimmed });
-      setTags((prev) => [...prev, created]);
-      setSelectedTagId(created.id);
-      setKeywordTagSlug((prev) => prev || created.slug);
-      setNewTagName("");
-      toast(`Đã tạo tag "${created.name}".`);
-      onChanged?.();
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không tạo được tag."));
-    } finally {
-      setBusyTag(false);
-    }
+  /* ------------------------------ Tab 1: Mua kèm ----------------------------- */
+  const editBundle = (sample: MlBundleSample) => {
+    setEditingBundle(sample.id);
+    setBundleProductIds([sample.main_product_id, ...sample.companion_product_ids].map(Number));
+    setBundleSearch("");
   };
-
-  const handleDeleteTag = async (tag: AdminTag) => {
-    if (!window.confirm(`Xóa tag "${tag.name}"?`)) return;
-    setBusyTag(true);
-    setTagsError(null);
-    try {
-      await api.admin.deleteMlTag(tag.id);
-      setTags((prev) => {
-        const next = prev.filter((t) => t.id !== tag.id);
-        if (selectedTagId === tag.id) setSelectedTagId(next[0]?.id ?? null);
-        return next;
-      });
-      toast(`Đã xóa tag "${tag.name}".`);
-      onChanged?.();
-    } catch (err) {
-      setTagsError(errorMessage(err, "Không xóa được tag."));
-    } finally {
-      setBusyTag(false);
-    }
-  };
-
-  const toggleTagProduct = async (productId: number) => {
-    if (!selectedTag) return;
-    const tagId = selectedTag.id;
-    const prevIds = selectedTag.productIds;
-    const nextIds = prevIds.includes(productId)
-      ? prevIds.filter((id) => id !== productId)
-      : [...prevIds, productId];
-
-    const seq = ++tagSaveSeqRef.current;
-    setTagsError(null);
-    setTags((prev) =>
-      prev.map((t) =>
-        t.id === tagId ? { ...t, productIds: nextIds, productCount: nextIds.length } : t,
-      ),
-    );
-
-    try {
-      const updated = await api.admin.setMlTagProducts(tagId, nextIds);
-      if (tagSaveSeqRef.current === seq) {
-        setTags((prev) => prev.map((t) => (t.id === updated.id ? updated : t)));
-      }
-      onChanged?.();
-    } catch (err) {
-      if (tagSaveSeqRef.current === seq) {
-        setTags((prev) =>
-          prev.map((t) =>
-            t.id === tagId ? { ...t, productIds: prevIds, productCount: prevIds.length } : t,
-          ),
-        );
-      }
-      const message = errorMessage(err, "Không lưu được thay đổi tag.");
-      setTagsError(message);
-      toast(message);
-    }
-  };
-
-  const filteredTagProducts = useMemo(() => {
-    const kw = tagProductSearch.trim().toLowerCase();
-    if (!kw) return products.slice(0, 30);
-    return products
-      .filter(
-        (p) =>
-          p.name.toLowerCase().includes(kw) ||
-          p.brand?.name.toLowerCase().includes(kw) ||
-          p.category?.name.toLowerCase().includes(kw),
-      )
-      .slice(0, 30);
-  }, [products, tagProductSearch]);
-
-  /* ------------------------------ Tab 2: Mua kèm ----------------------------- */
-  const filteredBundleProducts = useMemo(() => {
-    const kw = bundleSearch.trim().toLowerCase();
-    return products
-      .filter((p) => !kw || p.name.toLowerCase().includes(kw))
-      .slice(0, 30);
-  }, [products, bundleSearch]);
 
   const toggleBundleProduct = (id: number) => {
     setBundleProductIds((prev) =>
@@ -260,15 +226,20 @@ export function MlCurationSection({
     setBusyBundle(true);
     setCurationError(null);
     try {
-      const created = await api.admin.addMlBundleSample({
+      const body = {
         main_product_id: bundleProductIds[0],
         companion_product_ids: bundleProductIds.slice(1),
-      });
+      };
+      const saved = editingBundle ? await api.admin.updateMlBundleSample(editingBundle, body) : await api.admin.addMlBundleSample(body);
       setCuration((prev) =>
-        prev ? { ...prev, bundle_samples: [...prev.bundle_samples, created] } : prev,
+        prev ? {
+          ...prev,
+          bundle_samples: editingBundle ? prev.bundle_samples.map((sample) => sample.id === saved.id ? saved : sample) : [...prev.bundle_samples, saved],
+        } : prev,
       );
       setBundleProductIds([]);
-      toast("Đã thêm nhóm mua kèm.");
+      setEditingBundle(null);
+      toast(editingBundle ? "Đã lưu nhóm mua kèm." : "Đã thêm nhóm mua kèm.");
       onChanged?.();
     } catch (err) {
       setCurationError(errorMessage(err, "Không thêm được nhóm mua kèm."));
@@ -296,7 +267,7 @@ export function MlCurationSection({
     }
   };
 
-  /* --------------------------- Tab 3: Nổi bật ------------------------- */
+  /* --------------------------- Tab 2: Nổi bật ------------------------- */
   const handleSaveFeaturedRules = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const ratingVal = Number(minRating);
@@ -343,15 +314,9 @@ export function MlCurationSection({
     }
   };
 
-  const filteredFeaturedProducts = useMemo(() => {
-    const kw = featuredSearch.trim().toLowerCase();
-    if (!kw) return products.slice(0, 30);
-    return products.filter((p) => p.name.toLowerCase().includes(kw)).slice(0, 30);
-  }, [products, featuredSearch]);
-
   const overrideEntries = Object.entries(curation?.featured_rules.overrides ?? {});
 
-  /* ---------------------------- Tab 4: Tìm kiếm -------------------------- */
+  /* ---------------------------- Tab 3: Tìm kiếm -------------------------- */
   const handleAddSearchSample = async (event: FormEvent<HTMLFormElement>) => {
     event.preventDefault();
     const trimmed = sampleText.trim();
@@ -395,63 +360,16 @@ export function MlCurationSection({
     }
   };
 
-  const handleAddKeywordTag = async (event: FormEvent<HTMLFormElement>) => {
-    event.preventDefault();
-    const kw = keywordText.trim();
-    const slug = keywordTagSlug.trim();
-    if (!kw || !slug) return;
-    setBusySearch(true);
-    setCurationError(null);
-    try {
-      const created = await api.admin.addMlKeywordTag({ keyword: kw, tag_slug: slug });
-      setCuration((prev) =>
-        prev ? { ...prev, keyword_tags: [...prev.keyword_tags, created] } : prev,
-      );
-      setKeywordText("");
-      toast("Đã thêm liên kết.");
-      onChanged?.();
-    } catch (err) {
-      setCurationError(errorMessage(err, "Không thêm được liên kết."));
-    } finally {
-      setBusySearch(false);
-    }
-  };
-
-  const handleDeleteKeywordTag = async (id: string) => {
-    setBusySearch(true);
-    setCurationError(null);
-    try {
-      await api.admin.deleteMlKeywordTag(id);
-      setCuration((prev) =>
-        prev
-          ? { ...prev, keyword_tags: prev.keyword_tags.filter((k) => k.id !== id) }
-          : prev,
-      );
-      toast("Đã xóa.");
-      onChanged?.();
-    } catch (err) {
-      setCurationError(errorMessage(err, "Không xóa được."));
-    } finally {
-      setBusySearch(false);
-    }
-  };
-
-  const tagNameBySlug = useMemo(
-    () => new Map(tags.map((t) => [t.slug, t.name])),
-    [tags],
-  );
-
   return (
     <section
       aria-label="Dạy gợi ý"
-      className="space-y-4 rounded-card border border-line bg-bg p-5"
+      className="min-w-0 space-y-4 rounded-card border border-line bg-bg p-4 sm:p-5"
     >
-      <div className="flex flex-wrap items-center justify-between gap-3 border-b border-line pb-3">
+      <div className="flex flex-col items-stretch gap-3 border-b border-line pb-3 sm:flex-row sm:flex-wrap sm:items-center sm:justify-between">
         <h2 className="text-lg font-semibold">Dạy gợi ý</h2>
         <div role="tablist" aria-label="Nhóm dạy gợi ý" className="flex flex-wrap gap-1.5">
           {(
             [
-              { id: "tags", label: "Tag" },
               { id: "bundles", label: "Mua kèm" },
               { id: "featured", label: "Nổi bật" },
               { id: "search", label: "Tìm kiếm" },
@@ -464,8 +382,13 @@ export function MlCurationSection({
                 type="button"
                 role="tab"
                 aria-selected={active}
-                onClick={() => setTab(item.id)}
-                className={`rounded-btn px-3.5 py-1.5 text-sm font-medium transition-colors ${
+                onClick={() => {
+                  if (item.id !== tab) {
+                    setTab(item.id);
+                    resetPreview();
+                  }
+                }}
+                className={`whitespace-nowrap rounded-btn px-3.5 py-1.5 text-sm font-medium transition-colors ${
                   active
                     ? "bg-accent text-accent-text"
                     : "border border-line bg-bg text-ink hover:bg-subtle"
@@ -478,394 +401,377 @@ export function MlCurationSection({
         </div>
       </div>
 
-      {/* Tab 1: Tag */}
-      {tab === "tags" ? (
-        <div className="space-y-4">
-          <form onSubmit={handleCreateTag} className="flex flex-wrap gap-2">
-            <div className="min-w-[200px] flex-1">
-              <TextInput
-                value={newTagName}
-                onChange={(e) => setNewTagName(e.target.value)}
-                placeholder="Tên tag mới…"
-                aria-label="Tên tag mới"
-                disabled={busyTag}
-              />
-            </div>
-            <Button type="submit" disabled={busyTag || !newTagName.trim()}>
-              Thêm
-            </Button>
-          </form>
-
-          <ErrorNote message={tagsError} />
-
-          {tagsLoading ? (
-            <Note>Đang tải…</Note>
-          ) : tags.length === 0 ? (
-            <Note>Chưa có tag nào.</Note>
-          ) : (
-            <div className="grid gap-4 lg:grid-cols-[320px_minmax(0,1fr)]">
-              <ul className="space-y-1.5 rounded-card border border-line bg-subtle/40 p-2.5">
-                {tags.map((tag) => {
-                  const active = tag.id === selectedTagId;
-                  return (
-                    <li
-                      key={tag.id}
-                      className={`flex items-center justify-between gap-2 rounded-btn px-3 py-2 text-sm ${
-                        active ? "bg-accent-soft font-medium text-accent" : "bg-bg hover:bg-subtle"
-                      }`}
-                    >
-                      <button
-                        type="button"
-                        onClick={() => setSelectedTagId(tag.id)}
-                        className="min-w-0 flex-1 truncate text-left"
-                      >
-                        {tag.name}{" "}
-                        <span className="text-xs text-muted">({tag.productCount})</span>
-                      </button>
-                      <button
-                        type="button"
-                        onClick={() => void handleDeleteTag(tag)}
-                        disabled={busyTag}
-                        className="shrink-0 text-xs text-danger hover:underline disabled:opacity-50"
-                        aria-label={`Xóa tag ${tag.name}`}
-                      >
-                        Xóa
-                      </button>
-                    </li>
-                  );
-                })}
-              </ul>
-
-              <div className="space-y-3 rounded-card border border-line p-4">
-                {selectedTag ? (
-                  <>
-                    <h3 className="text-sm font-semibold">
-                      {selectedTag.name} ({selectedTag.productIds.length})
-                    </h3>
-
-                    <TextInput
-                      value={tagProductSearch}
-                      onChange={(e) => setTagProductSearch(e.target.value)}
-                      placeholder="Tìm sản phẩm…"
-                      aria-label="Tìm sản phẩm cho tag"
-                    />
-
-                    {productsLoading ? (
-                      <Note>Đang tải…</Note>
-                    ) : (
-                      <div className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
-                        {filteredTagProducts.map((product) => {
-                          const checked = selectedTag.productIds.includes(product.id);
-                          return (
-                            <label
-                              key={product.id}
-                              className={`flex cursor-pointer items-center gap-3 rounded-btn border px-3 py-2 text-sm ${
-                                checked
-                                  ? "border-accent/50 bg-accent-soft/40"
-                                  : "border-line bg-bg hover:bg-subtle/60"
-                              }`}
-                            >
-                              <input
-                                type="checkbox"
-                                checked={checked}
-                                onChange={() => void toggleTagProduct(product.id)}
-                                className="size-4 accent-accent"
-                              />
-                              <Thumb src={product.imageUrl} alt={product.name} />
-                              <div className="min-w-0 flex-1">
-                                <p className="truncate font-medium">{product.name}</p>
-                                <p className="text-xs text-muted">{money(product.price)}</p>
-                              </div>
-                            </label>
-                          );
-                        })}
-                      </div>
-                    )}
-                  </>
-                ) : (
-                  <Note>Chọn một tag.</Note>
-                )}
-              </div>
-            </div>
-          )}
-        </div>
-      ) : null}
-
-      {/* Tab 2: Mua kèm */}
+      {/* Tab 1: Mua kèm */}
       {tab === "bundles" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
           <ErrorNote message={curationError} />
 
-          <form
-            onSubmit={handleAddBundle}
-            className="space-y-3 rounded-card border border-line bg-subtle/30 p-4"
-          >
-            <div className="flex flex-wrap items-center justify-between gap-2">
-              <span className="text-sm font-semibold">
-                Nhóm mua kèm ({bundleProductIds.length} sản phẩm)
-              </span>
-              <Button
-                type="submit"
-                size="sm"
-                disabled={!online || busyBundle || bundleProductIds.length < 2}
-              >
-                {busyBundle ? "Đang thêm…" : "Thêm nhóm"}
-              </Button>
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-subtle/30 p-4 lg:min-h-0 lg:[contain:size]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">Các nhóm mua kèm đang dùng</h3>
+                <Button size="sm" variant="ghost" onClick={resetPreview}>Tải lại</Button>
+              </div>
+              <ErrorNote message={previewError} />
+              {bundleGroups ? (bundleGroups.length ? (
+                <ul className="max-h-[480px] space-y-2 overflow-y-auto pr-1 lg:min-h-0 lg:max-h-none lg:flex-1">
+                  {bundleGroups.map((group, index) => (
+                    <li key={group.map((product) => product.id).join("-")}>
+                      <details className="group rounded-btn border border-line bg-bg">
+                        <summary className="flex min-h-11 cursor-pointer list-none items-center justify-between gap-2 px-3 py-2 text-sm font-medium [&::-webkit-details-marker]:hidden">
+                          Mẫu {index + 1}
+                          <svg aria-hidden="true" viewBox="0 0 16 16" fill="none"
+                            className="size-4 shrink-0 origin-center text-muted transition-transform group-open:rotate-180 motion-reduce:transition-none">
+                            <path d="m4 6 4 4 4-4" stroke="currentColor" strokeWidth="1.5" strokeLinecap="round" strokeLinejoin="round" />
+                          </svg>
+                        </summary>
+                        <ul className="space-y-2 border-t border-line p-3">
+                          {group.map((product) => (
+                            <li key={product.id} className="flex min-w-0 items-center gap-2">
+                              <Thumb src={product.imageUrl} alt="" />
+                              <a href={`/san-pham/${product.id}`} className="min-w-0 text-sm font-medium hover:underline">{product.name}</a>
+                            </li>
+                          ))}
+                        </ul>
+                      </details>
+                    </li>
+                  ))}
+                </ul>
+              ) : <Note>Mô hình hiện chưa có nhóm mua kèm.</Note>) : !previewError ? <Note>Đang tải…</Note> : null}
             </div>
-
-            {bundleProductIds.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {bundleProductIds.map((pid) => (
-                  <span
-                    key={pid}
-                    className="inline-flex items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent"
-                  >
-                    <span className="max-w-[260px] truncate">{productLabel(pid)}</span>
-                    <button
-                      type="button"
-                      onClick={() => toggleBundleProduct(pid)}
-                      aria-label={`Bỏ ${productLabel(pid)}`}
-                      className="text-accent/80 hover:text-accent"
-                    >
-                      ×
-                    </button>
+            <div className="min-w-0 space-y-4 rounded-card border border-line bg-subtle/30 p-4">
+              <form
+                id="bundle-teaching-form"
+                onSubmit={handleAddBundle}
+                className="min-w-0 space-y-3"
+              >
+                <div className="flex flex-wrap items-center justify-between gap-2">
+                  <span className="min-w-0 text-sm font-semibold">
+                    {editingBundle ? "Chỉnh nhóm đã dạy" : "Dạy nhóm mua kèm"} ({bundleProductIds.length} sản phẩm)
                   </span>
-                ))}
-              </div>
-            ) : null}
-
-            <TextInput
-              value={bundleSearch}
-              onChange={(e) => setBundleSearch(e.target.value)}
-              placeholder="Tìm sản phẩm…"
-              aria-label="Tìm sản phẩm cho nhóm mua kèm"
-            />
-
-            {productsLoading ? (
-              <Note>Đang tải…</Note>
-            ) : (
-              <div className="grid max-h-[480px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
-                {filteredBundleProducts.map((p) => {
-                  const checked = bundleProductIds.includes(p.id);
-                  return (
-                    <label
-                      key={p.id}
-                      className={`flex cursor-pointer items-center gap-2.5 rounded-btn border px-3 py-2 text-sm ${
-                        checked
-                          ? "border-accent/50 bg-accent-soft/40"
-                          : "border-line bg-bg hover:bg-subtle/60"
-                      }`}
-                    >
-                      <input
-                        type="checkbox"
-                        checked={checked}
-                        onChange={() => toggleBundleProduct(p.id)}
-                        className="size-4 accent-accent"
-                      />
-                      <Thumb src={p.imageUrl} alt={p.name} />
-                      <div className="min-w-0 flex-1">
-                        <p className="truncate font-medium">{p.name}</p>
-                        <p className="text-xs text-muted">{money(p.price)}</p>
-                      </div>
-                    </label>
-                  );
-                })}
-              </div>
-            )}
-          </form>
-
-          {curationLoading ? (
-            <Note>Đang tải…</Note>
-          ) : curation?.bundle_samples.length ? (
-            <ul className="space-y-2">
-              {curation.bundle_samples.map((sample) => {
-                const groupIds = [sample.main_product_id, ...sample.companion_product_ids];
-                return (
-                  <li
-                    key={sample.id}
-                    className="flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line px-4 py-2.5 text-sm"
+                  <Button
+                    type="submit"
+                    size="sm"
+                    className="shrink-0"
+                    disabled={!online || busyBundle || bundleProductIds.length < 2}
                   >
-                    <div className="flex flex-wrap gap-1.5">
-                      {groupIds.map((pid, idx) => (
-                        <span
-                          key={`${sample.id}-${pid}-${idx}`}
-                          className="rounded-full border border-line bg-subtle px-3 py-1 text-xs font-medium text-ink"
+                    {busyBundle ? "Đang lưu…" : editingBundle ? "Lưu nhóm" : "Thêm nhóm"}
+                  </Button>
+                </div>
+
+                {bundleProductIds.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {bundleProductIds.map((pid, index) => (
+                      <span
+                        key={pid}
+                        className="inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border border-accent/30 bg-accent-soft px-3 py-1 text-xs font-medium text-accent"
+                      >
+                        <span className="min-w-0 truncate">{index === 0 ? "Chính · " : "Mua kèm · "}{productLabel(pid)}</span>
+                        {index > 0 ? (
+                          <button type="button" className="shrink-0 underline" onClick={() => setBundleProductIds((ids) => [pid, ...ids.filter((id) => id !== pid)])}>
+                            Đặt làm chính
+                          </button>
+                        ) : null}
+                        <button
+                          type="button"
+                          onClick={() => toggleBundleProduct(pid)}
+                          aria-label={`Bỏ ${productLabel(pid)}`}
+                          className="shrink-0 text-accent/80 hover:text-accent"
                         >
-                          {productLabel(pid)}
-                        </span>
-                      ))}
-                    </div>
-                    <button
-                      type="button"
-                      disabled={busyBundle}
-                      onClick={() => void handleDeleteBundle(sample.id)}
-                      className="shrink-0 text-xs text-danger hover:underline disabled:opacity-50"
-                    >
-                      Xóa
-                    </button>
-                  </li>
-                );
-              })}
-            </ul>
-          ) : (
-            <Note>Chưa có nhóm mua kèm.</Note>
-          )}
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
+                {editingBundle ? (
+                  <Button type="button" size="sm" variant="ghost" disabled={busyBundle} onClick={() => { setEditingBundle(null); setBundleProductIds([]); }}>
+                    Hủy chỉnh sửa
+                  </Button>
+                ) : null}
+
+                <TextInput
+                  value={bundleSearch}
+                  onChange={(e) => setBundleSearch(e.target.value)}
+                  placeholder="Tìm sản phẩm…"
+                  aria-label="Tìm sản phẩm cho nhóm mua kèm"
+                />
+                <ErrorNote message={productSearchError} />
+
+                {productsLoading ? (
+                  <Note>Đang tải…</Note>
+                ) : (
+                  <div className="grid max-h-[380px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
+                    {matches.map((p) => {
+                      const checked = bundleProductIds.includes(p.id);
+                      return (
+                        <div
+                          key={p.id}
+                          className={`flex min-w-0 cursor-pointer items-center gap-2.5 rounded-btn border px-3 py-2 text-sm ${
+                            checked
+                              ? "border-accent/50 bg-accent-soft/40"
+                              : "border-line bg-bg hover:bg-subtle/60"
+                          }`}
+                        >
+                          <input
+                            type="checkbox"
+                            checked={checked}
+                            aria-label={`Chọn ${p.name}`}
+                            onChange={() => toggleBundleProduct(p.id)}
+                            className="size-4 shrink-0 accent-accent"
+                          />
+                          <Thumb src={p.imageUrl} alt={p.name} />
+                          <div className="min-w-0 flex-1">
+                            <p className="truncate font-medium">{p.name}</p>
+                            <p className="text-xs text-muted">{money(p.price)}</p>
+                          </div>
+                        </div>
+                      );
+                    })}
+                  </div>
+                )}
+              </form>
+
+              <h3 className="text-sm font-semibold">Nhóm đã dạy</h3>
+              {curationLoading ? (
+                <Note>Đang tải…</Note>
+              ) : curation?.bundle_samples.length ? (
+                <ul className="max-h-[480px] space-y-2 overflow-y-auto pr-1">
+                  {curation.bundle_samples.map((sample) => {
+                    const groupIds = [sample.main_product_id, ...sample.companion_product_ids];
+                    return (
+                      <li
+                        key={sample.id}
+                        className="flex flex-wrap items-center justify-between gap-3 rounded-btn border border-line px-3.5 py-2.5 text-sm sm:px-4"
+                      >
+                        <div className="flex min-w-0 flex-1 flex-wrap gap-1.5">
+                          {groupIds.map((pid, idx) => (
+                            <span
+                              key={`${sample.id}-${pid}-${idx}`}
+                              className="max-w-full truncate rounded-full border border-line bg-subtle px-3 py-1 text-xs font-medium text-ink"
+                            >
+                              {idx === 0 ? "Chính · " : "Mua kèm · "}{productLabel(pid)}
+                            </span>
+                          ))}
+                        </div>
+                        <Button type="button" size="sm" variant="ghost" disabled={!online || busyBundle} onClick={() => {
+                          editBundle(sample);
+                          document.getElementById("bundle-teaching-form")?.scrollIntoView({ block: "start" });
+                        }}>
+                          Sửa nhóm
+                        </Button>
+                        <button
+                          type="button"
+                          disabled={busyBundle}
+                          onClick={() => void handleDeleteBundle(sample.id)}
+                          className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
+                        >
+                          Xóa
+                        </button>
+                      </li>
+                    );
+                  })}
+                </ul>
+              ) : (
+                <Note>Chưa có nhóm mua kèm.</Note>
+              )}
+            </div>
+          </div>
         </div>
       ) : null}
 
-      {/* Tab 3: Nổi bật */}
+      {/* Tab 2: Nổi bật */}
       {tab === "featured" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
           <ErrorNote message={curationError} />
 
-          <form
-            onSubmit={handleSaveFeaturedRules}
-            className="grid gap-3 rounded-card border border-line bg-subtle/30 p-4 sm:grid-cols-[1fr_1fr_auto] sm:items-end"
-          >
-            <Field label="Sao tối thiểu">
-              <TextInput
-                type="number"
-                min="0"
-                max="5"
-                step="0.1"
-                value={minRating}
-                disabled={!online || busyFeatured}
-                onChange={(e) => setMinRating(e.target.value)}
-              />
-            </Field>
-            <Field label="Lượt bán tối thiểu">
-              <TextInput
-                type="number"
-                min="0"
-                step="1"
-                value={minSoldCount}
-                disabled={!online || busyFeatured}
-                onChange={(e) => setMinSoldCount(e.target.value)}
-              />
-            </Field>
-            <Button type="submit" disabled={!online || busyFeatured}>
-              {busyFeatured ? "Đang lưu…" : "Lưu"}
-            </Button>
-          </form>
-
-          <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
-            {overrideEntries.length > 0 ? (
-              <div className="flex flex-wrap gap-1.5">
-                {overrideEntries.map(([pid, isFeatured]) => (
-                  <span
-                    key={pid}
-                    className={`inline-flex items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
-                      isFeatured
-                        ? "border-accent/30 bg-accent-soft text-accent"
-                        : "border-line bg-bg text-muted"
-                    }`}
-                  >
-                    <span className="max-w-[240px] truncate">
-                      {isFeatured ? "★ " : "Ẩn: "}
-                      {productLabel(pid)}
-                    </span>
-                    <button
-                      type="button"
-                      disabled={!online || busyFeatured}
-                      onClick={() => void handleFeaturedOverride(pid, null)}
-                      aria-label={`Bỏ ${productLabel(pid)}`}
-                      className="opacity-75 hover:opacity-100"
-                    >
-                      ×
-                    </button>
-                  </span>
-                ))}
+          <div className="grid grid-cols-1 gap-4 lg:grid-cols-2">
+            <div className="flex min-w-0 flex-col gap-3 rounded-card border border-line bg-subtle/30 p-4 lg:min-h-0 lg:[contain:size]">
+              <div className="flex flex-wrap items-center justify-between gap-2">
+                <h3 className="text-sm font-semibold">Sản phẩm nổi bật đang dùng</h3>
+                <Button size="sm" variant="ghost" disabled={!categoryId} onClick={resetPreview}>Tải lại</Button>
               </div>
-            ) : null}
+              <Field label="Danh mục">
+                <Select value={categoryId ?? ""} onChange={(event) => {
+                  setCategoryId(Number(event.target.value) || undefined);
+                  resetPreview();
+                }}>
+                  <option value="">Chọn danh mục</option>
+                  {categories.map((category) => <option key={category.id} value={category.id}>{category.name}</option>)}
+                </Select>
+              </Field>
+              <ErrorNote message={previewError} />
+              <ErrorNote message={categoriesError} />
+              {categoryId && (preview ? <PreviewList preview={preview} empty="Danh mục này chưa có kết quả nổi bật." action={(product) => {
+                const override = curation?.featured_rules.overrides[String(product.id)];
+                return (
+                  <Button type="button" size="sm" variant="ghost" disabled={!online || busyFeatured || !curation}
+                    onClick={() => void handleFeaturedOverride(product.id, override === false ? null : false)}>
+                    {override === false ? "Bỏ ẩn" : "Ẩn"}
+                  </Button>
+                );
+              }} />
+                : !previewError ? <Note>Đang tải…</Note> : null)}
+            </div>
+            <div className="min-w-0 space-y-4 rounded-card border border-line bg-subtle/30 p-4">
+              <div>
+                <h3 className="text-sm font-semibold">Quy tắc dạy nổi bật</h3>
+              </div>
+              <form
+                onSubmit={handleSaveFeaturedRules}
+                className="grid gap-3 sm:grid-cols-[minmax(0,1fr)_minmax(0,1fr)_auto] sm:items-end"
+              >
+                <Field label="Sao tối thiểu">
+                  <TextInput
+                    type="number"
+                    min="0"
+                    max="5"
+                    step="0.1"
+                    value={minRating}
+                    disabled={!online || busyFeatured}
+                    onChange={(e) => setMinRating(e.target.value)}
+                  />
+                </Field>
+                <Field label="Lượt bán tối thiểu">
+                  <TextInput
+                    type="number"
+                    min="0"
+                    step="1"
+                    value={minSoldCount}
+                    disabled={!online || busyFeatured}
+                    onChange={(e) => setMinSoldCount(e.target.value)}
+                  />
+                </Field>
+                <Button type="submit" className="w-full sm:w-auto" disabled={!online || busyFeatured}>
+                  {busyFeatured ? "Đang lưu…" : "Lưu"}
+                </Button>
+              </form>
 
-            <TextInput
-              value={featuredSearch}
-              onChange={(e) => setFeaturedSearch(e.target.value)}
-              placeholder="Tìm sản phẩm để ghim hoặc ẩn…"
-              aria-label="Tìm sản phẩm nổi bật"
-            />
+              <div className="min-w-0 space-y-3 border-t border-line pt-4">
+                {overrideEntries.length > 0 ? (
+                  <div className="flex flex-wrap gap-1.5">
+                    {overrideEntries.map(([pid, isFeatured]) => (
+                      <span
+                        key={pid}
+                        className={`inline-flex max-w-full min-w-0 items-center gap-1.5 rounded-full border px-3 py-1 text-xs font-medium ${
+                          isFeatured
+                            ? "border-accent/30 bg-accent-soft text-accent"
+                            : "border-line bg-bg text-muted"
+                        }`}
+                      >
+                        <span className="min-w-0 truncate">
+                          {isFeatured ? "★ " : "Ẩn: "}
+                          {productLabel(pid)}
+                        </span>
+                        <button
+                          type="button"
+                          disabled={!online || busyFeatured}
+                          onClick={() => void handleFeaturedOverride(pid, null)}
+                          aria-label={`Bỏ ${productLabel(pid)}`}
+                          className="shrink-0 opacity-75 hover:opacity-100"
+                        >
+                          ×
+                        </button>
+                      </span>
+                    ))}
+                  </div>
+                ) : null}
 
-            {productsLoading ? (
-              <Note>Đang tải…</Note>
-            ) : (
-              <div className="grid max-h-[480px] gap-1.5 overflow-y-auto pr-1 sm:grid-cols-2">
-                {filteredFeaturedProducts.map((p) => {
-                  const currentOverride = curation?.featured_rules.overrides?.[String(p.id)];
-                  return (
-                    <div
-                      key={p.id}
-                      className={`flex items-center justify-between gap-2 rounded-btn border px-3 py-2 text-sm ${
-                        currentOverride === true
-                          ? "border-accent/50 bg-accent-soft/40"
-                          : "border-line bg-bg"
-                      }`}
-                    >
-                      <div className="flex min-w-0 items-center gap-2.5">
-                        <Thumb src={p.imageUrl} alt={p.name} />
-                        <div className="min-w-0">
-                          <p className="truncate font-medium">{p.name}</p>
-                          <p className="text-xs text-muted">{money(p.price)}</p>
+                <TextInput
+                  value={featuredSearch}
+                  onChange={(e) => setFeaturedSearch(e.target.value)}
+                  placeholder="Tìm sản phẩm để ghim hoặc ẩn…"
+                  aria-label="Tìm sản phẩm nổi bật"
+                />
+                <ErrorNote message={productSearchError} />
+
+                {productsLoading ? (
+                  <Note>Đang tải…</Note>
+                ) : (
+                  <div className="grid max-h-[380px] grid-cols-1 gap-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
+                    {matches.map((p) => {
+                      const currentOverride = curation?.featured_rules.overrides?.[String(p.id)];
+                      return (
+                        <div
+                          key={p.id}
+                          className={`flex min-w-0 flex-col gap-2.5 rounded-btn border px-3 py-2.5 text-sm sm:flex-row sm:items-center sm:justify-between ${
+                            currentOverride === true
+                              ? "border-accent/50 bg-accent-soft/40"
+                              : "border-line bg-bg"
+                          }`}
+                        >
+                          <div className="flex min-w-0 items-center gap-2.5">
+                            <Thumb src={p.imageUrl} alt={p.name} />
+                            <div className="min-w-0 flex-1">
+                              <p className="truncate font-medium">{p.name}</p>
+                              <p className="text-xs text-muted">{money(p.price)} · {p.rating ?? 0} sao</p>
+                              <Pill tone={currentOverride === true ? "ok" : "neutral"}>
+                                {currentOverride === true ? "Đã ghim" : currentOverride === false ? "Đã ẩn" : "Theo quy tắc"}
+                              </Pill>
+                            </div>
+                          </div>
+                          <div className="grid grid-cols-2 gap-1.5 sm:flex sm:shrink-0 sm:items-center">
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={currentOverride === true ? "primary" : "ghost"}
+                              disabled={!online || busyFeatured}
+                              onClick={() =>
+                                void handleFeaturedOverride(
+                                  p.id,
+                                  currentOverride === true ? null : true,
+                                )
+                              }
+                            >
+                              {currentOverride === true ? "Bỏ ghim" : "Ghim"}
+                            </Button>
+                            <Button
+                              type="button"
+                              size="sm"
+                              variant={currentOverride === false ? "dark" : "ghost"}
+                              disabled={!online || busyFeatured}
+                              onClick={() =>
+                                void handleFeaturedOverride(
+                                  p.id,
+                                  currentOverride === false ? null : false,
+                                )
+                              }
+                            >
+                              {currentOverride === false ? "Bỏ ẩn" : "Ẩn"}
+                            </Button>
+                          </div>
                         </div>
-                      </div>
-                      <div className="flex shrink-0 items-center gap-1.5">
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={currentOverride === true ? "primary" : "ghost"}
-                          disabled={!online || busyFeatured}
-                          onClick={() =>
-                            void handleFeaturedOverride(
-                              p.id,
-                              currentOverride === true ? null : true,
-                            )
-                          }
-                        >
-                          Nổi bật
-                        </Button>
-                        <Button
-                          type="button"
-                          size="sm"
-                          variant={currentOverride === false ? "dark" : "ghost"}
-                          disabled={!online || busyFeatured}
-                          onClick={() =>
-                            void handleFeaturedOverride(
-                              p.id,
-                              currentOverride === false ? null : false,
-                            )
-                          }
-                        >
-                          Ẩn
-                        </Button>
-                      </div>
-                    </div>
-                  );
-                })}
+                      );
+                    })}
+                  </div>
+                )}
               </div>
-            )}
+            </div>
           </div>
         </div>
       ) : null}
 
-      {/* Tab 4: Tìm kiếm */}
+      {/* Tab 3: Tìm kiếm */}
       {tab === "search" ? (
         <div className="space-y-4">
           {!online ? <Note>AI đang ở chế độ dự phòng.</Note> : null}
           <ErrorNote message={curationError} />
 
-          <div className="grid gap-4 lg:grid-cols-2">
-            <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
+          <div className="grid gap-4">
+            <div className="min-w-0 space-y-3 rounded-card border border-line bg-subtle/30 p-3.5 sm:p-4">
               <h3 className="text-sm font-semibold">Câu tìm kiếm mẫu</h3>
               <form
                 onSubmit={handleAddSearchSample}
-                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_160px_auto]"
+                className="grid grid-cols-1 gap-2 sm:grid-cols-[minmax(0,1fr)_165px_auto] lg:grid-cols-[minmax(0,1fr)_auto] xl:grid-cols-[minmax(0,1fr)_165px_auto]"
               >
                 <TextInput
                   value={sampleText}
                   onChange={(e) => setSampleText(e.target.value)}
                   placeholder="VD: chuột không dây dưới 1 triệu"
                   aria-label="Câu tìm kiếm mẫu"
+                  className="lg:col-span-2 xl:col-span-1"
                   disabled={!online || busySearch}
                 />
                 <Select
@@ -877,20 +783,24 @@ export function MlCurationSection({
                   <option value="tim_kiem_san_pham">Tìm sản phẩm</option>
                   <option value="ngoai_pham_vi">Ngoài phạm vi</option>
                 </Select>
-                <Button type="submit" disabled={!online || busySearch || !sampleText.trim()}>
+                <Button
+                  type="submit"
+                  className="w-full sm:w-auto"
+                  disabled={!online || busySearch || !sampleText.trim()}
+                >
                   Thêm
                 </Button>
               </form>
 
               {curation?.search_samples.length ? (
-                <ul className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
+                <ul className="max-h-[380px] space-y-1.5 overflow-y-auto pr-1 sm:max-h-[480px]">
                   {curation.search_samples.map((item) => (
                     <li
                       key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
+                      className="flex items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
                     >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span>“{item.text}”</span>
+                      <div className="flex min-w-0 flex-1 flex-wrap items-center gap-2">
+                        <span className="min-w-0 break-words">“{item.text}”</span>
                         <Pill tone={item.intent === "tim_kiem_san_pham" ? "ok" : "neutral"}>
                           {item.intent === "tim_kiem_san_pham" ? "Tìm sản phẩm" : "Ngoài phạm vi"}
                         </Pill>
@@ -899,7 +809,7 @@ export function MlCurationSection({
                         type="button"
                         disabled={busySearch}
                         onClick={() => void handleDeleteSearchSample(item.id)}
-                        className="text-xs text-danger hover:underline"
+                        className="shrink-0 px-2 py-1 text-xs text-danger hover:underline disabled:opacity-50"
                       >
                         Xóa
                       </button>
@@ -908,71 +818,6 @@ export function MlCurationSection({
                 </ul>
               ) : (
                 <Note>Chưa có mẫu nào.</Note>
-              )}
-            </div>
-
-            <div className="space-y-3 rounded-card border border-line bg-subtle/30 p-4">
-              <h3 className="text-sm font-semibold">Từ khóa → Tag</h3>
-              <form
-                onSubmit={handleAddKeywordTag}
-                className="grid gap-2 sm:grid-cols-[minmax(0,1fr)_180px_auto]"
-              >
-                <TextInput
-                  value={keywordText}
-                  onChange={(e) => setKeywordText(e.target.value)}
-                  placeholder="Từ khóa (VD: văn phòng, fps)…"
-                  aria-label="Từ khóa"
-                  disabled={!online || busySearch || tags.length === 0}
-                />
-                <Select
-                  aria-label="Chọn tag"
-                  value={keywordTagSlug}
-                  disabled={!online || busySearch || tags.length === 0}
-                  onChange={(e) => setKeywordTagSlug(e.target.value)}
-                >
-                  {tags.length === 0 ? (
-                    <option value="">Chưa có tag</option>
-                  ) : (
-                    tags.map((tag) => (
-                      <option key={tag.id} value={tag.slug}>
-                        {tag.name}
-                      </option>
-                    ))
-                  )}
-                </Select>
-                <Button
-                  type="submit"
-                  disabled={!online || busySearch || !keywordText.trim() || !keywordTagSlug}
-                >
-                  Thêm
-                </Button>
-              </form>
-
-              {curation?.keyword_tags.length ? (
-                <ul className="max-h-[480px] space-y-1.5 overflow-y-auto pr-1">
-                  {curation.keyword_tags.map((item) => (
-                    <li
-                      key={item.id}
-                      className="flex flex-wrap items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3.5 py-2 text-sm"
-                    >
-                      <div className="flex flex-wrap items-center gap-2">
-                        <span className="font-medium">“{item.keyword}”</span>
-                        <span className="text-muted">→</span>
-                        <Pill tone="ok">{tagNameBySlug.get(item.tag_slug) ?? item.tag_slug}</Pill>
-                      </div>
-                      <button
-                        type="button"
-                        disabled={busySearch}
-                        onClick={() => void handleDeleteKeywordTag(item.id)}
-                        className="text-xs text-danger hover:underline"
-                      >
-                        Xóa
-                      </button>
-                    </li>
-                  ))}
-                </ul>
-              ) : (
-                <Note>Chưa có liên kết nào.</Note>
               )}
             </div>
           </div>

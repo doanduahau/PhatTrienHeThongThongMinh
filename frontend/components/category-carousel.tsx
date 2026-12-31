@@ -45,7 +45,12 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
   }, []);
 
   useEffect(() => {
-    measure();
+    const raf = requestAnimationFrame(measure);
+    window.addEventListener("resize", measure);
+    return () => {
+      cancelAnimationFrame(raf);
+      window.removeEventListener("resize", measure);
+    };
   }, [measure]);
 
   const nudge = (direction: 1 | -1) => {
@@ -60,7 +65,7 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
   const scrollable = !(edge.start && edge.end);
 
   return (
-    <section className="py-12 lg:py-16" aria-labelledby="category-heading">
+    <section className="py-10 sm:py-12 lg:py-16" aria-labelledby="category-heading">
       <Container>
         <SectionHeader
           id="category-heading"
@@ -79,18 +84,18 @@ export function CategoryCarousel({ categories }: { categories: Category[] }) {
         <ul
           ref={listRef}
           onScroll={measure}
-          className="flex snap-x gap-4 overflow-x-auto pb-1 [justify-content:safe_center]"
+          className="flex snap-x gap-3 overflow-x-auto scrollbar-hover pb-2 [justify-content:safe_center] sm:gap-4"
         >
           {categories.map((category) => (
-            <li key={category.id} className="w-36 shrink-0 snap-start list-none sm:w-44 lg:w-52">
+            <li key={category.id} className="w-32 shrink-0 snap-start list-none min-[360px]:w-36 sm:w-44 lg:w-52">
               <Link
                 href={`/danh-muc/${category.slug}`}
-                className="group flex flex-col gap-3"
+                className="group flex flex-col gap-2.5 sm:gap-3"
               >
                 <span className="flex aspect-[4/3] items-center justify-center rounded-card bg-subtle transition-colors group-hover:bg-line">
-                  <CategoryArt slug={category.slug} className="size-12 text-ink" />
+                  <CategoryArt slug={category.slug} className="size-10 text-ink sm:size-12" />
                 </span>
-                <span className="font-medium leading-snug group-hover:text-accent">
+                <span className="text-sm font-medium leading-snug group-hover:text-accent sm:text-base">
                   {category.name}
                 </span>
               </Link>

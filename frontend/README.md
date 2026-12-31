@@ -39,7 +39,7 @@ Biến môi trường (`.env.local`, xem `.env.example`):
 | `/san-pham` | Tất cả sản phẩm + bộ lọc (hãng, sort, tìm thường / tìm hiểu câu `smart=1`) | Server, searchParams |
 | `/danh-muc/[slug]` | Listing một danh mục hoặc trang nhóm (`gaming-gear`, `office-gear`) | Server, searchParams |
 | `/san-pham/[id]` | Chi tiết + thông số + sản phẩm tương tự & thường mua kèm (ML, tự động fallback) | Server |
-| `/gio-hang` | Giỏ khách (`localStorage`) / giỏ server + gợi ý mua kèm | Client |
+| `/gio-hang` | Giỏ khách (`localStorage`) / giỏ server | Client |
 | `/thanh-toan` | Chọn phí vận chuyển, địa chỉ/SĐT, đặt đơn | Client |
 | `/dang-nhap` | Đăng nhập / đăng ký, đồng bộ giỏ khách sau đăng nhập | Client |
 | `/don-hang` | Lịch sử đơn hàng, huỷ đơn `pending` | Client |
@@ -53,14 +53,14 @@ Toàn bộ khu quản trị dùng khung riêng `components/admin/shell.tsx` (`ma
 | :--- | :--- | :--- |
 | `/admin` | Tổng quan | Doanh thu, tổng đơn, top sản phẩm, sắp hết hàng |
 | `/admin/don-hang` | Đơn hàng | Danh sách đơn, cập nhật trạng thái & thanh toán |
-| `/admin/san-pham` | Sản phẩm | CRUD sản phẩm, thông số theo danh mục, gắn **Tag gợi ý** (`tagIds`) trực tiếp trong modal (`max-w-4xl`) |
+| `/admin/san-pham` | Sản phẩm | CRUD sản phẩm và thông số theo danh mục trong modal (`max-w-4xl`) |
 | `/admin/khach-hang` | Khách hàng | Quản lý tài khoản, khoá/mở, phân quyền, đặt lại mật khẩu |
 | `/admin/nhan-xet` | Nhận xét | Kiểm duyệt và xoá nhận xét |
 | `/admin/danh-muc` | Danh mục | CRUD danh mục |
 | `/admin/thuong-hieu` | Thương hiệu | CRUD thương hiệu |
 | `/admin/van-chuyen` | Vận chuyển | CRUD phương thức vận chuyển |
 | `/admin/ml` | Tự động học | Trạng thái hệ thống gợi ý, bật/tắt tự động học định kỳ (6h / 12h / 24h), nút **Cập nhật gợi ý ngay** với thanh tiến độ real-time |
-| `/admin/ml/day-goi-y` | Dạy gợi ý | 4 tab quản trị không kỹ thuật: **Tag** (tạo/xoá tag, tự lưu ngay khi tick sản phẩm), **Mua kèm** (gom nhóm sản phẩm mua chung), **Nổi bật** (điều kiện sao/lượt bán + ghim/ẩn sản phẩm), **Tìm kiếm** (câu tìm kiếm mẫu & liên kết `Từ khóa → Tag`) |
+| `/admin/ml/day-goi-y` | Dạy gợi ý | 3 tab quản trị không kỹ thuật: **Mua kèm** (gom nhóm sản phẩm mua chung), **Nổi bật** (điều kiện sao/lượt bán + ghim/ẩn sản phẩm), **Tìm kiếm** (câu mẫu huấn luyện phân loại ý định) |
 
 > Các màn hình kỹ thuật cũ (upload/download CSV, nạp model thủ công, thông số `serviceUrl`/metrics) và trang xem trước `/admin/ml/xem-thu` đã được gỡ bỏ hoàn toàn để giữ trải nghiệm đơn giản cho người vận hành cửa hàng.
 
@@ -81,7 +81,7 @@ components/
   ...              # ui, header, footer, store (auth+giỏ+toast), product-card, hero...
 lib/
   api.ts           # Typed API client (catalogApi, api, api.admin.*)
-  types.ts         # Kiểu dữ liệu (Product, TagSummary, AdminTag, MlStatus, MlCuration...)
+  types.ts         # Kiểu dữ liệu (Product, MlStatus, MlCuration...)
   format.ts        # Định dạng tiền tệ, thời gian vi-VN
   server-auth.ts   # Đọc cookie httpOnly & gọi backend phía server
 ```

@@ -11,6 +11,7 @@ import {
   ErrorNote,
   Field,
   Modal,
+  PageHeader,
   Row,
   Switch,
   Table,
@@ -153,14 +154,14 @@ export default function AdminShippingClient() {
 
   return (
     <section aria-label="Phương thức vận chuyển">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {methods.length} phương thức
-        </span>
-        <Button type="button" size="sm" onClick={openCreate}>
-          Thêm phương thức
-        </Button>
-      </div>
+      <PageHeader
+        title={`${methods.length} phương thức`}
+        action={
+          <Button type="button" size="sm" onClick={openCreate}>
+            Thêm phương thức
+          </Button>
+        }
+      />
 
       <ErrorNote message={error} />
 
@@ -172,30 +173,37 @@ export default function AdminShippingClient() {
             Chưa có phương thức vận chuyển nào.
           </p>
         ) : (
-          <Table head={["Mã", "Tên", "Phí", "Dự kiến", "Hoạt động", "Thao tác"]}>
-            {methods.map((method) => (
-              <Row key={method.id}>
-                <Cell className="whitespace-nowrap font-medium tabular-nums">{method.id}</Cell>
-                <Cell>{method.name}</Cell>
-                <Cell className="tabular-nums whitespace-nowrap">
-                  {money(method.fee)}
-                </Cell>
-                <Cell className="text-muted whitespace-nowrap">{method.estimatedDays ?? "—"}</Cell>
-                <Cell>
-                  <Switch
-                    checked={method.isActive}
-                    disabled={rowBusy}
-                    label={`${method.name}: ${method.isActive ? "đang bật" : "đang tắt"}`}
-                    onChange={(next) => void toggleActive(method, next)}
-                  />
-                </Cell>
-                <Cell className="whitespace-nowrap">
-                  <div className="flex flex-wrap gap-1">
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 md:hidden">
+              {methods.map((method) => (
+                <article
+                  key={method.id}
+                  className="flex min-w-0 flex-col justify-between gap-3 rounded-card border border-line bg-bg p-4"
+                >
+                  <div className="flex items-start justify-between gap-3">
+                    <div className="min-w-0 flex-1">
+                      <p className="break-words font-medium text-ink">{method.name}</p>
+                      <p className="text-xs text-muted tabular-nums">Mã: {method.id}</p>
+                    </div>
+                    <Switch
+                      checked={method.isActive}
+                      disabled={rowBusy}
+                      label={`${method.name}: ${method.isActive ? "đang bật" : "đang tắt"}`}
+                      onChange={(next) => void toggleActive(method, next)}
+                    />
+                  </div>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 text-sm">
+                    <span className="font-medium tabular-nums text-ink">{money(method.fee)}</span>
+                    <span className="text-xs text-muted">{method.estimatedDays ?? "—"}</span>
+                  </div>
+
+                  <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
                     <button
                       type="button"
                       disabled={rowBusy}
                       onClick={() => openEdit(method)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-2 text-xs font-medium hover:bg-subtle disabled:opacity-50"
                     >
                       Sửa
                     </button>
@@ -203,15 +211,60 @@ export default function AdminShippingClient() {
                       type="button"
                       disabled={rowBusy}
                       onClick={() => setRemoving(method)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs text-danger hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-2 text-xs font-medium text-danger hover:bg-subtle disabled:opacity-50"
                     >
                       Xoá
                     </button>
                   </div>
-                </Cell>
-              </Row>
-            ))}
-          </Table>
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden md:block">
+              <Table head={["Mã", "Tên", "Phí", "Dự kiến", "Hoạt động", "Thao tác"]}>
+                {methods.map((method) => (
+                  <Row key={method.id}>
+                    <Cell className="whitespace-nowrap font-medium tabular-nums">{method.id}</Cell>
+                    <Cell>{method.name}</Cell>
+                    <Cell className="tabular-nums whitespace-nowrap">
+                      {money(method.fee)}
+                    </Cell>
+                    <Cell className="text-muted whitespace-nowrap">
+                      {method.estimatedDays ?? "—"}
+                    </Cell>
+                    <Cell>
+                      <Switch
+                        checked={method.isActive}
+                        disabled={rowBusy}
+                        label={`${method.name}: ${method.isActive ? "đang bật" : "đang tắt"}`}
+                        onChange={(next) => void toggleActive(method, next)}
+                      />
+                    </Cell>
+                    <Cell className="whitespace-nowrap">
+                      <div className="flex flex-wrap gap-1.5">
+                        <button
+                          type="button"
+                          disabled={rowBusy}
+                          onClick={() => openEdit(method)}
+                          className="rounded-btn border border-line px-3 py-1.5 text-xs font-medium hover:bg-subtle disabled:opacity-50"
+                        >
+                          Sửa
+                        </button>
+                        <button
+                          type="button"
+                          disabled={rowBusy}
+                          onClick={() => setRemoving(method)}
+                          className="rounded-btn border border-line px-3 py-1.5 text-xs font-medium text-danger hover:bg-subtle disabled:opacity-50"
+                        >
+                          Xoá
+                        </button>
+                      </div>
+                    </Cell>
+                  </Row>
+                ))}
+              </Table>
+            </div>
+          </>
         )}
       </div>
 
@@ -263,7 +316,7 @@ export default function AdminShippingClient() {
               <span className="text-sm">Hoạt động</span>
             </div>
             <ErrorNote message={formError} />
-            <div className="flex justify-end gap-2">
+            <div className="flex flex-wrap justify-end gap-2">
               <Button type="button" size="sm" variant="ghost" disabled={busy} onClick={closeForm}>
                 Huỷ
               </Button>
@@ -277,10 +330,10 @@ export default function AdminShippingClient() {
 
       {removing ? (
         <Modal title="Xoá phương thức" onClose={() => setRemoving(null)}>
-          <p>
+          <p className="break-words">
             Xoá <span className="font-medium">{removing.name}</span> ({removing.id})?
           </p>
-          <div className="mt-4 flex justify-end gap-2">
+          <div className="mt-4 flex flex-wrap justify-end gap-2">
             <Button
               type="button"
               size="sm"

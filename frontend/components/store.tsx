@@ -16,7 +16,7 @@ import { CartDrawer } from "./cart-drawer";
 
 const GUEST_CART_KEY = "gear_guest_cart";
 
-export type GuestLine = {
+type GuestLine = {
   productId: number;
   name: string;
   price: number;

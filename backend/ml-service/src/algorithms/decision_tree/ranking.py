@@ -57,7 +57,7 @@ class FeaturedProductsRanker:
         if products_df.empty:
             return []
         if not hasattr(self.classifier, "classes_"):
-            raise RuntimeError("Chưa train model nổi bật. Hãy kích hoạt POST /admin/train hoặc src.trainer.")
+            raise RuntimeError("Chưa train model nổi bật. Hãy kích hoạt POST /admin/train hoặc src.services.trainer.")
         df = products_df.copy()
         x = feature_frame(df)
         positive_index = list(self.classifier.classes_).index(1)

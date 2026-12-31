@@ -72,24 +72,24 @@ export default function AdminDashboardClient() {
 
   return (
     <div className="space-y-8">
-      <section aria-label="Chỉ số tổng quan" className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <section aria-label="Chỉ số tổng quan" className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-4">
         {CARDS(overview).map((card) => (
-          <div key={card.label} className="rounded-card border border-line bg-bg p-4">
+          <div key={card.label} className="min-w-0 rounded-card border border-line bg-bg p-4">
             <p className="text-xs text-muted">{card.label}</p>
-            <p className="mt-1 text-xl font-semibold tabular-nums">{card.value}</p>
+            <p className="mt-1 break-words text-lg font-semibold tabular-nums sm:text-xl">{card.value}</p>
           </div>
         ))}
       </section>
 
-      <section aria-label="Doanh thu theo kỳ" className="rounded-card border border-line bg-bg p-5">
-        <div className="mb-4 flex items-center justify-between gap-4">
-          <div>
+      <section aria-label="Doanh thu theo kỳ" className="rounded-card border border-line bg-bg p-4 sm:p-5">
+        <div className="mb-4 flex flex-col gap-3 sm:flex-row sm:items-center sm:justify-between sm:gap-4">
+          <div className="min-w-0">
             <h2 className="text-xl font-semibold">Doanh thu đơn đã giao</h2>
-            <p className="text-xs text-muted mt-0.5">Biểu đồ đối soát doanh thu theo các mốc thời gian</p>
+            <p className="mt-0.5 text-xs text-muted">Biểu đồ đối soát doanh thu theo các mốc thời gian</p>
           </div>
-          <div className="flex items-center gap-2">
+          <div className="flex shrink-0 items-center gap-2">
             <span className="text-sm font-medium text-muted">Theo</span>
-            <div className="w-28">
+            <div className="w-32 sm:w-28">
               <Select
                 id="groupBy"
                 name="groupBy"
@@ -110,18 +110,27 @@ export default function AdminDashboardClient() {
         ) : (
           <ul className="space-y-3 pt-2">
             {revenue.map((point) => (
-              <li key={point.period} className="flex items-center gap-3 text-sm">
-                <span className="w-24 shrink-0 text-muted">{point.periodLabel}</span>
-                <span className="h-3 flex-1 overflow-hidden rounded-full bg-subtle">
+              <li
+                key={point.period}
+                className="flex flex-col gap-1.5 text-sm sm:flex-row sm:items-center sm:gap-3"
+              >
+                <div className="flex items-baseline justify-between gap-2 sm:contents">
+                  <span className="shrink-0 text-muted sm:w-24">{point.periodLabel}</span>
+                  <div className="flex items-baseline gap-2 sm:hidden">
+                    <span className="font-medium tabular-nums">{money(point.revenue)}</span>
+                    <span className="text-xs text-muted tabular-nums">({point.orderCount} đơn)</span>
+                  </div>
+                </div>
+                <span className="h-2.5 w-full overflow-hidden rounded-full bg-subtle sm:h-3 sm:flex-1">
                   <span
                     className="block h-full rounded-full bg-accent"
                     style={{ width: `${Math.max((point.revenue / maxRevenue) * 100, 2)}%` }}
                   />
                 </span>
-                <span className="w-32 shrink-0 text-right font-medium tabular-nums">
+                <span className="hidden shrink-0 text-right font-medium tabular-nums sm:inline sm:w-32">
                   {money(point.revenue)}
                 </span>
-                <span className="w-16 shrink-0 text-right text-muted tabular-nums">
+                <span className="hidden shrink-0 text-right text-muted tabular-nums sm:inline sm:w-16">
                   {point.orderCount} đơn
                 </span>
               </li>
@@ -136,14 +145,14 @@ export default function AdminDashboardClient() {
           {top.length === 0 ? (
             <p className="text-muted">Chưa có đơn đã giao.</p>
           ) : (
-            <Table head={["Sản phẩm", "Đã bán", "Doanh thu"]}>
+            <Table head={["Sản phẩm", "Đã bán", "Doanh thu"]} minWidth="min-w-[460px]">
               {top.map((product, index) => (
                 <Row key={product.id}>
                   <Cell className="max-w-64 truncate">
                     {index + 1}. {product.name}
                   </Cell>
-                  <Cell className="tabular-nums">{product.soldQuantity}</Cell>
-                  <Cell className="tabular-nums">{money(product.revenue)}</Cell>
+                  <Cell className="tabular-nums whitespace-nowrap">{product.soldQuantity}</Cell>
+                  <Cell className="tabular-nums whitespace-nowrap">{money(product.revenue)}</Cell>
                 </Row>
               ))}
             </Table>
@@ -155,13 +164,13 @@ export default function AdminDashboardClient() {
           {lowStock.length === 0 ? (
             <p className="text-muted">Không có sản phẩm tồn kho dưới 5.</p>
           ) : (
-            <Table head={["Sản phẩm", "Thương hiệu", "Tồn", "Giá"]}>
+            <Table head={["Sản phẩm", "Thương hiệu", "Tồn", "Giá"]} minWidth="min-w-[520px]">
               {lowStock.map((product) => (
                 <Row key={product.id}>
                   <Cell className="max-w-64 truncate">{product.name}</Cell>
-                  <Cell>{product.brand?.name ?? "—"}</Cell>
-                  <Cell className="tabular-nums">{product.stockQuantity}</Cell>
-                  <Cell className="tabular-nums">{money(product.price)}</Cell>
+                  <Cell className="whitespace-nowrap">{product.brand?.name ?? "—"}</Cell>
+                  <Cell className="tabular-nums whitespace-nowrap">{product.stockQuantity}</Cell>
+                  <Cell className="tabular-nums whitespace-nowrap">{money(product.price)}</Cell>
                 </Row>
               ))}
             </Table>

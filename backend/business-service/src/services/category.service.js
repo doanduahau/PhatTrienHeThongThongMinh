@@ -4,7 +4,7 @@ import { badRequest, notFound } from "../utils/AppError.js";
 export const getAll = () =>
   prisma.category.findMany({
     orderBy: { name: "asc" },
-    include: { _count: { select: { products: true } } },
+    include: { _count: { select: { products: true, specs: true } } },
   });
 
 export const getById = (id) => prisma.category.findUnique({ where: { id } });

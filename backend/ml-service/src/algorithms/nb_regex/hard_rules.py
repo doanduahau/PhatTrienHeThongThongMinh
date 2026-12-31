@@ -171,23 +171,6 @@ _BRAND_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Cac tu stopword / tu khoa chung can loai bo khi trich xuat keyword ten SP
-# ---------------------------------------------------------------------------
-_NOISE_WORDS = {
-    "tim", "kiem", "mua", "cho", "toi", "minh", "shop", "oi", "can", "muon",
-    "co", "loai", "nao", "cai", "chiec", "con", "bo", "san", "pham", "phu", "kien",
-    "chuot", "mouse", "ban", "phim", "keyboard", "phim", "co", "tai", "nghe",
-    "headphone", "headset", "ghe", "chair", "arm", "lot", "pad", "mousepad",
-    "gaming", "game", "choi", "van", "phong", "lam", "viec", "gia", "re", "tot",
-    "duoi", "tren", "tam", "khoang", "tu", "den", "trieu", "tr", "cu", "nghin",
-    "ngan", "k", "vnd", "dong", "khong", "day", "wireless", "co", "wired",
-    "bluetooth", "tri", "mode", "sieu", "nhe", "under", "claw", "palm", "fingertip",
-    "grip", "tay", "nho", "to", "cong", "thai", "hoc", "doi", "xung", "silent",
-    "im", "lang", "hotswap", "hot", "swap", "led", "rgb", "mic", "micro", "chong",
-    "on", "anc",
-}
-
-# ---------------------------------------------------------------------------
 # Ket noi
 # ---------------------------------------------------------------------------
 _CONNECTIVITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -216,8 +199,38 @@ def _expand_half(match: re.Match[str]) -> str:
     return f"{float(num) + 0.5} {canonical}"
 
 
+# Chỉ đổi chữ thành số ngay trước đơn vị tiền, giữ nguyên tên hàng và thông số.
+_DIGITS = {
+    "mot": 1, "hai": 2, "ba": 3, "bon": 4, "tu": 4, "nam": 5,
+    "lam": 5, "sau": 6, "bay": 7, "tam": 8, "chin": 9,
+}
+_DIGIT = "|".join(_DIGITS)
+_WORD_AMOUNT = re.compile(
+    rf"\b(?:(?P<hundreds>{_DIGIT}) tram (?:le |linh )?)?"
+    rf"(?:(?:(?P<tens>{_DIGIT}) )?muoi )?(?:(?P<ones>{_DIGIT}) )?"
+    r"(?P<unit>trieu|nghin|ngan)\b"
+)
+
+
+def _number_words(match: re.Match[str]) -> str:
+    hundreds, tens, ones, unit = match.groups()
+    value = 100 * _DIGITS.get(hundreds, 0) + _DIGITS.get(ones, 0)
+    if "muoi " in match.group():
+        value += 10 * _DIGITS.get(tens, 1)
+    return f"{value} {unit}" if value else match.group()
+
+
 def _normalize_money_text(text: str) -> str:
-    t = fold_vietnamese(text)
+    # Giữ nghĩa của "từ mười" và "tầm mười" trước khi bỏ dấu (tư, tám).
+    text = re.sub(r"\btừ (?=mười\b)", "tối thiểu ", text, flags=re.IGNORECASE)
+    text = re.sub(r"\btầm (?=mười\b)", "khoảng ", text, flags=re.IGNORECASE)
+    t = _WORD_AMOUNT.sub(_number_words, fold_vietnamese(text))
+    # Một triệu năm trăm nghìn là một giá duy nhất. Giữ 4k/8k cho tần số.
+    t = re.sub(
+        r"\b(\d+)\s*(?:trieu|tr|cu)\s*(\d{2,3})\s*(?:nghin|ngan|k)\b",
+        lambda m: f"{int(m[1]) * 1000000 + int(m[2]) * 1000} dong",
+        t,
+    )
 
     # '1,5' -> '1.5' (dau phay thap phan)
     t = re.sub(r"(?<=\d),(?=\d{1,2}(?!\d))", ".", t)
@@ -263,6 +276,10 @@ def _find_price_range(
 
 
 def _detect_categories(text: str) -> list[str]:
+    # Xét cả cụm để "bàn di chuột" không đồng thời chọn bàn và chuột.
+    # Các danh mục khác được nêu riêng trong cùng truy vấn vẫn được giữ.
+    text = re.sub(r"\b(?:lot chuot|ban di chuot|mouse\s*pad)\b", "mousepad", text)
+    text = re.sub(r"\bgia treo tai nghe\b", "phu kien", text)
     return [name for name, pattern in _CATEGORY_PATTERNS if pattern.search(text)]
 
 
@@ -282,6 +299,8 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
     folded = fold_vietnamese(text)
     money_text = _normalize_money_text(text)
     categories = _detect_categories(folded)
+    if "chuot" in categories and "ban_phim" in categories and not re.search(r"ban phim|keyboard", folded):
+        categories.remove("ban_phim")
     brands = _detect_brands(folded)
     polling_context = bool(
         re.search(r"\b(?:polling|hz|tan so quet|do tre|rate)\b", folded)
@@ -294,12 +313,17 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
         "min_weight_g": None,
         "polling_rate_hz": None,
         "connectivity": [],
-        "hotswap": False,
-        "mac_support": False,
-        "has_mic": False,
-        "noise_cancelling": False,
-        "silent": False,
-        "rgb": False,
+        "hotswap": None,
+        "mac_support": None,
+        "has_mic": None,
+        "noise_cancelling": None,
+        "silent": None,
+        "layout": None,
+        "rapid_trigger": None,
+        "hand_orientation": None,
+        "switch_type": None,
+        "switch": None,
+        "headphone_type": None,
         "category": categories[0] if categories else None,
         "categories": categories,
         "brand": brands[0] if brands else None,
@@ -410,34 +434,133 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
     ]
 
     # ---------------- Thuoc tinh boolean ----------------
-    result["hotswap"] = bool(
-        re.search(
-            r"hot[\s-]?swap|thay switch|thay phim|doi switch|socket\s*(?:3|5)\s*pin",
-            folded,
-        )
+    def boolean_attribute(pattern: str) -> bool | None:
+        match = re.search(pattern, folded)
+        if match is None:
+            return None
+        prefix = folded[max(0, match.start() - 24):match.start()]
+        return not bool(re.search(r"khong(?:\s+(?:co|can|ho|tro))*\s*$|without\s*$|no\s*$", prefix))
+
+    result["hotswap"] = boolean_attribute(
+        r"hot[\s-]?swap|thay switch|doi switch|socket\s*(?:3|5)\s*pin"
     )
-    result["mac_support"] = bool(
-        re.search(r"\bmac\b|macos|mac os|macbook|layout mac|phim mac", folded)
-    )
-    result["has_mic"] = bool(re.search(r"\bmic\b|micro", folded))
-    result["noise_cancelling"] = bool(
-        re.search(
-            r"chong on|khu on|\banc\b|noise cancel|active noise|cach am", folded
-        )
-    )
-    result["silent"] = bool(
-        re.search(
-            r"\bsilent\b|im lang|khong on|it on|khong tieng|nhe nhang|phong hop",
-            folded,
-        )
-    )
-    result["rgb"] = bool(re.search(r"\brgb\b|\bargb\b|\bled\b|den led", folded))
+    result["mac_support"] = boolean_attribute(r"\bmac\b|macos|mac os|macbook")
+    result["has_mic"] = boolean_attribute(r"\bmic\b|micro")
+
+    # "Chống ồn" của chuột/bàn phím là switch silent, của tai nghe là ANC.
+    is_input_device = bool(set(categories) & {"chuot", "ban_phim"})
+    noise_pattern = r"chong on|khu on|\banc\b|noise cancel|active noise"
+    result["noise_cancelling"] = None if is_input_device else boolean_attribute(noise_pattern)
+    quiet_pattern = r"\bsilent\b|im lang|khong on|it on|khong tieng|click em|go em|chuot em"
+    if is_input_device:
+        quiet_pattern += r"|chong on|khu on"
+    result["silent"] = boolean_attribute(quiet_pattern)
+
+    layout_match = re.search(r"(?<!\d)(60|65|75)\s*%", folded)
+    if layout_match:
+        result["layout"] = layout_match.group(1) + "%"
+    elif re.search(r"\btkl\b|tenkeyless|\b87\s*(?:%|phim|keys?\b)|khong (?:co )?numpad", folded):
+        result["layout"] = "TKL"
+    elif re.search(r"full[\s-]?size|(?:\b104|\b108)\s*(?:phim|keys?\b)|co numpad|day du phim", folded):
+        result["layout"] = "Fullsize"
+    if result["layout"] and not categories:
+        categories.append("ban_phim")
+        result["category"] = "ban_phim"
+
+    rapid_pattern = r"rapid\s*trigger|\brapid\b|hall effect|cam bien hall"
+    if re.search(rapid_pattern, folded):
+        result["rapid_trigger"] = not bool(re.search(r"khong (?:co |can )?(?:rapid|hall)", folded))
+
+    if re.search(r"doi xung|\bambidextrous\b|\bsymmetrical\b", folded):
+        result["hand_orientation"] = "symmetrical"
+    elif re.search(r"cong thai hoc|\bergonomic\b", folded) and "chuot" in categories:
+        result["hand_orientation"] = "ergonomic"
+
+    switch_patterns = [
+        ("Linear", r"\blinear\b|tuyen tinh|switch do|red switch|switch red"),
+        ("Tactile", r"\btactile\b|switch nau|brown switch|switch brown|co khac"),
+        ("Clicky", r"\bclicky\b|switch xanh|blue switch|switch blue"),
+    ]
+    for switch_name, pattern in switch_patterns:
+        if re.search(pattern, folded):
+            result["switch"] = switch_name
+            break
+    mouse_switch_match = re.search(r"\b(huano|omron|kailh|optical)\b", folded)
+    if mouse_switch_match and "chuot" in categories:
+        result["switch_type"] = mouse_switch_match.group(1)
+        # "switch Omron" không phải yêu cầu tìm bàn phím.
+        if "ban_phim" in categories and not re.search(r"ban phim|keyboard", folded):
+            categories.remove("ban_phim")
+            result["category"] = categories[0]
+
+    for headphone_type, pattern in [
+        ("in_ear", r"\biem\b|in[\s-]?ear|nhet tai|nhot tai"),
+        ("on_ear", r"on[\s-]?ear"),
+        ("over_ear", r"over[\s-]?ear|chup tai"),
+        ("soundcard", r"sound\s*card|\bdac\b"),
+    ]:
+        if re.search(pattern, folded):
+            result["headphone_type"] = headphone_type
+            break
 
     # ---------------- Tu khoa ten model cu the (Model keyword) ----------------
     model_keywords: list[str] = []
-    for m_tok in re.findall(r"\b(?:g\s*pro\s*x|superlight|g502|g304|mx\s*master|viper|deathadder|orochi|basilisk|f75|f87|nb\s*f80|nb\s*f160|wh-1000xm5|cloud\s*ii|cloud\s*3|cloud\s*iii|x2\s*v2|sora|atlantis|maya|thorn|zero|hien|wan'er|waner|aeron)\b", folded):
-        model_keywords.append(m_tok.strip())
+    for m_tok in re.findall(r"\b(?:g\s*pro\s*x|super\s*light(?:\s*2)?|g502|g304|mx\s*master|viper|deathadder|orochi|basilisk|f75|f87|nb\s*f80|nb\s*f160|wh-1000xm5|cloud\s*ii|cloud\s*3|cloud\s*iii|x2\s*v2|sora|atlantis|maya|thorn|zero|hien|wan'er|waner|aeron)\b", folded):
+        normalized_tok = re.sub(r"super\s+light", "superlight", m_tok.strip())
+        model_keywords.append(normalized_tok)
     if model_keywords:
         result["keyword"] = model_keywords[0]
+
+    # ---------------- Mau sac (Color) ----------------
+    # Tránh bắt nhầm "switch đỏ/nâu/xanh" thành màu sản phẩm.
+    color_text = re.sub(r"\bswitch\s+(?:do|nau|xanh|red|brown|blue|yellow|vang)\b", " ", folded)
+    for color_key, pattern in [
+        ("pink", r"(?:mau\s+)?\bhong\b|\bpink\b|\brose\b"),
+        ("white", r"(?:mau\s+)?\btrang\b|\bwhite\b"),
+        ("black", r"(?:mau\s+)?\bden\b|\bblack\b"),
+        ("silver", r"(?:mau\s+)?\bbac\b|\bsilver\b"),
+        ("gray", r"(?:mau\s+)?\bxam\b|\bgray\b|\bgrey\b"),
+        ("purple", r"(?:mau\s+)?\btim\b|\bpurple\b"),
+        ("orange", r"(?:mau\s+)?\bcam\b|\borange\b"),
+        ("yellow", r"(?:mau\s+)?\bvang\b|\byellow\b"),
+        ("green", r"(?:mau\s+)?xanh\s+la|\bgreen\b"),
+        ("blue", r"(?:mau\s+)?xanh(?:\s+duong|\s+bien)?|\bblue\b|\bnavy\b|\bcyan\b"),
+        ("red", r"(?:mau\s+)?\bdo\b|\bred\b"),
+        ("brown", r"(?:mau\s+)?\bnau\b|\bbrown\b"),
+    ]:
+        if re.search(pattern, color_text):
+            result["color"] = color_key
+            break
+
+    # ---------------- Cam bien chuot (Sensor) ----------------
+    sensor_match = re.search(
+        r"\b(paw\s*3950|paw\s*3395|paw\s*3370|3950|3395|3370|hero\s*25k|hero\s*2|hero|focus\s*pro|focus\+|aimpoint|bamf|darkfield)\b",
+        folded,
+    )
+    if sensor_match:
+        result["sensor"] = re.sub(r"\s+", " ", sensor_match.group(1)).strip().upper()
+
+    # ---------------- Lot chuot (Mousepad: pad_type, mouse_control, speed, size) ----------------
+    if "lot_chuot" in categories or re.search(r"\b(?:lot chuot|mouse\s*pad|pad chuot)\b", folded):
+        for pad_type, pattern in [
+            ("control", r"\bcontrol\b|kiem soat"),
+            ("hybrid", r"\bhybrid\b|can bang"),
+            ("speed", r"\bspeed\b|toc do|luot nhanh"),
+        ]:
+            if re.search(pattern, folded):
+                result["pad_type"] = pad_type
+                break
+        if re.search(r"\b(xxxl|xxl|xl|l|m)\b", folded):
+            size_m = re.search(r"\b(xxxl|xxl|xl|l|m)\b", folded)
+            if size_m:
+                result["size"] = size_m.group(1).upper()
+
+    # ---------------- Tai trong toi da (Setup max_load_kg) ----------------
+    load_match = re.search(
+        r"(?:chiu tai|tai trong(?:\s+toi da)?|tai)\s*(?:>=|tren|tu|toi thieu)?\s*(\d+(?:\.\d+)?)\s*kg\b",
+        folded,
+    )
+    if load_match:
+        result["min_max_load_kg"] = float(load_match.group(1))
 
     return result

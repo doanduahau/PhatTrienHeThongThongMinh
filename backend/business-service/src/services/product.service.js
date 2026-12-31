@@ -1,7 +1,13 @@
+import { Prisma } from "@prisma/client";
 import { prisma } from "../clients/prisma.client.js";
 import { removeUndefined } from "../utils/response.js";
 import { notFound, badRequest } from "../utils/AppError.js";
-import { getDetailModel, parseDetail } from "../utils/productDetail.js";
+import {
+  getDetailModel,
+  isPlainObject,
+  parseDetailWithSpecs,
+} from "../utils/productDetail.js";
+import { pruneProductViews } from "./product-view-retention.service.js";
 
 const categorySelect = { id: true, name: true, slug: true };
 const brandSelect = { id: true, name: true };
@@ -9,37 +15,11 @@ const brandSelect = { id: true, name: true };
 const productRelationsInclude = {
   category: { select: categorySelect },
   brand: { select: brandSelect },
-  productTags: {
-    include: { tag: { select: { id: true, name: true, slug: true } } },
-    orderBy: { tagId: "asc" },
-  },
   mouse: true,
   keyboard: true,
   headphone: true,
   setup: true,
   mousepad: true,
-};
-
-const extractTags = (productTags) => (productTags ?? []).map((row) => row.tag);
-
-const syncProductTags = async (tx, productId, tagIds) => {
-  const uniqueIds = [...new Set(tagIds)];
-  if (uniqueIds.length > 0) {
-    const found = await tx.tag.findMany({
-      where: { id: { in: uniqueIds } },
-      select: { id: true },
-    });
-    if (found.length !== uniqueIds.length) {
-      throw badRequest("Một hoặc nhiều tag không tồn tại!");
-    }
-  }
-  await tx.productTag.deleteMany({ where: { productId } });
-  if (uniqueIds.length > 0) {
-    await tx.productTag.createMany({
-      data: uniqueIds.map((tagId) => ({ productId, tagId })),
-      skipDuplicates: true,
-    });
-  }
 };
 
 const sortMap = {
@@ -226,6 +206,22 @@ const assertBrandExists = async (brandId) => {
   return brand;
 };
 
+const mergeProductDetail = (detailRow, specs) => {
+  const hasRow = Boolean(detailRow);
+  const hasSpecs = isPlainObject(specs) && Object.keys(specs).length > 0;
+  if (!hasRow && !hasSpecs) return null;
+  return {
+    ...(hasRow ? detailRow : {}),
+    ...(hasSpecs ? specs : {}),
+  };
+};
+
+const fetchCategorySpecs = (categoryId) =>
+  prisma.categorySpec.findMany({
+    where: { categoryId },
+    orderBy: [{ sortOrder: "asc" }, { id: "asc" }],
+  });
+
 export const getAll = async ({ page, limit, sort, ...filters }) => {
   const where = buildWhere(filters);
   const orderBy = sortMap[sort] ?? sortMap.newest;
@@ -242,11 +238,10 @@ export const getAll = async ({ page, limit, sort, ...filters }) => {
   ]);
 
   return {
-    items: items.map(({ mouse, keyboard, headphone, setup, mousepad, productTags, ...item }) => ({
+    items: items.map(({ mouse, keyboard, headphone, setup, mousepad, specs, ...item }) => ({
       ...item,
-      tags: extractTags(productTags),
       isInStock: item.stockQuantity > 0,
-      detail: mouse || keyboard || headphone || setup || mousepad || null,
+      detail: mergeProductDetail(mouse || keyboard || headphone || setup || mousepad || null, specs),
     })),
     pagination: {
       page,
@@ -273,8 +268,12 @@ export const getById = async (id, { includeInactive = false } = {}) => {
   if (!product) throw notFound("Không tồn tại sản phẩm!");
 
   const detailRow = await findDetailRow(product.category.slug, product.id);
-  const { productTags, ...rest } = product;
-  return { ...rest, tags: extractTags(productTags), detail: detailRow, isInStock: product.stockQuantity > 0 };
+  const { specs, ...rest } = product;
+  return {
+    ...rest,
+    detail: mergeProductDetail(detailRow, specs),
+    isInStock: product.stockQuantity > 0,
+  };
 };
 
 /**
@@ -282,52 +281,41 @@ export const getById = async (id, { includeInactive = false } = {}) => {
  * Thiếu thông số -> không có bản ghi nào được tạo.
  */
 export const create = async (payload) => {
-  const { detail, tagIds, ...productData } = payload;
+  const { detail, ...productData } = payload;
 
   const category = await prisma.category.findUnique({ where: { id: productData.categoryId } });
   if (!category) throw notFound("Danh mục không tồn tại!");
   await assertBrandExists(productData.brandId);
 
-  const parsed = parseDetail(category.slug, detail);
+  const categorySpecs = await fetchCategorySpecs(category.id);
+  const parsed = parseDetailWithSpecs(category.slug, detail, categorySpecs);
 
   return prisma.$transaction(async (tx) => {
     const product = await tx.product.create({
-      data: removeUndefined(productData),
+      data: {
+        ...removeUndefined(productData),
+        ...(parsed.customData ? { specs: parsed.customData } : {}),
+      },
       include: productRelationsInclude,
     });
 
-    if (tagIds !== undefined) {
-      await syncProductTags(tx, product.id, tagIds);
-    }
-
     let detailRow = null;
-    if (parsed) {
+    if (parsed.model && parsed.tableData) {
       detailRow = await tx[parsed.model].create({
-        data: { ...parsed.data, productId: product.id },
+        data: { ...parsed.tableData, productId: product.id },
       });
     }
 
-    const tags = tagIds !== undefined
-      ? extractTags(
-          await tx.productTag.findMany({
-            where: { productId: product.id },
-            include: { tag: { select: { id: true, name: true, slug: true } } },
-            orderBy: { tagId: "asc" },
-          }),
-        )
-      : extractTags(product.productTags);
-
-    const { productTags: _pt, ...rest } = product;
+    const { specs, ...rest } = product;
     return {
       ...rest,
-      tags,
-      detail: detailRow,
+      detail: mergeProductDetail(detailRow, specs),
     };
   });
 };
 
 export const update = async (id, payload) => {
-  const { detail, tagIds, ...productData } = payload;
+  const { detail, ...productData } = payload;
 
   const existing = await prisma.product.findUnique({
     where: { id },
@@ -343,11 +331,13 @@ export const update = async (id, payload) => {
     Boolean(productData.categoryId) && productData.categoryId !== existing.categoryId;
 
   let targetSlug = existing.category.slug;
+  let targetCategoryId = existing.categoryId;
   let parsed = null;
 
   if (changingCategory) {
     const currentDetail = await findDetailRow(existing.category.slug, id);
-    if (currentDetail) {
+    const hasCustomSpecs = isPlainObject(existing.specs) && Object.keys(existing.specs).length > 0;
+    if (currentDetail || hasCustomSpecs) {
       throw badRequest(
         "Không thể đổi danh mục của sản phẩm đã có thông số chi tiết. Hãy tạo sản phẩm mới.",
         { currentCategoryId: existing.categoryId, requestedCategoryId: productData.categoryId },
@@ -359,52 +349,44 @@ export const update = async (id, payload) => {
     });
     if (!targetCategory) throw notFound("Danh mục không tồn tại!");
     targetSlug = targetCategory.slug;
+    targetCategoryId = targetCategory.id;
 
-    // Danh mục mới có bảng chi tiết thì bắt buộc phải kèm thông số hợp lệ.
-    if (getDetailModel(targetSlug)) {
-      parsed = parseDetail(targetSlug, detail);
+    const categorySpecs = await fetchCategorySpecs(targetCategoryId);
+    if (categorySpecs.length > 0 || detail !== undefined) {
+      parsed = parseDetailWithSpecs(targetSlug, detail, categorySpecs);
     }
   } else if (detail !== undefined) {
-    parsed = parseDetail(existing.category.slug, detail);
+    const categorySpecs = await fetchCategorySpecs(targetCategoryId);
+    parsed = parseDetailWithSpecs(existing.category.slug, detail, categorySpecs);
   }
 
   return prisma.$transaction(async (tx) => {
+    const updateData = removeUndefined(productData);
+    if (parsed) {
+      updateData.specs = parsed.customData ?? Prisma.DbNull;
+    }
+
     const product = await tx.product.update({
       where: { id },
-      data: removeUndefined(productData),
+      data: updateData,
       include: productRelationsInclude,
     });
 
-    if (tagIds !== undefined) {
-      await syncProductTags(tx, id, tagIds);
-    }
-
     let detailRow = null;
-    if (parsed) {
+    if (parsed?.model && parsed?.tableData) {
       detailRow = await tx[parsed.model].upsert({
         where: { productId: id },
-        create: { ...parsed.data, productId: id },
-        update: parsed.data,
+        create: { ...parsed.tableData, productId: id },
+        update: parsed.tableData,
       });
     } else {
       detailRow = await findDetailRow(targetSlug, id);
     }
 
-    const tags = tagIds !== undefined
-      ? extractTags(
-          await tx.productTag.findMany({
-            where: { productId: id },
-            include: { tag: { select: { id: true, name: true, slug: true } } },
-            orderBy: { tagId: "asc" },
-          }),
-        )
-      : extractTags(product.productTags);
-
-    const { productTags: _pt, ...rest } = product;
+    const { specs, ...rest } = product;
     return {
       ...rest,
-      tags,
-      detail: detailRow,
+      detail: mergeProductDetail(detailRow, specs),
     };
   });
 };
@@ -432,10 +414,17 @@ export const recordView = async (userId, productId) => {
   });
   if (!product) throw notFound("Không tồn tại sản phẩm!");
 
-  return prisma.productView.upsert({
-    where: { userId_productId: { userId, productId } },
-    create: { userId, productId, viewCount: 1 },
-    update: { viewCount: { increment: 1 } },
-    select: { productId: true, viewCount: true },
+  return prisma.$transaction(async (tx) => {
+    // Serialize views from the same user, including requests from other server instances.
+    await tx.$executeRaw`SELECT pg_advisory_xact_lock(73421, ${userId}::int)`;
+    await pruneProductViews(tx, userId);
+    const view = await tx.productView.upsert({
+      where: { userId_productId: { userId, productId } },
+      create: { userId, productId, viewCount: 1 },
+      update: { viewCount: { increment: 1 } },
+      select: { productId: true, viewCount: true },
+    });
+    await pruneProductViews(tx, userId);
+    return view;
   });
 };

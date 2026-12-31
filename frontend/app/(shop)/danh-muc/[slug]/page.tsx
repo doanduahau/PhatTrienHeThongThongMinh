@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { notFound } from "next/navigation";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { catalogApi } from "@/lib/api";
 import { getGroup } from "@/lib/category-groups";
@@ -27,6 +28,7 @@ async function CategoryResults({
   params,
   searchParams,
 }: RouteProps) {
+  await connection();
   const { slug } = await params;
   if (!SLUG_PATTERN.test(slug)) notFound();
 
@@ -55,8 +57,8 @@ export default function CategoryPage(props: RouteProps) {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-shell space-y-6 px-5 py-10 lg:px-10">
-          <Skeleton className="h-10 w-64" />
+        <div className="mx-auto w-full max-w-shell space-y-6 px-5 py-6 sm:py-10 lg:px-10">
+          <Skeleton className="h-10 w-full max-w-64" />
           <Skeleton className="h-64 w-full" />
         </div>
       }

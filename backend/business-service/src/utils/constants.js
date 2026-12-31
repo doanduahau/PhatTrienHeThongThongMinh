@@ -27,7 +27,10 @@ export const ORDER_STATUS_VALUES = Object.values(ORDER_STATUS);
 
 export const PAYMENT_METHOD = Object.freeze({
   COD: "cod",
-  BANK_TRANSFER: "bank_transfer",
+  MOMO: "momo",
+  MOMO_TRANSFER: "momo_transfer",
+  VNPAY: "vnpay",
+  VIETQR: "vietqr",
 });
 
 export const PAYMENT_STATUS = Object.freeze({

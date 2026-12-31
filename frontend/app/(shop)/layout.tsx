@@ -6,10 +6,10 @@ import { Footer } from "@/components/footer";
 export default function ShopLayout({ children }: { children: React.ReactNode }) {
   return (
     <>
-      <Suspense fallback={<div className="h-24 bg-bg" aria-hidden="true" />}>
+      <Suspense fallback={<div className="h-[108px] bg-bg" aria-hidden="true" />}>
         <HeaderShell />
       </Suspense>
-      <main id="main" className="flex-1 min-h-[60vh]">
+      <main id="main" className="min-h-[60vh] min-w-0 flex-1">
         {children}
       </main>
       <Footer />

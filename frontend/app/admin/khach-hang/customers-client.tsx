@@ -12,6 +12,7 @@ import {
   Field,
   Modal,
   Note,
+  PageHeader,
   Pager,
   Pill,
   Row,
@@ -179,28 +180,28 @@ export default function AdminCustomersClient() {
 
   return (
     <section aria-label="Danh sách khách hàng">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {pagination ? `${pagination.total} khách hàng` : "Đang tải..."}
-        </span>
-        <Button
-          type="button"
-          size="sm"
-          onClick={() => {
-            setForm(EMPTY_FORM);
-            setCreateOpen(true);
-          }}
-        >
-          Thêm khách hàng
-        </Button>
-      </div>
+      <PageHeader
+        title={pagination ? `${pagination.total} khách hàng` : "Đang tải..."}
+        action={
+          <Button
+            type="button"
+            size="sm"
+            onClick={() => {
+              setForm(EMPTY_FORM);
+              setCreateOpen(true);
+            }}
+          >
+            Thêm khách hàng
+          </Button>
+        }
+      />
 
       <Toolbar
         onSubmit={(event) => {
           event.preventDefault();
         }}
       >
-        <div className="min-w-[220px] flex-1">
+        <div className="w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <label htmlFor="q" className="mb-1 block text-sm font-medium">
             Tìm khách hàng
           </label>
@@ -212,7 +213,7 @@ export default function AdminCustomersClient() {
             placeholder="Tên đăng nhập hoặc email..."
           />
         </div>
-        <div className="w-40">
+        <div className="min-w-[130px] flex-1 sm:w-40 sm:flex-none">
           <label htmlFor="role" className="mb-1 block text-sm font-medium">
             Vai trò
           </label>
@@ -227,7 +228,7 @@ export default function AdminCustomersClient() {
             <option value="admin">Admin</option>
           </Select>
         </div>
-        <div className="w-40">
+        <div className="min-w-[130px] flex-1 sm:w-40 sm:flex-none">
           <label htmlFor="locked" className="mb-1 block text-sm font-medium">
             Khoá
           </label>
@@ -268,61 +269,130 @@ export default function AdminCustomersClient() {
             Không có khách hàng nào khớp bộ lọc.
           </p>
         ) : (
-          <Table head={["Khách hàng", "Vai trò", "Trạng thái", "Đơn", "Tham gia", "Thao tác"]}>
-            {customers.map((customer) => {
-              const self = customer.id === user?.id;
-              return (
-                <Row key={customer.id}>
-                  <Cell className="max-w-64">
-                    <p className="truncate font-medium">{customer.username}</p>
-                    <p className="truncate text-xs text-muted">{customer.email}</p>
-                  </Cell>
-                  <Cell className="whitespace-nowrap">
-                    {self ? (
-                      ROLE_LABELS[customer.role] ?? customer.role
-                    ) : (
-                      <Select
-                        aria-label={`Vai trò của ${customer.username}`}
-                        className="h-9 w-36 text-xs"
-                        value={customer.role}
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 md:hidden">
+              {customers.map((customer) => {
+                const self = customer.id === user?.id;
+                return (
+                  <article
+                    key={customer.id}
+                    className="flex min-w-0 flex-col justify-between gap-3 rounded-card border border-line bg-bg p-4"
+                  >
+                    <div className="flex items-start justify-between gap-2">
+                      <div className="min-w-0 flex-1">
+                        <p className="truncate font-medium text-ink">{customer.username}</p>
+                        <p className="truncate text-xs text-muted">{customer.email}</p>
+                      </div>
+                      <span className="shrink-0">
+                        <Pill tone={customer.isLocked ? "bad" : "neutral"}>
+                          {customer.isLocked ? "Đã khoá" : "Đang hoạt động"}
+                        </Pill>
+                      </span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 text-xs text-muted">
+                      <span className="tabular-nums">Đơn: {customer._count?.orders ?? 0}</span>
+                      <span>{dateTime(customer.createdAt)}</span>
+                    </div>
+
+                    <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3">
+                      <div className="min-w-[130px] flex-1">
+                        {self ? (
+                          <span className="text-xs font-medium text-ink">
+                            {ROLE_LABELS[customer.role] ?? customer.role}
+                          </span>
+                        ) : (
+                          <Select
+                            aria-label={`Vai trò của ${customer.username}`}
+                            className="h-9 text-xs"
+                            value={customer.role}
+                            disabled={busyId === customer.id}
+                            onChange={(event) =>
+                              void run(
+                                customer,
+                                () => api.admin.setCustomerRole(customer.id, event.target.value),
+                                `Đã đổi ${customer.username} sang “${ROLE_LABELS[event.target.value] ?? event.target.value}”.`,
+                                "Đổi vai trò thất bại.",
+                              )
+                            }
+                          >
+                            <option value="customer">Khách hàng</option>
+                            <option value="admin">Admin</option>
+                          </Select>
+                        )}
+                      </div>
+                      <button
+                        type="button"
                         disabled={busyId === customer.id}
-                        onChange={(event) =>
-                          void run(
-                            customer,
-                            () => api.admin.setCustomerRole(customer.id, event.target.value),
-                            `Đã đổi ${customer.username} sang “${ROLE_LABELS[event.target.value] ?? event.target.value}”.`,
-                            "Đổi vai trò thất bại.",
-                          )
-                        }
+                        onClick={() => setDetailTarget(customer)}
+                        className="shrink-0 rounded-btn border border-line px-3 py-2 text-xs font-medium hover:bg-subtle disabled:opacity-50"
                       >
-                        <option value="customer">Khách hàng</option>
-                        <option value="admin">Admin</option>
-                      </Select>
-                    )}
-                  </Cell>
-                  <Cell className="whitespace-nowrap">
-                    <Pill tone={customer.isLocked ? "bad" : "neutral"}>
-                      {customer.isLocked ? "Đã khoá" : "Đang hoạt động"}
-                    </Pill>
-                  </Cell>
-                  <Cell className="tabular-nums">{customer._count?.orders ?? 0}</Cell>
-                  <Cell className="whitespace-nowrap text-xs text-muted">
-                    {dateTime(customer.createdAt)}
-                  </Cell>
-                  <Cell className="whitespace-nowrap">
-                    <button
-                      type="button"
-                      disabled={busyId === customer.id}
-                      onClick={() => setDetailTarget(customer)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
-                    >
-                      Chi tiết
-                    </button>
-                  </Cell>
-                </Row>
-              );
-            })}
-          </Table>
+                        Chi tiết
+                      </button>
+                    </div>
+                  </article>
+                );
+              })}
+            </div>
+
+            <div className="hidden md:block">
+              <Table head={["Khách hàng", "Vai trò", "Trạng thái", "Đơn", "Tham gia", "Thao tác"]}>
+                {customers.map((customer) => {
+                  const self = customer.id === user?.id;
+                  return (
+                    <Row key={customer.id}>
+                      <Cell className="max-w-64">
+                        <p className="truncate font-medium">{customer.username}</p>
+                        <p className="truncate text-xs text-muted">{customer.email}</p>
+                      </Cell>
+                      <Cell className="whitespace-nowrap">
+                        {self ? (
+                          ROLE_LABELS[customer.role] ?? customer.role
+                        ) : (
+                          <Select
+                            aria-label={`Vai trò của ${customer.username}`}
+                            className="h-9 w-36 text-xs"
+                            value={customer.role}
+                            disabled={busyId === customer.id}
+                            onChange={(event) =>
+                              void run(
+                                customer,
+                                () => api.admin.setCustomerRole(customer.id, event.target.value),
+                                `Đã đổi ${customer.username} sang “${ROLE_LABELS[event.target.value] ?? event.target.value}”.`,
+                                "Đổi vai trò thất bại.",
+                              )
+                            }
+                          >
+                            <option value="customer">Khách hàng</option>
+                            <option value="admin">Admin</option>
+                          </Select>
+                        )}
+                      </Cell>
+                      <Cell className="whitespace-nowrap">
+                        <Pill tone={customer.isLocked ? "bad" : "neutral"}>
+                          {customer.isLocked ? "Đã khoá" : "Đang hoạt động"}
+                        </Pill>
+                      </Cell>
+                      <Cell className="tabular-nums">{customer._count?.orders ?? 0}</Cell>
+                      <Cell className="whitespace-nowrap text-xs text-muted">
+                        {dateTime(customer.createdAt)}
+                      </Cell>
+                      <Cell className="whitespace-nowrap">
+                        <button
+                          type="button"
+                          disabled={busyId === customer.id}
+                          onClick={() => setDetailTarget(customer)}
+                          className="rounded-btn border border-line px-3 py-1.5 text-xs font-medium hover:bg-subtle disabled:opacity-50"
+                        >
+                          Chi tiết
+                        </button>
+                      </Cell>
+                    </Row>
+                  );
+                })}
+              </Table>
+            </div>
+          </>
         )}
       </div>
 
@@ -383,7 +453,7 @@ export default function AdminCustomersClient() {
               </Select>
             </Field>
             <Note>Username chỉ gồm chữ, số, gạch dưới. Trùng tên hoặc email sẽ bị báo lỗi.</Note>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setCreateOpen(false)}>
                 Huỷ
               </Button>
@@ -401,21 +471,25 @@ export default function AdminCustomersClient() {
           onClose={() => setDetailTarget(null)}
         >
           <div className="space-y-4">
-            <dl className="grid grid-cols-[130px_1fr] items-center gap-x-4 gap-y-2.5 text-sm">
+            <dl className="grid grid-cols-1 gap-y-1 text-sm sm:grid-cols-[130px_minmax(0,1fr)] sm:items-center sm:gap-x-4 sm:gap-y-2.5">
               <dt className="text-muted">Tên đăng nhập</dt>
-              <dd className="font-medium">{detailTarget.username}</dd>
+              <dd className="mb-2 min-w-0 break-words font-medium sm:mb-0">
+                {detailTarget.username}
+              </dd>
               <dt className="text-muted">Email</dt>
-              <dd className="truncate">{detailTarget.email}</dd>
+              <dd className="mb-2 min-w-0 break-all sm:mb-0">{detailTarget.email}</dd>
               <dt className="text-muted">Vai trò</dt>
-              <dd>{ROLE_LABELS[detailTarget.role] ?? detailTarget.role}</dd>
+              <dd className="mb-2 sm:mb-0">{ROLE_LABELS[detailTarget.role] ?? detailTarget.role}</dd>
               <dt className="text-muted">Trạng thái</dt>
-              <dd className={`font-medium ${detailTarget.isLocked ? "text-red-600" : "text-green-600"}`}>
-                {detailTarget.isLocked ? "Đã khoá" : "Đang hoạt động"}
+              <dd className="mb-2 sm:mb-0">
+                <Pill tone={detailTarget.isLocked ? "bad" : "ok"}>
+                  {detailTarget.isLocked ? "Đã khoá" : "Đang hoạt động"}
+                </Pill>
               </dd>
               <dt className="text-muted">Số đơn</dt>
-              <dd className="tabular-nums">{detailTarget._count?.orders ?? 0}</dd>
+              <dd className="mb-2 tabular-nums sm:mb-0">{detailTarget._count?.orders ?? 0}</dd>
               <dt className="text-muted">Tham gia</dt>
-              <dd>{dateTime(detailTarget.createdAt)}</dd>
+              <dd className="min-w-0 break-words">{dateTime(detailTarget.createdAt)}</dd>
             </dl>
             <div className="flex flex-wrap justify-end gap-2 border-t border-line pt-3">
               <button
@@ -427,7 +501,7 @@ export default function AdminCustomersClient() {
                   setPwdValue("");
                   setPwdTarget(target);
                 }}
-                className="rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50"
+                className="rounded-btn border border-line px-3 py-2 text-xs font-medium hover:bg-subtle disabled:opacity-50"
               >
                 Đặt lại mật khẩu
               </button>
@@ -448,7 +522,7 @@ export default function AdminCustomersClient() {
                         "Cập nhật khoá thất bại.",
                       );
                     }}
-                    className={`rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50 ${
+                    className={`rounded-btn border border-line px-3 py-2 text-xs font-medium hover:bg-subtle disabled:opacity-50 ${
                       detailTarget.isLocked ? "" : "text-danger"
                     }`}
                   >
@@ -462,7 +536,7 @@ export default function AdminCustomersClient() {
                       setDetailTarget(null);
                       setDelTarget(target);
                     }}
-                    className="rounded-btn border border-line px-3 py-1.5 text-xs text-danger hover:bg-subtle disabled:opacity-50"
+                    className="rounded-btn border border-line px-3 py-2 text-xs font-medium text-danger hover:bg-subtle disabled:opacity-50"
                   >
                     Xoá
                   </button>
@@ -490,7 +564,7 @@ export default function AdminCustomersClient() {
                 onChange={(event) => setPwdValue(event.target.value)}
               />
             </Field>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setPwdTarget(null)}>
                 Huỷ
               </Button>
@@ -508,7 +582,7 @@ export default function AdminCustomersClient() {
             <Note>
               Tài khoản có đơn hàng sẽ bị backend từ chối xoá. Hành động này không hoàn lại.
             </Note>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setDelTarget(null)}>
                 Huỷ
               </Button>

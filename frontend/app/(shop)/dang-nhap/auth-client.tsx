@@ -1,32 +1,44 @@
 "use client";
 
+import Link from "next/link";
 import { useRouter, useSearchParams } from "next/navigation";
-import { Suspense, useEffect, useState, type FormEvent } from "react";
+import { Suspense, useEffect, useRef, useState, type FormEvent } from "react";
 import { api } from "@/lib/api";
 import { useStore } from "@/components/store";
 import { Button, Container } from "@/components/ui";
 
 /** Chỉ nhận đường dẫn nội bộ để tránh chuyển hướng ra ngoài. */
 const safeNext = (requested: string | null) =>
-  requested && /^\/[a-z0-9\-/]*(\?.*)?$/i.test(requested) ? requested : "/don-hang";
+  requested && /^\/(?!\/)[a-z0-9\-/]*(\?.*)?$/i.test(requested) ? requested : "/don-hang";
 
 function AuthForms() {
   const router = useRouter();
   const searchParams = useSearchParams();
-  const { user, ready, login, toast } = useStore();
+  const { user, ready, login } = useStore();
   const [mode, setMode] = useState<"login" | "register">("login");
   const [error, setError] = useState<string | null>(null);
   const [busy, setBusy] = useState(false);
   const next = safeNext(searchParams.get("next"));
+  const destination = useRef<string | null>(null);
 
   useEffect(() => {
-    if (ready && user) router.replace(next);
+    if (ready && user) router.replace(destination.current ?? next);
   }, [ready, user, router, next]);
 
-  const finish = async (session: Awaited<ReturnType<typeof api.login>>) => {
+  const finish = async (session: Awaited<ReturnType<typeof api.login>>, onboarding = false) => {
+    if (!onboarding && session.user.role !== "admin") {
+      try {
+        const saved = await api.preferences();
+        onboarding = !saved.completed;
+      } catch {
+        onboarding = true;
+      }
+    }
+    const returnTo = searchParams.has("next") ? next : "/";
+    const target = onboarding ? `/so-thich?next=${encodeURIComponent(returnTo)}` : next;
+    destination.current = target;
     await login(session);
-    toast(`Xin chào ${session.user.username}.`);
-    router.push(next);
+    router.replace(target);
     router.refresh();
   };
 
@@ -60,7 +72,7 @@ function AuthForms() {
         password: data.get("password")?.toString() ?? "",
         address: data.get("address")?.toString().trim() || undefined,
       });
-      await finish(session);
+      await finish(session, true);
     } catch (err) {
       setError(err instanceof Error ? err.message : "Đăng ký thất bại.");
     } finally {
@@ -69,12 +81,12 @@ function AuthForms() {
   };
 
   const field =
-    "h-11 w-full rounded-btn border border-line px-3 text-sm";
+    "h-11 w-full min-w-0 rounded-btn border border-line bg-bg px-3 text-sm focus:border-accent focus:outline-none";
   const label = "mb-1 block text-sm font-medium";
 
   return (
-    <Container className="py-12">
-      <div className="mx-auto grid max-w-4xl overflow-hidden rounded-card border border-line lg:grid-cols-2">
+    <Container className="flex min-h-[calc(100svh-14rem)] items-center py-8 sm:py-12">
+      <div className="mx-auto grid w-full max-w-md overflow-hidden rounded-card border border-line bg-bg lg:max-w-4xl lg:grid-cols-2">
         <aside className="hidden flex-col justify-between gap-8 bg-ink p-8 text-bg lg:flex">
           <p className="text-lg font-bold">Gear Shop</p>
           <div className="space-y-3">
@@ -91,8 +103,8 @@ function AuthForms() {
           <p className="text-xs text-bg/50">Tài khoản demo: khachhang1 / 123456</p>
         </aside>
 
-        <div className="p-8">
-          <h1 className="text-2xl font-bold">
+        <div className="min-w-0 p-5 sm:p-8">
+          <h1 className="text-xl font-bold sm:text-2xl">
             {mode === "login" ? "Đăng nhập" : "Tạo tài khoản"}
           </h1>
 
@@ -106,6 +118,9 @@ function AuthForms() {
                 <label htmlFor="password" className={label}>Mật khẩu</label>
                 <input id="password" name="password" type="password" autoComplete="current-password" required className={field} />
               </div>
+              <Link href="/quen-mat-khau" className="inline-block text-sm font-medium text-accent hover:underline">
+                Quên mật khẩu?
+              </Link>
               <Button type="submit" size="lg" disabled={busy} className="w-full">
                 {busy ? "Đang đăng nhập..." : "Đăng nhập"}
               </Button>

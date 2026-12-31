@@ -10,6 +10,7 @@ import {
   ErrorNote,
   Field,
   Modal,
+  PageHeader,
   Row,
   Table,
   TextInput,
@@ -112,14 +113,14 @@ export default function AdminBrandsClient() {
 
   return (
     <section aria-label="Thương hiệu">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {brands.length} thương hiệu
-        </span>
-        <Button type="button" size="sm" onClick={openCreate}>
-          Thêm thương hiệu
-        </Button>
-      </div>
+      <PageHeader
+        title={`${brands.length} thương hiệu`}
+        action={
+          <Button type="button" size="sm" onClick={openCreate}>
+            Thêm thương hiệu
+          </Button>
+        }
+      />
 
       <ErrorNote message={error} />
 
@@ -131,17 +132,17 @@ export default function AdminBrandsClient() {
             Chưa có thương hiệu nào.
           </p>
         ) : (
-          <Table head={["Thương hiệu", "Thao tác"]}>
+          <Table head={["Thương hiệu", "Thao tác"]} minWidth="min-w-full">
             {brands.map((brand) => (
               <Row key={brand.id}>
                 <Cell className="font-medium">{brand.name}</Cell>
                 <Cell className="whitespace-nowrap">
-                  <div className="flex flex-wrap gap-1">
+                  <div className="flex flex-wrap gap-1.5">
                     <button
                       type="button"
                       disabled={busy}
                       onClick={() => openEdit(brand)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-1.5 text-xs hover:bg-subtle disabled:opacity-50"
                     >
                       Sửa
                     </button>
@@ -149,7 +150,7 @@ export default function AdminBrandsClient() {
                       type="button"
                       disabled={busy}
                       onClick={() => setRemoving(brand)}
-                      className="rounded-btn border border-line px-2.5 py-1 text-xs text-danger hover:bg-subtle disabled:opacity-50"
+                      className="rounded-btn border border-line px-3 py-1.5 text-xs text-danger hover:bg-subtle disabled:opacity-50"
                     >
                       Xoá
                     </button>

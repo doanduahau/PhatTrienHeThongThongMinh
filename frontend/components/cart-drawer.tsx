@@ -80,7 +80,7 @@ export function CartDrawer() {
           cartOpen ? "translate-x-0" : "translate-x-full"
         }`}
       >
-        <div className="flex items-center justify-between gap-3 border-b border-line px-5 py-4">
+        <div className="flex items-center justify-between gap-3 border-b border-line px-4 py-4 sm:px-5">
           <h2 className="flex items-center gap-2 text-lg font-semibold">
             Giỏ hàng
             {cartCount > 0 ? (
@@ -94,7 +94,7 @@ export function CartDrawer() {
             data-close
             onClick={closeCart}
             aria-label="Đóng giỏ hàng"
-            className="flex size-10 items-center justify-center rounded-btn hover:bg-subtle"
+            className="flex size-11 items-center justify-center rounded-btn hover:bg-subtle"
           >
             <svg
               viewBox="0 0 24 24"
@@ -110,7 +110,7 @@ export function CartDrawer() {
           </button>
         </div>
 
-        <div className="min-h-0 flex-1 overflow-y-auto px-5">
+        <div className="min-h-0 flex-1 overflow-y-auto px-4 sm:px-5">
           {busy ? (
             <p className="py-10 text-center text-muted">Đang tải giỏ hàng...</p>
           ) : lines.length === 0 ? (
@@ -143,7 +143,7 @@ export function CartDrawer() {
         </div>
 
         {lines.length > 0 ? (
-          <div className="border-t border-line px-5 py-4">
+          <div className="border-t border-line px-4 py-4 sm:px-5">
             <p className="flex items-baseline justify-between font-semibold">
               <span>Tổng cộng</span>
               <span className="text-xl tabular-nums">{money(subtotal)}</span>
@@ -151,11 +151,20 @@ export function CartDrawer() {
             <p className="mt-1 text-xs text-muted">
               Giá đã bao gồm thuế. Phí ship chọn ở bước thanh toán.
             </p>
-            <div className="mt-4 grid grid-cols-2 gap-3">
-              <ButtonLink href="/gio-hang" variant="ghost" onClick={closeCart}>
+            <div className="mt-4 grid grid-cols-2 gap-2 sm:gap-3">
+              <ButtonLink
+                href="/gio-hang"
+                variant="ghost"
+                onClick={closeCart}
+                className="px-2.5 text-sm sm:px-6 sm:text-[15px]"
+              >
                 Xem giỏ hàng
               </ButtonLink>
-              <ButtonLink href="/thanh-toan" onClick={closeCart}>
+              <ButtonLink
+                href="/thanh-toan"
+                onClick={closeCart}
+                className="px-2.5 text-sm sm:px-6 sm:text-[15px]"
+              >
                 Thanh toán
               </ButtonLink>
             </div>

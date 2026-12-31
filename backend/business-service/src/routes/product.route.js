@@ -21,6 +21,7 @@ router.get("/:id/rating", ratingController.getSummary);
 router.post("/:id/rating", authenticate, ratingController.rateProduct);
 router.delete("/:id/rating", authenticate, ratingController.removeRating);
 router.get("/:id/reviews", reviewController.getReviews);
+router.get("/:id/reviews/mine", authenticate, reviewController.getMyReview);
 router.post("/:id/reviews", authenticate, reviewController.createOrUpdate);
 router.delete("/:id/reviews", authenticate, reviewController.removeReview);
 router.delete("/:id/reviews/:reviewId", authenticate, requireAdmin, reviewController.removeReviewByAdmin);

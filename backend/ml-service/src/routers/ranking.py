@@ -7,7 +7,7 @@ import logging
 from fastapi import APIRouter, HTTPException, Query
 
 from src.schemas import FeaturedItem, FeaturedResponse
-from src.model_store import ModelNotReady, store
+from src.services.model_store import ModelNotReady, store
 
 logger = logging.getLogger(__name__)
 router = APIRouter(prefix="/ranking", tags=["ranking"])

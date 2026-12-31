@@ -1,10 +1,11 @@
 import * as recommendationService from "../services/recommendation.service.js";
 import * as smartSearchService from "../services/smartSearch.service.js";
+import * as preferenceService from "../services/preference.service.js";
+import { savedPreferenceSchema } from "../validators/preference.validator.js";
 import { sendSuccess, sendError, sendAppError } from "../utils/response.js";
 import { validateInput } from "../validators/validate.js";
 import { productIdParamSchema } from "../validators/product.validator.js";
 import {
-  cartSuggestionQuerySchema,
   featuredQuerySchema,
   forYouQuerySchema,
   recommendationLimitSchema,
@@ -18,6 +19,23 @@ const validateOrReject = (res, schema, input) => {
     return null;
   }
   return result.data;
+};
+
+export const getPreferences = async (req, res) => {
+  try { return sendSuccess(res, await preferenceService.getPreferences(req.user.id), "Lấy sở thích thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lấy sở thích thất bại!"); }
+};
+
+export const savePreferences = async (req, res) => {
+  const input = validateOrReject(res, savedPreferenceSchema, req.body);
+  if (!input) return;
+  try { return sendSuccess(res, await preferenceService.savePreferences(req.user.id, input), "Lưu sở thích thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lưu sở thích thất bại!"); }
+};
+
+export const getPreferenceOptions = async (_req, res) => {
+  try { return sendSuccess(res, await preferenceService.getPreferenceOptions(), "Lấy lựa chọn thành công!"); }
+  catch (error) { return sendAppError(res, error, "Lấy lựa chọn thất bại!"); }
 };
 
 export const getSimilar = async (req, res) => {
@@ -47,18 +65,6 @@ export const getProductBundles = async (req, res) => {
     return sendSuccess(res, data, "Lấy sản phẩm thường mua kèm thành công!");
   } catch (error) {
     return sendAppError(res, error, "Lấy sản phẩm thường mua kèm thất bại!");
-  }
-};
-
-export const getCartSuggestions = async (req, res) => {
-  const query = validateOrReject(res, cartSuggestionQuerySchema, req.query);
-  if (!query) return;
-
-  try {
-    const data = await recommendationService.getCartSuggestions(req.user.id, query.limit);
-    return sendSuccess(res, data, "Lấy gợi ý mua kèm thành công!");
-  } catch (error) {
-    return sendAppError(res, error, "Lấy gợi ý mua kèm thất bại!");
   }
 };
 
@@ -94,6 +100,7 @@ export const smartSearch = async (req, res) => {
     const data = await smartSearchService.smartSearch(query.q, {
       page: query.page,
       limit: query.limit,
+      preferences: query.preferences,
     });
     return sendSuccess(res, data, "Tìm kiếm thông minh thành công!");
   } catch (error) {

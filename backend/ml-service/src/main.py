@@ -14,10 +14,10 @@ from contextlib import asynccontextmanager
 
 from fastapi import FastAPI
 
-from src.config import settings
-from src.model_store import store
+from src.core.config import prepare_demo, settings
+from src.services.model_store import store
 from src.routers import admin, health, ranking, recommend, search
-from src.scheduler import auto_learn_scheduler
+from src.services.scheduler import auto_learn_scheduler
 
 logging.basicConfig(
     level=logging.INFO,
@@ -28,6 +28,7 @@ logger = logging.getLogger(__name__)
 
 @asynccontextmanager
 async def lifespan(_app: FastAPI):
+    prepare_demo()
     logger.info("Đang nạp model AI...")
     store.preload()
     auto_learn_scheduler.start()

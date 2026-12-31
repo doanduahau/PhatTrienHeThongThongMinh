@@ -6,26 +6,27 @@ import threading
 import time
 from pathlib import Path
 
+import pytest
 from fastapi.testclient import TestClient
 
-from src.config import settings
-from src.data_sync import (
+from src.core.config import settings
+from src.services.data_sync import (
     FEATURED_CSV,
     FP_GROWTH_CSV,
     KMEANS_CSV,
-    KNN_CSV,
-    SVM_CSV,
+    PRODUCTS_DIR,
+    SEARCH_CSV,
 )
 from src.main import app
 from src.routers import admin
-from src.trainer import (
+from src.services.trainer import (
     TRAIN_TARGETS,
     VALID_TRAIN_KEYS,
     ModelTrainer,
     TrainTarget,
     _default_run_target,
 )
-from src.training import (
+from src.services.training import (
     train_bundles,
     train_featured,
     train_personalized,
@@ -197,6 +198,100 @@ def test_train_returns_409_when_already_running(monkeypatch):
     assert done["results"]["featured"]["status"] == "success"
 
 
+@pytest.mark.parametrize(
+    ("sync_summary", "error_detail"),
+    [
+        (RuntimeError("DB export failed"), "DB export failed"),
+        ({"database_configured": True, "products": {"synced": False, "source": "csv_fallback"}}, "csv_fallback"),
+        ({"database_configured": False, "products": {"synced": False, "error": "invalid CSV"}}, "invalid CSV"),
+    ],
+)
+def test_train_reports_sync_failure_before_training(monkeypatch, sync_summary, error_detail):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    trained = []
+    reloaded = []
+
+    def sync():
+        if isinstance(sync_summary, Exception):
+            raise sync_summary
+        return sync_summary
+
+    def run(target):
+        trained.append(target.key)
+        return True, None
+
+    def reload(key):
+        reloaded.append(key)
+        return True, None
+
+    fake_trainer = ModelTrainer(run_script=run, reload_model=reload, sync_data=sync)
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", json={"key": "similar"}, headers=headers).status_code == 202
+
+    result = _wait_until_idle(client, headers)["results"]["similar"]
+    assert result["status"] == "error"
+    assert error_detail in result["error"]
+    assert result["finished_at"] is not None
+    assert trained == reloaded == []
+
+
+@pytest.mark.parametrize("use_db", [False, True])
+def test_train_validates_only_datasets_required_by_selected_target(monkeypatch, use_db):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    fake_trainer = ModelTrainer(
+        run_script=lambda _: (True, None),
+        reload_model=lambda _: (True, None),
+        sync_data=lambda: {
+            "database_configured": use_db,
+            "products": {"synced": use_db, "source": "db" if use_db else "csv", "rows": 2},
+            "search": {"synced": False, "error": "search export failed"},
+        },
+    )
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", json={"key": "similar"}, headers=headers).status_code == 202
+
+    result = _wait_until_idle(client, headers)["results"]["similar"]
+    assert result["status"] == "success"
+
+
+@pytest.mark.parametrize(
+    ("failed_dataset", "failed_targets"),
+    [("featured", {"featured"}), ("products", {"similar", "personalized"})],
+)
+def test_train_all_skips_only_targets_with_failed_sync(monkeypatch, failed_dataset, failed_targets):
+    monkeypatch.setattr(settings, "internal_token", "test-token")
+    summary = {
+        dataset: {"synced": True, "source": "db", "rows": 10}
+        for dataset in ("featured", "products", "bundles", "personalized", "search")
+    }
+    summary["database_configured"] = True
+    summary[failed_dataset] = {"synced": False, "source": "db", "error": "DB source failed"}
+    trained, reloaded = [], []
+
+    def run(target):
+        trained.append(target.key)
+        return True, None
+
+    def reload(key):
+        reloaded.append(key)
+        return True, None
+
+    fake_trainer = ModelTrainer(run_script=run, reload_model=reload, sync_data=lambda: summary)
+    monkeypatch.setattr(admin, "trainer", fake_trainer)
+    headers = {"X-Internal-Token": "test-token"}
+    client = TestClient(app)
+    assert client.post("/admin/train", headers=headers).status_code == 202
+
+    results = _wait_until_idle(client, headers)["results"]
+    assert {key for key, result in results.items() if result["status"] == "error"} == failed_targets
+    assert all("DB source failed" in results[key]["error"] for key in failed_targets)
+    assert trained == reloaded == [key for key in VALID_TRAIN_KEYS if key not in failed_targets]
+
+
 def test_default_run_target_in_process_success_and_error():
     ok, err = _default_run_target(TrainTarget("ok", "ok", lambda: {"status": "ok"}))
     assert ok is True
@@ -224,18 +319,26 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
         [
             {"product_id": str(i), "rating": 4.8 if i >= 5 else 3.2, "rating_count": 10 if i >= 5 else 1,
              "positive_ratio": 0.9 if i >= 5 else 0.4, "sold_count": 10 if i >= 5 else 0,
-             "featured_label": 1 if i >= 5 else 0, "label_source": "curation_rules"}
+             "featured_label": 1 if i >= 5 else 0}
             for i in range(12)
         ]
     ).to_csv(data_dir / FEATURED_CSV, index=False)
 
-    pd.DataFrame(
+    products_df = pd.DataFrame(
         [
-            {"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000, "tags": "fps"},
-            {"product_id": "2", "name": "Mouse B", "category": "Chuột", "brand": "Razer", "price": 1200, "tags": "fps"},
-            {"product_id": "3", "name": "Keyboard C", "category": "Bàn phím", "brand": "Keychron", "price": 2000, "tags": "rgb"},
+            {"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000, "sensor": "HERO 25K", "connectivity": "Wireless"},
+            {"product_id": "2", "name": "Mouse B", "category": "Chuột", "brand": "Razer", "price": 1200, "sensor": "Focus Pro", "connectivity": "Wireless"},
+            {"product_id": "3", "name": "Keyboard C", "category": "Bàn phím", "brand": "Keychron", "price": 2000, "layout": "75%", "has_hotswap": True},
         ]
-    ).to_csv(data_dir / KNN_CSV, index=False)
+    )
+    products_dir = data_dir / PRODUCTS_DIR
+    products_dir.mkdir(parents=True, exist_ok=True)
+    products_df[products_df["category"] == "Chuột"].to_csv(
+        products_dir / "Chuot.csv", index=False
+    )
+    products_df[products_df["category"] == "Bàn phím"].to_csv(
+        products_dir / "BanPhim.csv", index=False
+    )
 
     pd.DataFrame(
         [
@@ -257,7 +360,7 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
             {"text": "thời tiết hôm nay", "intent": "ngoai_pham_vi"},
             {"text": "kể chuyện cười", "intent": "ngoai_pham_vi"},
         ]
-    ).to_csv(data_dir / SVM_CSV, index=False)
+    ).to_csv(data_dir / SEARCH_CSV, index=False)
 
     expected_files = [
         (train_featured, "featured_model.joblib"),
@@ -269,5 +372,41 @@ def test_all_five_training_targets_are_callable_and_train_from_csv(tmp_path: Pat
     for fn, filename in expected_files:
         metrics = fn(data_dir=data_dir, models_dir=models_dir)
         assert isinstance(metrics, dict)
+        if fn is train_featured:
+            assert metrics["label_policy"] == "featured_label supplied in CSV"
+        elif fn is train_similar:
+            assert metrics["files"] == 2
+            assert metrics["categories"] == 2
+            assert metrics["products"] == 3
+        elif fn is train_personalized:
+            assert metrics["product_files"] == 2
+            assert metrics["categories"] == 2
+            assert metrics["products"] == 3
         assert (models_dir / filename).is_file()
         assert (models_dir / filename).with_suffix(".manifest.json").is_file()
+
+
+def test_training_requires_products_dir_without_root_csv_fallback(tmp_path: Path):
+    import pandas as pd
+
+    data_dir = tmp_path / "data"
+    models_dir = tmp_path / "models"
+    data_dir.mkdir()
+
+    pd.DataFrame(
+        [{"product_id": "1", "name": "Mouse A", "category": "Chuột", "brand": "Logitech", "price": 1000}]
+    ).to_csv(data_dir / "root_products.csv", index=False)
+    pd.DataFrame(
+        [{"user_id": "1", "product_id": "1", "interaction_type": "view", "weight": 2.0}]
+    ).to_csv(data_dir / KMEANS_CSV, index=False)
+
+    with pytest.raises(FileNotFoundError):
+        train_similar(data_dir=data_dir, models_dir=models_dir)
+    with pytest.raises(FileNotFoundError):
+        train_personalized(data_dir=data_dir, models_dir=models_dir)
+
+    (data_dir / PRODUCTS_DIR).mkdir()
+    with pytest.raises(FileNotFoundError):
+        train_similar(data_dir=data_dir, models_dir=models_dir)
+    with pytest.raises(FileNotFoundError):
+        train_personalized(data_dir=data_dir, models_dir=models_dir)

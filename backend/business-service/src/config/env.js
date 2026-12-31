@@ -27,7 +27,8 @@ export const env = {
   mailFrom: process.env.MAIL_FROM || "Gear Shop <no-reply@gearshop.vn>",
   appUrl: process.env.APP_URL || "http://localhost:3000",
 
-  // Supabase Storage (upload ảnh sản phẩm). Thiếu → endpoint upload trả 503.
+  // Thiếu Supabase Storage → lưu trong uploads/ trên máy chủ.
+  publicApiUrl: process.env.PUBLIC_API_URL || "",
   supabaseUrl: process.env.SUPABASE_URL || "",
   supabaseServiceKey: process.env.SUPABASE_SERVICE_ROLE_KEY || "",
   supabaseBucket: process.env.SUPABASE_STORAGE_BUCKET || "product-images",
@@ -36,4 +37,13 @@ export const env = {
   bankName: process.env.BANK_NAME || "",
   bankAccount: process.env.BANK_ACCOUNT || "",
   bankHolder: process.env.BANK_HOLDER || "",
+  vietQrBankId: (process.env.VIETQR_BANK_ID || "").trim(),
+  vietQrTemplate: (process.env.VIETQR_TEMPLATE || "qr_only").trim(),
+  momoPartnerCode: (process.env.MOMO_PARTNER_CODE || "").trim(),
+  momoAccessKey: (process.env.MOMO_ACCESS_KEY || "").trim(),
+  momoSecretKey: (process.env.MOMO_SECRET_KEY || "").trim(),
+  momoIpnUrl: (process.env.MOMO_IPN_URL || "").trim(),
+  momoEnvironment: process.env.MOMO_ENV || "sandbox",
+  vnpayTmnCode: (process.env.VNPAY_TMN_CODE || "").trim(),
+  vnpayHashSecret: (process.env.VNPAY_HASH_SECRET || "").trim(),
 };

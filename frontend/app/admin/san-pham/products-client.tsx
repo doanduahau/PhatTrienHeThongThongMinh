@@ -1,18 +1,25 @@
 "use client";
 
 import { useCallback, useEffect, useState } from "react";
-import { api } from "@/lib/api";
-import type { AdminTag, Brand, Category, Pagination, Product, ProductInput } from "@/lib/types";
-import { SPEC_BY_SLUG, type SpecField } from "@/lib/product-specs";
+import { api, catalogApi } from "@/lib/api";
+import type { Brand, Category, Pagination, Product, ProductInput } from "@/lib/types";
+import {
+  SPEC_BY_SLUG,
+  groupSpecsByCategory,
+  toSpecFields,
+  type SpecField,
+} from "@/lib/product-specs";
 import { money } from "@/lib/format";
 import { useStore } from "@/components/store";
 import { Button } from "@/components/ui";
+import { ProductImageEditor } from "@/components/admin/product-image-editor";
 import {
   Cell,
   ErrorNote,
   Field,
   Modal,
   Note,
+  PageHeader,
   Pager,
   Row,
   Select,
@@ -37,7 +44,6 @@ type Form = {
   color: string;
   imageUrl: string;
   isActive: boolean;
-  tagIds: number[];
   detail: Record<string, string | boolean>;
 };
 
@@ -54,12 +60,21 @@ const EMPTY_FORM: Form = {
   color: "",
   imageUrl: "",
   isActive: true,
-  tagIds: [],
   detail: {},
 };
 
-const specOf = (categoryId: string, categories: Category[]) =>
-  SPEC_BY_SLUG[categories.find((category) => String(category.id) === categoryId)?.slug ?? ""] ?? null;
+const specOf = (
+  categoryId: string,
+  categories: Category[],
+  specsByCategoryId: Record<string, SpecField[]>,
+): SpecField[] | null => {
+  if (!categoryId) return null;
+  if (Object.prototype.hasOwnProperty.call(specsByCategoryId, categoryId)) {
+    const dynamic = specsByCategoryId[categoryId];
+    return dynamic.length > 0 ? dynamic : null;
+  }
+  return SPEC_BY_SLUG[categories.find((category) => String(category.id) === categoryId)?.slug ?? ""] ?? null;
+};
 
 /** Chỉ gửi trường có giá trị; field bắt buộc rỗng thì báo ngay trên form. */
 function buildPayload(form: Form, spec: SpecField[] | null): { payload: ProductInput; missing: string | null } {
@@ -71,7 +86,6 @@ function buildPayload(form: Form, spec: SpecField[] | null): { payload: ProductI
     color: form.color.trim() || undefined,
     imageUrl: form.imageUrl.trim(),
     isActive: form.isActive,
-    tagIds: form.tagIds,
   };
   // brandId bắt buộc khi tạo; khi sửa thì bỏ trống = giữ thương hiệu cũ.
   if (form.brandId) payload.brandId = Number(form.brandId);
@@ -117,13 +131,13 @@ export default function AdminProductsClient() {
   const [pagination, setPagination] = useState<Pagination | null>(null);
   const [categories, setCategories] = useState<Category[]>([]);
   const [brands, setBrands] = useState<Brand[]>([]);
-  const [tags, setTags] = useState<AdminTag[]>([]);
+  const [specsByCategoryId, setSpecsByCategoryId] = useState<Record<string, SpecField[]>>({});
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState<string | null>(null);
   const [form, setForm] = useState<Form | null>(null);
-  const [tagMenuOpen, setTagMenuOpen] = useState(false);
   const [formError, setFormError] = useState<string | null>(null);
   const [saving, setSaving] = useState(false);
+  const [editingImage, setEditingImage] = useState(false);
   const [removing, setRemoving] = useState<Product | null>(null);
   const updateFilter = (patch: Partial<Filters>) => {
     setDraft((prev) => {
@@ -175,26 +189,60 @@ export default function AdminProductsClient() {
     queueMicrotask(() => {
       void (async () => {
         try {
-          const [nextCategories, nextBrands, nextTags] = await Promise.all([
+          const [nextCategories, nextBrands] = await Promise.all([
             api.admin.categories(),
             api.admin.brands(),
-            api.admin.mlTags().catch(() => ({ items: [] as AdminTag[] })),
           ]);
           setCategories(nextCategories);
           setBrands(nextBrands);
-          setTags(nextTags.items);
         } catch (err) {
           setError(errorMessage(err, "Không tải được danh mục và thương hiệu."));
+        }
+        try {
+          const allSpecs = await catalogApi.allCategorySpecs();
+          const grouped = groupSpecsByCategory(allSpecs);
+          setSpecsByCategoryId(grouped);
+        } catch {
+          // Fallback sang SPEC_BY_SLUG nếu API category-specs tạm thời lỗi.
         }
       })();
     });
   }, []);
 
+  const refreshCategorySpecs = useCallback(
+    async (categoryId: string, sourceDetail?: Record<string, unknown> | null) => {
+      const numericId = Number(categoryId);
+      if (!Number.isFinite(numericId) || numericId <= 0) return;
+      try {
+        const list = await api.admin.categorySpecs(numericId);
+        const fields = toSpecFields(list);
+        setSpecsByCategoryId((prev) => ({ ...prev, [categoryId]: fields }));
+        setForm((current) => {
+          if (!current || current.categoryId !== categoryId) return current;
+          const defaults = defaultDetail(fields, sourceDetail);
+          const merged: Record<string, string | boolean> = { ...defaults };
+          for (const [k, v] of Object.entries(current.detail)) {
+            if (v !== "" && v !== undefined) merged[k] = v;
+          }
+          return { ...current, detail: merged };
+        });
+      } catch {
+        // Giữ nguyên cache hoặc fallback SPEC_BY_SLUG.
+      }
+    },
+    [],
+  );
+
   const openCreate = () => {
     const first = categories[0];
     const categoryId = first ? String(first.id) : "";
     setFormError(null);
-    setForm({ ...EMPTY_FORM, categoryId, detail: defaultDetail(SPEC_BY_SLUG[first?.slug ?? ""]) });
+    setForm({
+      ...EMPTY_FORM,
+      categoryId,
+      detail: defaultDetail(specOf(categoryId, categories, specsByCategoryId)),
+    });
+    if (categoryId) void refreshCategorySpecs(categoryId);
   };
 
   const openEdit = (product: Product) => {
@@ -211,9 +259,9 @@ export default function AdminProductsClient() {
       color: product.color ?? "",
       imageUrl: product.imageUrl ?? "",
       isActive: product.isActive ?? true,
-      tagIds: (product.tags ?? []).map((t) => t.id),
-      detail: defaultDetail(SPEC_BY_SLUG[product.category?.slug ?? ""], product.detail),
+      detail: defaultDetail(specOf(categoryId, categories, specsByCategoryId), product.detail),
     });
+    void refreshCategorySpecs(categoryId, product.detail);
   };
 
   /** Đổi danh mục thì thông số reset theo danh mục mới; danh mục đã có thông số thì khoá chọn. */
@@ -222,13 +270,14 @@ export default function AdminProductsClient() {
     setForm({
       ...form,
       categoryId: next,
-      detail: defaultDetail(SPEC_BY_SLUG[categories.find((c) => String(c.id) === next)?.slug ?? ""]),
+      detail: defaultDetail(specOf(next, categories, specsByCategoryId)),
     });
+    void refreshCategorySpecs(next);
   };
 
   const save = async () => {
     if (!form) return;
-    const spec = specOf(form.categoryId, categories);
+    const spec = specOf(form.categoryId, categories, specsByCategoryId);
     const { payload, missing } = buildPayload(form, spec);
     if (missing) {
       setFormError(missing);
@@ -240,7 +289,7 @@ export default function AdminProductsClient() {
       else await api.admin.updateProduct(form.id, payload);
       toast(form.id === null ? "Đã tạo sản phẩm." : "Đã lưu sản phẩm.");
       setForm(null);
-      await load(applied, page);
+        await load(applied, page);
     } catch (err) {
       setFormError(errorMessage(err, "Không lưu được sản phẩm."));
     } finally {
@@ -275,26 +324,26 @@ export default function AdminProductsClient() {
     }
   };
 
-  const editingSpec = form ? specOf(form.categoryId, categories) : null;
+  const editingSpec = form ? specOf(form.categoryId, categories, specsByCategoryId) : null;
   const lockCategory = Boolean(form?.hasDetail);
 
   return (
     <section aria-label="Danh sách sản phẩm">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {pagination ? `${pagination.total} sản phẩm` : "Đang tải..."}
-        </span>
-        <Button type="button" size="sm" onClick={openCreate}>
-          Thêm sản phẩm
-        </Button>
-      </div>
+      <PageHeader
+        title={pagination ? `${pagination.total} sản phẩm` : "Đang tải..."}
+        action={
+          <Button type="button" size="sm" onClick={openCreate}>
+            Thêm sản phẩm
+          </Button>
+        }
+      />
 
       <Toolbar
         onSubmit={(event) => {
           event.preventDefault();
         }}
       >
-        <div className="min-w-[200px] flex-1">
+        <div className="w-full min-w-0 sm:min-w-[200px] sm:flex-1">
           <label htmlFor="q" className={labelClass}>
             Tìm sản phẩm
           </label>
@@ -306,7 +355,7 @@ export default function AdminProductsClient() {
             placeholder="Tên sản phẩm..."
           />
         </div>
-        <div className="w-44">
+        <div className="w-full sm:w-44">
           <label htmlFor="categoryId" className={labelClass}>
             Danh mục
           </label>
@@ -324,7 +373,7 @@ export default function AdminProductsClient() {
             ))}
           </Select>
         </div>
-        <div className="w-40">
+        <div className="w-full sm:w-40">
           <label htmlFor="brandId" className={labelClass}>
             Thương hiệu
           </label>
@@ -342,7 +391,7 @@ export default function AdminProductsClient() {
             ))}
           </Select>
         </div>
-        <div className="w-36">
+        <div className="w-full sm:w-36">
           <label htmlFor="isActive" className={labelClass}>
             Trạng thái
           </label>
@@ -368,27 +417,18 @@ export default function AdminProductsClient() {
           Không có sản phẩm nào.
         </p>
       ) : (
-        <Table head={["Ảnh", "Sản phẩm", "Danh mục", "Thương hiệu", "Giá", "Tồn", "Bán", "Thao tác"]}>
+        <Table
+          head={["Ảnh", "Sản phẩm", "Danh mục", "Thương hiệu", "Giá", "Tồn", "Bán", "Thao tác"]}
+          minWidth="min-w-[840px]"
+        >
           {items.map((product) => (
             <Row key={product.id}>
               <Cell>
                 <Thumb src={product.imageUrl} alt={product.name} />
               </Cell>
-              <Cell className="max-w-72">
+              <Cell className="min-w-[180px] max-w-72">
                 <p className="truncate font-medium">{product.name}</p>
                 <p className="text-xs text-muted">#{product.id} · {product.color ?? "Không màu"}</p>
-                {product.tags?.length ? (
-                  <div className="mt-1 flex flex-wrap gap-1">
-                    {product.tags.map((tag) => (
-                      <span
-                        key={tag.id}
-                        className="rounded-full bg-accent-soft px-2 py-0.5 text-[11px] font-medium text-accent"
-                      >
-                        {tag.name}
-                      </span>
-                    ))}
-                  </div>
-                ) : null}
               </Cell>
               <Cell className="whitespace-nowrap">{product.category?.name ?? "—"}</Cell>
               <Cell className="whitespace-nowrap">{product.brand?.name ?? "—"}</Cell>
@@ -402,20 +442,22 @@ export default function AdminProductsClient() {
                 />
               </Cell>
               <Cell className="whitespace-nowrap">
-                <button
-                  type="button"
-                  onClick={() => openEdit(product)}
-                  className="rounded-btn px-2.5 py-1 text-xs text-accent hover:bg-accent-soft"
-                >
-                  Sửa
-                </button>
-                <button
-                  type="button"
-                  onClick={() => setRemoving(product)}
-                  className="rounded-btn px-2.5 py-1 text-xs text-danger hover:bg-subtle"
-                >
-                  Xoá
-                </button>
+                <div className="flex items-center gap-1">
+                  <button
+                    type="button"
+                    onClick={() => openEdit(product)}
+                    className="rounded-btn px-2.5 py-1.5 text-xs text-accent hover:bg-accent-soft"
+                  >
+                    Sửa
+                  </button>
+                  <button
+                    type="button"
+                    onClick={() => setRemoving(product)}
+                    className="rounded-btn px-2.5 py-1.5 text-xs text-danger hover:bg-subtle"
+                  >
+                    Xoá
+                  </button>
+                </div>
               </Cell>
             </Row>
           ))}
@@ -426,15 +468,19 @@ export default function AdminProductsClient() {
         <Pager pagination={pagination} busy={loading} onPage={(next) => setPage(next)} />
       ) : null}
 
-      {form ? (
+      {form && !editingImage ? (
         <Modal
           title={form.id === null ? "Thêm sản phẩm" : `Sửa #${form.id}`}
-          className="max-w-5xl"
-          onClose={() => setForm(null)}
+          className="max-w-6xl"
+          onClose={() => {
+            setForm(null);
+                  }}
         >
           <form onSubmit={(event) => { event.preventDefault(); void save(); }}>
-          <div className="grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
-            <Field label="Tên sản phẩm" className="sm:col-span-2 lg:col-span-3">
+          <div className="grid gap-6 lg:grid-cols-[minmax(0,1fr)_380px]">
+          <div className="min-w-0">
+          <div className="grid content-start gap-3 sm:grid-cols-2">
+            <Field label="Tên sản phẩm" className="sm:col-span-2">
               <TextInput
                 value={form.name}
                 onChange={(event) => setForm({ ...form, name: event.target.value })}
@@ -503,66 +549,6 @@ export default function AdminProductsClient() {
                 required
               />
             </Field>
-            <div className="flex items-center gap-3 sm:col-span-2 lg:col-span-3">
-              <Switch
-                checked={form.isActive}
-                label="Trạng thái mở bán"
-                onChange={(next) => setForm({ ...form, isActive: next })}
-              />
-              <span className="text-sm">Đang bán</span>
-              <Thumb src={form.imageUrl} />
-            </div>
-
-            {tags.length > 0 ? (
-              <div className="relative sm:col-span-2 lg:col-span-3">
-                <span className={labelClass}>Tag gợi ý</span>
-                <button
-                  type="button"
-                  onClick={() => setTagMenuOpen((prev) => !prev)}
-                  className="flex h-10 w-full items-center justify-between gap-2 rounded-btn border border-line bg-bg px-3 text-left text-sm text-ink hover:bg-subtle"
-                >
-                  <span className={`truncate ${form.tagIds.length === 0 ? "text-muted" : ""}`}>
-                    {form.tagIds.length === 0
-                      ? "Chọn tag gợi ý..."
-                      : tags
-                          .filter((t) => form.tagIds.includes(t.id))
-                          .map((t) => t.name)
-                          .join(", ")}
-                  </span>
-                  <span className="shrink-0 text-xs text-muted">
-                    {form.tagIds.length > 0 ? `(${form.tagIds.length}) ` : ""}▾
-                  </span>
-                </button>
-                {tagMenuOpen ? (
-                  <div className="absolute left-0 right-0 z-20 mt-1 max-h-56 overflow-y-auto rounded-btn border border-line bg-bg p-1.5 shadow-float">
-                    {tags.map((tag) => {
-                      const checked = form.tagIds.includes(tag.id);
-                      return (
-                        <label
-                          key={tag.id}
-                          className="flex cursor-pointer items-center gap-2.5 rounded-btn px-2.5 py-1.5 text-sm hover:bg-subtle"
-                        >
-                          <input
-                            type="checkbox"
-                            checked={checked}
-                            onChange={() =>
-                              setForm({
-                                ...form,
-                                tagIds: checked
-                                  ? form.tagIds.filter((id) => id !== tag.id)
-                                  : [...form.tagIds, tag.id],
-                              })
-                            }
-                            className="size-4 accent-accent"
-                          />
-                          <span>{tag.name}</span>
-                        </label>
-                      );
-                    })}
-                  </div>
-                ) : null}
-              </div>
-            ) : null}
           </div>
 
           {editingSpec ? (
@@ -570,7 +556,7 @@ export default function AdminProductsClient() {
               <legend className="text-sm font-semibold">
                 Thông số · {categories.find((c) => String(c.id) === form.categoryId)?.name}
               </legend>
-              <div className="mt-2.5 grid gap-3 sm:grid-cols-2 lg:grid-cols-3">
+              <div className="mt-2.5 grid gap-3 sm:grid-cols-2">
                 {editingSpec.map((field) =>
                   field.kind === "boolean" ? (
                     <div key={field.key} className="flex items-center gap-3 sm:col-span-2">
@@ -630,20 +616,61 @@ export default function AdminProductsClient() {
               </div>
             </fieldset>
           ) : null}
+          </div>
+
+          <aside className="flex flex-col gap-3 rounded-card border border-line bg-subtle/40 p-4">
+            <p className="text-sm font-semibold">Chỉnh sửa hình ảnh</p>
+            <ProductImageEditor
+              inline
+              src={form.imageUrl}
+              onApply={(url) => {
+                setForm((current) => current ? { ...current, imageUrl: url } : current);
+              }}
+            />
+          </aside>
+          </div>
 
           <div className="mt-4">
             <ErrorNote message={formError} />
           </div>
-          <div className="mt-4 flex justify-end gap-2">
-            <Button type="button" variant="ghost" size="sm" onClick={() => setForm(null)}>
-              Huỷ
-            </Button>
-            <Button type="submit" size="sm" disabled={saving}>
-              {saving ? "Đang lưu..." : "Lưu"}
-            </Button>
+          <div className="mt-4 flex flex-wrap items-center justify-between gap-3">
+            <div className="flex items-center gap-3">
+              <Switch
+                checked={form.isActive}
+                label="Trạng thái mở bán"
+                onChange={(next) => setForm({ ...form, isActive: next })}
+              />
+              <span className="text-sm">Đang bán</span>
+            </div>
+            <div className="flex flex-wrap gap-2">
+              <Button
+                type="button"
+                variant="ghost"
+                size="sm"
+                onClick={() => {
+                  setForm(null);
+                }}
+              >
+                Huỷ
+              </Button>
+              <Button type="submit" size="sm" disabled={saving}>
+                {saving ? "Đang lưu..." : "Lưu"}
+              </Button>
+            </div>
           </div>
           </form>
         </Modal>
+      ) : null}
+
+      {form && editingImage ? (
+        <ProductImageEditor
+          src={form.imageUrl}
+          onClose={() => setEditingImage(false)}
+          onApply={(url) => {
+            setForm((current) => current ? { ...current, imageUrl: url } : current);
+            setEditingImage(false);
+          }}
+        />
       ) : null}
 
       {removing ? (

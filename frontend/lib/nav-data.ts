@@ -2,7 +2,7 @@ import type { Category } from "@/lib/types";
 import { groupPath } from "@/lib/category-groups";
 
 /** Danh mục chính — dùng chung cho carousel và trang chủ. */
-export const PRIMARY_CATEGORY_SLUGS = [
+const PRIMARY_CATEGORY_SLUGS = [
   "chuot",
   "ban-phim",
   "lot-chuot",
@@ -18,15 +18,15 @@ const pickPrimary = (categories: Category[]) => {
   );
 };
 
-export type NavGroupLink = { label: string; href: string };
+type NavGroupLink = { label: string; href: string };
 
-export type NavGroupColumn = {
+type NavGroupColumn = {
   name: string;
   href: string;
   links: NavGroupLink[];
 };
 
-export type NavRecommendationCard = {
+type NavRecommendationCard = {
   title: string;
   href: string;
   image: string;
@@ -129,7 +129,7 @@ export const NAV_GROUPS: NavGroup[] = [
 /** Các trang thông tin trên topbar. */
 export const INFO_LINKS: NavGroupLink[] = [
   { label: "Giao hàng", href: "/giao-hang" },
-  { label: "Đổi trả & bảo hành", href: "/doi-tra-bao-hanh" },
+  { label: "Đổi trả", href: "/doi-tra-bao-hanh" },
   { label: "Liên hệ", href: "/lien-he" },
 ];
 

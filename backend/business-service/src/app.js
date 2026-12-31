@@ -3,6 +3,8 @@ import cors from "cors";
 import morgan from "morgan";
 import authRoute from "./routes/auth.route.js";
 import categoryRoute from "./routes/category.route.js";
+import categorySpecRoute from "./routes/categorySpec.route.js";
+import adminCategoryRoute from "./routes/admin.category.route.js";
 import brandRoute from "./routes/brand.route.js";
 import productRoute from "./routes/product.route.js";
 import cartRoute from "./routes/cart.route.js";
@@ -16,14 +18,23 @@ import statsRoute from "./routes/stats.route.js";
 import shippingRoute from "./routes/shipping.route.js";
 import recommendationRoute from "./routes/recommendation.route.js";
 import paymentRoute from "./routes/payment.route.js";
+import adminPaymentRoute from "./routes/admin.payment.route.js";
 import { sendSuccess, sendError } from "./utils/response.js";
 import { env } from "./config/env.js";
+import { UPLOAD_DIR } from "./services/upload.service.js";
 
 const app = express();
 
 // 1. Middleware cơ bản
 app.use(cors());
 app.use(express.json());
+app.use("/uploads", express.static(UPLOAD_DIR, {
+  dotfiles: "deny",
+  index: false,
+  maxAge: "1y",
+  immutable: true,
+  setHeaders: (res) => res.setHeader("X-Content-Type-Options", "nosniff"),
+}));
 
 if (env.nodeEnv !== "test") {
   app.use(morgan("dev"));
@@ -37,11 +48,14 @@ app.get("/api/health", (_req, res) => {
 // 3. Router
 app.use("/api/auth", authRoute);
 app.use("/api/categories", categoryRoute);
+app.use("/api/category-specs", categorySpecRoute);
+app.use("/api/admin/categories", adminCategoryRoute);
 app.use("/api/brands", brandRoute);
 app.use("/api/products", productRoute);
 app.use("/api/cart", cartRoute);
 app.use("/api/orders", orderRoute);
 app.use("/api/admin/orders", adminOrderRoute);
+app.use("/api/admin/payment-settings", adminPaymentRoute);
 app.use("/api/admin/users", adminUserRoute);
 app.use("/api/admin/reviews", adminReviewRoute);
 app.use("/api/admin/ml", adminMlRoute);

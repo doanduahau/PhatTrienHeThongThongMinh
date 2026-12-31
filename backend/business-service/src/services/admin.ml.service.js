@@ -1,7 +1,6 @@
 import { prisma } from "../clients/prisma.client.js";
 import { mlClient } from "../clients/ml.client.js";
 import { AppError, badRequest, notFound } from "../utils/AppError.js";
-import * as tagService from "./tag.service.js";
 
 async function handleResponse(response) {
   if (!response || response.status === 401 || response.status === 403) {
@@ -25,12 +24,6 @@ const formatSearchSample = (row) => ({
   text: row.text,
   intent: row.intent,
   created_at: row.createdAt instanceof Date ? row.createdAt.toISOString() : String(row.createdAt),
-});
-
-const formatKeywordTag = (row) => ({
-  id: String(row.id),
-  keyword: row.keyword,
-  tag_slug: row.tagSlug,
 });
 
 const parsePositiveIntId = (rawId, label) => {
@@ -80,18 +73,30 @@ export const getAutoLearn = async () =>
 export const updateAutoLearn = async (body) =>
   (await handleResponse(await mlClient.updateAutoLearn(body))).json();
 
+export const getBundleGroups = async () => {
+  const { groups } = await (await handleResponse(await mlClient.bundleGroups())).json();
+  const ids = [...new Set(groups.flat().map(Number))].filter(Number.isSafeInteger);
+  const products = await prisma.product.findMany({
+    where: { id: { in: ids }, isActive: true },
+    select: { id: true, name: true, imageUrl: true },
+  });
+  const byId = new Map(products.map((product) => [String(product.id), product]));
+  return groups.flatMap((group) => {
+    const items = group.map((id) => byId.get(id));
+    return items.every(Boolean) ? [items] : [];
+  });
+};
+
 export const getCuration = async () => {
-  const [mlRes, searchSamples, keywordTags] = await Promise.all([
+  const [mlRes, searchSamples] = await Promise.all([
     mlClient.curation().then(handleResponse).then((res) => res.json()),
     prisma.searchSample.findMany({ orderBy: { id: "desc" } }),
-    prisma.keywordTag.findMany({ orderBy: { id: "desc" } }),
   ]);
 
   return {
     featured_rules: mlRes?.featured_rules ?? { min_rating: 4.2, min_sold_count: 3, overrides: {} },
     bundle_samples: mlRes?.bundle_samples ?? [],
     search_samples: searchSamples.map(formatSearchSample),
-    keyword_tags: keywordTags.map(formatKeywordTag),
   };
 };
 
@@ -100,6 +105,9 @@ export const updateFeaturedRules = async (body) =>
 
 export const addBundleSample = async (body) =>
   (await handleResponse(await mlClient.addBundleSample(body))).json();
+
+export const updateBundleSample = async (id, body) =>
+  (await handleResponse(await mlClient.updateBundleSample(id, body))).json();
 
 export const deleteBundleSample = async (id) =>
   (await handleResponse(await mlClient.deleteBundleSample(id))).json();
@@ -123,31 +131,3 @@ export const deleteSearchSample = async (id) => {
   await prisma.searchSample.delete({ where: { id: numericId } });
   return { deleted: true, id: String(numericId) };
 };
-
-export const addKeywordTag = async ({ keyword, tag_slug }) => {
-  const trimmedKeyword = keyword.trim();
-  const trimmedSlug = tag_slug.trim();
-  const existing = await prisma.keywordTag.findUnique({
-    where: { keyword_tagSlug: { keyword: trimmedKeyword, tagSlug: trimmedSlug } },
-  });
-  if (existing) {
-    throw badRequest("Ánh xạ từ khóa sang tag này đã tồn tại!");
-  }
-  const created = await prisma.keywordTag.create({
-    data: { keyword: trimmedKeyword, tagSlug: trimmedSlug },
-  });
-  return formatKeywordTag(created);
-};
-
-export const deleteKeywordTag = async (id) => {
-  const numericId = parsePositiveIntId(id, "ánh xạ từ khóa");
-  const existing = await prisma.keywordTag.findUnique({ where: { id: numericId }, select: { id: true } });
-  if (!existing) throw notFound("Ánh xạ từ khóa không tồn tại!");
-  await prisma.keywordTag.delete({ where: { id: numericId } });
-  return { deleted: true, id: String(numericId) };
-};
-
-export const listTags = () => tagService.listTags();
-export const createTag = (body) => tagService.createTag(body);
-export const deleteTag = (id) => tagService.deleteTag(id);
-export const setTagProducts = (id, productIds) => tagService.setTagProducts(id, productIds);

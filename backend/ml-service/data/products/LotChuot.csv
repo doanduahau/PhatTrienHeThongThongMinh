@@ -1,0 +1,40 @@
+product_id,name,category,brand,price,color,pad_type,mouse_control,speed,size
+388,Logitech G640,Lót chuột,Logitech,690000.0,Black,control,high,medium,L
+389,Logitech G840,Lót chuột,Logitech,990000.0,Black,control,high,medium,XL
+390,Razer Gigantus V2,Lót chuột,Razer,390000.0,Black,control,medium,medium,M
+391,Razer Strider,Lót chuột,Razer,890000.0,Black,hybrid,medium,fast,L
+392,SteelSeries QcK Heavy,Lót chuột,SteelSeries,590000.0,Black,control,high,slow,L
+393,SteelSeries QcK Prism RGB,Lót chuột,SteelSeries,1190000.0,Black,control,medium,medium,XL
+394,Zowie G-SR-SE,Lót chuột,Zowie,890000.0,Đỏ,control,high,slow,L
+395,Zowie GTF-X Speed,Lót chuột,Zowie,790000.0,Black,speed,low,fast,L
+396,Artisan Hien Soft,Lót chuột,Artisan,1290000.0,Black,speed,medium,fast,XL
+397,Artisan Zero Soft,Lót chuột,Artisan,1290000.0,Black,control,high,slow,XL
+398,LGG Saturn Pro,Lót chuột,LGG,1490000.0,Black,control,high,slow,XL
+399,LGG Venus Pro,Lót chuột,LGG,1490000.0,White,speed,low,fast,XL
+400,VXE Sirius Wireless Charging Pad,Lót chuột,VXE,690000.0,Black,hybrid,medium,medium,L
+401,HyperX Fury S Pro,Lót chuột,HyperX,490000.0,Black,control,medium,medium,XL
+402,Corsair MM350 Pro,Lót chuột,Corsair,590000.0,Black,control,medium,medium,XL
+403,Pulsar Superglide,Lót chuột,Pulsar,1390000.0,White,speed,low,fast,XL
+404,Xraypad Aqua Control Plus,Lót chuột,Xraypad,550000.0,Black,control,high,slow,XL
+405,Xraypad Equate Plus,Lót chuột,Xraypad,550000.0,Grey,control,high,slow,XL
+801,Razer Atlas,Lót chuột,Razer,2490000.0,,,,,
+802,Razer Firefly V2 Pro,Lót chuột,Razer,2490000.0,,,,,
+803,Razer Firefly V2,Lót chuột,Razer,1490000.0,,,,,
+804,Razer Sphex V3,Lót chuột,Razer,590000.0,,,,,
+805,Razer Pro Glide,Lót chuột,Razer,290000.0,Gray,,,,M
+806,Razer Pro Glide XXL,Lót chuột,Razer,790000.0,Gray,,,,XXL
+807,Razer Goliathus Chroma,Lót chuột,Razer,1290000.0,,,,,
+808,Razer Strider Chroma,Lót chuột,Razer,3490000.0,,hybrid,,,
+809,Corsair MM100,Lót chuột,Corsair,190000.0,,,,,
+810,Corsair MM200,Lót chuột,Corsair,390000.0,,,,,
+811,Corsair MM200 PRO,Lót chuột,Corsair,690000.0,,,,,
+812,Corsair MM250 Champion Series,Lót chuột,Corsair,590000.0,,,,,
+813,Corsair MM350 Champion Series,Lót chuột,Corsair,690000.0,,,,,
+814,Corsair MM500 v2,Lót chuột,Corsair,990000.0,,,,,
+815,Corsair MM700 RGB,Lót chuột,Corsair,1490000.0,,,,,
+816,Corsair MM800 RGB Polaris,Lót chuột,Corsair,1590000.0,,,,,
+817,Logitech G240,Lót chuột,Logitech,390000.0,,,,,
+818,Logitech G440,Lót chuột,Logitech,690000.0,,,,,
+945,SteelSeries QcK Hard Pad Medium,Lót chuột,SteelSeries,690000.0,,,,,M
+946,SteelSeries QcK Prism Cloth Medium RGB,Lót chuột,SteelSeries,990000.0,,,,,M
+954,Corsair MM300 PRO Extended,Lót chuột,Corsair,710000.0,,,,,XL

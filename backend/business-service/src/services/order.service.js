@@ -1,8 +1,13 @@
 import { prisma } from "../clients/prisma.client.js";
 import { AppError, badRequest, forbidden, notFound } from "../utils/AppError.js";
 import { roundMoney, toNumber } from "../utils/money.js";
-import { ALLOWED_TRANSITIONS, ORDER_STATUS, ROLES } from "../utils/constants.js";
+import { ALLOWED_TRANSITIONS, ORDER_STATUS, PAYMENT_METHOD, PAYMENT_STATUS, ROLES } from "../utils/constants.js";
 import { endOfDayInAppTz, startOfDayInAppTz } from "../utils/date.js";
+import { validatePaymentAtCheckout, paymentTransferContent } from "./payment.service.js";
+import { sendOrderEmail } from "./order-email.service.js";
+
+const isOnlinePayment = (method) => method === PAYMENT_METHOD.MOMO || method === PAYMENT_METHOD.VNPAY ||
+  method === PAYMENT_METHOD.VIETQR || method === PAYMENT_METHOD.MOMO_TRANSFER;
 
 const orderInclude = {
   items: {
@@ -33,6 +38,8 @@ const adminOrderInclude = {
  */
 export const checkout = async (userId, { shippingMethodId, shippingAddress, shippingPhone, paymentMethod }) => {
   const order = await prisma.$transaction(async (tx) => {
+    // Hai yêu cầu checkout cùng giỏ chỉ có một yêu cầu đọc được các dòng hàng.
+    await tx.$queryRaw`SELECT id FROM carts WHERE user_id = ${userId} FOR UPDATE`;
     const cart = await tx.cart.findUnique({
       where: { userId },
       include: { items: { include: { product: true } } },
@@ -78,6 +85,7 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
     }
 
     const totalAmount = roundMoney(subtotal + toNumber(shippingMethod.fee));
+    const paymentDetails = await validatePaymentAtCheckout(paymentMethod, totalAmount, tx);
 
     const created = await tx.order.create({
       data: {
@@ -86,6 +94,7 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
         totalAmount,
         status: ORDER_STATUS.PENDING,
         paymentMethod,
+        ...paymentDetails,
         shippingAddress,
         shippingPhone,
         items: {
@@ -105,6 +114,7 @@ export const checkout = async (userId, { shippingMethodId, shippingAddress, ship
   });
 
   console.log(`[ORDER] tạo đơn ${order.code} (id #${order.id}) cho user #${userId}, tổng ${order.totalAmount}`);
+  if (isOnlinePayment(order.paymentMethod)) void sendOrderEmail(order, "placed");
   return order;
 };
 
@@ -138,7 +148,7 @@ export const getMyOrderById = async (userId, orderId) => {
 };
 
 const changeStatus = async ({ orderId, nextStatus, actor, ownerId = null }) => {
-  return prisma.$transaction(async (tx) => {
+  const order = await prisma.$transaction(async (tx) => {
     // Đọc đơn bên trong transaction để mọi kiểm tra và ghi trạng thái dùng cùng một snapshot.
     const order = await tx.order.findUnique({ where: { id: orderId }, include: { items: true } });
 
@@ -158,10 +168,19 @@ const changeStatus = async ({ orderId, nextStatus, actor, ownerId = null }) => {
       });
     }
 
+    if (isOnlinePayment(order.paymentMethod)) {
+      if (nextStatus === ORDER_STATUS.CANCELLED && order.paymentStatus === PAYMENT_STATUS.PAID) {
+        throw badRequest("Đơn đã thanh toán. Vui lòng xử lý hoàn tiền trước khi huỷ.");
+      }
+      if (nextStatus === ORDER_STATUS.SHIPPING && order.paymentStatus !== PAYMENT_STATUS.PAID) {
+        throw badRequest("Vui lòng xác nhận đã nhận thanh toán trước khi giao hàng.");
+      }
+    }
+
     // Chỉ một request được "giành" quyền đổi trạng thái. Request thua sẽ thấy count = 0
     // sau khi PostgreSQL khoá dòng, nhờ đó không hoàn kho hai lần.
     const claimed = await tx.order.updateMany({
-      where: { id: order.id, status: order.status },
+      where: { id: order.id, status: order.status, paymentStatus: order.paymentStatus },
       data: { status: nextStatus },
     });
 
@@ -189,6 +208,8 @@ const changeStatus = async ({ orderId, nextStatus, actor, ownerId = null }) => {
 
     return updated;
   });
+  void sendOrderEmail(order, nextStatus);
+  return order;
 };
 
 /** Khách tự huỷ đơn của mình (chỉ khi pending) */
@@ -201,10 +222,12 @@ export const cancelMyOrder = async (userId, orderId) => {
   });
 };
 
-export const getAllOrders = async ({ page, limit, status, userId, search, from, to }) => {
+export const getAllOrders = async ({ page, limit, status, userId, search, from, to, paymentMethod, paymentStatus }) => {
   const where = {};
   if (status) where.status = status;
   if (userId) where.userId = userId;
+  if (paymentMethod) where.paymentMethod = paymentMethod;
+  if (paymentStatus) where.paymentStatus = paymentStatus;
   if (search) {
     const contains = { contains: search, mode: "insensitive" };
     // Tìm một chuỗi qua mọi danh tính đơn: mã DH, khách hàng, số điện thoại nhận hàng.
@@ -253,25 +276,56 @@ export const updateStatusByAdmin = async (orderId, nextStatus, actor) => {
   return changeStatus({ orderId, nextStatus, actor });
 };
 
-export const updatePaymentStatusByAdmin = async (orderId, paymentStatus) => {
-  return prisma.$transaction(async (tx) => {
-    const order = await tx.order.findUnique({ where: { id: orderId } });
-    if (!order) throw notFound("Không tồn tại đơn hàng!");
-    if (order.status === ORDER_STATUS.CANCELLED) {
-      throw badRequest("Không thể cập nhật thanh toán cho đơn đã huỷ!");
-    }
+export const updatePaymentStatusByAdmin = async (orderId, { paymentStatus, reconciliation }) => {
+  try {
+    const { order, notify } = await prisma.$transaction(async (tx) => {
+      const order = await tx.order.findUnique({ where: { id: orderId } });
+      if (!order) throw notFound("Không tồn tại đơn hàng!");
+      if (order.paymentMethod === PAYMENT_METHOD.MOMO) {
+        throw badRequest("Thanh toán MoMo được cập nhật từ thông báo của MoMo.");
+      }
+      if (order.paymentMethod === PAYMENT_METHOD.VNPAY) {
+        throw badRequest("Thanh toán VNPAY được cập nhật từ thông báo của VNPAY.");
+      }
+      if (order.paymentMethod === PAYMENT_METHOD.MOMO_TRANSFER) {
+        throw badRequest("Phương thức chuyển tiền MoMo cho đơn này đã ngừng hỗ trợ.");
+      }
+      const isTransfer = order.paymentMethod === PAYMENT_METHOD.VIETQR;
+      if (order.status === ORDER_STATUS.CANCELLED && !isTransfer) {
+        throw badRequest("Không thể cập nhật thanh toán cho đơn đã huỷ!");
+      }
+      if (isTransfer && (paymentStatus !== PAYMENT_STATUS.PAID || !reconciliation ||
+          reconciliation.amount !== Number(order.totalAmount) ||
+          reconciliation.transferContent !== paymentTransferContent(order.code))) {
+        throw badRequest("Vui lòng đối chiếu đúng nội dung chuyển tiền, số tiền và mã giao dịch.");
+      }
+      if (isTransfer && order.paymentStatus === PAYMENT_STATUS.PAID) {
+        if (order.paymentReference === reconciliation.reference) {
+          return { order: await tx.order.findUnique({ where: { id: orderId }, include: adminOrderInclude }), notify: false };
+        }
+        throw badRequest("Đơn đã được đối soát bằng một giao dịch khác.");
+      }
 
-    const claimed = await tx.order.updateMany({
-      where: { id: orderId, paymentStatus: order.paymentStatus },
-      data: { paymentStatus },
-    });
-    if (claimed.count === 0) {
-      throw badRequest("Thanh toán vừa được cập nhật bởi thao tác khác, vui lòng tải lại!", {
-        orderId,
+      const claimed = await tx.order.updateMany({
+        where: { id: orderId, status: order.status, paymentStatus: order.paymentStatus },
+        data: { paymentStatus, ...(isTransfer ? { paymentReference: reconciliation.reference } : {}) },
       });
-    }
+      if (claimed.count === 0) {
+        throw badRequest("Thanh toán vừa được cập nhật bởi thao tác khác, vui lòng tải lại!", {
+          orderId,
+        });
+      }
 
-    console.log(`[PAYMENT] #${orderId}: ${order.paymentStatus} -> ${paymentStatus}`);
-    return tx.order.findUnique({ where: { id: orderId }, include: adminOrderInclude });
-  });
+      console.log(`[PAYMENT] #${orderId}: ${order.paymentStatus} -> ${paymentStatus}`);
+      return {
+        order: await tx.order.findUnique({ where: { id: orderId }, include: adminOrderInclude }),
+        notify: paymentStatus === PAYMENT_STATUS.PAID && order.paymentStatus !== PAYMENT_STATUS.PAID,
+      };
+    });
+    if (notify) void sendOrderEmail(order, "paid");
+    return order;
+  } catch (error) {
+    if (error.code === "P2002") throw badRequest("Mã giao dịch đã được dùng cho một đơn khác.");
+    throw error;
+  }
 };

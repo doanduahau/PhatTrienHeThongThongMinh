@@ -1,5 +1,6 @@
 import { Suspense } from "react";
 import { redirect } from "next/navigation";
+import { connection } from "next/server";
 import type { Metadata } from "next";
 import { CatalogView, one, type Search } from "@/components/catalog-view";
 import { Skeleton } from "@/components/ui";
@@ -11,6 +12,7 @@ async function ProductsResults({
 }: {
   searchParams: Promise<Search>;
 }) {
+  await connection();
   const search = await searchParams;
   const slug = one(search.slug);
 
@@ -34,8 +36,8 @@ export default function ProductsPage(props: {
   return (
     <Suspense
       fallback={
-        <div className="mx-auto w-full max-w-shell space-y-6 px-5 py-10 lg:px-10">
-          <Skeleton className="h-10 w-64" />
+        <div className="mx-auto w-full max-w-shell space-y-6 px-5 py-6 sm:py-10 lg:px-10">
+          <Skeleton className="h-10 w-full max-w-64" />
           <Skeleton className="h-64 w-full" />
         </div>
       }

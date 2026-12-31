@@ -19,21 +19,53 @@ export const one = (value: string | string[] | undefined) =>
   Array.isArray(value) ? value[0] : value;
 
 const PAGE_SIZE = 12;
+const FEATURED_LIMIT = 8;
+
+const categoryLabels: Record<string, string> = {
+  chuot: "chuột", ban_phim: "bàn phím", tai_nghe: "tai nghe", lot_chuot: "lót chuột",
+  ghe: "ghế", ban: "bàn", arm: "arm màn hình", arm_man_hinh: "arm màn hình",
+  phu_kien_cong_thai_hoc: "phụ kiện công thái học", soundcard: "soundcard",
+};
 
 function describeAnalysis(analysis: SmartSearchResult["analysis"], query: string) {
   const constraints = analysis?.hardConstraints ?? {};
   const parts: string[] = [];
   if (constraints.categories?.length)
-    parts.push(`danh mục ${constraints.categories.map((s) => s.replace(/-/g, " ")).join(", ")}`);
+    parts.push(`danh mục ${constraints.categories.map((s) => categoryLabels[s.replace(/-/g, "_")] ?? s.replace(/[-_]/g, " ")).join(", ")}`);
   if (constraints.brands?.length) parts.push(`hãng ${constraints.brands.join(", ")}`);
-  if (constraints.max_price) parts.push(`giá dưới ${money(constraints.max_price)}`);
-  if (constraints.min_price) parts.push(`giá trên ${money(constraints.min_price)}`);
+  if (constraints.max_price) parts.push(`giá tối đa ${money(constraints.max_price)}`);
+  if (constraints.min_price) parts.push(`giá từ ${money(constraints.min_price)}`);
   if (constraints.connectivity?.length) {
-    const map: Record<string, string> = { wired: "có dây", wireless: "không dây", tri_mode: "3 chế độ" };
+    const map: Record<string, string> = { wired: "có dây", wireless: "không dây", tri_mode: "3 chế độ", multi: "3 chế độ", bluetooth: "Bluetooth", "wired_3.5mm": "có dây 3.5mm", "wireless_2.4g": "không dây 2.4GHz" };
     parts.push(constraints.connectivity.map((code) => map[code] ?? code).join(" hoặc "));
   }
   if (constraints.max_weight_g) parts.push(`nặng dưới ${constraints.max_weight_g} g`);
   if (constraints.layout) parts.push(`layout ${constraints.layout}`);
+  if (constraints.min_weight_g) parts.push(`nặng từ ${constraints.min_weight_g} g`);
+  if (constraints.polling_rate_hz) parts.push(`polling rate từ ${constraints.polling_rate_hz} Hz`);
+  if (constraints.hotswap != null)
+    parts.push(constraints.hotswap ? "có hotswap" : "không có hotswap");
+  if (constraints.mac_support != null)
+    parts.push(constraints.mac_support ? "hỗ trợ macOS" : "không hỗ trợ macOS");
+  if (constraints.has_mic != null)
+    parts.push(constraints.has_mic ? "có micro" : "không có micro");
+  if (constraints.noise_cancelling != null)
+    parts.push(constraints.noise_cancelling ? "có chống ồn ANC" : "không có chống ồn ANC");
+  if (constraints.silent != null)
+    parts.push(constraints.silent ? "switch silent" : "switch không silent");
+  if (constraints.rapid_trigger != null)
+    parts.push(constraints.rapid_trigger ? "có rapid trigger" : "không có rapid trigger");
+  if (constraints.hand_orientation) {
+    const shapes: Record<string, string> = { ergonomic: "công thái học", symmetrical: "đối xứng" };
+    parts.push(`dáng ${shapes[constraints.hand_orientation] ?? constraints.hand_orientation}`);
+  }
+  if (constraints.switch_type) parts.push(`switch ${constraints.switch_type}`);
+  if (constraints.switch) parts.push(`switch ${constraints.switch}`);
+  if (constraints.headphone_type) {
+    const types: Record<string, string> = { in_ear: "nhét tai", over_ear: "chụp tai", on_ear: "on-ear", soundcard: "soundcard" };
+    parts.push(types[constraints.headphone_type] ?? constraints.headphone_type);
+  }
+  if (constraints.size) parts.push(`cỡ ${constraints.size}`);
   if (parts.length === 0)
     return `Chưa nhận ra ràng buộc nào trong “${query}”, đang tìm theo tên và thương hiệu.`;
   return `Hiểu là: ${parts.join(", ")}.`;
@@ -73,12 +105,12 @@ function pageItems(page: number, totalPages: number): (number | "…")[] {
 
 function ProductResultsSkeleton() {
   return (
-    <div className="space-y-6">
+    <div className="min-w-0 space-y-6">
       <div className="flex flex-wrap items-center justify-between gap-4 border-b border-line pb-4">
         <Skeleton className="h-6 w-28" />
         <Skeleton className="h-9 w-44" />
       </div>
-      <div className="grid gap-4 sm:grid-cols-2 md:grid-cols-2 2xl:grid-cols-3">
+      <div className="grid grid-cols-1 gap-3 min-[360px]:grid-cols-2 sm:gap-4 md:grid-cols-3 lg:grid-cols-2 lg:gap-6 min-[1440px]:grid-cols-3">
         {Array.from({ length: 8 }, (_, i) => (
           <Skeleton key={i} className="h-80 w-full" />
         ))}
@@ -139,7 +171,7 @@ async function ProductResults({
 
   try {
     if (smart && q) {
-      const data = await catalogApi.smartSearch({ q, page, limit: PAGE_SIZE });
+      const data = await catalogApi.smartSearch({ q, page, limit: PAGE_SIZE, preferences: one(search.preferences) });
       items = data.items;
       total = data.pagination.total;
       totalPages = data.pagination.totalPages;
@@ -203,9 +235,9 @@ async function ProductResults({
   }
 
   return (
-    <div id="product-results-section">
+    <div id="product-results-section" className="min-w-0">
       {/* Header đếm số lượng & sắp xếp */}
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
+      <div className="mb-6 flex min-h-11 flex-wrap items-center justify-between gap-3 border-b border-line pb-4">
         <span className="text-base font-semibold leading-none text-ink">
           {total} sản phẩm
         </span>
@@ -213,15 +245,15 @@ async function ProductResults({
       </div>
 
       {analysisLine ? (
-        <p aria-live="polite" className="mb-4 rounded-btn bg-accent-soft px-4 py-3 text-sm">
+        <p aria-live="polite" className="mb-4 break-words rounded-btn bg-accent-soft px-4 py-3 text-sm">
           {analysisLine}
         </p>
       ) : null}
 
       {errorMessage ? (
-        <p role="alert" className="rounded-card bg-subtle p-8 text-muted">{errorMessage}</p>
+        <p role="alert" className="rounded-card bg-subtle p-6 text-muted sm:p-8">{errorMessage}</p>
       ) : items.length === 0 ? (
-        <div className="rounded-card bg-subtle p-12 text-center text-muted">
+        <div className="rounded-card bg-subtle p-6 text-center text-muted sm:p-12">
           <p className="text-base font-medium text-ink">Không có sản phẩm nào khớp bộ lọc này.</p>
           <p className="mt-1 text-sm">Hãy thử thay đổi hoặc đặt lại bộ lọc để xem nhiều sản phẩm hơn.</p>
           <Link
@@ -232,16 +264,19 @@ async function ProductResults({
           </Link>
         </div>
       ) : (
-        <ProductGrid products={items} className="md:grid-cols-2 2xl:grid-cols-3" />
+        <ProductGrid
+          products={items}
+          className="grid-cols-1 min-[360px]:grid-cols-2 md:grid-cols-3 lg:grid-cols-2 min-[1440px]:grid-cols-3"
+        />
       )}
 
       {totalPages > 1 ? (
         <nav
           aria-label="Phân trang"
-          className="mt-8 flex flex-wrap items-center justify-center gap-2 text-sm"
+          className="mt-8 flex flex-wrap items-center justify-center gap-1.5 text-sm sm:gap-2"
         >
           {page > 1 ? (
-            <Link href={hrefWith(basePath, search, { page: String(page - 1) })} scroll={false} className="rounded-btn border border-line px-4 py-2 hover:bg-subtle">
+            <Link href={hrefWith(basePath, search, { page: String(page - 1) })} scroll={false} className="inline-flex min-h-10 items-center rounded-btn border border-line px-3.5 py-2 hover:bg-subtle sm:px-4">
               Trang trước
             </Link>
           ) : null}
@@ -267,7 +302,7 @@ async function ProductResults({
             ),
           )}
           {page < totalPages ? (
-            <Link href={hrefWith(basePath, search, { page: String(page + 1) })} scroll={false} className="rounded-btn border border-line px-4 py-2 hover:bg-subtle">
+            <Link href={hrefWith(basePath, search, { page: String(page + 1) })} scroll={false} className="inline-flex min-h-10 items-center rounded-btn border border-line px-3.5 py-2 hover:bg-subtle sm:px-4">
               Trang sau
             </Link>
           ) : null}
@@ -306,12 +341,22 @@ export async function CatalogView({
     ? categories.find((c) => c.slug === slugs[0]) ?? null
     : null;
 
-  // Bảng xếp hạng featured của danh mục đang xem (toàn hệ thống cho trang nhóm),
-  // thuật toán sắp xếp giảm dần; đổi sort/lọc không được làm nó đổi theo.
-  const featuredItems = await catalogApi
-    .featured(8, currentCategory?.id)
-    .then((data) => data.items)
-    .catch(() => [] as SmartSearchResult["items"]);
+  const featuredLists = await Promise.all(
+    (slugs.length
+      ? categories.filter((category) => slugs.includes(category.slug)).map(({ id }) => id)
+      : [undefined]
+    ).map((categoryId) =>
+      catalogApi.featured(FEATURED_LIMIT, categoryId)
+        .then(({ items }) => items.filter((product) => categoryId === undefined || product.categoryId === categoryId))
+        .catch(() => []),
+    ),
+  );
+  const featuredItems = featuredLists.flat();
+  if (featuredLists.length > 1) {
+    featuredItems.sort((a, b) =>
+      (b.score ?? 0) - (a.score ?? 0) || Number(b.rating) - Number(a.rating) || a.id - b.id,
+    );
+  }
   const recommendedProduct = recommendations.items[0];
   const bannerRecommendation = recommendedProduct
     ? { product: recommendedProduct, title: recommendations.title }
@@ -324,7 +369,7 @@ export async function CatalogView({
         recommendation={bannerRecommendation}
       />
 
-      <Container className="grid items-start gap-8 py-10 lg:grid-cols-[260px_1fr] xl:grid-cols-[260px_1fr_19rem]">
+      <Container className="grid grid-cols-1 items-start gap-6 py-6 sm:gap-8 sm:py-10 lg:grid-cols-[260px_minmax(0,1fr)] xl:grid-cols-[260px_minmax(0,1fr)_19rem]">
         <CategoryFilters slugs={slugs} basePath={basePath} brands={brands} />
 
         <Suspense fallback={<ProductResultsSkeleton />}>
@@ -332,12 +377,12 @@ export async function CatalogView({
         </Suspense>
 
         {featuredItems.length > 0 ? (
-          <aside aria-labelledby="featured-heading" className="space-y-4">
+          <aside aria-labelledby="featured-heading" className="min-w-0 space-y-4 lg:col-span-2 xl:col-span-1">
             <h2 id="featured-heading" className="text-lg font-semibold text-ink">
               Sản phẩm nổi bật
             </h2>
-            <ul className="space-y-3">
-              {featuredItems.map((product) => {
+            <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
+              {featuredItems.slice(0, FEATURED_LIMIT).map((product) => {
                 const image = resolveImage(product.imageUrl);
                 return (
                   <li key={product.id}>
@@ -349,6 +394,7 @@ export async function CatalogView({
                         {image ? (
                           <Image
                             src={image}
+                            unoptimized={image.startsWith("http:")}
                             alt={product.name}
                             fill
                             sizes="56px"
@@ -358,7 +404,7 @@ export async function CatalogView({
                           <CategoryArt slug={product.category?.slug} className="absolute inset-0 m-auto size-7 text-muted" />
                         )}
                       </div>
-                      <div className="min-w-0">
+                      <div className="min-w-0 flex-1">
                         <p className="truncate text-sm font-medium text-ink group-hover:text-accent">
                           {product.name}
                         </p>

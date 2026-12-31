@@ -4,8 +4,8 @@ from __future__ import annotations
 
 from fastapi import APIRouter
 
-from src.config import settings
-from src.model_store import store
+from src.core.config import settings
+from src.services.model_store import store
 from src.schemas import HealthResponse
 
 router = APIRouter(tags=["health"])

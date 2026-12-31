@@ -12,6 +12,7 @@ import {
   ErrorNote,
   Modal,
   Note,
+  PageHeader,
   Pager,
   Pill,
   Row,
@@ -101,18 +102,14 @@ export default function AdminReviewsClient() {
 
   return (
     <section aria-label="Danh sách nhận xét">
-      <div className="mb-6 flex h-11 items-center justify-between gap-4 border-b border-line pb-4">
-        <span className="text-base font-semibold leading-none text-ink">
-          {pagination ? `${pagination.total} nhận xét` : "Đang tải..."}
-        </span>
-      </div>
+      <PageHeader title={pagination ? `${pagination.total} nhận xét` : "Đang tải..."} />
 
       <Toolbar
         onSubmit={(event) => {
           event.preventDefault();
         }}
       >
-        <div className="min-w-[220px] flex-1">
+        <div className="w-full min-w-0 sm:min-w-[220px] sm:flex-1">
           <label htmlFor="q" className="mb-1 block text-sm font-medium">
             Tìm nhận xét
           </label>
@@ -124,7 +121,7 @@ export default function AdminReviewsClient() {
             placeholder="Nội dung, khách hàng hoặc sản phẩm..."
           />
         </div>
-        <div className="w-36">
+        <div className="min-w-[140px] flex-1 sm:w-44 sm:flex-none">
           <label htmlFor="from" className="mb-1 block text-sm font-medium">
             Từ ngày
           </label>
@@ -136,7 +133,7 @@ export default function AdminReviewsClient() {
             onChange={(event) => updateFilter({ from: event.target.value })}
           />
         </div>
-        <div className="w-36">
+        <div className="min-w-[140px] flex-1 sm:w-44 sm:flex-none">
           <label htmlFor="to" className="mb-1 block text-sm font-medium">
             Đến ngày
           </label>
@@ -174,22 +171,20 @@ export default function AdminReviewsClient() {
             Không có nhận xét nào khớp bộ lọc.
           </p>
         ) : (
-          <Table head={["Nhận xét", "Khách", "Sản phẩm", "Điểm", "Ngày", "Thao tác"]}>
-            {reviews.map((review) => (
-              <Row key={review.id}>
-                <Cell className="max-w-96">
-                  <p className="truncate">{review.content}</p>
-                  <p className="text-xs text-muted">{review.id}</p>
-                </Cell>
-                <Cell className="whitespace-nowrap">{review.user.username}</Cell>
-                <Cell className="max-w-72">
-                  <div className="flex items-center gap-3">
+          <>
+            <div className="grid gap-3 sm:grid-cols-2 md:hidden">
+              {reviews.map((review) => (
+                <article
+                  key={review.id}
+                  className="flex min-w-0 flex-col justify-between gap-3 rounded-card border border-line bg-bg p-4"
+                >
+                  <div className="flex items-start gap-3">
                     <Thumb src={review.product.imageUrl} alt={review.product.name} />
-                    <div className="min-w-0">
+                    <div className="min-w-0 flex-1">
                       <Link
                         href={`/san-pham/${review.product.id}`}
                         target="_blank"
-                        className="block truncate text-accent hover:underline"
+                        className="line-clamp-2 text-sm font-medium text-accent hover:underline"
                       >
                         {review.product.name}
                       </Link>
@@ -200,26 +195,83 @@ export default function AdminReviewsClient() {
                       )}
                     </div>
                   </div>
-                </Cell>
-                <Cell className="tabular-nums whitespace-nowrap">
-                  {review.score?.toFixed(1) ?? "—"}
-                </Cell>
-                <Cell className="whitespace-nowrap text-xs text-muted">
-                  {dateTime(review.createdAt)}
-                </Cell>
-                <Cell className="whitespace-nowrap">
-                  <button
-                    type="button"
-                    disabled={deleting}
-                    onClick={() => setTarget(review)}
-                    className="rounded-btn border border-line px-2.5 py-1 text-xs text-danger hover:bg-subtle disabled:opacity-50"
-                  >
-                    Xoá
-                  </button>
-                </Cell>
-              </Row>
-            ))}
-          </Table>
+
+                  <p className="break-words text-sm text-ink">{review.content}</p>
+
+                  <div className="flex flex-wrap items-center justify-between gap-2 border-t border-line pt-3 text-xs text-muted">
+                    <div className="min-w-0 space-y-0.5">
+                      <p className="truncate font-medium text-ink">
+                        {review.user.username} ·{" "}
+                        <span className="tabular-nums">
+                          {review.score != null ? `${review.score.toFixed(1)}★` : "—"}
+                        </span>
+                      </p>
+                      <p>
+                        {dateTime(review.createdAt)} · #{review.id}
+                      </p>
+                    </div>
+                    <button
+                      type="button"
+                      disabled={deleting}
+                      onClick={() => setTarget(review)}
+                      className="shrink-0 rounded-btn border border-line px-3 py-2 text-xs font-medium text-danger hover:bg-subtle disabled:opacity-50"
+                    >
+                      Xoá
+                    </button>
+                  </div>
+                </article>
+              ))}
+            </div>
+
+            <div className="hidden md:block">
+              <Table head={["Nhận xét", "Khách", "Sản phẩm", "Điểm", "Ngày", "Thao tác"]}>
+                {reviews.map((review) => (
+                  <Row key={review.id}>
+                    <Cell className="max-w-96">
+                      <p className="truncate">{review.content}</p>
+                      <p className="text-xs text-muted">{review.id}</p>
+                    </Cell>
+                    <Cell className="whitespace-nowrap">{review.user.username}</Cell>
+                    <Cell className="max-w-72">
+                      <div className="flex items-center gap-3">
+                        <Thumb src={review.product.imageUrl} alt={review.product.name} />
+                        <div className="min-w-0">
+                          <Link
+                            href={`/san-pham/${review.product.id}`}
+                            target="_blank"
+                            className="block truncate text-accent hover:underline"
+                          >
+                            {review.product.name}
+                          </Link>
+                          {review.product.isActive ? null : (
+                            <p className="mt-1">
+                              <Pill tone="bad">Ngừng bán</Pill>
+                            </p>
+                          )}
+                        </div>
+                      </div>
+                    </Cell>
+                    <Cell className="tabular-nums whitespace-nowrap">
+                      {review.score?.toFixed(1) ?? "—"}
+                    </Cell>
+                    <Cell className="whitespace-nowrap text-xs text-muted">
+                      {dateTime(review.createdAt)}
+                    </Cell>
+                    <Cell className="whitespace-nowrap">
+                      <button
+                        type="button"
+                        disabled={deleting}
+                        onClick={() => setTarget(review)}
+                        className="rounded-btn border border-line px-3 py-1.5 text-xs font-medium text-danger hover:bg-subtle disabled:opacity-50"
+                      >
+                        Xoá
+                      </button>
+                    </Cell>
+                  </Row>
+                ))}
+              </Table>
+            </div>
+          </>
         )}
       </div>
 
@@ -230,10 +282,12 @@ export default function AdminReviewsClient() {
       {target ? (
         <Modal title={`Xoá nhận xét ${target.id}`} onClose={() => setTarget(null)}>
           <form onSubmit={submitDelete} className="space-y-3">
-            <Note>
-              “{target.content}” — của {target.user.username} cho {target.product.name}.
-            </Note>
-            <div className="flex justify-end gap-2 pt-2">
+            <div className="break-words">
+              <Note>
+                “{target.content}” — của {target.user.username} cho {target.product.name}.
+              </Note>
+            </div>
+            <div className="flex flex-wrap justify-end gap-2 pt-2">
               <Button type="button" size="sm" variant="ghost" onClick={() => setTarget(null)}>
                 Huỷ
               </Button>

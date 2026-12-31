@@ -38,10 +38,15 @@ export function AddToCart({ product }: { product: Product }) {
             max={99}
             value={quantity}
             onChange={(event) => setQuantity(Number(event.target.value) || 1)}
-            className="h-12 w-24 rounded-btn border border-line px-3"
+            className="h-12 w-24 rounded-btn border border-line bg-bg px-3 text-ink"
           />
         </div>
-        <Button size="lg" disabled={!available || busy} onClick={add}>
+        <Button
+          size="lg"
+          disabled={!available || busy}
+          onClick={add}
+          className="min-w-[11rem] flex-1 px-6 sm:flex-initial sm:px-8"
+        >
           {available ? (busy ? "Đang thêm..." : "Thêm vào giỏ") : "Hết hàng"}
         </Button>
       </div>

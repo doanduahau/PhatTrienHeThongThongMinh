@@ -1,0 +1,41 @@
+product_id,name,category,brand,price,color,max_load_kg
+328,Herman Miller Aeron Remastered,Ghế,Herman Miller,34500000.0,Mineral,159.00
+329,Herman Miller Aeron Remastered,Ghế,Herman Miller,32500000.0,Graphite,159.00
+330,Herman Miller Embody Gaming Edition,Ghế,Herman Miller,42900000.0,Black Cyan,136.00
+331,Steelcase Gesture,Ghế,Steelcase,29500000.0,Dark Gray,180.00
+332,Steelcase Leap V2,Ghế,Steelcase,24500000.0,Black,180.00
+333,Haworth Fern,Ghế,Haworth,28900000.0,Gray,150.00
+334,Sihoo M18,Ghế,Sihoo,2990000.0,Black,130.00
+335,Sihoo M18,Ghế,Sihoo,3190000.0,Gray,130.00
+336,Sihoo M57 Full Mesh,Ghế,Sihoo,3890000.0,Black,135.00
+337,Sihoo M57 Full Mesh,Ghế,Sihoo,4090000.0,Gray,135.00
+338,Sihoo Doro C300,Ghế,Sihoo,6990000.0,Black,136.00
+339,Sihoo Doro C300,Ghế,Sihoo,7290000.0,White,136.00
+340,Sihoo V1,Ghế,Sihoo,6490000.0,Black,150.00
+341,Manson Ergonomic Vera,Ghế,Manson,3990000.0,Black,130.00
+342,Manson Ergonomic Iris,Ghế,Manson,5290000.0,Gray,140.00
+343,Epione Easy 2.0,Ghế,Epione,5990000.0,Black,150.00
+344,Epione Easy 2.0,Ghế,Epione,6190000.0,Gray,150.00
+345,Epione Fortis,Ghế,Epione,8990000.0,Black,150.00
+346,GTChair Dvary Butterfly,Ghế,GTChair,15900000.0,Black,150.00
+347,Ergohuman Elite 2 Full Mesh,Ghế,Ergohuman,14500000.0,Gray,150.00
+741,Herman Miller Sayl,Ghế,Herman Miller,17900000.0,,
+742,Herman Miller Mirra 2,Ghế,Herman Miller,27900000.0,,
+743,Herman Miller Cosm,Ghế,Herman Miller,32900000.0,,
+744,Herman Miller Lino,Ghế,Herman Miller,13900000.0,,
+745,Herman Miller Verus,Ghế,Herman Miller,14900000.0,,
+746,Herman Miller Eames Aluminum Group Management Chair,Ghế,Herman Miller,49900000.0,,
+747,Steelcase Series 1,Ghế,Steelcase,12900000.0,,
+748,Steelcase Series 2,Ghế,Steelcase,15900000.0,,
+749,Steelcase Amia,Ghế,Steelcase,19900000.0,,
+750,Steelcase Think,Ghế,Steelcase,21900000.0,,
+751,Steelcase Karman,Ghế,Steelcase,27900000.0,,
+752,Steelcase Reply,Ghế,Steelcase,14900000.0,,
+753,Steelcase Siento,Ghế,Steelcase,32900000.0,,
+754,Haworth Soji,Ghế,Haworth,12900000.0,,
+755,Haworth Very,Ghế,Haworth,16900000.0,,
+756,Haworth Zody II,Ghế,Haworth,24900000.0,,
+757,Haworth Zody LX,Ghế,Haworth,28900000.0,,
+758,Haworth Aloha Pro,Ghế,Haworth,8990000.0,,
+759,Haworth Breck,Ghế,Haworth,9990000.0,,
+760,IKEA MARKUS,Ghế,IKEA,4990000.0,Dark Gray,

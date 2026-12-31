@@ -1,4 +1,5 @@
 import { getGroup } from "@/lib/category-groups";
+import { connection } from "next/server";
 import { resolveImage } from "@/lib/format";
 import { getStorefrontRecommendations } from "@/lib/home-data";
 import { NAV_GROUPS } from "@/lib/nav-data";
@@ -13,6 +14,9 @@ function getCards(products: Product[]) {
 }
 
 export async function HeaderShell() {
+  // Navigation recommendations depend on the incoming user's session.
+  // Resolve this subtree at request time, inside the shop layout's Suspense.
+  await connection();
   const nav = await Promise.all(NAV_GROUPS.map(async (group) => {
     const slugs = getGroup(group.slug)?.slugs ?? [];
     if (!slugs.length) return group;

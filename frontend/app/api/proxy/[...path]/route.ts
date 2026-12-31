@@ -20,7 +20,9 @@ async function handle(
   const body =
     method === "GET" || method === "HEAD"
       ? undefined
-      : await request.json().catch(() => undefined);
+      : request.headers.get("content-type")?.startsWith("multipart/form-data")
+        ? await request.formData()
+        : await request.json().catch(() => undefined);
   const { res, payload } = await beFetch(path.join("/"), {
     method,
     body,

@@ -4,10 +4,14 @@ import type {
   AdminOrder,
   AdminOrderList,
   AdminReviewList,
-  AdminTag,
   Brand,
   Cart,
+  CheckoutPaymentMethod,
+  PaymentSettings,
+  PaymentSettingsInput,
   Category,
+  CategorySpec,
+  CategorySpecInput,
   FeaturedList,
   LowStockItem,
   MlAutoLearnConfig,
@@ -15,7 +19,6 @@ import type {
   MlCuration,
   MlFeaturedRules,
   MlFeatureKey,
-  MlKeywordTag,
   MlSearchIntent,
   MlSearchSample,
   MlStatus,
@@ -25,6 +28,12 @@ import type {
   Product,
   ProductInput,
   ProductList,
+  ProductRatingSummary,
+  ProductReviewList,
+  MyProductReview,
+  PreferenceOptions,
+  PreferenceState,
+  ShoppingPreferences,
   RevenuePoint,
   Session,
   ShippingMethod,
@@ -32,10 +41,12 @@ import type {
   StatsOverview,
   TopProduct,
   User,
+  VietQrPayment,
+  VietQrReconciliation,
 } from "./types";
 
 // Cổng 5001 vì macOS chạy ControlCenter/AirPlay Receiver trên 5000; .env.example vẫn là 3000.
-export const API_BASE =
+const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001";
 
 export class ApiError extends Error {
@@ -107,12 +118,13 @@ async function authRequest<T>(
   path: string,
   { method = "GET", body }: { method?: string; body?: unknown } = {},
 ): Promise<T> {
+  const multipart = body instanceof FormData;
   let response: Response;
   try {
     response = await fetch(`/api/proxy/${path}`, {
       method,
-      headers: { "Content-Type": "application/json" },
-      body: body === undefined ? undefined : JSON.stringify(body),
+      headers: multipart ? undefined : { "Content-Type": "application/json" },
+      body: body === undefined ? undefined : multipart ? body : JSON.stringify(body),
       cache: "no-store",
     });
   } catch {
@@ -157,8 +169,14 @@ async function authFetch<T>(
 
 /** API công khai — đọc phía server, cache ngắn theo Catalog. */
 export const catalogApi = {
+  ratingSummary: (id: number) => request<ProductRatingSummary>(`/api/products/${id}/rating`, { cache: "no-store" }),
+  productReviews: (id: number, page = 1) => request<ProductReviewList>(`/api/products/${id}/reviews${buildQuery({ page, limit: 3 })}`, { cache: "no-store" }),
   categories: () =>
     request<Category[]>("/api/categories", { revalidate: 300 }),
+  categorySpecs: (categoryId: number) =>
+    request<CategorySpec[]>(`/api/categories/${categoryId}/specs`, { cache: "no-store" }),
+  allCategorySpecs: (params?: { categoryId?: number; slug?: string }) =>
+    request<CategorySpec[]>(`/api/category-specs${buildQuery(params)}`, { cache: "no-store" }),
   brands: (params?: QueryParams) => request<Brand[]>(`/api/brands${buildQuery(params)}`, { revalidate: 300 }),
   products: (params: QueryParams) =>
     request<ProductList>(`/api/products${buildQuery(params)}`, {
@@ -166,29 +184,45 @@ export const catalogApi = {
     }),
   product: (id: number) =>
     request<Product>(`/api/products/${id}`, { revalidate: 60 }),
-  featured: (limit = 8, categoryId?: number) =>
+  featured: (limit = 8, categoryId?: number, fresh = false) =>
     request<FeaturedList>(
       `/api/recommendations/featured${buildQuery({ limit, categoryId })}`,
-      { revalidate: 60 },
+      fresh ? { cache: "no-store" } : { revalidate: 60 },
     ),
   similar: (id: number, limit = 4) =>
-    request<{ items: Product[] }>(
+    request<{ source: string; items: Product[] }>(
       `/api/products/${id}/similar${buildQuery({ limit })}`,
-      { revalidate: 60 },
+      { cache: "no-store" },
     ),
   bundles: (id: number, limit = 4) =>
     request<{ source?: string; items: Product[] }>(
       `/api/products/${id}/bundles${buildQuery({ limit })}`,
-      { revalidate: 60 },
+      { cache: "no-store" },
     ),
   smartSearch: (params: QueryParams) =>
     request<SmartSearchResult>(
       `/api/products/search/smart${buildQuery(params)}`,
+      { cache: "no-store" },
     ),
 };
 
 /** API phía client — đăng nhập qua cookie httpOnly, không cache. */
 export const api = {
+  forgotPassword: (email: string) =>
+    request<{ sent: boolean }>("/api/auth/forgot-password", { method: "POST", body: { email } }),
+  resetPassword: (token: string, newPassword: string) =>
+    request<{ reset: boolean }>("/api/auth/reset-password", { method: "POST", body: { token, newPassword } }),
+  myProductReview: (id: number) => authRequest<MyProductReview>(`products/${id}/reviews/mine`),
+  rateProduct: (id: number, score: number) => authRequest<{ rating: number; ratingCount: number; myScore: number }>(`products/${id}/rating`, { method: "POST", body: { score } }),
+  reviewProduct: (id: number, body: { score: number; content: string }) => authRequest<{ myScore: number }>(`products/${id}/reviews`, { method: "POST", body }),
+  removeProductRating: (id: number) => authRequest<unknown>(`products/${id}/rating`, { method: "DELETE" }),
+  removeProductReview: (id: number) => authRequest<unknown>(`products/${id}/reviews`, { method: "DELETE" }),
+  searchPreferences: (params: { q: string; preferences: string }) =>
+    authRequest<SmartSearchResult>(`products/search/smart${buildQuery({ ...params, limit: 8 })}`),
+  preferenceOptions: () => authRequest<PreferenceOptions>("recommendations/preference-options"),
+  preferences: () => authRequest<PreferenceState>("recommendations/preferences"),
+  savePreferences: (body: ShoppingPreferences) =>
+    authRequest<PreferenceState>("recommendations/preferences", { method: "PUT", body }),
   recordProductView: (productId: number) =>
     authRequest<{ productId: number; viewCount: number }>(`products/${productId}/view`, {
       method: "POST",
@@ -229,11 +263,17 @@ export const api = {
 
   orders: (params: QueryParams = {}) =>
     authRequest<OrderList>(`orders${buildQuery(params)}`),
+  order: (id: number) => authRequest<Order>(`orders/${id}`),
+  paymentInfo: () => request<{ methods: CheckoutPaymentMethod[] }>("/api/payment-info", { cache: "no-store" }),
   checkout: (payload: {
     shippingMethodId: string;
     shippingAddress: string;
     shippingPhone: string;
+    paymentMethod: CheckoutPaymentMethod;
   }) => authRequest<Order>("orders", { method: "POST", body: payload }),
+  startMomo: (id: number) => authRequest<{ payUrl: string }>(`orders/${id}/payment/momo`, { method: "POST" }),
+  startVnpay: (id: number) => authRequest<{ payUrl: string }>(`orders/${id}/payment/vnpay`, { method: "POST" }),
+  vietQr: (id: number) => authRequest<VietQrPayment>(`orders/${id}/payment/vietqr`),
   cancelOrder: (id: number) =>
     authRequest<Order>(`orders/${id}/cancel`, { method: "PATCH" }),
 
@@ -242,6 +282,9 @@ export const api = {
    * cho token admin. Danh mục/thương hiệu/đơn hàng dùng PATCH/PUT theo validator backend.
    */
   admin: {
+    paymentSettings: () => authRequest<PaymentSettings>("admin/payment-settings"),
+    savePaymentSettings: (settings: PaymentSettingsInput) =>
+      authRequest<PaymentSettings>("admin/payment-settings", { method: "PUT", body: settings }),
     orders: (params: QueryParams = {}) =>
       authRequest<AdminOrderList>(`admin/orders${buildQuery(params)}`),
     setOrderStatus: (id: number, status: string) =>
@@ -249,10 +292,10 @@ export const api = {
         method: "PATCH",
         body: { status },
       }),
-    setOrderPayment: (id: number, paymentStatus: string) =>
+    setOrderPayment: (id: number, paymentStatus: string, reconciliation?: VietQrReconciliation) =>
       authRequest<AdminOrder>(`admin/orders/${id}/payment`, {
         method: "PATCH",
-        body: { paymentStatus },
+        body: { paymentStatus, reconciliation },
       }),
 
     customers: (params: QueryParams = {}) =>
@@ -295,6 +338,11 @@ export const api = {
 
     products: (params: QueryParams = {}) =>
       authRequest<ProductList>(`products${buildQuery(params)}`),
+    uploadProductImage: (image: Blob) => {
+      const body = new FormData();
+      body.append("image", image, "product.webp");
+      return authRequest<{ url: string }>("admin/uploads", { method: "POST", body });
+    },
     createProduct: (payload: ProductInput) =>
       authRequest<Product>("products", { method: "POST", body: payload }),
     updateProduct: (id: number, payload: ProductInput) =>
@@ -309,6 +357,27 @@ export const api = {
       authRequest<Category>(`categories/${id}`, { method: "PUT", body: payload }),
     deleteCategory: (id: number) =>
       authRequest<unknown>(`categories/${id}`, { method: "DELETE" }),
+
+    categorySpecs: (categoryId: number) =>
+      authRequest<CategorySpec[]>(`admin/categories/${categoryId}/specs`),
+    createCategorySpec: (categoryId: number, payload: CategorySpecInput) =>
+      authRequest<CategorySpec>(`admin/categories/${categoryId}/specs`, {
+        method: "POST",
+        body: payload,
+      }),
+    updateCategorySpec: (
+      categoryId: number,
+      specId: number,
+      payload: Partial<CategorySpecInput>,
+    ) =>
+      authRequest<CategorySpec>(`admin/categories/${categoryId}/specs/${specId}`, {
+        method: "PUT",
+        body: payload,
+      }),
+    deleteCategorySpec: (categoryId: number, specId: number) =>
+      authRequest<unknown>(`admin/categories/${categoryId}/specs/${specId}`, {
+        method: "DELETE",
+      }),
 
     brands: () => authRequest<Brand[]>("brands"),
     createBrand: (name: string) =>
@@ -374,6 +443,7 @@ export const api = {
         body: payload,
       }),
     mlCuration: () => authRequest<MlCuration>("admin/ml/curation"),
+    mlBundleGroups: () => authRequest<Pick<Product, "id" | "name" | "imageUrl">[][]>("admin/ml/bundle-groups"),
     updateMlFeaturedRules: (payload: {
       min_rating?: number;
       min_sold_count?: number;
@@ -391,6 +461,11 @@ export const api = {
         method: "POST",
         body: payload,
       }),
+    updateMlBundleSample: (id: string, body: {
+      main_product_id: number;
+      companion_product_ids: number[];
+    }) =>
+      authRequest<MlBundleSample>(`admin/ml/curation/bundle-samples/${encodeURIComponent(id)}`, { method: "PUT", body }),
     deleteMlBundleSample: (id: string) =>
       authRequest<{ deleted: boolean; id: string }>(
         `admin/ml/curation/bundle-samples/${encodeURIComponent(id)}`,
@@ -406,28 +481,5 @@ export const api = {
         `admin/ml/curation/search-samples/${encodeURIComponent(id)}`,
         { method: "DELETE" },
       ),
-    addMlKeywordTag: (payload: { keyword: string; tag_slug: string }) =>
-      authRequest<MlKeywordTag>("admin/ml/curation/keyword-tags", {
-        method: "POST",
-        body: payload,
-      }),
-    deleteMlKeywordTag: (id: string) =>
-      authRequest<{ deleted: boolean; id: string }>(
-        `admin/ml/curation/keyword-tags/${encodeURIComponent(id)}`,
-        { method: "DELETE" },
-      ),
-    mlTags: () => authRequest<{ items: AdminTag[] }>("admin/ml/tags"),
-    createMlTag: (payload: { name: string; slug?: string }) =>
-      authRequest<AdminTag>("admin/ml/tags", {
-        method: "POST",
-        body: payload,
-      }),
-    deleteMlTag: (id: number) =>
-      authRequest<{ id: number }>(`admin/ml/tags/${id}`, { method: "DELETE" }),
-    setMlTagProducts: (id: number, productIds: number[]) =>
-      authRequest<AdminTag>(`admin/ml/tags/${id}/products`, {
-        method: "PUT",
-        body: { productIds },
-      }),
   },
 };

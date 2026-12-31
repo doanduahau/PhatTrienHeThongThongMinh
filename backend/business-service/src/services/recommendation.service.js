@@ -1,12 +1,13 @@
 import { prisma } from "../clients/prisma.client.js";
 import { mlClient } from "../clients/ml.client.js";
 import { notFound } from "../utils/AppError.js";
+import { getPreferences, getPreferenceRecommendations } from "./preference.service.js";
 
 /**
  * Tầng nghiệp vụ gợi ý:
  * - ML chỉ trả product_id + score.
  * - Backend hydrate giá/tồn kho/ảnh từ DB để dữ liệu luôn mới.
- * - Nếu ML lỗi/timeout, luôn có fallback bằng Prisma; không làm sập API.
+ * - Nếu ML lỗi hoặc timeout, trả kết quả dự phòng hoặc danh sách rỗng để cửa hàng vẫn hoạt động.
  */
 
 const productInclude = {
@@ -108,68 +109,24 @@ export const getProductBundles = async (productId, limit = 4) => {
   if (!target) throw notFound("Không tồn tại sản phẩm!");
 
   const response = await mlClient.bundles([productId], limit);
-  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
+  if (!response) return { source: "fallback", model: null, items: [] };
 
-  if (items.length === 0) {
-    const fallbackRows = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        id: { not: productId },
-        categoryId: { not: target.categoryId },
-        stockQuantity: { gt: 0 },
-      },
-      orderBy: [{ rating: "desc" }, { ratingCount: "desc" }, { id: "asc" }],
-      take: limit,
-      include: productInclude,
-    });
-    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
-    return { source: "fallback", reason: "no_rules", model: null, items };
-  }
-
-  return { source: "ml", model: response.model ?? null, items };
-};
-
-/** Gợi ý mua kèm theo giỏ hàng (FP-Growth). */
-export const getCartSuggestions = async (userId, limit = 6) => {
-  const cart = await prisma.cart.findUnique({
-    where: { userId },
-    include: { items: true },
-  });
-  const cartProductIds = cart?.items.map((item) => item.productId) ?? [];
-
-  if (cartProductIds.length === 0) {
-    return { source: "fallback", reason: "empty_cart", model: null, items: await fallbackFeatured(undefined, limit) };
-  }
-
-  const response = await mlClient.bundles(cartProductIds, limit);
-  let items = response?.items?.length ? await hydrateScoredItems(response.items) : [];
-
-  if (items.length === 0) {
-    const cartProducts = await prisma.product.findMany({
-      where: { id: { in: cartProductIds } },
-      select: { categoryId: true },
-    });
-    const categoryIds = [...new Set(cartProducts.map((row) => row.categoryId))];
-
-    const fallbackRows = await prisma.product.findMany({
-      where: {
-        isActive: true,
-        id: { notIn: cartProductIds },
-        ...(categoryIds.length ? { categoryId: { in: categoryIds } } : {}),
-      },
-      orderBy: [{ rating: "desc" }, { id: "asc" }],
-      take: limit,
-      include: productInclude,
-    });
-    items = fallbackRows.map((row, index) => decorate(row, { rank: index + 1, score: 0 }));
-    return { source: "fallback", reason: "no_rules", model: null, items };
-  }
-
+  const items = response.items?.length ? await hydrateScoredItems(response.items) : [];
   return { source: "ml", model: response.model ?? null, items };
 };
 
 /** Gợi ý cá nhân hóa (Cosine + K-Means). Cold-start -> featured. */
 export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
+  const { preferences } = await getPreferences(userId);
+  const hasPreferences = Boolean(preferences.categories?.length || preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined);
+  // Match ML's live-history window, avoiding a model request for a new account.
+  const recentView = await prisma.productView.findFirst({
+    where: { userId, updatedAt: { gte: new Date(Date.now() - 30 * 24 * 60 * 60 * 1000) } }, select: { id: true },
+  });
+  if (!recentView) {
+    const result = hasPreferences ? await getPreferenceRecommendations(preferences, limit, categorySlugs) : null;
+    return result ?? { source: "fallback", reason: "no_preferences", model: null, items: await fallbackFeatured(undefined, limit, categorySlugs) };
+  }
   const response = await mlClient.personalized(userId, limit, categorySlugs);
 
   if (response && !response.cold_start && response.items?.length) {
@@ -180,6 +137,8 @@ export const getForYou = async (userId, limit = 8, categorySlugs = []) => {
     if (items.length > 0) return { source: "ml", model: response.model ?? null, items };
   }
 
+  const preferred = hasPreferences ? await getPreferenceRecommendations(preferences, limit, categorySlugs) : null;
+  if (preferred) return preferred;
   return {
     source: "fallback",
     reason: response?.cold_start ? "cold_start" : "ml_unavailable",

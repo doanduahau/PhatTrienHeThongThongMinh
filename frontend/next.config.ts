@@ -5,8 +5,12 @@ const nextConfig: NextConfig = {
   cacheComponents: true,
   partialPrefetching: true,
   images: {
-    // Ảnh sản phẩm do business service trả về (Unsplash trong dữ liệu seed).
-    remotePatterns: [{ protocol: "https", hostname: "**" }],
+    // Ảnh ngoài và ảnh đã cắt được lưu trên backend local.
+    remotePatterns: [
+      { protocol: "https", hostname: "**" },
+      { protocol: "http", hostname: "localhost", port: "5000", pathname: "/uploads/**" },
+      { protocol: "http", hostname: "127.0.0.1", port: "5000", pathname: "/uploads/**" },
+    ],
   },
   turbopack: {
     rules: {
