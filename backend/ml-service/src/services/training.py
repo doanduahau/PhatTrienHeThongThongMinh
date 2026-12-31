@@ -252,6 +252,7 @@ def train_search(
 ) -> dict[str, Any]:
     """Huấn luyện bộ phân loại intent tìm kiếm từ CSV."""
     from src.algorithms.nb_regex.intent_classifier import IntentClassifier
+    from src.services.intent_evaluation import compare_intent_models
 
     csv_path = data_dir / SEARCH_CSV
     if not csv_path.is_file():
@@ -269,6 +270,9 @@ def train_search(
         "data_source": "csv",
     }
     save_path = models_dir / "intent_model.joblib"
+    metrics["comparison"] = compare_intent_models(
+        classifier, save_path, df["text"].astype(str).tolist()
+    )
     _save_with_staging(
         save_path,
         classifier.save,

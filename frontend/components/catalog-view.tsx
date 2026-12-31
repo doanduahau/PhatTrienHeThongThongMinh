@@ -21,14 +21,20 @@ export const one = (value: string | string[] | undefined) =>
 const PAGE_SIZE = 12;
 const FEATURED_LIMIT = 8;
 
+const categoryLabels: Record<string, string> = {
+  chuot: "chuột", ban_phim: "bàn phím", tai_nghe: "tai nghe", lot_chuot: "lót chuột",
+  ghe: "ghế", ban: "bàn", arm: "arm màn hình", arm_man_hinh: "arm màn hình",
+  phu_kien_cong_thai_hoc: "phụ kiện công thái học", soundcard: "soundcard",
+};
+
 function describeAnalysis(analysis: SmartSearchResult["analysis"], query: string) {
   const constraints = analysis?.hardConstraints ?? {};
   const parts: string[] = [];
   if (constraints.categories?.length)
-    parts.push(`danh mục ${constraints.categories.map((s) => s.replace(/[-_]/g, " ")).join(", ")}`);
+    parts.push(`danh mục ${constraints.categories.map((s) => categoryLabels[s.replace(/-/g, "_")] ?? s.replace(/[-_]/g, " ")).join(", ")}`);
   if (constraints.brands?.length) parts.push(`hãng ${constraints.brands.join(", ")}`);
-  if (constraints.max_price) parts.push(`giá dưới ${money(constraints.max_price)}`);
-  if (constraints.min_price) parts.push(`giá trên ${money(constraints.min_price)}`);
+  if (constraints.max_price) parts.push(`giá tối đa ${money(constraints.max_price)}`);
+  if (constraints.min_price) parts.push(`giá từ ${money(constraints.min_price)}`);
   if (constraints.connectivity?.length) {
     const map: Record<string, string> = { wired: "có dây", wireless: "không dây", tri_mode: "3 chế độ", multi: "3 chế độ", bluetooth: "Bluetooth", "wired_3.5mm": "có dây 3.5mm", "wireless_2.4g": "không dây 2.4GHz" };
     parts.push(constraints.connectivity.map((code) => map[code] ?? code).join(" hoặc "));

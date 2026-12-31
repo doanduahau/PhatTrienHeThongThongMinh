@@ -1,3 +1,4 @@
+import { seedDemo } from "./seed-demo.js";
 import bcrypt from "bcryptjs";
 import { prisma } from "../src/clients/prisma.client.js";
 import { env } from "../src/config/env.js";
@@ -126,7 +127,7 @@ const fallbackProducts = [
   },
 ];
 
-const upsertUser = async ({ username, email, password, role = ROLES.CUSTOMER, address }) => {
+const upsertUser = async (prisma, { username, email, password, role = ROLES.CUSTOMER, address }) => {
   const hashedPassword = await bcrypt.hash(password, env.bcryptSaltRounds);
   const user = await prisma.user.upsert({
     where: { username },
@@ -140,7 +141,11 @@ const upsertUser = async ({ username, email, password, role = ROLES.CUSTOMER, ad
   return user;
 };
 
-const main = async () => {
+const main = async (prisma) => {
+  const demo = process.argv.includes("--demo");
+  if (demo && (env.nodeEnv === "production" || await prisma.product.count() || await prisma.user.count())) {
+    throw new Error("Chỉ nạp dữ liệu mô phỏng trên CSDL thử nghiệm mới, chưa có người dùng hoặc sản phẩm.");
+  }
   console.log("[SEED] Bắt đầu đồng bộ dữ liệu nền...");
 
   for (const category of categories) {
@@ -166,12 +171,15 @@ const main = async () => {
   }
   console.log(`[SEED] ${shippingMethods.length} phương thức vận chuyển`);
 
-  await upsertUser(adminUser);
-  for (const customer of customers) await upsertUser(customer);
+  await upsertUser(prisma, adminUser);
+  for (const customer of customers) await upsertUser(prisma, customer);
   console.log(`[SEED] ${1 + customers.length} người dùng`);
 
   const existingProductCount = await prisma.product.count();
-  if (existingProductCount > 0) {
+  if (demo) {
+    const summary = await seedDemo(prisma);
+    console.log("[SEED] Dữ liệu mô phỏng", summary);
+  } else if (existingProductCount > 0) {
     console.log(
       `[SEED] Database đã có sẵn ${existingProductCount} sản phẩm (Supabase), giữ nguyên toàn bộ sản phẩm!`,
     );
@@ -218,10 +226,9 @@ const main = async () => {
   console.log(`[SEED] ${specCount} thông số danh mục`);
 
   console.log("[SEED] Hoàn tất!");
-  console.log(`[SEED] Admin: ${adminUser.username} / ${adminUser.password}`);
 };
 
-main()
+(process.argv.includes("--demo") ? prisma.$transaction(main, { timeout: 60000 }) : main(prisma))
   .catch((error) => {
     console.error("[SEED] Thất bại:", error);
     process.exitCode = 1;

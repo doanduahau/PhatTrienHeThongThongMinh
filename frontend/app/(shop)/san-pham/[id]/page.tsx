@@ -94,11 +94,8 @@ export async function generateMetadata({
 
 async function ProductDetail({ product }: { product: Product }) {
   // ML tắt vẫn có fallback ở server; nếu cả hai lỗi thì bỏ qua khối này.
-  const [similar, bundles, ratingSummary, categorySpecs] = await Promise.all([
-    catalogApi
-      .similar(product.id, 6)
-      .then((data) => data.items)
-      .catch(() => []),
+  const [similarResult, bundles, ratingSummary, categorySpecs] = await Promise.all([
+    catalogApi.similar(product.id, 18).catch(() => null),
     catalogApi
       .bundles(product.id, 8)
       .then((data) => data.items)
@@ -118,6 +115,20 @@ async function ProductDetail({ product }: { product: Product }) {
     }
   }
 
+  // Nhiều mã hàng có thể cùng mẫu và màu. Giữ ứng viên xếp hạng cao nhất.
+  const variant = (item: Product) =>
+    JSON.stringify([item.brandId, item.name.trim().toLowerCase(), item.color?.trim().toLowerCase()]);
+  const seen = new Set([variant(product)]);
+  const similar = (similarResult?.items ?? []).filter((item) => {
+    const key = variant(item);
+    if (seen.has(key)) return false;
+    seen.add(key);
+    return true;
+  }).slice(0, 6);
+  const similarDescription = similarResult?.source === "ml"
+    ? "Chọn theo nhóm sản phẩm và thông số gần với mẫu bạn đang xem."
+    : "Cùng danh mục hoặc thương hiệu, ưu tiên điểm đánh giá cao.";
+  let bottomDescription = "Những món thường xuất hiện cùng sản phẩm này trong đơn hàng hoặc bộ phụ kiện cửa hàng gợi ý.";
   let bottomItems = bundles;
   let bottomHeading = "Thường mua kèm";
 
@@ -129,6 +140,7 @@ async function ProductDetail({ product }: { product: Product }) {
         .filter((item) => !excludedIds.has(item.id))
         .slice(0, 8);
       if (bottomItems.length > 0) {
+        bottomDescription = recommendations.description;
         bottomHeading =
           recommendations.title === "Gợi ý cho bạn" ? "Gợi ý cho bạn" : "Gợi ý sản phẩm";
       }
@@ -222,7 +234,7 @@ async function ProductDetail({ product }: { product: Product }) {
                     href="/giao-hang"
                     className="flex items-center justify-between gap-3 py-2.5 text-sm font-medium text-ink hover:text-accent"
                   >
-                    <span>Giao nhanh 0–3 ngày, miễn phí ship từ 1 triệu</span>
+                    <span>Xem thời gian và phí giao hàng</span>
                     <span aria-hidden="true" className="shrink-0">→</span>
                   </Link>
                 </li>
@@ -278,6 +290,7 @@ async function ProductDetail({ product }: { product: Product }) {
               <h2 id="similar-heading" className="text-lg font-semibold text-ink">
                 Sản phẩm tương tự
               </h2>
+              <p className="text-sm text-muted">{similarDescription}</p>
               <ul className="grid grid-cols-1 gap-3 sm:grid-cols-2 lg:grid-cols-3 xl:grid-cols-1">
                 {similar.map((item) => {
                   const thumb = resolveImage(item.imageUrl);
@@ -306,7 +319,7 @@ async function ProductDetail({ product }: { product: Product }) {
                         </div>
                         <div className="min-w-0 flex-1">
                           <p className="truncate text-sm font-medium text-ink group-hover:text-accent">
-                            {item.name}
+                            {item.name}{item.color ? ` · ${item.color}` : ""}
                           </p>
                           <p className="text-sm font-semibold tabular-nums text-ink">
                             {money(item.price)}
@@ -323,9 +336,10 @@ async function ProductDetail({ product }: { product: Product }) {
 
         {bottomItems.length > 0 ? (
           <section className="mt-10 border-t border-line pt-8 sm:mt-12 sm:pt-10" aria-labelledby="bundles-heading">
-            <h2 id="bundles-heading" className="mb-5 text-lg font-bold text-ink sm:text-xl">
+            <h2 id="bundles-heading" className="mb-1 text-lg font-bold text-ink sm:text-xl">
               {bottomHeading}
             </h2>
+            <p className="mb-5 text-sm text-muted">{bottomDescription}</p>
             <ul className="grid grid-flow-col auto-cols-[min(74vw,230px)] gap-4 overflow-x-auto scrollbar-hover pb-4 sm:auto-cols-[250px] md:auto-cols-[calc((100%-2*1rem)/3)] lg:auto-cols-[calc((100%-3*1.5rem)/4)] lg:gap-6">
               {bottomItems.map((item) => (
                 <ProductCard key={item.id} product={item} />

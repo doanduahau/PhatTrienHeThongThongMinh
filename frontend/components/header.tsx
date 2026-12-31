@@ -241,8 +241,8 @@ function NavPlainItem({
 }
 
 const ANNOUNCEMENTS = [
-  "Giao nhanh 0–3 ngày",
-  "Miễn phí ship từ 1 triệu",
+  "Chọn cách giao hàng",
+  "Xem phí trước khi đặt",
   "Bảo hành gọn, xử lý nhanh",
 ];
 

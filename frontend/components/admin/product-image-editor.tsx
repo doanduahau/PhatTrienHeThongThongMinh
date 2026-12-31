@@ -4,7 +4,7 @@ import { useEffect, useRef, useState } from "react";
 import { api } from "@/lib/api";
 import { resolveImage } from "@/lib/format";
 import { Button } from "@/components/ui";
-import { ErrorNote, Modal, Note, Select, errorMessage } from "./ui";
+import { ErrorNote, Modal, Select, errorMessage } from "./ui";
 
 const WIDTH = 600;
 const MAX_FILE_SIZE = 5 * 1024 * 1024;

@@ -21,22 +21,12 @@ import { Button } from "@/components/ui";
 import {
   ErrorNote,
   Field,
-  Note,
-  Pill,
   Select,
-  Switch,
   TextInput,
   errorMessage,
 } from "@/components/admin/ui";
 
 const KEY_PATTERN = /^[a-zA-Z][a-zA-Z0-9_]*$/;
-
-const KIND_LABELS: Record<CategorySpecKind, string> = {
-  select: "Danh sách chọn",
-  text: "Văn bản",
-  number: "Số",
-  boolean: "Có / Không",
-};
 
 /** Chuyển nhãn tiếng Việt thành key hợp lệ (/^[a-zA-Z][a-zA-Z0-9_]*$/). */
 function toSpecKey(input: string): string {

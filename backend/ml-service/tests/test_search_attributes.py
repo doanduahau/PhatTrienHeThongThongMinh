@@ -7,6 +7,21 @@ from src.algorithms.nb_regex.search_engine import SmartSearchEngine
 
 
 @pytest.mark.parametrize("query, expected", [
+    ("chuột không dây dưới một triệu", {"max_price": 1000000}),
+    ("bàn phím từ một triệu đến hai triệu", {"min_price": 1000000, "max_price": 2000000}),
+    ("tai nghe dưới hai triệu rưỡi", {"max_price": 2500000}),
+    ("chuot duoi chin tram nam muoi nghin", {"max_price": 950000}),
+    ("bàn phím tối đa một triệu năm trăm nghìn", {"max_price": 1500000}),
+    ("chuột từ 1tr250k đến hai triệu ba trăm ngàn", {"min_price": 1250000, "max_price": 2300000}),
+    ("chuột dưới một triệu 4k", {"max_price": 1000000, "polling_rate_hz": 4000}),
+    ("ghế từ mười triệu", {"min_price": 10000000}),
+    ("bàn tầm mười triệu", {"min_price": 9000000, "max_price": 11000000}),
+    ("lót chuột dưới năm trăm nghìn", {"categories": ["lot_chuot"], "max_price": 500000}),
+    ("bàn di chuột", {"categories": ["lot_chuot"]}),
+    ("mouse pad", {"categories": ["lot_chuot"]}),
+    ("chuột kèm lót chuột", {"categories": ["chuot", "lot_chuot"]}),
+    ("giá treo tai nghe", {"categories": ["phu_kien"]}),
+    ("chuột một tay không dây", {"max_price": None}),
     ("chuột chống ồn dưới 1 triệu", {"categories": ["chuot"], "silent": True, "noise_cancelling": None, "max_price": 1000000}),
     ("tai nghe chống ồn", {"noise_cancelling": True, "silent": None}),
     ("bàn phím layout 87%", {"layout": "TKL"}),

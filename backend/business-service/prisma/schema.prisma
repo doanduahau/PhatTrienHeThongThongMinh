@@ -65,7 +65,7 @@ model CartItem {
 
 /// Đánh giá sao 1–5 của khách hàng (mỗi user 1 vote / sản phẩm)
 model Rating {
-  id        String   @id @default(dbgenerated("'DG-' || lpad(nextval('ratings_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  id        String   @id @default(dbgenerated("next_code('ratings_code_seq'::regclass, 'DG-'::text)")) @db.VarChar(20)
   userId    Int      @map("user_id")
   productId Int      @map("product_id")
   score     Int
@@ -81,7 +81,7 @@ model Rating {
 
 /// Nhận xét chữ của người đã mua (điểm sao đồng bộ sang bảng ratings)
 model Review {
-  id        String   @id @default(dbgenerated("'NX-' || lpad(nextval('reviews_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  id        String   @id @default(dbgenerated("next_code('reviews_code_seq'::regclass, 'NX-'::text)")) @db.VarChar(20)
   userId    Int      @map("user_id")
   productId Int      @map("product_id")
   content   String   @db.Text
@@ -96,7 +96,7 @@ model Review {
 }
 
 model ShippingMethod {
-  id            String   @id @default(dbgenerated("'VC-' || lpad(nextval('shipping_methods_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  id            String   @id @default(dbgenerated("next_code('shipping_methods_code_seq'::regclass, 'VC-'::text)")) @db.VarChar(20)
   name          String   @db.VarChar(100)
   fee           Decimal  @default(0) @db.Decimal(15, 2)
   estimatedDays String?  @map("estimated_days") @db.VarChar(50)
@@ -111,7 +111,7 @@ model ShippingMethod {
 model Order {
   id               Int      @id @default(autoincrement())
   /// Mã đơn hiển thị cho người bán/người mua (DH-0001), sinh từ orders_code_seq như DG/NX/VC
-  code             String   @unique @default(dbgenerated("'DH-' || lpad(nextval('orders_code_seq')::text, 4, '0')")) @db.VarChar(20)
+  code             String   @unique @default(dbgenerated("next_code('orders_code_seq'::regclass, 'DH-'::text)")) @db.VarChar(20)
   userId           Int      @map("user_id")
   shippingMethodId String   @map("shipping_method_id") @db.VarChar(20)
   totalAmount      Decimal  @default(0) @map("total_amount") @db.Decimal(15, 2)
