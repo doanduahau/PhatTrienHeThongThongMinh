@@ -1,6 +1,6 @@
 {
-  "version": "20261231141014",
-  "trained_at": "2026-12-31T14:10:14.343396+00:00",
+  "version": "20261231164425",
+  "trained_at": "2026-12-31T16:44:25.384685+00:00",
   "source": "src.services.training.train_personalized",
   "metrics": {
     "users": 732,
