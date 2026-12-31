@@ -77,7 +77,7 @@ export type ProductRatingSummary = {
   distribution: { score: number; count: number }[];
 };
 
-export type ProductReview = {
+type ProductReview = {
   id: string;
   username: string;
   content: string;
@@ -172,7 +172,7 @@ export type PreferenceOptions = {
   }[];
 };
 
-export type CartLine = {
+type CartLine = {
   productId: number;
   quantity: number;
   price?: number;
@@ -199,7 +199,7 @@ export type ShippingMethod = {
   isActive: boolean;
 };
 
-export type OrderItem = {
+type OrderItem = {
   id: number;
   productId: number;
   quantity: number;
@@ -332,9 +332,9 @@ export type LowStockItem = {
 
 export type MlFeatureKey = "featured" | "similar" | "bundles" | "personalized" | "search";
 
-export type MlTrainResultStatus = "pending" | "running" | "success" | "error";
+type MlTrainResultStatus = "pending" | "running" | "success" | "error";
 
-export type MlTrainModelResult = {
+type MlTrainModelResult = {
   status: MlTrainResultStatus;
   error: string | null;
   finished_at: string | null;

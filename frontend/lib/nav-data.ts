@@ -2,7 +2,7 @@ import type { Category } from "@/lib/types";
 import { groupPath } from "@/lib/category-groups";
 
 /** Danh mục chính — dùng chung cho carousel và trang chủ. */
-export const PRIMARY_CATEGORY_SLUGS = [
+const PRIMARY_CATEGORY_SLUGS = [
   "chuot",
   "ban-phim",
   "lot-chuot",
@@ -18,15 +18,15 @@ const pickPrimary = (categories: Category[]) => {
   );
 };
 
-export type NavGroupLink = { label: string; href: string };
+type NavGroupLink = { label: string; href: string };
 
-export type NavGroupColumn = {
+type NavGroupColumn = {
   name: string;
   href: string;
   links: NavGroupLink[];
 };
 
-export type NavRecommendationCard = {
+type NavRecommendationCard = {
   title: string;
   href: string;
   image: string;

@@ -5,11 +5,6 @@ export function preferenceReturnPath(requested: string | null) {
     ? requested : "/";
 }
 
-export function hasPreferenceChoices(preferences: CategoryPreference) {
-  return Boolean(preferences.categorySlug || preferences.budgetMin !== undefined || preferences.budgetMax !== undefined
-    || Object.keys(preferences.attributes ?? {}).length);
-}
-
 /** Keep exact selections alongside the readable query; no language inference is needed. */
 export function preferenceSearchParams(preferences: CategoryPreference, options: PreferenceOptions | null) {
   const category = options?.categories.find((item) => item.slug === preferences.categorySlug);

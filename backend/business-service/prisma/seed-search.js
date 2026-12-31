@@ -11,6 +11,19 @@ const DEFAULT_SEARCH_CSV = path.resolve(
 
 const VALID_INTENTS = new Set(["tim_kiem_san_pham", "ngoai_pham_vi"]);
 
+// Giống normalize_for_model của ML: bỏ dấu, dấu câu và gộp khoảng trắng.
+export function normalizeSearchText(text) {
+  return String(text)
+    .toLowerCase()
+    .replace(/đ/g, "d")
+    .normalize("NFD")
+    .replace(/\p{M}/gu, "")
+    .normalize("NFC")
+    .replace(/[^\p{L}\p{N}_\s]/gu, " ")
+    .replace(/\s+/g, " ")
+    .trim();
+}
+
 /** Parse một dòng CSV hỗ trợ dấu ngoặc kép (RFC 4180). */
 export function parseCsvLine(line) {
   const fields = [];
@@ -57,44 +70,69 @@ export function loadSearchSamplesFromCsv(csvPath = DEFAULT_SEARCH_CSV) {
     throw new Error("Tệp CSV thiếu cột 'text' hoặc 'intent'.");
   }
 
-  const seen = new Set();
+  const seen = new Map();
   const rows = [];
   for (let i = 1; i < lines.length; i += 1) {
     const cols = parseCsvLine(lines[i]);
     const text = String(cols[textIdx] ?? "").trim();
     const intent = String(cols[intentIdx] ?? "").trim();
-    if (!text || !VALID_INTENTS.has(intent) || seen.has(text)) continue;
-    seen.add(text);
+    const normalized = normalizeSearchText(text);
+    if (!normalized || !VALID_INTENTS.has(intent)) continue;
+    if (seen.has(normalized)) {
+      if (seen.get(normalized) !== intent) {
+        throw new Error(`Mẫu tìm kiếm có nhãn mâu thuẫn tại dòng ${i + 1}: ${text}`);
+      }
+      continue;
+    }
+    seen.set(normalized, intent);
     rows.push({ text, intent });
   }
   return rows;
 }
 
-export async function seedSearchSamples(client = prisma, csvPath = DEFAULT_SEARCH_CSV) {
+export async function seedSearchSamples(
+  client = prisma,
+  csvPath = DEFAULT_SEARCH_CSV,
+  { replace = false } = {},
+) {
   const rows = loadSearchSamplesFromCsv(csvPath);
-  let inserted = 0;
-  const CHUNK_SIZE = 500;
-  for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
-    const res = await client.searchSample.createMany({
-      data: rows.slice(i, i + CHUNK_SIZE),
-      skipDuplicates: true,
-    });
-    inserted += res.count;
+  if (replace && rows.length === 0) {
+    throw new Error("Không thể thay thế dữ liệu tìm kiếm bằng CSV rỗng.");
   }
+  const writeSamples = async (db) => {
+    let removed = 0;
+    if (replace) removed = (await db.searchSample.deleteMany({})).count;
+    let inserted = 0;
+    const CHUNK_SIZE = 500;
+    for (let i = 0; i < rows.length; i += CHUNK_SIZE) {
+      const res = await db.searchSample.createMany({
+        data: rows.slice(i, i + CHUNK_SIZE),
+        skipDuplicates: true,
+      });
+      inserted += res.count;
+    }
 
-  const totalSearchSamples = await client.searchSample.count();
-  return {
-    csvRowsParsed: rows.length,
-    newlyInserted: inserted,
-    totalSearchSamples,
+    return {
+      csvRowsParsed: rows.length,
+      newlyInserted: inserted,
+      totalSearchSamples: await db.searchSample.count(),
+      ...(replace ? { removedSearchSamples: removed } : {}),
+    };
   };
+  // Prisma transaction client không có $transaction: dùng giao dịch của bên gọi.
+  return replace && typeof client.$transaction === "function"
+    ? client.$transaction(writeSamples)
+    : writeSamples(client);
 }
 
 const isDirectRun =
   process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href;
 
 if (isDirectRun) {
-  seedSearchSamples(prisma)
+  // --replace là thao tác chủ động để loại mẫu cũ; mặc định vẫn chỉ thêm mẫu.
+  seedSearchSamples(prisma, DEFAULT_SEARCH_CSV, {
+    replace: process.argv.includes("--replace"),
+  })
     .then((summary) => {
       console.log("[SEED SEARCH] Hoàn tất:", JSON.stringify(summary, null, 2));
     })

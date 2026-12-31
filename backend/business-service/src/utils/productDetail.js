@@ -35,8 +35,8 @@ const LEGACY_REQUIRED_COLUMNS = Object.freeze({
   mousepad: [],
 });
 
-const LEGACY_INT_COLUMNS = new Set(["pollingRateHz", "maxLoadKg"]);
-const LEGACY_FLOAT_COLUMNS = new Set(["weightG"]);
+const LEGACY_INT_COLUMNS = new Set(["pollingRateHz"]);
+const LEGACY_FLOAT_COLUMNS = new Set(["weightG", "maxLoadKg"]);
 const LEGACY_BOOLEAN_COLUMNS = new Set([
   "hasRapidTrigger",
   "hasHotswap",

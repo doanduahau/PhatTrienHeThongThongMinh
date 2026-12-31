@@ -115,10 +115,6 @@ class CurationStore:
         tmp.write_text(json.dumps(data, ensure_ascii=False, indent=2), encoding="utf-8")
         os.replace(tmp, target)
 
-    def get_all(self) -> dict[str, Any]:
-        with self._lock:
-            return copy.deepcopy(self._read_locked())
-
     def get_auto_learn(self) -> dict[str, Any]:
         with self._lock:
             return copy.deepcopy(self._read_locked()["auto_learn"])

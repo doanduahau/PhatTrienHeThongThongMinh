@@ -171,23 +171,6 @@ _BRAND_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Cac tu stopword / tu khoa chung can loai bo khi trich xuat keyword ten SP
-# ---------------------------------------------------------------------------
-_NOISE_WORDS = {
-    "tim", "kiem", "mua", "cho", "toi", "minh", "shop", "oi", "can", "muon",
-    "co", "loai", "nao", "cai", "chiec", "con", "bo", "san", "pham", "phu", "kien",
-    "chuot", "mouse", "ban", "phim", "keyboard", "phim", "co", "tai", "nghe",
-    "headphone", "headset", "ghe", "chair", "arm", "lot", "pad", "mousepad",
-    "gaming", "game", "choi", "van", "phong", "lam", "viec", "gia", "re", "tot",
-    "duoi", "tren", "tam", "khoang", "tu", "den", "trieu", "tr", "cu", "nghin",
-    "ngan", "k", "vnd", "dong", "khong", "day", "wireless", "co", "wired",
-    "bluetooth", "tri", "mode", "sieu", "nhe", "under", "claw", "palm", "fingertip",
-    "grip", "tay", "nho", "to", "cong", "thai", "hoc", "doi", "xung", "silent",
-    "im", "lang", "hotswap", "hot", "swap", "led", "rgb", "mic", "micro", "chong",
-    "on", "anc",
-}
-
-# ---------------------------------------------------------------------------
 # Ket noi
 # ---------------------------------------------------------------------------
 _CONNECTIVITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
@@ -527,5 +510,57 @@ def extract_hard_constraints(text: str) -> dict[str, Any]:
         model_keywords.append(normalized_tok)
     if model_keywords:
         result["keyword"] = model_keywords[0]
+
+    # ---------------- Mau sac (Color) ----------------
+    # Tránh bắt nhầm "switch đỏ/nâu/xanh" thành màu sản phẩm.
+    color_text = re.sub(r"\bswitch\s+(?:do|nau|xanh|red|brown|blue|yellow|vang)\b", " ", folded)
+    for color_key, pattern in [
+        ("pink", r"(?:mau\s+)?\bhong\b|\bpink\b|\brose\b"),
+        ("white", r"(?:mau\s+)?\btrang\b|\bwhite\b"),
+        ("black", r"(?:mau\s+)?\bden\b|\bblack\b"),
+        ("silver", r"(?:mau\s+)?\bbac\b|\bsilver\b"),
+        ("gray", r"(?:mau\s+)?\bxam\b|\bgray\b|\bgrey\b"),
+        ("purple", r"(?:mau\s+)?\btim\b|\bpurple\b"),
+        ("orange", r"(?:mau\s+)?\bcam\b|\borange\b"),
+        ("yellow", r"(?:mau\s+)?\bvang\b|\byellow\b"),
+        ("green", r"(?:mau\s+)?xanh\s+la|\bgreen\b"),
+        ("blue", r"(?:mau\s+)?xanh(?:\s+duong|\s+bien)?|\bblue\b|\bnavy\b|\bcyan\b"),
+        ("red", r"(?:mau\s+)?\bdo\b|\bred\b"),
+        ("brown", r"(?:mau\s+)?\bnau\b|\bbrown\b"),
+    ]:
+        if re.search(pattern, color_text):
+            result["color"] = color_key
+            break
+
+    # ---------------- Cam bien chuot (Sensor) ----------------
+    sensor_match = re.search(
+        r"\b(paw\s*3950|paw\s*3395|paw\s*3370|3950|3395|3370|hero\s*25k|hero\s*2|hero|focus\s*pro|focus\+|aimpoint|bamf|darkfield)\b",
+        folded,
+    )
+    if sensor_match:
+        result["sensor"] = re.sub(r"\s+", " ", sensor_match.group(1)).strip().upper()
+
+    # ---------------- Lot chuot (Mousepad: pad_type, mouse_control, speed, size) ----------------
+    if "lot_chuot" in categories or re.search(r"\b(?:lot chuot|mouse\s*pad|pad chuot)\b", folded):
+        for pad_type, pattern in [
+            ("control", r"\bcontrol\b|kiem soat"),
+            ("hybrid", r"\bhybrid\b|can bang"),
+            ("speed", r"\bspeed\b|toc do|luot nhanh"),
+        ]:
+            if re.search(pattern, folded):
+                result["pad_type"] = pad_type
+                break
+        if re.search(r"\b(xxxl|xxl|xl|l|m)\b", folded):
+            size_m = re.search(r"\b(xxxl|xxl|xl|l|m)\b", folded)
+            if size_m:
+                result["size"] = size_m.group(1).upper()
+
+    # ---------------- Tai trong toi da (Setup max_load_kg) ----------------
+    load_match = re.search(
+        r"(?:chiu tai|tai trong(?:\s+toi da)?|tai)\s*(?:>=|tren|tu|toi thieu)?\s*(\d+(?:\.\d+)?)\s*kg\b",
+        folded,
+    )
+    if load_match:
+        result["min_max_load_kg"] = float(load_match.group(1))
 
     return result

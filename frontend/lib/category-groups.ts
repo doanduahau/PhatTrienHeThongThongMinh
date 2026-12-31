@@ -8,7 +8,7 @@ export type CategoryGroup = {
   slugs: string[];
 };
 
-export const CATEGORY_GROUPS: CategoryGroup[] = [
+const CATEGORY_GROUPS: CategoryGroup[] = [
   {
     slug: "gaming-gear",
     name: "Gaming Gear",

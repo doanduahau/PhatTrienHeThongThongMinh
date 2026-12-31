@@ -22,7 +22,7 @@ const INVALID_CREDENTIALS = "Tài khoản hoặc mật khẩu không đúng!";
 
 export const hashPassword = (plainPassword) => bcrypt.hash(plainPassword, env.bcryptSaltRounds);
 
-export const verifyPassword = (plainPassword, hashedPassword) => bcrypt.compare(plainPassword, hashedPassword);
+const verifyPassword = (plainPassword, hashedPassword) => bcrypt.compare(plainPassword, hashedPassword);
 
 export const signToken = (user) =>
   jwt.sign({ id: user.id, role: user.role }, env.jwtSecret, { expiresIn: env.jwtExpiresIn });

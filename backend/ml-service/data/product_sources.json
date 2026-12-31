@@ -1,0 +1,1572 @@
+{
+  "description": "Manufacturer/catalog sources for the 531 replacement products and factory variants. Prices are illustrative development data, not current quotations.",
+  "sources": [
+    {
+      "product_ids": [
+        414,
+        415,
+        416,
+        417,
+        418,
+        419
+      ],
+      "url": "https://www.keychron.com/products/keychron-m2-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        420,
+        421,
+        422,
+        423,
+        424,
+        425,
+        426,
+        427
+      ],
+      "url": "https://www.keychron.com/products/keychron-m3-mini-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        428,
+        429,
+        430,
+        431,
+        432,
+        433
+      ],
+      "url": "https://www.keychron.com/products/keychron-m4-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        434,
+        435,
+        436,
+        437
+      ],
+      "url": "https://www.keychron.com/products/keychron-m2-mini-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        438,
+        439,
+        440,
+        441
+      ],
+      "url": "https://www.keychron.com/products/keychron-m7-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        442,
+        443
+      ],
+      "url": "https://www.keychron.com/products/keychron-m3-mini-wireless-mouse-metal-edition"
+    },
+    {
+      "product_ids": [
+        444,
+        445,
+        446,
+        447,
+        448,
+        449,
+        450,
+        451
+      ],
+      "url": "https://www.keychron.com/products/keychron-m5-wireless-ergonomic-mouse"
+    },
+    {
+      "product_ids": [
+        452
+      ],
+      "url": "https://www.keychron.com/products/keychron-m8-he-8k-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        453,
+        454,
+        455,
+        456,
+        457
+      ],
+      "url": "https://www.keychron.com/products/keychron-m3-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        458,
+        459,
+        460,
+        461
+      ],
+      "url": "https://www.keychron.com/products/keychron-m6-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        462,
+        463
+      ],
+      "url": "https://www.keychron.com/products/keychron-g3-ultra-light-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        464,
+        465
+      ],
+      "url": "https://www.keychron.com/products/keychron-g4-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        466
+      ],
+      "url": "https://www.keychron.com/products/keychron-g5-ultra-light-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        467,
+        468,
+        469,
+        470,
+        471,
+        472,
+        473,
+        474
+      ],
+      "url": "https://www.keychron.com/products/keychron-g6-he-ultra-light-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        475,
+        476
+      ],
+      "url": "https://www.keychron.com/products/keychron-g3-he-8k-ultra-light-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        477
+      ],
+      "url": "https://www.keychron.com/products/keychron-g5-he-8k-ultra-light-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        478,
+        479,
+        480,
+        481
+      ],
+      "url": "https://www.keychron.com/products/lemokey-g1-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        482,
+        483
+      ],
+      "url": "https://www.keychron.com/products/lemokey-g2-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        484
+      ],
+      "url": "https://www.keychron.com/products/keychron-bm22-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        485
+      ],
+      "url": "https://www.keychron.com/products/keychron-bm24-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        486
+      ],
+      "url": "https://www.keychron.com/products/keychron-bm25-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        487,
+        488
+      ],
+      "url": "https://www.pulsar.gg/products/x2-v3-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        489,
+        490
+      ],
+      "url": "https://www.pulsar.gg/products/x2-v3-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        491,
+        492
+      ],
+      "url": "https://www.pulsar.gg/products/x2h-v3-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        493,
+        494
+      ],
+      "url": "https://www.pulsar.gg/products/x2h-v3-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        495,
+        496
+      ],
+      "url": "https://www.pulsar.gg/products/x3-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        497,
+        498
+      ],
+      "url": "https://www.pulsar.gg/products/x3-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        499,
+        500
+      ],
+      "url": "https://www.pulsar.gg/products/x3-lhd-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        501,
+        502
+      ],
+      "url": "https://www.pulsar.gg/products/x3-lhd-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        503,
+        504
+      ],
+      "url": "https://www.pulsar.gg/products/x2-crazylight-gaming-mouse-1"
+    },
+    {
+      "product_ids": [
+        505,
+        506
+      ],
+      "url": "https://www.pulsar.gg/products/x2-crazylight-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        507
+      ],
+      "url": "https://www.pulsar.gg/products/x3-crazylight-medium-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        508
+      ],
+      "url": "https://www.pulsar.gg/products/x3-crazylight-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        509
+      ],
+      "url": "https://www.pulsar.gg/products/x3-lhd-crazylight-medium-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        510
+      ],
+      "url": "https://www.pulsar.gg/products/x3-lhd-crazylight-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        511,
+        512
+      ],
+      "url": "https://www.pulsar.gg/products/xlite-v4-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        513,
+        514
+      ],
+      "url": "https://www.pulsar.gg/products/xlite-v4-large-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        515
+      ],
+      "url": "https://www.pulsar.gg/products/xlite-v4-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        516
+      ],
+      "url": "https://www.pulsar.gg/products/pulsar-lab-x2f-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        517
+      ],
+      "url": "https://www.pulsar.gg/products/pulsar-lab-x2f-crazylight-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        518
+      ],
+      "url": "https://www.pulsar.gg/products/red-edition-x2h-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        519
+      ],
+      "url": "https://www.pulsar.gg/products/red-edition-x2h-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        520
+      ],
+      "url": "https://www.pulsar.gg/products/x2-brucelee"
+    },
+    {
+      "product_ids": [
+        521
+      ],
+      "url": "https://www.pulsar.gg/products/x2-crazylight-brucelee85th-medium"
+    },
+    {
+      "product_ids": [
+        522
+      ],
+      "url": "https://www.pulsar.gg/products/x2h-v3-es-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        523
+      ],
+      "url": "https://www.pulsar.gg/products/x2h-v3-es-mini-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        524,
+        525,
+        526
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g305-x-superlight"
+    },
+    {
+      "product_ids": [
+        527
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g305x-lightspeed-wireless-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        528,
+        529
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g309-lightspeed-gaming-mouse",
+      "supporting_urls": [
+        "https://news.logitech.com/press-releases/news-details/2024/Logitech-G-Launches-LIGHTSPEED-Gaming-Mouse-for-All-Players/default.aspx"
+      ]
+    },
+    {
+      "product_ids": [
+        530,
+        531,
+        532
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g502-x-plus-wireless-lightforce"
+    },
+    {
+      "product_ids": [
+        533,
+        534
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g502-x-wireless-lightforce",
+      "supporting_urls": [
+        "https://mousecompare.com/mouse/logitech/g502-x-lightspeed/"
+      ]
+    },
+    {
+      "product_ids": [
+        535,
+        536,
+        537
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-2-lightspeed"
+    },
+    {
+      "product_ids": [
+        538,
+        539,
+        540
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex"
+    },
+    {
+      "product_ids": [
+        541
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-dex-se"
+    },
+    {
+      "product_ids": [
+        542,
+        543,
+        544,
+        545
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2-se"
+    },
+    {
+      "product_ids": [
+        546,
+        547,
+        548
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2c"
+    },
+    {
+      "product_ids": [
+        549
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-2c-se"
+    },
+    {
+      "product_ids": [
+        550
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x2-superlight-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        551
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x2-superstrike-mouse"
+    },
+    {
+      "product_ids": [
+        552,
+        553
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/pro-x3-superstrike-mouse"
+    },
+    {
+      "product_ids": [
+        554
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g403-hero-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        555
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g502-lightspeed-wireless-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        556
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g903-hero-wireless-gaming-mouse"
+    },
+    {
+      "product_ids": [
+        557
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/p/g705-wireless-gaming-mouse",
+      "supporting_urls": [
+        "https://www.tomshardware.com/reviews/logitech-g705-review"
+      ]
+    },
+    {
+      "product_ids": [
+        558,
+        559,
+        560
+      ],
+      "url": "https://www.logitech.com/vi-vn/shop/p/pro-x-superlight-wireless-mouse",
+      "supporting_urls": [
+        "https://www.logitechg.com/en-us/shop/p/pro-x-superlight-wireless-mouse"
+      ]
+    },
+    {
+      "product_ids": [
+        561,
+        562,
+        563,
+        564,
+        565
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/ergo-m575s-wireless-trackball",
+      "supporting_urls": [
+        "https://support.logi.com/hc/ja/articles/23439591575319-Specification-ERGO-M575S"
+      ]
+    },
+    {
+      "product_ids": [
+        566,
+        567,
+        819
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/lift-vertical-ergonomic-mouse",
+      "supporting_urls": [
+        "https://www.computerbase.de/news/maeuse/logitech-lift-vertikale-maus-fuer-links-und-rechtshaender-ausprobiert.80257/"
+      ]
+    },
+    {
+      "product_ids": [
+        568,
+        569,
+        570,
+        571,
+        572,
+        573,
+        574,
+        575,
+        576,
+        577,
+        578,
+        579,
+        580
+      ],
+      "url": "https://www.akg.com/professional-headphones/"
+    },
+    {
+      "product_ids": [
+        581
+      ],
+      "url": "https://global.akg.com/professional-headphones-blog.html"
+    },
+    {
+      "product_ids": [
+        582,
+        583,
+        584
+      ],
+      "url": "https://pro.harman.com/news/harman-professional-solutions-introduces-the-akg-k275-k245-and-k175-foldable-studio-headphones"
+    },
+    {
+      "product_ids": [
+        585,
+        586,
+        587,
+        588,
+        589,
+        590,
+        591,
+        592,
+        593,
+        594,
+        595,
+        596,
+        597
+      ],
+      "url": "https://distribution.audio-technica.eu/app/uploads/sites/5/Personal-Audio-2019-Catalogue-L00087-ENG_WEB-1.pdf"
+    },
+    {
+      "product_ids": [
+        598,
+        599
+      ],
+      "url": "https://support.beyerdynamic.com/hc/en-us/articles/4407192024850-What-is-the-difference-between-DT-700-PRO-X-and-DT-900-PRO-X"
+    },
+    {
+      "product_ids": [
+        600,
+        601
+      ],
+      "url": "https://support.beyerdynamic.com/hc/en-us/articles/360001575734-What-s-the-difference-between-the-DT770-990-PRO-and-the-DT-1770-1990-PRO"
+    },
+    {
+      "product_ids": [
+        602,
+        603
+      ],
+      "url": "https://support.beyerdynamic.com/hc/en-us/articles/16529564038044-What-s-the-difference-between-the-DT-770-PRO-DT-990-PRO-and-the-DT-1770-PRO-MKII-DT-1990-PRO-MKII"
+    },
+    {
+      "product_ids": [
+        604,
+        605,
+        606
+      ],
+      "url": "https://support.beyerdynamic.com/hc/en-us/articles/201451831-What-is-the-difference-between-the-DT-770-880-990-PRO-and-the-DT-880-990-Edition"
+    },
+    {
+      "product_ids": [
+        607
+      ],
+      "url": "https://api.beyerdynamic.de/amfile/file/download/file/588/"
+    },
+    {
+      "product_ids": [
+        608,
+        609
+      ],
+      "url": "https://global.beyerdynamic.com/product-feed"
+    },
+    {
+      "product_ids": [
+        610,
+        611,
+        612,
+        613,
+        614,
+        615,
+        616
+      ],
+      "url": "https://content-files.shure.com/Pubs/srh1440/earphone-headphone-brochure-english.pdf"
+    },
+    {
+      "product_ids": [
+        617,
+        618
+      ],
+      "url": "https://content-files.shure.com/publications/brochure/en/broadcast-brochure-tv-film.pdf"
+    },
+    {
+      "product_ids": [
+        619,
+        621,
+        622,
+        623,
+        624,
+        625,
+        626,
+        627,
+        628,
+        629,
+        630
+      ],
+      "url": "https://global.sennheiser-hearing.com/collections/audiophile-headphones"
+    },
+    {
+      "product_ids": [
+        620
+      ],
+      "url": "https://us.sennheiser-hearing.com/products/hd-569"
+    },
+    {
+      "product_ids": [
+        631,
+        632,
+        633,
+        634,
+        635,
+        636,
+        637,
+        638,
+        639,
+        640
+      ],
+      "url": "https://support.creative.com/kb/ShowArticle.aspx?c=&sid=10846"
+    },
+    {
+      "product_ids": [
+        641,
+        642,
+        643
+      ],
+      "url": "https://www.keychron.com/products/keychron-q1-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        644,
+        645,
+        646
+      ],
+      "url": "https://www.keychron.com/products/keychron-q2-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        647,
+        648,
+        649
+      ],
+      "url": "https://www.keychron.com/products/keychron-q5-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        650,
+        651,
+        652
+      ],
+      "url": "https://www.keychron.com/products/keychron-q6-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        653,
+        654,
+        655
+      ],
+      "url": "https://www.keychron.com/products/keychron-q8-max-alice-layout-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        656,
+        657,
+        658
+      ],
+      "url": "https://www.keychron.com/products/keychron-q10-max-alice-layout-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        659,
+        660,
+        661
+      ],
+      "url": "https://www.keychron.com/products/keychron-q12-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        662,
+        663,
+        664
+      ],
+      "url": "https://www.keychron.com/products/keychron-q13-max-alice-layout-qmk-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        665,
+        666,
+        667
+      ],
+      "url": "https://www.keychron.com/products/keychron-q14-max-alice-layout-qmk-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        668,
+        669,
+        670
+      ],
+      "url": "https://www.keychron.com/products/keychron-v2-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        671,
+        672,
+        673
+      ],
+      "url": "https://www.keychron.com/products/keychron-v4-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        674,
+        675,
+        676
+      ],
+      "url": "https://www.keychron.com/products/keychron-v8-max-alice-layout-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        677,
+        678,
+        679
+      ],
+      "url": "https://www.keychron.com/products/keychron-v10-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        680,
+        681,
+        682
+      ],
+      "url": "https://www.keychron.com/products/keychron-k2-max-qmk-wireless-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        683,
+        684,
+        685
+      ],
+      "url": "https://www.keychron.com/products/keychron-k4-max-qmk-wireless-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        686,
+        687,
+        688
+      ],
+      "url": "https://www.keychron.com/products/keychron-k8-max-qmk-wireless-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        689,
+        690,
+        691
+      ],
+      "url": "https://www.keychron.com/products/keychron-k10-max-qmk-wireless-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        692,
+        693
+      ],
+      "url": "https://www.keychron.com/products/keychron-k1-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        694,
+        695
+      ],
+      "url": "https://www.keychron.com/products/keychron-k3-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        696,
+        697
+      ],
+      "url": "https://www.keychron.com/products/keychron-k5-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        698,
+        699
+      ],
+      "url": "https://www.keychron.com/products/keychron-k7-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        700,
+        701
+      ],
+      "url": "https://www.keychron.com/products/keychron-k9-max-qmk-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        702,
+        703
+      ],
+      "url": "https://www.keychron.com/products/keychron-k13-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        704,
+        705
+      ],
+      "url": "https://www.keychron.com/products/keychron-k17-max-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        706,
+        707,
+        708
+      ],
+      "url": "https://www.keychron.com/products/keychron-v1-qmk-via-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        709,
+        710,
+        711
+      ],
+      "url": "https://www.keychron.com/products/keychron-v2-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        712,
+        713,
+        714
+      ],
+      "url": "https://www.keychron.com/products/keychron-v3-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        715,
+        716,
+        717
+      ],
+      "url": "https://www.keychron.com/products/keychron-v4-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        718,
+        719,
+        720
+      ],
+      "url": "https://www.keychron.com/products/keychron-v5-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        721,
+        722,
+        723
+      ],
+      "url": "https://www.keychron.com/products/keychron-v6-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        724,
+        725,
+        726
+      ],
+      "url": "https://www.keychron.com/products/keychron-v7-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        727,
+        728,
+        729
+      ],
+      "url": "https://www.keychron.com/products/keychron-v8-alice-layout-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        730,
+        731,
+        732
+      ],
+      "url": "https://www.keychron.com/products/keychron-v10-alice-layout-qmk-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        733,
+        734,
+        735
+      ],
+      "url": "https://www.keychron.com/products/keychron-q2-pro-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        736,
+        737,
+        738
+      ],
+      "url": "https://www.keychron.com/products/keychron-q8-pro-alice-layout-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        739,
+        740
+      ],
+      "url": "https://www.keychron.com/products/keychron-q14-pro-alice-layout-qmk-via-wireless-custom-mechanical-keyboard"
+    },
+    {
+      "product_ids": [
+        741,
+        742,
+        743,
+        744,
+        745
+      ],
+      "url": "https://www.hermanmiller.com/products/seating/office-chairs/"
+    },
+    {
+      "product_ids": [
+        746
+      ],
+      "url": "https://www.hermanmiller.com/content/dam/hermanmiller/documents/product_literature/product_sheets/eames_aluminum_group_management_chair_product_sheet.pdf"
+    },
+    {
+      "product_ids": [
+        747,
+        748,
+        749,
+        750,
+        751,
+        752,
+        753
+      ],
+      "url": "https://www.steelcase.com/content/uploads/2026/12/seating-spec-guide.pdf"
+    },
+    {
+      "product_ids": [
+        754,
+        755,
+        756,
+        757,
+        758
+      ],
+      "url": "https://www.haworth.com/content/dam/digital/int/docs/products/haworth/seatings/aloha-pro/Aloha-Pro_brochure_en_2025.pdf"
+    },
+    {
+      "product_ids": [
+        759
+      ],
+      "url": "https://www.haworth.com/na/en/products/portfolios/office-chair-portfolio"
+    },
+    {
+      "product_ids": [
+        760
+      ],
+      "url": "https://www.ikea.com/gb/en/p/markus-office-chair-vissle-dark-grey-30261152/"
+    },
+    {
+      "product_ids": [
+        761,
+        762,
+        763,
+        764,
+        765,
+        766
+      ],
+      "url": "https://www.kensington.com/c/products/ergonomic-desk-accessories/ergosoft-wrist-rest/?srt=popular"
+    },
+    {
+      "product_ids": [
+        767
+      ],
+      "url": "https://support.logi.com/hc/en-001/articles/44292921035927-MX-Palm-Rest"
+    },
+    {
+      "product_ids": [
+        768,
+        769,
+        770
+      ],
+      "url": "https://www.razer.com/pc/gaming-keyboards/keyboards-accessories"
+    },
+    {
+      "product_ids": [
+        771,
+        772,
+        773,
+        774,
+        775,
+        776,
+        777,
+        778,
+        779,
+        780
+      ],
+      "url": "https://www.colebrookbossonsaunders.com/collections/monitor-arms"
+    },
+    {
+      "product_ids": [
+        781,
+        782,
+        783,
+        784
+      ],
+      "url": "https://ca.humanscale.com/UserFiles/Files/Canada/Humanscale%20Canadian%20Government%20Brochure%202024.pdf"
+    },
+    {
+      "product_ids": [
+        785,
+        786,
+        787,
+        788
+      ],
+      "url": "https://www.ergotron.com/en-us/products/mounts/desk-mounts"
+    },
+    {
+      "product_ids": [
+        789,
+        790
+      ],
+      "url": "https://www.ergotron.com/en-us/products/mounts/multi-monitor-mounts"
+    },
+    {
+      "product_ids": [
+        791
+      ],
+      "url": "https://www.ikea.com/us/en/p/micke-desk-white-90214308/"
+    },
+    {
+      "product_ids": [
+        792
+      ],
+      "url": "https://www.ikea.com/us/en/assembly_instructions/malm-desk__AA-516949-7_pub.pdf"
+    },
+    {
+      "product_ids": [
+        793
+      ],
+      "url": "https://www.ikea.com/gb/en/p/alex-desk-white-80483438/"
+    },
+    {
+      "product_ids": [
+        794
+      ],
+      "url": "https://www.ikea.com/gb/en/p/lagkapten-adils-desk-white-s29416758/"
+    },
+    {
+      "product_ids": [
+        795
+      ],
+      "url": "https://www.ikea.com/gb/en/files/pdf/d5/45/d5453b4f/office-brochure.pdf"
+    },
+    {
+      "product_ids": [
+        796
+      ],
+      "url": "https://www.ikea.com/us/en/p/idasen-desk-black-dark-gray-s59281036/"
+    },
+    {
+      "product_ids": [
+        797
+      ],
+      "url": "https://www.ikea.com/us/en/p/mittzon-desk-white-s99513954/"
+    },
+    {
+      "product_ids": [
+        798
+      ],
+      "url": "https://www.ikea.com/gb/en/p/rodulf-desk-sit-stand-electric-white-s69581794/"
+    },
+    {
+      "product_ids": [
+        799,
+        800
+      ],
+      "url": "https://www.ikea.com/ca/en/cat/gaming-desks-47070/"
+    },
+    {
+      "product_ids": [
+        801,
+        802,
+        803,
+        804,
+        807
+      ],
+      "url": "https://www.razer.com/eu-en/shop/mats/gaming-mouse-mats"
+    },
+    {
+      "product_ids": [
+        805,
+        806
+      ],
+      "url": "https://www.razer.com/eu-en/productivity/razer-pro-glide-xxl"
+    },
+    {
+      "product_ids": [
+        808
+      ],
+      "url": "https://www.razer.com/gaming-mouse-mats/razer-strider-chroma/RZ02-04490100-R3U1"
+    },
+    {
+      "product_ids": [
+        809,
+        810,
+        811,
+        812,
+        813,
+        814,
+        815,
+        816
+      ],
+      "url": "https://www.corsair.com/us/en/c/mousepads"
+    },
+    {
+      "product_ids": [
+        817,
+        818
+      ],
+      "url": "https://www.logitechg.com/en-us/shop/c/logig-mousepads"
+    },
+    {
+      "product_ids": [
+        820
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m100-usb-mouse",
+      "supporting_urls": [
+        "https://tobias.isenberg.cc/personal/papers/Besancon_2017_MTT.pdf"
+      ]
+    },
+    {
+      "product_ids": [
+        821,
+        822,
+        823,
+        824,
+        825,
+        826
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m170-wireless-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m170"
+      ]
+    },
+    {
+      "product_ids": [
+        827
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m185-wireless-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m185-vs.-g-wolves-hsk-plus"
+      ]
+    },
+    {
+      "product_ids": [
+        828
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m190-wireless-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m190"
+      ]
+    },
+    {
+      "product_ids": [
+        829,
+        830
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m220-wireless-mouse",
+      "supporting_urls": [
+        "https://nordichardware.se/test-logitech-m220-silent-och-m330-silent-plus-tysta-och-ultraportabla/"
+      ]
+    },
+    {
+      "product_ids": [
+        831,
+        832,
+        833
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m240-silent-bluetooth-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m240"
+      ]
+    },
+    {
+      "product_ids": [
+        834,
+        835,
+        836,
+        837,
+        838,
+        839,
+        840
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m325s-wireless-mouse",
+      "supporting_urls": [
+        "https://club.dns-shop.ru/amp/review/t-116-myishi/114304-obzor-portativnoi-myishi-logitech-m325s/"
+      ]
+    },
+    {
+      "product_ids": [
+        841,
+        842
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m330-silent-plus-mouse",
+      "supporting_urls": [
+        "https://nordichardware.se/test-logitech-m220-silent-och-m330-silent-plus-tysta-och-ultraportabla/"
+      ]
+    },
+    {
+      "product_ids": [
+        843
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/m720-triathlon",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m185-vs.-logitech-m705-vs.-logitech-m720-triathlon-vs.-logitech-mx-anywhere-3s-vs.-logitech-mx-master-3s"
+      ]
+    },
+    {
+      "product_ids": [
+        844,
+        845
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/mx-anywhere-3s",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m185-vs.-logitech-m705-vs.-logitech-m720-triathlon-vs.-logitech-mx-anywhere-3s-vs.-logitech-mx-master-3s"
+      ]
+    },
+    {
+      "product_ids": [
+        846
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/mx-ergo-s-wireless-trackball-mouse",
+      "supporting_urls": [
+        "https://support.logi.com/hc/es-419/articles/25066383214871-Especificaciones-MX-Ergo-S"
+      ]
+    },
+    {
+      "product_ids": [
+        847,
+        848,
+        849
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/mx-master-4",
+      "supporting_urls": [
+        "https://support.logi.com/hc/tr/articles/28321406604439-Teknik-%C3%96zellikler-MX-Master-4"
+      ]
+    },
+    {
+      "product_ids": [
+        850,
+        851,
+        852,
+        853,
+        854,
+        855,
+        856,
+        857
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/pebble-2-m350s-wireless-mouse",
+      "supporting_urls": [
+        "https://support.logi.com/hc/zh-tw/articles/16171133096087-Specification-Pebble-Mouse-2-M350s"
+      ]
+    },
+    {
+      "product_ids": [
+        858,
+        859,
+        860,
+        861,
+        862,
+        863,
+        864,
+        865
+      ],
+      "url": "https://www.logitech.com/en-us/shop/p/pop-wireless-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=eweadn-e7-vs.-logitech-pop-mouse"
+      ]
+    },
+    {
+      "product_ids": [
+        866,
+        867
+      ],
+      "url": "https://www.logitech.com/en-in/shop/p/mx-master-4-special-edition",
+      "supporting_urls": [
+        "https://support.logi.com/hc/tr/articles/28321406604439-Teknik-%C3%96zellikler-MX-Master-4"
+      ]
+    },
+    {
+      "product_ids": [
+        868
+      ],
+      "url": "https://www.logitech.com/en-gb/shop/p/m705-wireless-mouse",
+      "supporting_urls": [
+        "https://www.eloshapes.com/mouse/compare?p=logitech-m185-vs.-logitech-m705-vs.-logitech-m720-triathlon-vs.-logitech-mx-anywhere-3s-vs.-logitech-mx-master-3s"
+      ]
+    },
+    {
+      "product_ids": [
+        869,
+        870,
+        871
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/ec1-c.html"
+    },
+    {
+      "product_ids": [
+        872,
+        873
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/fk1plus-c.html"
+    },
+    {
+      "product_ids": [
+        874,
+        875
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/za11-c.html"
+    },
+    {
+      "product_ids": [
+        876
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/s1-c.html"
+    },
+    {
+      "product_ids": [
+        877,
+        878,
+        879
+      ],
+      "url": "https://zowie.benq.com/en-us/mouse/ec1-dw.html"
+    },
+    {
+      "product_ids": [
+        880,
+        881,
+        882
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/ec1-dw-glossy.html"
+    },
+    {
+      "product_ids": [
+        883
+      ],
+      "url": "https://zowie.benq.com/en-ap/mouse/s2-dw.html"
+    },
+    {
+      "product_ids": [
+        884,
+        885
+      ],
+      "url": "https://www.endgamegear.eu/en-es/op1-gaming-mouse-black/EGG-OP1-BLK.html"
+    },
+    {
+      "product_ids": [
+        886,
+        887
+      ],
+      "url": "https://www.pcgamer.com/hardware/gaming-mice/endgame-gear-op1-8k-wired-gaming-mouse-review/"
+    },
+    {
+      "product_ids": [
+        888,
+        889
+      ],
+      "url": "https://www.endgamegear.eu/en-es/op1-8k-v2-gaming-mouse-black/EGG-OP1-8K-V2-BLK.html"
+    },
+    {
+      "product_ids": [
+        890
+      ],
+      "url": "https://www.endgamegear.eu/en-at/op1-8k-v2-gaming-mouse-raw-input-edition/GAMO-1450.html"
+    },
+    {
+      "product_ids": [
+        891,
+        892,
+        893,
+        894
+      ],
+      "url": "https://ascii.jp/elem/000/004/267/4267140/"
+    },
+    {
+      "product_ids": [
+        895,
+        896
+      ],
+      "url": "https://acegear.eu/en_GB/p/Endgame-Gear-OP1w-4K-V2-Black/981"
+    },
+    {
+      "product_ids": [
+        897,
+        898
+      ],
+      "url": "https://www.endgamegear.eu/es-es/xm2-8k-ratn-gaming-negro/EGG-XM2-8K-BLK.html"
+    },
+    {
+      "product_ids": [
+        899,
+        900,
+        901,
+        902
+      ],
+      "url": "https://store.archisite.co.jp/products/endgame-gear-xm2-8k-v2-black"
+    },
+    {
+      "product_ids": [
+        903,
+        904,
+        905,
+        906
+      ],
+      "url": "https://www.endgamegear.eu/en-be/xm2w-4k-v2-wireless-gaming-mouse-dark-frost/GAMO-1302.html"
+    },
+    {
+      "product_ids": [
+        907
+      ],
+      "url": "https://www.endgamegear.eu/en-es/xm1-rgb-gaming-mouse-white/EGG-XM1RGB-WHT.html"
+    },
+    {
+      "product_ids": [
+        908
+      ],
+      "url": "https://www.endgamegear.eu/en-es/xm1-rgb-gaming-mouse-dark-reflex/EGG-XM1RGB-DR.html"
+    },
+    {
+      "product_ids": [
+        909,
+        910,
+        911,
+        912
+      ],
+      "url": "https://www.prosettings.net/reviews/endgame-gear-xm1r/"
+    },
+    {
+      "product_ids": [
+        913,
+        914
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-o-2-wired-mouse"
+    },
+    {
+      "product_ids": [
+        915,
+        916
+      ],
+      "url": "https://www.gloriousgaming.com/pages/guide-model-o-2-wired"
+    },
+    {
+      "product_ids": [
+        917,
+        918
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-o-2-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        919,
+        920
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-d-2-wired-mouse"
+    },
+    {
+      "product_ids": [
+        921,
+        922
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-d-2-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        923
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-o-2-pro-wireless-mouse-1k"
+    },
+    {
+      "product_ids": [
+        924
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-d-2-pro-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        925,
+        926
+      ],
+      "url": "https://www.gloriousgaming.com/products/series-2-pro-wireless-mouse"
+    },
+    {
+      "product_ids": [
+        927,
+        928
+      ],
+      "url": "https://www.gloriousgaming.com/products/model-o-eternal"
+    },
+    {
+      "product_ids": [
+        929,
+        930,
+        931,
+        932
+      ],
+      "url": "https://www.techarp.com/articles/cooler-master-mm710-details/"
+    },
+    {
+      "product_ids": [
+        933,
+        934,
+        935,
+        936,
+        937,
+        938
+      ],
+      "url": "https://www.neoseeker.com/Articles/Hardware/Reviews/cooler-master-mm711/"
+    },
+    {
+      "product_ids": [
+        939,
+        940
+      ],
+      "url": "https://www.1fotrade.com/ressources/site/document/product/fiche-technique-pour-cooler-master-mm730-blanc_11145.pdf"
+    },
+    {
+      "product_ids": [
+        941,
+        942
+      ],
+      "url": "https://www.coolermaster.com/en-global/products/mm731.html"
+    },
+    {
+      "product_ids": [
+        943,
+        944
+      ],
+      "url": "https://www.tomshardware.com/reviews/cooler-master-mm311-gaming-mouse"
+    }
+  ]
+}

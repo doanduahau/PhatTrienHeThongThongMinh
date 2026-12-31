@@ -46,7 +46,7 @@ import type {
 } from "./types";
 
 // Cổng 5001 vì macOS chạy ControlCenter/AirPlay Receiver trên 5000; .env.example vẫn là 3000.
-export const API_BASE =
+const API_BASE =
   process.env.NEXT_PUBLIC_API_URL ?? "http://localhost:5001";
 
 export class ApiError extends Error {
@@ -175,8 +175,6 @@ export const catalogApi = {
     request<Category[]>("/api/categories", { revalidate: 300 }),
   categorySpecs: (categoryId: number) =>
     request<CategorySpec[]>(`/api/categories/${categoryId}/specs`, { cache: "no-store" }),
-  categorySpecsBySlug: (slug: string) =>
-    request<CategorySpec[]>(`/api/categories/slug/${encodeURIComponent(slug)}/specs`, { cache: "no-store" }),
   allCategorySpecs: (params?: { categoryId?: number; slug?: string }) =>
     request<CategorySpec[]>(`/api/category-specs${buildQuery(params)}`, { cache: "no-store" }),
   brands: (params?: QueryParams) => request<Brand[]>(`/api/brands${buildQuery(params)}`, { revalidate: 300 }),

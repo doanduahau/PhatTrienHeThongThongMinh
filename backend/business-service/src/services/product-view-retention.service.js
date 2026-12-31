@@ -1,8 +1,8 @@
 import { Prisma } from "@prisma/client";
 import { prisma } from "../clients/prisma.client.js";
 
-export const PRODUCT_VIEW_LIMIT = 100;
-export const PRODUCT_VIEW_RETENTION_DAYS = 30;
+const PRODUCT_VIEW_LIMIT = 100;
+const PRODUCT_VIEW_RETENTION_DAYS = 30;
 const CLEANUP_INTERVAL_MS = 60 * 60 * 1000;
 
 // Use the same policy for immediate per-user cleanup and scheduled global cleanup.

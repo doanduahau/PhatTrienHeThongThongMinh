@@ -87,6 +87,10 @@ Sao chép `.env.example` thành `.env`, cấu hình `ML_INTERNAL_TOKEN` và `DAT
 
 ## 4. Pipeline đồng bộ, huấn luyện & Tự động học (Single CSV Source of Truth)
 
+Kiểm tra bản sao, ID và tham chiếu bằng `python scripts/audit_data.py`.
+Bộ dữ liệu hiện giữ 946 sản phẩm và 736 câu mẫu; xem
+[dữ liệu và nguồn sản phẩm](../../docs/dataset.md).
+
 1. **Đồng bộ DB → CSV**. Khi cấu hình `DATABASE_URL`, hàm `sync_db_to_csv()` trong `src/services/data_sync.py` đọc PostgreSQL và báo kết quả riêng cho từng nguồn dữ liệu.
    - `data/products/<DanhMuc>.csv`: thư mục chứa 9 tệp CSV sản phẩm đang bán (`is_active = true`) dùng chung cho cả Cosine Similarity (sản phẩm tương tự) và Cosine + K-Means (gợi ý cá nhân hóa), tách theo `category_slug` (`Chuot`, `BanPhim`, `TaiNghe`, `Soundcard`, `LotChuot`, `Ghe`, `ArmManHinh`, `Ban`, `PhuKienCongThaiHoc`), giữ đầy đủ thuộc tính danh mục (không gồm `category_slug`) và tự động loại bỏ các cột rỗng hoàn toàn theo từng danh mục.
    - `FPGrowth_ThuongMuaKem.csv`: đơn hàng chưa hủy + gộp `bundle_samples` từ `data/ml_curation.json`.

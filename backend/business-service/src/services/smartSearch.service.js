@@ -167,6 +167,35 @@ export const buildSmartSearchWhere = (
   if (hardConstraints.headphone_type) {
     clauses.push(isHeadphone({ headphoneType: hardConstraints.headphone_type }));
   }
+  if (hardConstraints.color) {
+    const colorKeywords = {
+      pink: ["pink", "hồng", "rose"],
+      white: ["white", "trắng"],
+      black: ["black", "đen"],
+      silver: ["silver", "bạc"],
+      gray: ["gray", "grey", "xám"],
+      purple: ["purple", "tím"],
+      orange: ["orange", "cam"],
+      yellow: ["yellow", "vàng"],
+      green: ["green", "xanh lá"],
+      blue: ["blue", "navy", "cyan", "xanh"],
+      red: ["red", "đỏ"],
+      brown: ["brown", "nâu"],
+    }[hardConstraints.color] ?? [hardConstraints.color];
+    clauses.push({ OR: colorKeywords.map((value) => ({ color: containsInsensitive(value) })) });
+  }
+  if (hardConstraints.sensor) {
+    clauses.push(isMouse({ sensor: containsInsensitive(hardConstraints.sensor) }));
+  }
+  if (hardConstraints.pad_type) {
+    clauses.push(isMousepad({ padType: containsInsensitive(hardConstraints.pad_type) }));
+  }
+  if (hardConstraints.size) {
+    clauses.push(isMousepad({ size: containsInsensitive(hardConstraints.size) }));
+  }
+  if (hardConstraints.min_max_load_kg != null) {
+    clauses.push(isSetup({ maxLoadKg: { gte: hardConstraints.min_max_load_kg } }));
+  }
   if (typeof hardConstraints.silent === "boolean") {
     const silentFilter = hardConstraints.silent
       ? containsInsensitive("silent")
@@ -248,6 +277,11 @@ const hasOnlyBroadTaxonomyConstraints = (constraints = {}) => {
     "switch_type",
     "switch",
     "headphone_type",
+    "color",
+    "sensor",
+    "pad_type",
+    "size",
+    "min_max_load_kg",
   ];
   if (specificKeys.some((key) => constraints[key] != null)) return false;
   return (constraints.connectivity?.length ?? 0) === 0;
