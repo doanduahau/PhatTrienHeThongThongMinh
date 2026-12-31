@@ -27,7 +27,6 @@ PRODUCTS_DIR = "products"
 FP_GROWTH_CSV = "FPGrowth_ThuongMuaKem.csv"
 KMEANS_CSV = "CosineKMeans_GoiYChoBan.csv"
 SEARCH_CSV = "NaiveBayesRegex_TimKiemThongMinh.csv"
-SVM_CSV = SEARCH_CSV
 ORDER_ITEM_COLUMNS = ["order_id", "product_id"]
 
 

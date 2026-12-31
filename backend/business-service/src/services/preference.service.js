@@ -4,7 +4,7 @@ import { badRequest, notFound } from "../utils/AppError.js";
 const choice = (value, label) => ({ value, label });
 const connection = [choice("wired", "Có dây"), choice("wireless", "Không dây"), choice("tri_mode", "Ba chế độ")];
 const yesNo = [choice(true, "Có"), choice(false, "Không")];
-export const PREFERENCE_FIELDS = {
+const PREFERENCE_FIELDS = {
   chuot: { relation: "mouse", fields: [
     { key: "connectivity", label: "Bạn thích kết nối nào?", options: connection },
     { key: "handOrientation", label: "Bạn thích dáng chuột nào?", options: [choice("symmetrical", "Đối xứng"), choice("ergonomic", "Công thái học")] },
@@ -26,7 +26,7 @@ export const PREFERENCE_FIELDS = {
 };
 export const getPreferenceConfig = (slug) => Object.hasOwn(PREFERENCE_FIELDS, slug) ? PREFERENCE_FIELDS[slug] : undefined;
 
-export const preferenceProductInclude = { category: { select: { id: true, name: true, slug: true } }, brand: { select: { id: true, name: true } }, mouse: true, keyboard: true, headphone: true, mousepad: true };
+const preferenceProductInclude = { category: { select: { id: true, name: true, slug: true } }, brand: { select: { id: true, name: true } }, mouse: true, keyboard: true, headphone: true, mousepad: true };
 
 export const getPreferences = async (userId) => {
   const user = await prisma.user.findUnique({ where: { id: userId }, select: { recommendationPreferences: true, preferencesCompletedAt: true } });

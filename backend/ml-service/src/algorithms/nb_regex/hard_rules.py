@@ -171,23 +171,6 @@ _BRAND_PATTERNS: list[tuple[str, re.Pattern[str]]] = [
 ]
 
 # ---------------------------------------------------------------------------
-# Cac tu stopword / tu khoa chung can loai bo khi trich xuat keyword ten SP
-# ---------------------------------------------------------------------------
-_NOISE_WORDS = {
-    "tim", "kiem", "mua", "cho", "toi", "minh", "shop", "oi", "can", "muon",
-    "co", "loai", "nao", "cai", "chiec", "con", "bo", "san", "pham", "phu", "kien",
-    "chuot", "mouse", "ban", "phim", "keyboard", "phim", "co", "tai", "nghe",
-    "headphone", "headset", "ghe", "chair", "arm", "lot", "pad", "mousepad",
-    "gaming", "game", "choi", "van", "phong", "lam", "viec", "gia", "re", "tot",
-    "duoi", "tren", "tam", "khoang", "tu", "den", "trieu", "tr", "cu", "nghin",
-    "ngan", "k", "vnd", "dong", "khong", "day", "wireless", "co", "wired",
-    "bluetooth", "tri", "mode", "sieu", "nhe", "under", "claw", "palm", "fingertip",
-    "grip", "tay", "nho", "to", "cong", "thai", "hoc", "doi", "xung", "silent",
-    "im", "lang", "hotswap", "hot", "swap", "led", "rgb", "mic", "micro", "chong",
-    "on", "anc",
-}
-
-# ---------------------------------------------------------------------------
 # Ket noi
 # ---------------------------------------------------------------------------
 _CONNECTIVITY_PATTERNS: list[tuple[str, re.Pattern[str]]] = [

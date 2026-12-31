@@ -155,7 +155,7 @@ const pollingRate = z.coerce
   .max(8000, "Polling rate tối đa 8000Hz!")
   .optional();
 
-export const mouseDetailSchema = z.object({
+const mouseDetailSchema = z.object({
   connectivity: connectivity3,
   handOrientation: z.enum(["symmetrical", "ergonomic"], {
     errorMap: () => ({ message: "handOrientation chỉ nhận: symmetrical, ergonomic" }),
@@ -166,7 +166,7 @@ export const mouseDetailSchema = z.object({
   sensor: z.string().trim().max(100).optional(),
 });
 
-export const keyboardDetailSchema = z.object({
+const keyboardDetailSchema = z.object({
   connectivity: connectivity3,
   layout: z.enum(["60%", "65%", "75%", "TKL", "Fullsize"], {
     errorMap: () => ({ message: "layout chỉ nhận: 60%, 65%, 75%, TKL, Fullsize" }),
@@ -178,7 +178,7 @@ export const keyboardDetailSchema = z.object({
   switch: z.string().trim().max(100).optional(),
 });
 
-export const headphoneDetailSchema = z.object({
+const headphoneDetailSchema = z.object({
   connectivity: z.enum(["wired_3.5mm", "wireless_2.4g", "bluetooth"], {
     errorMap: () => ({ message: "connectivity chỉ nhận: wired_3.5mm, wireless_2.4g, bluetooth" }),
   }),
@@ -189,14 +189,14 @@ export const headphoneDetailSchema = z.object({
   hasAnc: z.boolean().optional(),
 });
 
-export const setupDetailSchema = z.object({
+const setupDetailSchema = z.object({
   setupCategory: z.enum(["chair", "desk", "arm", "accessory"], {
     errorMap: () => ({ message: "setupCategory chỉ nhận: chair, desk, arm, accessory" }),
   }),
   maxLoadKg: z.coerce.number().finite().min(0, "maxLoadKg không được âm!").optional(),
 });
 
-export const mousepadDetailSchema = z.object({
+const mousepadDetailSchema = z.object({
   padType: z.string().trim().max(50).optional(),
   mouseControl: z.string().trim().max(50).optional(),
   speed: z.string().trim().max(50).optional(),

@@ -12,7 +12,7 @@ const productInclude = {
   },
 };
 
-export const getOrCreateCart = (userId) =>
+const getOrCreateCart = (userId) =>
   prisma.cart.upsert({
     where: { userId },
     create: { userId },

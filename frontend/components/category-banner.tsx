@@ -5,7 +5,7 @@ import { resolveImage, money } from "@/lib/format";
 import { CategoryArt } from "./category-art";
 import { Container } from "./ui";
 
-export const CATEGORY_HERO_INFO: Record<
+const CATEGORY_HERO_INFO: Record<
   string,
   {
     title: string;

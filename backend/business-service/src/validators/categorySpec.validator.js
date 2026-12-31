@@ -7,7 +7,7 @@ const positiveId = z.coerce
   .positive("id phải lớn hơn 0!")
   .max(DB_ID_MAX, "id không hợp lệ!");
 
-export const categorySpecOptionSchema = z.object({
+const categorySpecOptionSchema = z.object({
   value: z
     .string({ required_error: "Giá trị option là bắt buộc!" })
     .trim()
@@ -20,7 +20,7 @@ export const categorySpecOptionSchema = z.object({
     .max(120, "Nhãn option tối đa 120 ký tự!"),
 });
 
-export const specKeySchema = z
+const specKeySchema = z
   .string({ required_error: "Mã thông số (key) là bắt buộc!" })
   .trim()
   .min(1, "Mã thông số không được để trống!")
@@ -30,17 +30,17 @@ export const specKeySchema = z
     "Mã thông số phải bắt đầu bằng chữ cái và chỉ gồm chữ, số, dấu gạch dưới!",
   );
 
-export const specLabelSchema = z
+const specLabelSchema = z
   .string({ required_error: "Tên hiển thị thông số là bắt buộc!" })
   .trim()
   .min(1, "Tên hiển thị không được để trống!")
   .max(120, "Tên hiển thị tối đa 120 ký tự!");
 
-export const specKindSchema = z.enum(["select", "text", "number", "boolean"], {
+const specKindSchema = z.enum(["select", "text", "number", "boolean"], {
   errorMap: () => ({ message: "Loại thông số (kind) chỉ nhận: select, text, number, boolean!" }),
 });
 
-export const defaultValueSchema = z
+const defaultValueSchema = z
   .union([z.string().max(255), z.number().finite(), z.boolean()])
   .nullable()
   .optional();

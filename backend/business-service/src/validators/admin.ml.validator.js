@@ -1,7 +1,7 @@
 import { z } from "zod";
 import { DB_ID_MAX } from "../utils/constants.js";
 
-export const ML_MODEL_KEYS = ["featured", "similar", "bundles", "personalized", "search"];
+const ML_MODEL_KEYS = ["featured", "similar", "bundles", "personalized", "search"];
 
 const mlModelKey = z.enum(ML_MODEL_KEYS, {
   errorMap: () => ({ message: "Tính năng gợi ý không hợp lệ." }),
