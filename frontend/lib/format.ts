@@ -18,6 +18,7 @@ export const ORDER_STATUS_LABELS: Record<string, string> = {
 export const PAYMENT_METHOD_LABELS: Record<string, string> = {
   cod: "Thanh toán khi nhận hàng (COD)",
   momo: "Ví MoMo",
+  vnpay: "VNPAY",
   momo_transfer: "Chuyển tiền MoMo",
   vietqr: "Chuyển khoản VietQR",
   bank_transfer: "Chuyển khoản ngân hàng",

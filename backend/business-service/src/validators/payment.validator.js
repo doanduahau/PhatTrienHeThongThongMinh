@@ -1,7 +1,6 @@
 import { z } from "zod";
 
 export const paymentSettingsSchema = z.object({
-  momoPhone: z.string().trim().regex(/^(?:0[35789]\d{8})?$/, "Nhập số điện thoại MoMo gồm 10 chữ số."),
   vietQrRecipient: z.object({
     bankCode: z.string().trim().max(20),
     account: z.string().trim().regex(/^\d{0,19}$/, "Số tài khoản chỉ chứa chữ số, tối đa 19 ký tự."),

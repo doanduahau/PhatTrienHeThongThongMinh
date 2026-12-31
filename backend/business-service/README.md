@@ -212,14 +212,14 @@ Tất cả endpoint dưới `/api/admin/ml` yêu cầu Bearer token admin.
 
 | Method | Path | Quyền | Mô tả |
 | :--- | :--- | :--- | :--- |
-| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ với `shippingMethodId`, `shippingAddress`, `shippingPhone` và `paymentMethod`. Mặc định là `cod`. Khi đã cấu hình có thể chọn `momo_transfer` hoặc `vietqr`. |
+| POST | `/api/orders` | Đăng nhập | Checkout từ giỏ với `shippingMethodId`, `shippingAddress`, `shippingPhone` và `paymentMethod`. Mặc định là `cod`. Khi đã cấu hình có thể chọn `momo`, `vnpay` hoặc `vietqr`. |
 | GET | `/api/orders` | Đăng nhập | `?page&limit&status` |
 | GET | `/api/orders/:id` | Đăng nhập | Chi tiết đơn của mình (kèm `paymentMethod`, `paymentStatus`) |
 | PATCH | `/api/orders/:id/cancel` | Đăng nhập | Huỷ đơn `pending` |
 | GET | `/api/admin/orders` | Admin | Lọc theo `status`, `userId`, `search`, `from`, `to`, `paymentMethod` và `paymentStatus`. Phân trang theo `page` và `limit`. |
 | GET | `/api/admin/orders/:id` | Admin | Chi tiết một đơn bất kỳ (kèm `user`, `items`, `shippingMethod`) |
 | PATCH | `/api/admin/orders/:id/status` | Admin | `{ status }` theo máy trạng thái |
-| PATCH | `/api/admin/orders/:id/payment` | Admin | Cập nhật `paymentStatus`. Đối soát VietQR hoặc chuyển tiền MoMo cần `reconciliation` gồm `transferContent`, `amount` và `reference`. |
+| PATCH | `/api/admin/orders/:id/payment` | Admin | Cập nhật `paymentStatus` cho COD hoặc VietQR. VietQR cần `reconciliation` gồm `transferContent`, `amount` và `reference`. |
 | GET | `/api/payment-info` | — | `{ methods }` chứa các phương thức khả dụng cho đơn mới. |
 | GET / PUT | `/api/admin/payment-settings` | Admin | Xem và lưu cấu hình trong **Admin → Cấu hình thanh toán**. |
 | GET | `/api/shipping-methods` | — | Phương thức đang hoạt động (admin thấy cả đã tắt) |
@@ -237,11 +237,18 @@ Chuyển sai luồng trả 400 kèm `data.allowedStatuses`.
 ### Thanh toán
 
 - COD được chọn mặc định. Admin xác nhận đã thu tiền trong chi tiết đơn.
-- MoMo chỉ cần số điện thoại nhận tiền trong **Cấu hình thanh toán**. Khách chuyển tiền trong ứng dụng MoMo rồi admin đối chiếu giao dịch và xác nhận trong chi tiết đơn. Đơn đã tạo qua cổng MoMo trước đây vẫn dùng chức năng tiếp tục thanh toán và IPN của cổng đó.
+- MoMo dùng cổng thanh toán tự động với `POST /api/orders/:id/payment/momo` và IPN `POST /api/payment-info/momo/ipn`. Đơn chuyển tiền MoMo cũ vẫn hiển thị trong lịch sử.
+- VNPAY Sandbox dùng `POST /api/orders/:id/payment/vnpay` để tạo link thanh toán và `GET /api/payment-info/vnpay/ipn` để xác nhận thanh toán.
 - VietQR dùng `GET /api/orders/:id/payment/vietqr` để hiển thị mã QR theo đơn. Trong **Cấu hình thanh toán**, nhập tên chủ tài khoản, chọn ngân hàng và nhập số tài khoản. Admin đối chiếu sao kê và xác nhận trong chi tiết đơn.
-- Bỏ trống thông tin của một phương thức để tắt phương thức đó cho đơn mới. Đơn chuyển tiền lưu thông tin người nhận tại thời điểm đặt.
+- Bỏ trống cấu hình nhận tiền VietQR để tắt VietQR cho đơn mới. Đơn VietQR lưu thông tin người nhận tại thời điểm đặt.
 - Khi chưa lưu cấu hình trên admin, VietQR dùng cấu hình từ môi trường backend nếu có. Chạy `npx prisma migrate deploy` và `npx prisma generate` để cập nhật cơ sở dữ liệu và Prisma Client.
 - Đơn đã lưu với `bank_transfer` vẫn hiển thị trong lịch sử.
+
+#### Chạy thử VNPAY Sandbox
+
+1. Đăng ký [merchant Sandbox](https://pay.vnpaytest.vn/dev-registration) với IPN URL HTTPS công khai trỏ đến `/api/payment-info/vnpay/ipn`.
+2. Thêm `VNPAY_TMN_CODE` và `VNPAY_HASH_SECRET` từ thông tin merchant vào file `.env` của business service. Đặt `APP_URL` thành địa chỉ frontend, ví dụ `http://localhost:3000` khi chạy local. Khởi động lại business service.
+3. Đặt một đơn thử, chọn VNPAY rồi dùng [thẻ thử NCB của VNPAY](https://sandbox.vnpaytest.vn/apis/vnpay-demo/). Sau khi quay về trang đơn hàng, kiểm tra trạng thái **Đã thanh toán** và mã giao dịch. Trạng thái được ghi khi backend nhận IPN hợp lệ.
 
 ### Quản lý user (Admin)
 

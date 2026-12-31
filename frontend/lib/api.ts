@@ -274,6 +274,7 @@ export const api = {
     paymentMethod: CheckoutPaymentMethod;
   }) => authRequest<Order>("orders", { method: "POST", body: payload }),
   startMomo: (id: number) => authRequest<{ payUrl: string }>(`orders/${id}/payment/momo`, { method: "POST" }),
+  startVnpay: (id: number) => authRequest<{ payUrl: string }>(`orders/${id}/payment/vnpay`, { method: "POST" }),
   vietQr: (id: number) => authRequest<VietQrPayment>(`orders/${id}/payment/vietqr`),
   cancelOrder: (id: number) =>
     authRequest<Order>(`orders/${id}/cancel`, { method: "PATCH" }),

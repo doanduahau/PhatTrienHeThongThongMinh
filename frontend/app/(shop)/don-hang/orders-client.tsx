@@ -34,7 +34,9 @@ function OrderCard({
   const paid = order.paymentStatus === "paid";
   const canPay = !paid && order.status !== "cancelled";
   const isMomoTransfer = order.paymentMethod === "momo_transfer";
-  const isOnline = isMomoTransfer || order.paymentMethod === "momo" || order.paymentMethod === "vietqr";
+  const gateway = order.paymentMethod === "momo" ? { name: "MoMo", start: api.startMomo }
+    : order.paymentMethod === "vnpay" ? { name: "VNPAY", start: api.startVnpay } : null;
+  const isOnline = isMomoTransfer || gateway !== null || order.paymentMethod === "vietqr";
   const needQr = showQr && canPay && order.paymentMethod === "vietqr" && !qr;
 
   useEffect(() => {
@@ -48,14 +50,15 @@ function OrderCard({
     return () => { current = false; };
   }, [needQr, order.id]);
 
-  const payWithMomo = async () => {
+  const openPayment = async () => {
+    if (!gateway) return;
     setBusy(true);
     setPaymentError(null);
     try {
-      const { payUrl } = await api.startMomo(order.id);
+      const { payUrl } = await gateway.start(order.id);
       window.location.assign(payUrl);
     } catch (error) {
-      setPaymentError(error instanceof Error ? error.message : "Không mở được MoMo.");
+      setPaymentError(error instanceof Error ? error.message : `Không mở được ${gateway.name}.`);
       setBusy(false);
     }
   };
@@ -110,10 +113,10 @@ function OrderCard({
           <p className="break-words">{order.shippingAddress}</p>
         </div>
         <div className="flex shrink-0 flex-wrap items-center justify-between gap-3 sm:justify-end">
-          {canPay && order.paymentMethod === "momo" ? (
-            <button type="button" disabled={busy} onClick={() => void payWithMomo()}
+          {canPay && gateway ? (
+            <button type="button" disabled={busy} onClick={() => void openPayment()}
               className="h-9 rounded-btn bg-accent px-3 text-xs font-medium text-accent-text disabled:opacity-50">
-              {busy ? "Đang mở MoMo..." : "Thanh toán bằng MoMo"}
+              {busy ? `Đang mở ${gateway.name}...` : `Thanh toán bằng ${gateway.name}`}
             </button>
           ) : null}
           {canPay && order.paymentMethod === "vietqr" ? (
@@ -145,13 +148,8 @@ function OrderCard({
         </div>
       </div>
       {paymentError ? <p role="alert" className="mt-3 text-sm text-danger">{paymentError}</p> : null}
-      {canPay && isMomoTransfer && order.momoPhone ? (
-        <section aria-label="Thông tin chuyển tiền MoMo" className="mt-3 space-y-2 rounded-card border border-line p-3 text-sm sm:p-4">
-          <p>Số điện thoại MoMo <strong className="select-all tabular-nums">{order.momoPhone}</strong></p>
-          <p>Số tiền <strong className="tabular-nums">{money(order.totalAmount)}</strong></p>
-          <p>Lời nhắn <strong className="select-all">{order.code?.replaceAll("-", "").toUpperCase()}</strong></p>
-          <p className="text-muted">Chuyển đúng số tiền và nhập lời nhắn như trên để cửa hàng xác nhận.</p>
-        </section>
+      {canPay && isMomoTransfer ? (
+        <p className="mt-3 text-sm text-muted">Phương thức chuyển tiền MoMo đã ngừng hỗ trợ. Vui lòng liên hệ cửa hàng về đơn này.</p>
       ) : null}
       {showQr && canPay && order.paymentMethod === "vietqr" ? (
         <section aria-label="Thông tin chuyển khoản VietQR" className="mt-3 rounded-card border border-line p-3 sm:p-4">
@@ -203,6 +201,36 @@ export default function OrdersPage({ focusedOrderId }: { focusedOrderId: number 
       else setLoading(false);
     });
   }, [ready, user, load]);
+
+  const focusedOrder = orders.find(order => order.id === focusedOrderId);
+  const awaitingGateway = (focusedOrder?.paymentMethod === "momo" || focusedOrder?.paymentMethod === "vnpay")
+    && focusedOrder.paymentStatus === "unpaid" && focusedOrder.status !== "cancelled";
+
+  useEffect(() => {
+    if (!user || !awaitingGateway || !focusedOrderId) return;
+    let active = true;
+    let timeout: ReturnType<typeof setTimeout>;
+    let attempts = 0;
+
+    const refreshPayment = async () => {
+      attempts += 1;
+      try {
+        const updated = await api.order(focusedOrderId);
+        if (!active) return;
+        setOrders(current => current.map(order => order.id === updated.id ? updated : order));
+        if (updated.paymentStatus === "paid" || updated.status === "cancelled") return;
+      } catch {
+        // Có thể thử lại nếu lần đọc trạng thái này gặp lỗi mạng.
+      }
+      if (active && attempts < 15) timeout = setTimeout(refreshPayment, 2000);
+    };
+
+    timeout = setTimeout(refreshPayment, 2000);
+    return () => {
+      active = false;
+      clearTimeout(timeout);
+    };
+  }, [user, awaitingGateway, focusedOrderId]);
 
   const cancel = async (id: number) => {
     try {

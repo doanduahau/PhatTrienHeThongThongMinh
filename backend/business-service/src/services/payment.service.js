@@ -1,4 +1,5 @@
-import { createHmac, timingSafeEqual } from "node:crypto";
+import { createHmac, randomUUID, timingSafeEqual } from "node:crypto";
+import { isIP } from "node:net";
 import { prisma } from "../clients/prisma.client.js";
 import { env } from "../config/env.js";
 import { vietQrBanks } from "../config/vietqr-banks.js";
@@ -10,6 +11,8 @@ const MOMO_HOSTS = { sandbox: "test-payment.momo.vn", production: "payment.momo.
 const MOMO_REQUEST_FIELDS = ["accessKey", "amount", "extraData", "ipnUrl", "orderId", "orderInfo", "partnerCode", "redirectUrl", "requestId", "requestType"];
 const MOMO_IPN_FIELDS = ["accessKey", "amount", "extraData", "message", "orderId", "orderInfo", "orderType", "partnerCode", "payType", "requestId", "responseTime", "resultCode", "transId"];
 const MOMO_RETRY_WINDOW_MS = 30 * 24 * 60 * 60 * 1000;
+const VNPAY_SANDBOX_URL = "https://sandbox.vnpaytest.vn/paymentv2/vpcpay.html";
+const VNPAY_SESSION_MS = 15 * 60 * 1000;
 
 const momoHost = () => Object.hasOwn(MOMO_HOSTS, env.momoEnvironment) ? MOMO_HOSTS[env.momoEnvironment] : null;
 
@@ -27,6 +30,12 @@ const isMomoConfigured = () => {
   return Boolean(momoHost() && env.momoPartnerCode && env.momoAccessKey && env.momoSecretKey &&
     ipn?.protocol === "https:" && !ipn.username && !ipn.password &&
     (app?.protocol === "https:" || (app?.protocol === "http:" && env.momoEnvironment === "sandbox")));
+};
+
+const isVnpayConfigured = () => {
+  const app = parseUrl(env.appUrl);
+  return Boolean(/^[a-z0-9]{8}$/i.test(env.vnpayTmnCode) && env.vnpayHashSecret &&
+    (app?.protocol === "https:" || app?.protocol === "http:") && !app.username && !app.password);
 };
 
 const defaultVietQrRecipient = () => ({
@@ -49,32 +58,31 @@ async function readSettings(db = prisma) {
   const vietQrRecipient = stored?.vietQrRecipient ?? defaultVietQrRecipient();
   const vietQrConfigured = isVietQrConfigured(vietQrRecipient);
   return {
-    momoPhone: stored?.momoPhone ?? "",
     vietQrEnabled: stored?.vietQrEnabled ?? vietQrConfigured,
     vietQrRecipient,
   };
 }
 
 export const getPaymentSettings = async () => {
-  const { momoPhone, vietQrRecipient } = await readSettings();
+  const { vietQrRecipient } = await readSettings();
   const { bankId, bankCode, bankName, account, holder } = vietQrRecipient;
   const bank = vietQrBanks.find(({ code }) => code === bankCode || code === bankId)
     ?? vietQrBanks.find(({ id, name }) => id === bankId && name === bankName)
     ?? vietQrBanks.find(({ id }) => id === bankId);
   return {
-    momoPhone,
+    vnpayConfigured: isVnpayConfigured(),
     vietQrRecipient: { bankCode: bank?.code ?? "", account, holder },
     banks: vietQrBanks.map(({ code, name }) => ({ code, name })),
   };
 };
 
-export const savePaymentSettings = async ({ momoPhone, vietQrRecipient }) => {
+export const savePaymentSettings = async ({ vietQrRecipient }) => {
   const { bankCode, account, holder } = vietQrRecipient;
   const bank = vietQrBanks.find(({ code }) => code === bankCode);
   const vietQrEnabled = Boolean(bankCode || account || holder);
   const recipient = { bankCode, bankId: bank?.id ?? "", bankName: bank?.name ?? "", account, holder, template: env.vietQrTemplate };
   if (vietQrEnabled && !isVietQrConfigured(recipient)) throw badRequest("Nhập tên chủ tài khoản, chọn ngân hàng và nhập số tài khoản VietQR.");
-  const data = { momoPhone: momoPhone || null, vietQrEnabled, vietQrRecipient: recipient };
+  const data = { vietQrEnabled, vietQrRecipient: recipient };
   await prisma.paymentSettings.upsert({
     where: { id: SETTINGS_ID },
     create: { id: SETTINGS_ID, momoEnabled: false, ...data },
@@ -98,7 +106,8 @@ export const getPaymentInfo = async () => {
   return {
     methods: [
       PAYMENT_METHOD.COD,
-      ...(settings.momoPhone ? [PAYMENT_METHOD.MOMO_TRANSFER] : []),
+      ...(isMomoConfigured() ? [PAYMENT_METHOD.MOMO] : []),
+      ...(isVnpayConfigured() ? [PAYMENT_METHOD.VNPAY] : []),
       ...(settings.vietQrEnabled && isVietQrConfigured(settings.vietQrRecipient) ? [PAYMENT_METHOD.VIETQR] : []),
     ],
   };
@@ -114,15 +123,26 @@ function validateTransferAmount(amount) {
   if (!Number.isSafeInteger(amount) || amount <= 0) throw badRequest("Số tiền chuyển phải là số nguyên dương.");
 }
 
+function validateVnpayAmount(amount) {
+  if (!Number.isSafeInteger(amount) || amount <= 0 || amount > 9_999_999_999) {
+    throw badRequest("VNPAY yêu cầu tổng tiền nguyên dương tối đa 9.999.999.999 đồng.");
+  }
+}
+
 export const validatePaymentAtCheckout = async (method, amount, db) => {
   if (method === PAYMENT_METHOD.COD) return {};
-  const settings = await readSettings(db);
-  if (method === PAYMENT_METHOD.MOMO_TRANSFER) {
-    if (!settings.momoPhone) throw badRequest("Chuyển tiền MoMo hiện chưa khả dụng.");
-    validateTransferAmount(amount);
-    return { momoPhone: settings.momoPhone };
+  if (method === PAYMENT_METHOD.MOMO) {
+    if (!isMomoConfigured()) throw badRequest("Thanh toán qua MoMo hiện chưa khả dụng.");
+    validateMomoAmount(amount);
+    return { momoRequestId: randomUUID() };
+  }
+  if (method === PAYMENT_METHOD.VNPAY) {
+    if (!isVnpayConfigured()) throw badRequest("Thanh toán qua VNPAY hiện chưa khả dụng.");
+    validateVnpayAmount(amount);
+    return {};
   }
   if (method !== PAYMENT_METHOD.VIETQR) throw badRequest("Phương thức thanh toán không hợp lệ.");
+  const settings = await readSettings(db);
   if (!settings.vietQrEnabled || !isVietQrConfigured(settings.vietQrRecipient)) throw badRequest("VietQR hiện chưa khả dụng.");
   validateTransferAmount(amount);
   return { vietQrRecipient: settings.vietQrRecipient };
@@ -229,4 +249,81 @@ export const acceptMomoNotification = async (data) => {
     return;
   }
   void sendOrderEmail(order, "paid");
+};
+
+// VNPAY signs the sorted form-encoded query with spaces represented by "+".
+const encodeVnpay = (value) => encodeURIComponent(value).replaceAll("%20", "+");
+const vnpayQuery = (data) => Object.keys(data).sort()
+  .map((key) => `${encodeVnpay(key)}=${encodeVnpay(data[key])}`).join("&");
+const signVnpay = (query) => createHmac("sha512", env.vnpayHashSecret).update(query).digest("hex");
+const vnpayDate = (time) => new Date(time + 7 * 60 * 60 * 1000)
+  .toISOString().slice(0, 19).replace(/\D/g, "");
+// Reuse one order reference when reopening checkout.
+const vnpayReference = (order) => `GS${order.id}T${order.createdAt.getTime()}`;
+
+export const startVnpay = async (userId, orderId, ip) => {
+  const order = await getPayableOrder(userId, orderId, PAYMENT_METHOD.VNPAY);
+  if (!isVnpayConfigured()) throw badRequest("VNPAY hiện chưa khả dụng.");
+  const amount = Number(order.totalAmount);
+  validateVnpayAmount(amount);
+
+  const returnUrl = new URL("/don-hang", env.appUrl);
+  returnUrl.searchParams.set("order", String(order.id));
+  if (returnUrl.href.length > 255) throw badRequest("URL nhận kết quả VNPAY dài quá 255 ký tự.");
+  const now = Date.now();
+  const ipAddress = ip?.replace(/^::ffff:/i, "");
+  const query = vnpayQuery({
+    vnp_Version: "2.1.0",
+    vnp_Command: "pay",
+    vnp_TmnCode: env.vnpayTmnCode,
+    vnp_Amount: amount * 100,
+    vnp_CurrCode: "VND",
+    vnp_TxnRef: vnpayReference(order),
+    vnp_OrderInfo: orderInfo(order),
+    vnp_OrderType: "other",
+    vnp_Locale: "vn",
+    vnp_ReturnUrl: returnUrl.href,
+    vnp_IpAddr: isIP(ipAddress ?? "") ? ipAddress : "127.0.0.1",
+    vnp_CreateDate: vnpayDate(now),
+    vnp_ExpireDate: vnpayDate(now + VNPAY_SESSION_MS),
+  });
+  return { payUrl: `${VNPAY_SANDBOX_URL}?${query}&vnp_SecureHash=${signVnpay(query)}` };
+};
+
+export const acceptVnpayNotification = async (query) => {
+  if (!isVnpayConfigured()) return "99";
+  const { vnp_SecureHash: signature, vnp_SecureHashType: _hashType, ...fields } = query;
+  const signedEntries = Object.entries(fields).filter(([key]) => key.startsWith("vnp_"));
+  if (typeof signature !== "string" || !/^[a-f\d]{128}$/i.test(signature) ||
+      signedEntries.some(([, value]) => typeof value !== "string")) return "97";
+  const expected = signVnpay(vnpayQuery(Object.fromEntries(signedEntries)));
+  if (!timingSafeEqual(Buffer.from(signature, "hex"), Buffer.from(expected, "hex")) ||
+      fields.vnp_TmnCode !== env.vnpayTmnCode) return "97";
+
+  const reference = /^GS([1-9]\d{0,9})T\d{1,15}$/.exec(fields.vnp_TxnRef ?? "");
+  if (!reference || Number(reference[1]) > 2147483647) return "01";
+  const order = await prisma.order.findUnique({ where: { id: Number(reference[1]) } });
+  if (order?.paymentMethod !== PAYMENT_METHOD.VNPAY || vnpayReference(order) !== fields.vnp_TxnRef) return "01";
+  if (!/^\d{1,12}$/.test(fields.vnp_Amount ?? "") ||
+      Number(fields.vnp_Amount) !== Number(order.totalAmount) * 100) return "04";
+
+  if (!/^\d{2}$/.test(fields.vnp_ResponseCode ?? "") || !/^\d{2}$/.test(fields.vnp_TransactionStatus ?? "")) return "99";
+  if (fields.vnp_ResponseCode !== "00" || fields.vnp_TransactionStatus !== "00") {
+    return order.paymentStatus === PAYMENT_STATUS.PAID ? "02" : "00";
+  }
+  const paymentReference = fields.vnp_TransactionNo;
+  if (!/^[1-9]\d{0,14}$/.test(paymentReference ?? "")) return "99";
+  // A payment can settle after cancellation. Record the receipt for reconciliation.
+  const updated = await prisma.order.updateMany({
+    where: { id: order.id, paymentMethod: PAYMENT_METHOD.VNPAY, paymentStatus: PAYMENT_STATUS.UNPAID },
+    data: { paymentStatus: PAYMENT_STATUS.PAID, paymentReference },
+  });
+  if (updated.count === 0) {
+    const current = await prisma.order.findUnique({ where: { id: order.id } });
+    if (current?.paymentStatus === PAYMENT_STATUS.PAID && current.paymentReference === paymentReference) return "02";
+    console.error("[VNPAY IPN] Không ghi nhận được giao dịch", { orderId: order.id, paymentReference });
+    return "99";
+  }
+  void sendOrderEmail(order, "paid");
+  return "00";
 };
